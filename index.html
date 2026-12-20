@@ -62,7 +62,7 @@ el('authHelp').textContent='Авторизация подключена · 20.12
 (async()=>{try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}if(!session?.token){mode('login');return}msg('authMessage','Восстанавливаем сессию…');try{const data=await rpc('reborn_auth',{action:'resume',token:session.token});if(!data.ok){signedOut();return}await ready(data.nickname)}catch(e){msg('authMessage','Не удалось подключиться: '+e.message)}})();
 })();
 </script><script>
-let originalMage=null;import('./legacy-mage.js?v=1').then(m=>originalMage=m.drawLegacyMage).catch(e=>console.error('Mage model:',e));
+let originalMage=null;import('./legacy-mage.js?v=2').then(m=>originalMage=m.drawLegacyMage).catch(e=>console.error('Mage model:',e));
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const hero={x:0,y:0,hp:100,dir:1,cast:0,step:0},keys={},fx=[],enemies=[];let wave=1,last=performance.now(),lastBolt=-9999,lastMeteor=-9999,noticeUntil=performance.now()+4500;const rand=(a,b)=>a+Math.random()*(b-a);
 function spawn(){enemies.length=0;for(let i=0;i<Math.min(3+wave,9);i++){let a=i*Math.PI*2/Math.min(3+wave,9),r=230+Math.random()*70;enemies.push({x:Math.cos(a)*r,y:Math.sin(a)*r,hp:45+wave*12,max:45+wave*12,hit:0,phase:rand(0,6)})}document.querySelector('#status').textContent='Арена пробуждения · Волна '+wave}
