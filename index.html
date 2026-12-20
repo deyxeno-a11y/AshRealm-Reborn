@@ -12,7 +12,7 @@ body.reborn-ready #authScreen{display:none} body:not(.reborn-playing) #game,body
 .authCard .primary{width:100%;margin-top:12px;font-weight:700}.authCard #authMessage{min-height:20px;color:#f0a79e;margin-top:14px}
 #accountBadge{position:fixed;top:13px;right:13px;z-index:20;background:#101827e8;border:1px solid #987349;border-radius:9px;padding:7px 10px;font-size:12px;display:none;align-items:center;gap:10px}body.reborn-ready #accountBadge{display:flex}#accountBadge button{background:none;color:#e5c492;border:0;cursor:pointer}
 </style>
-<div id="authScreen"><div class="authCard"><h1>ASHREALM REBORN</h1><p style="color:#e9c58d">Версия входа 20.12.26-7</p><p>Новый мир. Новая история.</p><div class="authTabs"><button id="authRegister" class="active" type="button">Регистрация</button><button id="authLogin" type="button">Вход</button></div><form id="authForm" novalidate><label>Никнейм<input id="authNick" required minlength="3" maxlength="18" autocomplete="username"  placeholder="3–18 символов"></label><label>Пароль<input id="authPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Не менее 8 символов"></label><button id="authSubmit" class="primary" type="submit">Создать аккаунт</button><p id="authHelp" style="font-size:12px;color:#d3bb9a">Вход и регистрация доступны после подключения к серверу.</p></form><div id="authMessage" role="status"></div></div></div>
+<div id="authScreen"><div class="authCard"><h1>ASH ✦ REALM</h1><div id="authHeroChoices" role="group" aria-label="Выбор класса героя"><button class="authHero" data-class="mage" type="button" aria-pressed="true" style="--hero-accent:#ff8955"><canvas data-class="mage" aria-hidden="true"></canvas><strong>Маг</strong></button><button class="authHero" data-class="necromancer" type="button" aria-pressed="false" style="--hero-accent:#7de7a8"><canvas data-class="necromancer" aria-hidden="true"></canvas><strong>Некромант</strong></button><button class="authHero" data-class="warrior" type="button" aria-pressed="false" style="--hero-accent:#ffc967"><canvas data-class="warrior" aria-hidden="true"></canvas><strong>Воин</strong></button><button class="authHero" data-class="archer" type="button" aria-pressed="false" style="--hero-accent:#69dfb5"><canvas data-class="archer" aria-hidden="true"></canvas><strong>Лучник</strong></button></div><div class="authTabs"><button id="authRegister" class="active" type="button">Регистрация</button><button id="authLogin" type="button">Вход</button></div><form id="authForm" novalidate><label>Никнейм<input id="authNick" required minlength="3" maxlength="18" autocomplete="username"  placeholder="3–18 символов"></label><label>Пароль<input id="authPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Не менее 8 символов"></label><button id="authSubmit" class="primary" type="submit">Создать аккаунт</button><p id="authHelp" style="font-size:12px;color:#d3bb9a">Вход и регистрация доступны после подключения к серверу.</p></form><div id="authMessage" role="status"></div></div></div>
 <style>
 /* Reborn character selection: responsive, contained, touch-friendly */
 #characterScreen{overflow-y:auto;align-items:center;justify-items:center;padding:clamp(12px,4vw,32px)}
@@ -63,6 +63,23 @@ body.reborn-ready #authScreen{display:none} body:not(.reborn-playing) #game,body
 #characterScreen:before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-conic-gradient(from 15deg at 50% 33%,#6588ab09 0deg,transparent 4deg,transparent 15deg);mask-image:linear-gradient(#000,transparent 82%);pointer-events:none}
 #authScreen{background:radial-gradient(ellipse at 50% 30%,#1a2c3a90,transparent 63%),linear-gradient(155deg,#090e1b,#0d1019 49%,#090912);isolation:isolate}
 #authScreen:before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-conic-gradient(from 15deg at 50% 33%,#6588ab09 0deg,transparent 4deg,transparent 15deg);mask-image:linear-gradient(#000,transparent 82%);pointer-events:none}
+/* Original hall-style class previews on the sign-in and registration page. */
+#authScreen{overflow:auto;padding:20px 14px;align-items:start}
+#authScreen .authCard{width:min(990px,100%);margin:auto;padding:0;background:transparent;border:0;box-shadow:none}
+#authScreen .authCard h1{font:normal clamp(32px,5vw,54px) Georgia,serif;letter-spacing:.14em;color:#ffe4ac;text-shadow:0 2px 18px #ffb45b38;margin:0 0 16px}
+#authHeroChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:10px auto 20px}
+#authHeroChoices .authHero{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;gap:5px;min-width:0;padding:8px 6px 14px;border-radius:48% 48% 10px 10px/22% 22% 10px 10px;border:1px solid #72624b;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--hero-accent) 17%,transparent),transparent 69%),#0c131e;transition:transform .2s,border-color .2s}
+#authHeroChoices .authHero:before{content:"";position:absolute;inset:5px;border:1px solid #c8a76840;border-radius:inherit;pointer-events:none}
+#authHeroChoices .authHero:after{content:"";position:absolute;top:17%;width:62%;aspect-ratio:1;border:1px dashed var(--hero-accent);outline:1px solid var(--hero-accent);outline-offset:6px;border-radius:50%;opacity:.19;z-index:-1}
+#authHeroChoices .authHero[aria-pressed="true"]{border-color:var(--hero-accent);box-shadow:inset 0 0 38px color-mix(in srgb,var(--hero-accent) 22%,transparent),0 0 20px #0004;transform:translateY(-3px)}
+#authHeroChoices canvas{display:block;width:100%;height:clamp(120px,27vh,210px);object-fit:contain;pointer-events:none;visibility:visible}
+#authHeroChoices strong{font:normal clamp(15px,2.6vw,25px) Georgia,serif;color:#ffecd1}
+#authScreen .authTabs,#authForm,#authMessage{max-width:420px;margin-left:auto;margin-right:auto}
+#authScreen .authTabs{margin-top:12px;margin-bottom:8px}
+#authScreen .authCard label{margin:9px 0}
+#authScreen .authCard #authMessage{margin-top:6px}
+@media(max-width:620px){#authHeroChoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}#authHeroChoices canvas{height:120px}#authHeroChoices .authHero{padding:3px 4px 9px}#authScreen{padding:14px 10px}}
+
 /* Rebuilt classic AshRealm selection stage */
 #characterScreen{display:none;position:fixed;inset:0;z-index:900;overflow-y:auto!important;align-items:start!important;justify-content:center!important;padding:20px 14px 80px!important;background:radial-gradient(ellipse at 50% 30%,#1a2c3a90,transparent 63%),linear-gradient(155deg,#090e1b,#0d1019 49%,#090912)!important;isolation:isolate}
 body.reborn-ready:not(.reborn-playing) #characterScreen{display:flex}
@@ -115,7 +132,9 @@ body.reborn-ready:not(.reborn-playing) #characterScreen{display:flex}
     }catch(e){badCanvases.add(canvas);console.error('Original hero portrait failed:',kind,e);const status=canvas.parentElement.querySelector('.portraitStatus');if(status){status.hidden=false;status.textContent='Не удалось загрузить модель'}}
     finally{ctx.restore()}
   }
+  document.querySelectorAll('#authHeroChoices .authHero').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('#authHeroChoices .authHero').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const radio=document.querySelector('input[name="classChoice"][value="'+button.dataset.class+'"]');if(radio)radio.checked=true}));
   window.renderRosterPortraits=()=>{
+    document.querySelectorAll('#authHeroChoices canvas[data-class]').forEach(canvas=>paint(canvas,canvas.dataset.class,performance.now()/1000));
     document.querySelectorAll('.rosterPortraitWrap[data-class]').forEach(wrap=>{
       const kind=wrap.dataset.class;
       let canvas=wrap.querySelector('canvas.heroModelPortrait');
@@ -132,10 +151,14 @@ body.reborn-ready:not(.reborn-playing) #characterScreen{display:flex}
   Object.entries(specs).forEach(([kind,[path,fn]])=>import(path).then(m=>{if(typeof m[fn]!=='function')throw Error('Missing model '+fn);models[kind]=m[fn];window.renderRosterPortraits()}).catch(e=>{failed.add(kind);console.error('Portrait model',kind,e);window.renderRosterPortraits()}));
   let last=0;
   function animate(now){
-    if(now-last>=33&&!document.hidden&&document.body.classList.contains('reborn-ready')&&!document.body.classList.contains('reborn-playing')){
+    if(now-last>=33&&!document.hidden&&!document.body.classList.contains('reborn-playing')){
       last=now;
+      if(!document.body.classList.contains('reborn-ready')){
+        document.querySelectorAll('#authHeroChoices canvas[data-class]').forEach(canvas=>paint(canvas,canvas.dataset.class,now/1000));
+      }else{
       document.querySelectorAll('.rosterPortraitWrap canvas.heroModelPortrait').forEach(canvas=>paint(canvas,canvas.parentElement.dataset.class,now/1000));
       if(!document.getElementById('characterForm').hidden)document.querySelectorAll('.classChoice canvas[data-class]').forEach(canvas=>paint(canvas,canvas.dataset.class,now/1000));
+      }
     }
     requestAnimationFrame(animate);
   }
@@ -144,7 +167,7 @@ body.reborn-ready:not(.reborn-playing) #characterScreen{display:flex}
 </script><script>
 (function(){
  var login=document.getElementById('authLogin'),register=document.getElementById('authRegister'),submit=document.getElementById('authSubmit'),help=document.getElementById('authHelp');
- if(help)help.textContent='Интерфейс загружен · 20.12.26-7';
+ if(help)help.textContent='Интерфейс загружен · 20.12.26-8';
  function switchMode(m){if(!submit)return;submit.textContent=m==='login'?'Войти':'Создать аккаунт';login.classList.toggle('active',m==='login');register.classList.toggle('active',m!=='login');window.rebornAuthMode=m;}
  if(login)login.addEventListener('click',function(){switchMode('login')});
  if(register)register.addEventListener('click',function(){switchMode('register')});
@@ -167,7 +190,7 @@ el('authForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)re
 el('characterForm').addEventListener('submit',async e=>{e.preventDefault();const nickname=el('characterNick').value.trim();if(!/^[a-zа-яёіїєґ0-9_-]{3,18}$/i.test(nickname)){msg('characterMessage',errors.invalid_nickname);return}const button=el('characterForm').querySelector('button');button.disabled=true;try{const data=await rpc('reborn_character',{action:'create',nickname,classId:document.querySelector('input[name="classChoice"]:checked').value});if(!data.ok)throw Error(errors[data.error]||'Ошибка создания героя.');el('characterNick').value='';await listCharacters();await enter(data.character.id)}catch(err){msg('characterMessage',err.message)}finally{button.disabled=false}});
 el('rosterPlay').onclick=()=>{if(window.selectedRebornCharacter)enter(window.selectedRebornCharacter)};el('rosterChange').onclick=()=>{el('characterList').scrollIntoView({behavior:'smooth',block:'center'})};el('rosterLogout').onclick=()=>el('accountLogout').click();
 el('worldExit').onclick=()=>{document.body.classList.remove('reborn-playing');el('accountName').textContent=session.nickname;listCharacters().catch(e=>msg('characterMessage',e.message))};
-el('authHelp').textContent='Авторизация подключена · 20.12.26-7';el('accountLogout').onclick=async()=>{const token=session?.token;signedOut();if(token)try{await rpc('reborn_auth',{action:'logout',token})}catch{}};
+el('authHelp').textContent='Авторизация подключена · 20.12.26-8';el('accountLogout').onclick=async()=>{const token=session?.token;signedOut();if(token)try{await rpc('reborn_auth',{action:'logout',token})}catch{}};
 (async()=>{try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}if(!session?.token){mode('login');return}msg('authMessage','Восстанавливаем сессию…');try{const data=await rpc('reborn_auth',{action:'resume',token:session.token});if(!data.ok){signedOut();return}await ready(data.nickname)}catch(e){msg('authMessage','Не удалось подключиться: '+e.message)}})();
 })();
 </script><script>
