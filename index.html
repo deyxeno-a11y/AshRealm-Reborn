@@ -60,7 +60,40 @@ body.reborn-ready #authScreen{display:none} body:not(.reborn-playing) canvas,bod
 (function(){
  const specs={mage:['./legacy-mage.js?v=2','drawLegacyMage'],necromancer:['./reborn-necromancer.js?v=1','drawNecromancerModel'],warrior:['./reborn-warrior.js?v=2','drawLegacyWarrior'],archer:['./reborn-archer.js?v=1','drawLegacyArcher']};
  const models={};
- function paint(canvas,kind){const draw=models[kind];if(!draw)return;const w=canvas.width=180,h=canvas.height=210,ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h*.72);ctx.scale(1.8,1.8);try{if(kind==='necromancer')draw(ctx,{time:1,cast:0,skill:0});else draw(ctx,1,false,1,false)}catch(e){console.warn('Portrait',kind,e)}ctx.restore()}
+ function paint(canvas,kind){
+ const w=canvas.width=180,h=canvas.height=210,ctx=canvas.getContext('2d');
+ const palettes={mage:['#4ba8ff','#1a3b76'],necromancer:['#8affb4','#244a3d'],warrior:['#ffb267','#642d35'],archer:['#7ee4b1','#294b48']};
+ const [accent,armor]=palettes[kind]||palettes.mage;
+ const glow=ctx.createRadialGradient(90,93,10,90,105,100);glow.addColorStop(0,accent+'55');glow.addColorStop(1,'#11182700');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ // Draw a visible class-specific portrait even if optional legacy module fails to load.
+ ctx.save();ctx.translate(90,163);
+ ctx.fillStyle='#080d19';ctx.beginPath();ctx.ellipse(0,23,54,12,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=armor;ctx.strokeStyle=accent;ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(-26,-54);ctx.lineTo(-42,8);ctx.lineTo(42,8);ctx.lineTo(26,-54);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-29,-60);ctx.lineTo(-18,-88);ctx.lineTo(18,-88);ctx.lineTo(29,-60);ctx.lineTo(16,-43);ctx.lineTo(-16,-43);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#d6ae8c';ctx.beginPath();ctx.ellipse(0,-70,13,18,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#101827';ctx.beginPath();ctx.moveTo(-18,-81);ctx.lineTo(-13,-104);ctx.lineTo(13,-104);ctx.lineTo(18,-81);ctx.lineTo(0,-87);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle=accent;ctx.lineWidth=3;
+ if(kind==='mage'||kind==='necromancer'){
+  ctx.beginPath();ctx.moveTo(32,5);ctx.lineTo(38,-121);ctx.stroke();
+  ctx.fillStyle=accent;ctx.beginPath();ctx.arc(39,-129,kind==='mage'?11:14,0,Math.PI*2);ctx.fill();
+  if(kind==='necromancer'){ctx.strokeStyle='#a4ffce';ctx.beginPath();ctx.moveTo(31,-130);ctx.lineTo(46,-114);ctx.moveTo(46,-132);ctx.lineTo(31,-114);ctx.stroke()}
+ }else if(kind==='warrior'){
+  ctx.save();ctx.translate(34,-70);ctx.rotate(-.45);ctx.fillStyle='#b8d4e7';ctx.fillRect(-6,-65,12,95);ctx.fillStyle=accent;ctx.fillRect(-21,20,42,8);ctx.restore();
+ }else{
+  ctx.strokeStyle='#d9a46a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(39,-58,48,-1.35,1.35);ctx.stroke();
+  ctx.strokeStyle='#e8ebde';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(49,-105);ctx.lineTo(49,-11);ctx.stroke();
+  ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-58);ctx.lineTo(73,-58);ctx.stroke();
+ }
+ ctx.restore();
+ const draw=models[kind];if(!draw)return;
+ const layer=document.createElement('canvas');layer.width=w;layer.height=h;const c=layer.getContext('2d');
+ c.save();c.translate(w/2,h*.72);c.scale(1.8,1.8);
+ try{if(kind==='necromancer')draw(c,{time:1,cast:0,skill:0});else draw(c,1,false,1,false);
+ ctx.clearRect(0,0,w,h);ctx.drawImage(layer,0,0);
+ }catch(e){console.warn('Portrait fallback used:',kind,e)}
+ c.restore();
+}
  window.renderRosterPortraits=()=>document.querySelectorAll('canvas[data-class]').forEach(c=>paint(c,c.dataset.class));
  Object.entries(specs).forEach(([kind,[path,fn]])=>import(path).then(m=>{models[kind]=m[fn];window.renderRosterPortraits()}).catch(e=>console.warn('Portrait model',kind,e)));
 })();
