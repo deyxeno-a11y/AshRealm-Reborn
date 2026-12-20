@@ -1,9 +1,9 @@
 // Original AshRealm archer silhouette, bow and draw animation, isolated for Reborn.
-export function drawLegacyArcher(ctx,seconds,casting=false,dir=1,moving=false){
+export function drawLegacyArcher(ctx,seconds,casting=false,dir=1,moving=false,skill=0,phase=.4){
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,R=n=>Math.random()*n;
 const aim=dir>=0?0:pi,portrait=false,cityPose={moving,stride:time*9};
-const action=casting?{i:0,start:time-.24,duration:.65}:null;
-const lastRelease=casting?time-.12:time-5,lastColor='#ffd27c',colors=['#ffd27c','#70f5e0','#9cecff','#e9aaff'];
+const action=casting?{i:skill,start:time-Math.max(0,Math.min(1,phase)),duration:1}:null;
+const lastRelease=casting&&phase>.72?time-(phase-.72):time-5,lastColor='#ffd27c',colors=['#ffd27c','#70f5e0','#9cecff','#e9aaff'];
 function path(p){c.beginPath();if(p.length<2)return;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
 function poly(p,col){path(p);c.fillStyle=col;c.fill()}
 function line(p,col,w=1){path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
@@ -25,8 +25,8 @@ function arrow(x,y,a,col,len=34){
 }
 function ranger(){
  const p=action?Math.min(1,(time-action.start)/action.duration):0;
- const drawPower=Math.sin(p*pi/2),recoil=Math.max(0,1-(time-lastRelease)*8.5);
- const facing=Math.cos(aim)<0?-1:1,angle=Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
+ const drawPower=Math.sin(Math.PI*.5*Math.min(1,p/.65))*(p>.72?Math.max(0,(1-p)/.28):1),recoil=Math.max(0,1-(time-lastRelease)*8.5);
+ const facing=Math.cos(aim)<0?-1:1,angle=action&&action.i===1?-1.12*Math.min(1,p*5,(1-p)*6):Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
  const col=action?(colors[action.i]||'#ffd27c'):lastColor;
  const wind=4*Math.sin(time*4)+recoil*5,bob=1.4*Math.sin(time*3)-drawPower;
  const brass='#dea760',trim='#ffe1a0',shade='#080d17';
@@ -83,7 +83,7 @@ function ranger(){
  poly([grip,7,grip+6,12,grip+1,18,grip-2,12],col);end()
  }
  line([grip,-5,grip,5],'#603521',4);
- if(action){
+ if(action&&p<.75){
   if(action.i===0)for(const sign of [-1,1])arrow(nock+40,sign*8,sign*.19,col,41);
   const shaft=action.i===2?49:41;arrow(nock+shaft,0,0,col,shaft)
  }
