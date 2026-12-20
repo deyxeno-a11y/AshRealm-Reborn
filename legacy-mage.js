@@ -4,8 +4,8 @@ const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,R=n=>Math.random()*n;
 const colors=['#ff8a33','#ff6c27','#78cfff','#d6a5ff'];
 const aim=dir>0?0:Math.PI;
 const action=casting?{i:1,start:time-.24,duration:.63}:null;
-const lastSpell=1,lastRelease=time-.1,cityPose={moving:false,stride:0};
-function path(p){c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
+const lastSpell=1,lastRelease=casting?time-.12:time-5,cityPose={moving:false,stride:0};
+function path(p){c.beginPath();if(p.length<2)return;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
 function poly(p,col){path(p);c.fillStyle=col;c.fill()}
 function line(p,col,w=1){path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
 function ring(x,y,r,col,w=1,a=0,b=tau){c.beginPath();c.arc(x,y,r,a,b);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
