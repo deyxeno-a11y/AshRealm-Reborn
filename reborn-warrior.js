@@ -3,7 +3,15 @@ export function drawLegacyWarrior(ctx,seconds,casting=false,dir=1,moving=false){
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hero={x:0,y:0},aim=dir>=0?0:pi,running=moving,stride=time*9,rage=-1,action=casting?{i:1,t:time-.26,d:.65}:null,combo=1;
 const specialization=()=>0;
-function path(p){c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}\nfunction poly(p,col){path(p);c.fillStyle=col;c.fill()}\nfunction line(p,col,w=1){path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()}\nfunction ring(x,y,r,col,w=1,a=0,b=tau){c.beginPath();c.arc(x,y,r,a,b);c.strokeStyle=col;c.lineWidth=w;c.stroke()}\nfunction dot(x,y,r,col){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=col;c.fill()}\nfunction glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}\nfunction at(x,y,a=0,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)}\nfunction end(){c.restore()}\nfunction warrior(){
+function path(p){c.beginPath();if(p.length<2)return;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
+function poly(p,col){path(p);c.fillStyle=col;c.fill()}
+function line(p,col,w=1){path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function ring(x,y,r,col,w=1,a=0,b=tau){c.beginPath();c.arc(x,y,r,a,b);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function dot(x,y,r,col){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=col;c.fill()}
+function glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+function at(x,y,a=0,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)}
+function end(){c.restore()}
+function warrior(){
  const hot=time<rage,p=action?clamp((time-action.t)/action.d,0,1):0,i=action?.i;
  const spin=i===0,slam=i===1;
  const s=spin?aim+p*tau*(specialization()===0?3:2):aim,side=Math.cos(s)<0?-1:1;
