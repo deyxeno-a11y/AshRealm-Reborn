@@ -33,8 +33,8 @@ function mage(){
  const col=colors[i]||'#ff872c',gold='#e7ac54',silk='#b32d35',dark='#120c21',cream='#ffe6a4';
  const sway=4*Math.sin(time*3)+wind*6;
  c.lineJoin='round';c.lineCap='round';
- at(0,22);c.scale(1,.46);glow(0,0,cityPose?35:60,'#010410fc');if(!cityPose){ring(0,0,49,col+'88',1.7);
- at(0,0,time*.46);rune(56,16,col+'a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],col+'65',1.2)}end()}end();
+ at(0,22);c.scale(1,.46);glow(0,0,60,'#010410fc');ring(0,0,49,'#ff353588',1.7);
+ at(0,0,time*.46);rune(56,16,'#ff4545a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],'#ff353565',1.2)}end();end();
  at(0,0);c.scale(side,1);
  // Split mantle and layered robe
  poly([-9,-31,-21,-26,-29,0,-43+sway,20,-32+sway,17,-36+sway,29,-16,24,2,8],dark);
