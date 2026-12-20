@@ -16,7 +16,7 @@ function end(){c.restore()}
 function rune(r,n,col){
  for(let i=0;i<n;i++){at(0,0,i*tau/n);c.translate(0,-r);
  line([-4,5,0,-6,4,5],col,1.4);
- line(i%3===0?[-5,0,5,0]:i%3===1?[0,-3,0,7]:[-5,-5,5,5],col,1.1);end()}
+ line([-5,0,5,0],col,1);end()}
 }
 function pose(i,p){
  const side=Math.cos(aim)<0?-1:1, pitch=Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
@@ -33,7 +33,7 @@ function mage(){
  const col=colors[i]||'#ff872c',gold='#e7ac54',silk='#b32d35',dark='#120c21',cream='#ffe6a4';
  const sway=4*Math.sin(time*3)+wind*6;
  c.lineJoin='round';c.lineCap='round';
- at(0,22);c.scale(1,.46);glow(0,0,60,'#010410fc');ring(0,0,49,'#ff353588',1.7);
+ at(0,22);c.scale(1,.46);glow(0,0,60,'#010410fc');c.beginPath();c.arc(0,0,49,0,tau);c.fillStyle='#ff45452b';c.fill();ring(0,0,49,'#ff555588',1.7);
  at(0,0,time*.46);rune(56,16,'#ff4545a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],'#ff353565',1.2)}end();end();
  at(0,0);c.scale(side,1);
  // Split mantle and layered robe
