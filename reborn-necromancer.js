@@ -13,17 +13,17 @@ export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,skill=-1,x=0,y=0
  const pose=(i,p)=>{const side=1,pitch=-.22,wind=Math.sin(p*pi),reach=p*p*(3-2*p),sky=i===1,ice=i===2;const x=20+reach*(sky?-4:ice?4:9)-wind*5;const y=-14+Math.sin(time*3)*1.2+(sky?-18*reach:ice?13*reach-17*wind:13*Math.sin(pitch)*reach-6*wind);const tilt=.13+reach*(sky?-.21:ice?-.13:.65+.43*pitch)-.37*wind;return {side,pitch,x,y,tilt,wind,reach}};
  c.save();c.translate(x,y);
  // Cast uses the mage's wind-up and follow-through, not a static staff rotation.
- const phase=Math.max(0,Math.min(1,cast));const lastSpellPhase=phase;
+ const phase=Math.max(0,Math.min(1,cast));const gait=cityPose?.moving?Math.sin(cityPose.stride):0;const lastSpellPhase=phase;
  function mageRig(){
  const i=action?action.i:lastSpell;
  const p=action?phase:Math.max(0,Math.min(1,Math.abs(swing)));
  const {side,pitch,x,y,tilt,wind,reach}=pose(i,p);
  const col=colors[i]||'#74e9b4',gold='#819f8b',silk='#285447',dark='#0d1921',cream='#c9ffe0';
- const sway=4*Math.sin(time*3)+wind*6;
+ const sway=4*Math.sin(time*3)+wind*6+gait*7;
  c.lineJoin='round';c.lineCap='round';
  at(0,22);c.scale(1,.46);glow(0,0,cityPose?35:60,'#010410fc');if(!cityPose){ring(0,0,49,col+'88',1.7);
  at(0,0,time*.46);rune(56,16,col+'a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],col+'65',1.2)}end()}end();
- at(0,0);c.scale(side,1);
+ at(gait*1.5,-Math.abs(gait)*2);c.scale(side,1);c.rotate(gait*.045-wind*.06);
  // Split mantle and layered robe
  poly([-9,-31,-21,-26,-29,0,-43+sway,20,-32+sway,17,-36+sway,29,-16,24,2,8],dark);
  poly([-10,-29,-19,-26,-27,2,-40+sway,18,-23,12,-14,0],silk);
@@ -55,11 +55,11 @@ export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,skill=-1,x=0,y=0
  line([s*10,-21,ex,ey,hx,hy],dark,11);line([s*10,-21,ex,ey],'#37664c',8);
  line([ex,ey,hx,hy],'#264c41',7);line([ex,ey-3,hx,hy-3],gold,1.5);
  dot(hx,hy,4.3,gold);dot(hx,hy,3,'#416b54')}
- const hx=-19+reach*(i===2?-11:14),hy=-8-16*wind+(i===1?-23:8)*reach;
+ const hx=-19+reach*(i===2?-11:14)+gait*4,hy=-8-22*wind+(i===1?-23:8)*reach;
  sleeve(-1,-18,-12,hx,hy);
  if(action){glow(hx,hy,17,col);dot(hx,hy,2+wind*2,cream)}
- sleeve(1,13+reach*3,-10-wind*5,x,y);
- at(x,y,tilt);
+ sleeve(1,13+reach*3,-10-wind*5,x-gait*3,y+gait*2);
+ at(x-gait*3,y+gait*2,tilt+gait*.09);
  line([0,32,0,-29],dark,5);line([0,32,0,-29],gold,2.6);line([0,6,0,-5],'#2e5948',4);
  for(const s of [-1,1]){at(0,0);c.scale(s,1);
  poly([0,-20,10,-31,9,-42,6,-32,0,-28],gold);
