@@ -13,7 +13,26 @@ body.reborn-ready #authScreen{display:none} body:not(.reborn-playing) canvas,bod
 #accountBadge{position:fixed;top:13px;right:13px;z-index:20;background:#101827e8;border:1px solid #987349;border-radius:9px;padding:7px 10px;font-size:12px;display:none;align-items:center;gap:10px}body.reborn-ready #accountBadge{display:flex}#accountBadge button{background:none;color:#e5c492;border:0;cursor:pointer}
 </style>
 <div id="authScreen"><div class="authCard"><h1>ASHREALM REBORN</h1><p style="color:#e9c58d">Версия входа 20.12.26-6</p><p>Новый мир. Новая история.</p><div class="authTabs"><button id="authRegister" class="active" type="button">Регистрация</button><button id="authLogin" type="button">Вход</button></div><form id="authForm" novalidate><label>Никнейм<input id="authNick" required minlength="3" maxlength="18" autocomplete="username"  placeholder="3–18 символов"></label><label>Пароль<input id="authPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Не менее 8 символов"></label><button id="authSubmit" class="primary" type="submit">Создать аккаунт</button><p id="authHelp" style="font-size:12px;color:#d3bb9a">Вход и регистрация доступны после подключения к серверу.</p></form><div id="authMessage" role="status"></div></div></div>
-<div id="characterScreen"><div class="authCard"><h1>Выбор персонажа</h1><p id="characterAccount"></p><div id="characterList"></div><form id="characterForm" novalidate><input id="characterNick" required minlength="3" maxlength="18"  placeholder="Ник нового героя"><button class="primary" type="submit">Создать</button></form><p>Каждый персонаж имеет собственный уникальный ник. До 4 героев на аккаунт.</p><div id="characterMessage" role="status"></div></div></div><div id="accountBadge"><span id="accountName"></span><button id="worldExit" type="button">Персонажи</button><button id="accountLogout" type="button">Выйти</button></div>
+<style>
+/* Reborn character selection: responsive, contained, touch-friendly */
+#characterScreen{overflow-y:auto;align-items:center;justify-items:center;padding:clamp(12px,4vw,32px)}
+#characterScreen .authCard{width:min(480px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;padding:clamp(20px,5vw,34px);text-align:center}
+#characterScreen .authCard h1{font-size:clamp(25px,5vw,34px);margin-bottom:9px}
+#characterAccount{margin:0 0 24px!important;color:#e5c493!important}
+#characterList{display:grid;gap:12px;margin:18px 0 24px;min-height:70px}
+#characterList>p{padding:20px 12px;margin:0;border:1px dashed #8d73576b;border-radius:12px;background:#111c2b;color:#c5b9ae;line-height:1.5}
+#characterList>button{display:flex;align-items:center;min-height:65px;width:100%;padding:16px 18px;text-align:left;background:linear-gradient(120deg,#263149,#151d30);border:1px solid #8f704e;border-radius:12px;font-size:15px;font-weight:600;transition:background .15s}
+#characterList>button:active{background:#3b4255}
+#characterForm{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}
+#characterForm[hidden]{display:none!important}
+#characterForm label{text-align:left;display:block;margin:0;font-size:13px;color:#d4c3ac}
+#characterNick{display:block;width:100%;min-width:0;max-width:100%;margin:8px 0 0;box-sizing:border-box;background:#0b1221;border:1px solid #73616a;border-radius:10px;color:#fff;padding:14px;font-size:16px;outline-offset:2px}
+#characterNick:focus{border-color:#e5b779;outline:1px solid #a98052}
+#characterForm button.primary{display:block;width:100%;max-width:100%;min-height:48px;margin:0;box-sizing:border-box;font-size:16px;font-weight:700}
+#characterScreen .charHint{font-size:12px;line-height:1.5;color:#9fa8b8;margin:17px 0 0}
+#characterMessage{min-height:20px;margin:12px 0 0;font-size:13px;line-height:1.4}
+@media(max-height:580px){#characterScreen{align-items:start}#characterScreen .authCard{max-height:none}}
+</style><div id="characterScreen"><div class="authCard"><h1>Выбор персонажа</h1><p id="characterAccount"></p><div id="characterList"></div><form id="characterForm" novalidate><label for="characterNick">Имя персонажа<input id="characterNick" required minlength="3" maxlength="18" autocomplete="off" placeholder="Введите уникальный ник"></label><button class="primary" type="submit">Создать персонажа</button></form><p class="charHint">У каждого героя свой уникальный никнейм. На одном аккаунте можно создать до четырёх персонажей.</p><div id="characterMessage" role="status"></div></div></div><div id="accountBadge"><span id="accountName"></span><button id="worldExit" type="button">Персонажи</button><button id="accountLogout" type="button">Выйти</button></div>
 <script>
 (function(){
  var login=document.getElementById('authLogin'),register=document.getElementById('authRegister'),submit=document.getElementById('authSubmit'),help=document.getElementById('authHelp');
