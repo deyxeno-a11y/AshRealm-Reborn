@@ -17,6 +17,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -1054,7 +1055,24 @@ function renderTraining(message=''){
    const image=document.createElement('img');const src=skillArtwork(profile.heroClass,skill.index);if(src){image.src=src;image.alt='';row.append(image);}
    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=skill.name;info.append(name);
    const description=document.createElement('p');description.textContent=skill.description;info.append(description);
-   const status=document.createElement('small');status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   const status=document.createElement('small');
+   const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   if(seal){
+    const action=document.createElement('button');action.type='button';action.dataset.mageSkill='flame-seal';
+    const now=Date.now(),remaining=Math.max(0,(state.flameSealCooldownUntil||0)-now);
+    action.textContent=!state.flameSealLearned?'Изучить за '+FLAME_SEAL.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':flameSealActive(state,now)?'Обновить печать':'Применить печать';
+    action.disabled=!state.flameSealLearned?state.gold<FLAME_SEAL.price:remaining>0;
+    action.onclick=()=>{
+     const previous={gold:state.gold,flameSealLearned:state.flameSealLearned,flameSealUntil:state.flameSealUntil,flameSealCooldownUntil:state.flameSealCooldownUntil};
+     const result=state.flameSealLearned?castFlameSeal(state):buyFlameSeal(state);
+     if(!result.ok)return;
+     if(!save()){Object.assign(state,previous);renderTraining('Не удалось сохранить умение.');return;}
+     renderTraining(state.flameSealLearned&&result.until?'Печать пламени активна на 5 минут.':'Печать пламени изучена.');
+    };
+    info.append(action);
+    const active=document.createElement('p');active.textContent=flameSealActive(state,now)?'Усиление активно: '+Math.ceil((state.flameSealUntil-now)/1000)+' с':'Бонус магического урона: +10% на 5 минут';info.append(active);
+   }
    row.append(info);section.append(row);
   }
   trainingList.append(section);
