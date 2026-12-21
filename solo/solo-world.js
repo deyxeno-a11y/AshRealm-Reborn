@@ -680,6 +680,16 @@ function renderSkills(now){
  if(Date.now()-lastQuickSkillRefresh>500){lastQuickSkillRefresh=Date.now();refreshQuickSkills(lastQuickSkillRefresh);}
  const panel=document.getElementById('skillButtons');
  for(const button of panel.children){
+   if(button.dataset.necroQuick){
+    const name=button.dataset.necroQuick,def=NECRO_SKILLS[name]||NECRO_ADVANCED[name]||NECRO_HEROIC[name];
+    const learned=!!state[def.flag+'Learned'],remaining=Math.max(0,(state[def.flag+'CooldownUntil']||0)-Date.now());
+    button.disabled=!learned||remaining>0||state.mp<def.mana;
+    button.classList.toggle('locked',!learned);button.classList.toggle('cooling',remaining>0);
+    button.style.setProperty('--cooldown-progress',remaining?Math.min(100,remaining/def.cooldownMs*100)+'%':'0%');
+    button.querySelector('.skill-timer').textContent=remaining?(remaining/1000).toFixed(1)+'с':'';
+    button.title=name+(learned?'':' · не изучено');
+    continue;
+   }
    const index=Number(button.dataset.skill);
    const def=SKILLS[profile.heroClass][index];
    const remaining=Math.max(0,(cooldowns[def.id]||0)-now);
@@ -1874,6 +1884,37 @@ SKILLS[profile.heroClass].forEach((skill,index)=>{
  button.append(glyph,label,timer,rankBadge);
  button.onclick=()=>attack(performance.now(),index);skillButtons.append(button);
 });
+if(profile.heroClass==='necromancer'){
+ const allSkills={...NECRO_SKILLS,...NECRO_ADVANCED,...NECRO_HEROIC};
+ const original=ORIGINAL_OTHER_SKILLS.necromancer||[];
+ for(const [name,def] of Object.entries(allSkills)){
+  if(def.passive)continue;
+  const button=document.createElement('button');button.type='button';button.className='solo-skill';button.dataset.necroQuick=name;
+  const glyph=document.createElement('span');glyph.className='skill-glyph';glyph.setAttribute('aria-hidden','true');
+  const skill=original.find(item=>item.name===name),src=skill?skillArtwork('necromancer',skill.index):null;
+  if(src){const icon=document.createElement('img');icon.src=src;icon.alt='';glyph.append(icon);}
+  const label=document.createElement('span');label.className='skill-name';label.textContent=name;
+  const timer=document.createElement('span');timer.className='skill-timer';
+  button.append(glyph,label,timer);
+  button.onclick=()=>{
+   if(!state[def.flag+'Learned']){document.getElementById('status').textContent=name+' — изучите у наставника';return;}
+   const snapshot=structuredClone(state),mobSnapshot=mobs.map(m=>({...m}));
+   const options={target:selectedMob,mobs,maxHp:maxHealth(state),now:Date.now()};
+   const result=NECRO_SKILLS[name]?castNecroSkill(state,name,options):NECRO_ADVANCED[name]?castNecroAdvanced(state,name,options):castNecroHeroic(state,name,options);
+   if(!result.ok){document.getElementById('status').textContent=name+': '+result.reason;return;}
+   if(result.hits)for(const {mob,damage} of result.hits)effects.push({x:mob.x,y:mob.y,at:performance.now(),damage});
+   if(result.killed?.length){
+    for(const mob of result.killed)mob.respawn=performance.now()+(mob.respawnMs??5000);
+    if(crypt)creditCryptDefeats(state,crypt,result.killed,Date.now());
+    else awardDefeats(result.killed);
+   }
+   if(result.killed&&result.killed.length)save();
+   else if(!save()){Object.assign(state,snapshot);mobs.forEach((m,i)=>Object.assign(m,mobSnapshot[i]));return;}
+   document.getElementById('status').textContent=name+' применено';
+  };
+  skillButtons.append(button);
+ }
+}
 const autoButton=document.getElementById('auto'),radiusButton=document.getElementById('radius');
 function refreshFarmUI(){autoButton.textContent='Авто: '+(auto?'вкл.':'выкл.');radiusButton.textContent='Радиус: '+(farmRadius===Infinity?'∞':farmRadius/10+'м');}
 autoButton.onclick=()=>{auto=!auto;refreshFarmUI();save();};
