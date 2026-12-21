@@ -1,4 +1,4 @@
-import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage,tickNecroSummons} from './solo-necromancer-skills.js';
+import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced} from './solo-necromancer-skills.js';
 import {storyPortrait} from './solo-npc-portraits.js';
 import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
@@ -944,6 +944,7 @@ if((profile.heroClass==='mage'||profile.heroClass==='archer')&&Number.isFinite(s
  }
 }
 if(profile.heroClass==='necromancer'&&!inTown()){
+ state.necroMaxHp=maxHealth(state);
  const summonHits=tickNecroSummons(state,mobs,Date.now());
  for(const {mob,damage} of summonHits.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});mob.aggroUntil=now+6500;}
  if(summonHits.killed.length){
@@ -1261,9 +1262,10 @@ function renderTraining(message=''){
    const archerFinal=profile.heroClass==='archer'?ARCHER_FINAL_SKILLS[skill.name]:null;
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const necroSkill=profile.heroClass==='necromancer'?NECRO_SKILLS[skill.name]:null;
+   const necroAdvanced=profile.heroClass==='necromancer'?NECRO_ADVANCED[skill.name]:null;
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||archerControl||archerFinal||necroSkill||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||archerControl||archerFinal||necroSkill||necroAdvanced||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1293,6 +1295,21 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(necroAdvanced){
+    const action=document.createElement('button');action.type='button';action.dataset.necroSkill=necroAdvanced.flag;
+    const learned=!!state[necroAdvanced.flag+'Learned'],remaining=Math.max(0,(state[necroAdvanced.flag+'CooldownUntil']||0)-Date.now());
+    action.textContent=!learned?(state.level||1)<necroAdvanced.level?'Требуется уровень '+necroAdvanced.level:'Изучить за '+necroAdvanced.price+' золота':necroAdvanced.passive?'Изучено':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?(state.level||1)<necroAdvanced.level||state.gold<necroAdvanced.price:necroAdvanced.passive||remaining>0||state.mp<necroAdvanced.mana;
+    action.onclick=()=>{
+     const snapshot=structuredClone(state),mobSnapshot=mobs.map(m=>({...m}));
+     const result=!learned?buyNecroAdvanced(state,skill.name):castNecroAdvanced(state,skill.name,{target:selectedMob,mobs});
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);mobs.forEach((m,i)=>Object.assign(m,mobSnapshot[i]));renderTraining('Ошибка сохранения умения.');return;}
+     if(result.hits)for(const {mob,damage} of result.hits)effects.push({x:mob.x,y:mob.y,at:performance.now(),damage});
+     renderTraining(skill.name+(learned?' применено.':' изучено.'));
     };
     info.append(action);
    }
