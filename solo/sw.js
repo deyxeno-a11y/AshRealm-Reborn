@@ -1,0 +1,35 @@
+// Scope is /solo/ only. Never cache online API requests or mutate online clients.
+const CACHE='ashrealm-solo-shell-v1';
+const ASSETS=[
+ './','./index.html','./world.html','./solo-storage.js','./solo-world.js',
+ './solo-combat.js','./solo-inventory.js','./solo-crafting.js',
+ '../legacy-mage.js','../reborn-warrior.js','../reborn-archer.js','../reborn-necromancer.js',
+ './manifest.webmanifest','./icon.svg'
+];
+self.addEventListener('install',event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  // Fail installation rather than claim offline readiness with missing required modules.
+  await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
+  await self.skipWaiting();
+ })());
+});
+self.addEventListener('activate',event=>{
+ event.waitUntil((async()=>{
+  for(const key of await caches.keys())if(key.startsWith('ashrealm-solo-shell-')&&key!==CACHE)await caches.delete(key);
+  await self.clients.claim();
+ })());
+});
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ // Only assets explicitly listed in the offline bundle; no Supabase or online endpoints.
+ const allowed=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
+ if(!allowed.has(url.href))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const hit=await cache.match(request,{ignoreSearch:true});
+  if(hit)return hit;
+  return fetch(request);
+ })());
+});
