@@ -52,3 +52,22 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.58.2
       - name: Browser startup, save and offline reload
         run: node solo/solo-browser.test.mjs
+  solo-preview-bundle:
+    runs-on: ubuntu-24.04
+    needs: [solo-tests, solo-browser]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package isolated static Solo preview
+        run: |
+          mkdir -p dist/solo
+          cp solo/index.html solo/world.html solo/*.js solo/*.svg solo/*.webmanifest dist/solo/
+          cp legacy-mage.js reborn-warrior.js reborn-archer.js reborn-necromancer.js dist/
+          test -f dist/solo/sw.js
+          test -f dist/solo/solo-world.js
+          test -f dist/legacy-mage.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ashrealm-solo-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
