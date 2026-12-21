@@ -1,0 +1,1 @@
+insert into reborn_internal.craft_recipes(item_id,materials,critical_chance) select 'refined-'||base,jsonb_build_object(base,3),0 from unnest(array['leather','steel','cloth','wood','gemstone','silver']) as t(base) on conflict(item_id) do update set materials=excluded.materials,critical_chance=excluded.critical_chance;
