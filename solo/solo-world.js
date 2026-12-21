@@ -13,7 +13,7 @@ import {RIFT_WAVES,stepRift,riftHit,riftReward,riftId,riftAlive,drawRiftGround,d
 import {SANCTUARY_GATE,SANCTUARY_SEALS,SANCTUARY_LOCKED,SANCTUARY_AFTERMATH,SEAL_DISTANCE,sanctuaryUnlocked,sealsAwake,awakenSeal,beginGuardian,guardianAction,drawSanctuarySeals} from './solo-sanctuary.js';
 import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
-import {inventoryIcon} from './solo-item-icons.js';
+import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -433,6 +433,8 @@ function renderCrafting(){
   label.textContent=recipe.name+' · '+recipe.category+' · '+Object.entries(recipe.materials).map(([m,n])=>ITEMS[m].name+' '+n).join(', ');
   const modifier=recipe.attack?'Атака +'+recipe.attack:recipe.maxHp?'Макс. HP +'+recipe.maxHp:'Защита +'+recipe.defense+(recipe.magicDefense?' · Маг. защита +'+recipe.magicDefense:'');
   label.textContent+=' · '+modifier;
+  const art=equipmentIcon(id);
+  if(art){const icon=document.createElement('img');icon.src=art;icon.alt='';icon.className='solo-item-icon';icon.loading='lazy';line.classList.add('solo-craft-item');line.append(icon);}
   line.append(label);
   const make=document.createElement('button');make.textContent='Создать';make.dataset.craft=id;make.onclick=()=>{
    const previous={inventory:state.inventory,items:state.items,equipment:state.equipment,forgeStep:state.forgeStep};
