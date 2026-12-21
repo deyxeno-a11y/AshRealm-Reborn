@@ -1,3 +1,4 @@
+import {archerAttackMultiplier} from './solo-archer-skills.js';
 import {warriorAttackMultiplier} from './solo-warrior-skills.js';
 import {flameSealActive,FLAME_SEAL,etherStepActive,ETHER_STEP,BLUE_MAGE_BUFFS,blueMageBuffActive} from './solo-mage-buffs.js';
 // Self-contained combat rules for AshRealm Solo; no network dependencies.
@@ -50,7 +51,7 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
   (hero.flameDominion3Learned?1.22:1)*
   (hero.flameMasterLearned&&def.area?1.15:1):1;
  const critChance=heroClass==='mage'&&blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Магическое превосходство'])?.10:0;
- const damagePerHit=Math.round((def.damage+attackBonus)*mageMultiplier*(heroClass==='warrior'?warriorAttackMultiplier(hero,!!def.area):1)*(critChance&&Math.random()<critChance?1.5:1));
+ const damagePerHit=Math.round((def.damage+attackBonus)*mageMultiplier*(heroClass==='warrior'?warriorAttackMultiplier(hero,!!def.area):heroClass==='archer'?archerAttackMultiplier(hero,!!def.area):1)*(critChance&&Math.random()<critChance?1.5:1));
  const killed=[],hits=[];
  for(const mob of victims){
   const extra=heroClass==='mage'&&hero.ashResonanceLearned&&Math.random()<.15?Math.round((def.damage+attackBonus)*.35):0;
