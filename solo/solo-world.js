@@ -1,3 +1,4 @@
+import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage} from './solo-necromancer-skills.js';
 import {storyPortrait} from './solo-npc-portraits.js';
 import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
@@ -1250,9 +1251,10 @@ function renderTraining(message=''){
    const archerControl=profile.heroClass==='archer'?ARCHER_CONTROL_ATTACKS[skill.name]:null;
    const archerFinal=profile.heroClass==='archer'?ARCHER_FINAL_SKILLS[skill.name]:null;
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
+   const necroSkill=profile.heroClass==='necromancer'?NECRO_SKILLS[skill.name]:null;
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||archerControl||archerFinal||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||archerControl||archerFinal||necroSkill||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1282,6 +1284,20 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(necroSkill){
+    const action=document.createElement('button');action.type='button';action.dataset.necroSkill=necroSkill.flag;
+    const learned=!!state[necroSkill.flag+'Learned'],remaining=Math.max(0,(state[necroSkill.flag+'CooldownUntil']||0)-Date.now());
+    action.textContent=!learned?'Изучить за '+necroSkill.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?state.gold<necroSkill.price:remaining>0||state.mp<necroSkill.mana;
+    action.onclick=()=>{
+     const snapshot=structuredClone(state),targetSnapshot=selectedMob?{...selectedMob}:null;
+     const result=!learned?buyNecroSkill(state,skill.name):castNecroSkill(state,skill.name,{target:selectedMob,maxHp:maxHealth(state)});
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);if(targetSnapshot&&selectedMob)Object.assign(selectedMob,targetSnapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(skill.name+(learned?' применено.':' изучено.'));
     };
     info.append(action);
    }
