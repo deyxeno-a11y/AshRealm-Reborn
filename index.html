@@ -516,7 +516,9 @@ window.rebornStorySync=async function(characterId){
   if(!/^\.(bastionCommission|mentorVisited|craftTraining|craftStep|teleportLesson|history|wolves|kills\.\d{1,2})$/.test(suffix)||typeof value!=='string')continue;
   const key=questKey()+suffix,local=localStorage.getItem(key);
   if(local===null)localStorage.setItem(key,value);
-  else if(/^\.(wolves|kills\.\d{1,2})$/.test(suffix))localStorage.setItem(key,String(Math.max(Number(local)||0,Number(value)||0)));
+  else if(/^\.(wolves|kills\.\d{1,2}|craftStep)$/.test(suffix))localStorage.setItem(key,String(Math.max(Number(local)||0,Number(value)||0)));
+  else if(['.bastionCommission','.mentorVisited','.craftTraining','.teleportLesson'].includes(suffix)&&value==='1')localStorage.setItem(key,'1');
+  else if(suffix==='.history'){try{localStorage.setItem(key,JSON.stringify({...JSON.parse(value),...JSON.parse(local)}))}catch(e){console.warn('Story history merge:',e.message)}}
  }
  storyHydratedCharacter=characterId;
  updateQuestHud();
