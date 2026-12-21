@@ -275,8 +275,13 @@ function drawCrimsonMoth(m,now){
 // Compact bone prowler: a feral quadruped made of uneven ribs and hooked skeletal limbs.
 function drawBoneWanderer(m,now){
  const t=now/1000+m.phase,step=Math.sin(t*3.5),cycle=(t*.65+m.phase*.12)%5.2;
- const windup=cycle>3&&cycle<3.7?(cycle-3)/.7:0,slash=cycle>=3.7&&cycle<4.15?Math.sin((cycle-3.7)/.45*Math.PI):0;
- const x=m.x+Math.sin(t*.7)*5+slash*8,y=m.y+Math.cos(t*.8)*2-slash*3;
+ // Attack sequence: coil -> lunging scythe -> bone shockwave -> recovery.
+ const ease=v=>v*v*(3-2*v);
+ const windup=cycle>2.8&&cycle<3.65?ease((cycle-2.8)/.85):0;
+ const slash=cycle>=3.65&&cycle<4.12?Math.sin((cycle-3.65)/.47*Math.PI):0;
+ const impact=cycle>=3.88&&cycle<4.6?(cycle-3.88)/.72:-1;
+ const recoil=cycle>=4.12&&cycle<4.8?Math.sin((cycle-4.12)/.68*Math.PI):0;
+ const x=m.x+Math.sin(t*.7)*5+slash*17-recoil*5,y=m.y+Math.cos(t*.8)*2-windup*8+slash*8+recoil*3;
  ctx.save();ctx.translate(x,y);ctx.scale(.66,.66);
  const line=(p,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke()};
  const poly=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
@@ -304,10 +309,17 @@ function drawBoneWanderer(m,now){
  for(let k=0;k<4;k++)poly([[52+k*4,-27],[54+k*4,-21],[56+k*4,-27]],'#e7dac3');
  ctx.shadowBlur=8;ctx.shadowColor='#e78e64';ctx.fillStyle='#f5a47a';ctx.beginPath();ctx.arc(48,-43,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
  // A crooked scythe-like forelimb rises for the strike.
- line([[8,-37],[24+windup*8,-48-windup*14],[39+slash*16,-37-slash*17]],'#b5a797',6);
- poly([[38+slash*16,-38-slash*17],[56+slash*23,-60-slash*22],[50+slash*18,-34-slash*12]],'#e1d6bd');
+ line([[8,-37],[24+windup*8,-48-windup*22],[39+windup*8+slash*25,-37-windup*22+slash*28]],'#b5a797',6);
+ poly([[38+windup*8+slash*25,-38-windup*22+slash*28],[56+windup*9+slash*30,-60-windup*24+slash*32],[50+windup*8+slash*24,-34-windup*17+slash*22]],'#e1d6bd');
  line([[-39,-36],[-53,-45+step*4],[-65,-35+step*6]],'#a99d8c',4);
- if(slash){ctx.strokeStyle='rgba(239,195,148,'+(slash*.8)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(42,-38,30+slash*12,-1.5,.65);ctx.stroke()}
+ if(windup){ctx.strokeStyle='rgba(228,181,131,'+(windup*.65)+')';ctx.lineWidth=2+windup*2;ctx.beginPath();ctx.arc(36,-41,17+windup*12,-1.9,.35);ctx.stroke()}
+ if(slash){ctx.save();ctx.globalAlpha=slash*.85;ctx.strokeStyle='#ffe0b4';ctx.lineWidth=6;ctx.beginPath();ctx.arc(45,-36,35+slash*14,-1.7,.85);ctx.stroke();ctx.strokeStyle='#bf8463';ctx.lineWidth=2;ctx.beginPath();ctx.arc(45,-36,44+slash*14,-1.8,.9);ctx.stroke();ctx.restore()}
+ if(impact>=0){
+   const alpha=(1-impact)*.85;ctx.save();ctx.globalAlpha=alpha;
+   ctx.strokeStyle='#f2c596';ctx.lineWidth=4*(1-impact);ctx.beginPath();ctx.ellipse(45,2,12+impact*58,5+impact*18,0,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<16;i++){const angle=i*2.399,dist=8+impact*(25+i%5*8);ctx.fillStyle=i%2?'#d7b58d':'#fff0d2';ctx.beginPath();ctx.arc(45+Math.cos(angle)*dist,1+Math.sin(angle)*dist*.4,1.5+i%3,0,Math.PI*2);ctx.fill()}
+   ctx.restore();
+ }
  ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#171019';ctx.strokeText('Костяной скиталец · 23 ур.',0,-87);ctx.fillStyle='#f0ddc5';ctx.fillText('Костяной скиталец · 23 ур.',0,-87);
  ctx.restore();
 }
