@@ -102,7 +102,8 @@ async function run(){
    if(x.status==='blocked'||x.status==='stopped'){x.questResults.push({stage:q.stage,title:q.title,kind,requestedKills:count,actualKills:x.kills-questStart.kills,deaths:x.deaths-questStart.deaths,seconds:Math.round(x.seconds-questStart.seconds),status:x.status});break;}
   }else{x.seconds+=7;x.events.push('◆ '+q.title+' (диалог, условный переход)')}
   const reward=economy.rewards[x.quests];if(!reward||!Number.isFinite(Number(reward.gold))||Number(reward.gold)<0){x.errors.push('Некорректная награда задания '+(x.quests+1));x.status='blocked';break}
-  if(x.quests===2){potions+=50;x.freePotions+=50;x.events.push('🎁 Бакалейщик: получено 50 бесплатных зелий восстановления')}
+  const freePotions=Number((String(reward.items||'').match(/Зелье восстановления\s*[×x]\s*(\d+)/i)||[])[1]||0);
+  if(freePotions>0){potions+=freePotions;x.freePotions+=freePotions;x.events.push('🎁 Сюжетная награда: '+freePotions+' зелий восстановления')}
   for(const [klass,wallet] of Object.entries(wallets)){
    wallet.gold+=reward.gold;
    // Deterministic purchase order: cheapest affordable green skill first; no real account changes.
