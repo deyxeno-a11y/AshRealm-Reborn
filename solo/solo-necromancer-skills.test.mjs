@@ -111,3 +111,11 @@ const buffTarget={x:100,y:0,hp:200};
 const buffHit=castNecroHeroic(buffArmy,'Приказ: истребление',{target:buffTarget,mobs:[buffTarget],now:1000});
 assert.equal(buffHit.ok,true);
 assert.ok(buffHit.hits[0].damage>=26);
+
+const ghostCommands={mp:100,necroDestroyLearned:true,necroSlaughterLearned:true,necroExterminationLearned:true,necroGhosts:[{kind:'ghost',hp:35,maxHp:35}],necroSummons:[]};
+for(const [name,cast] of [['Приказ: уничтожить',castNecroSkill],['Приказ: резня',castNecroAdvanced],['Приказ: истребление',castNecroHeroic]]){
+ const victim={hp:100,x:50,y:0};
+ const outcome=cast(ghostCommands,name,{target:victim,mobs:[victim],now:1000});
+ assert.equal(outcome.ok,true,name+' accepts living ghosts');
+ assert.ok(victim.hp<100,name+' deals damage from ghosts');
+}
