@@ -170,3 +170,25 @@ export function archerAdvancedBuffActive(state,name,now=Date.now()){
  const def=ARCHER_ADVANCED_BUFFS[name];
  return !!def&&!!state[def.flag+'Learned']&&now<(state[def.flag+'Until']||0);
 }
+
+export const LIFE_BREATH=Object.freeze({id:'archer-life-breath',level:30,price:14000,cooldownMs:15000,mana:12,healFraction:.08});
+export function buyLifeBreath(state){
+ if(state.archerLifeBreathLearned)return {ok:false,reason:'already-learned'};
+ if((state.level||1)<LIFE_BREATH.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<LIFE_BREATH.price)return {ok:false,reason:'gold'};
+ state.gold-=LIFE_BREATH.price;state.archerLifeBreathLearned=true;return {ok:true};
+}
+export function castLifeBreath(state,maxHp,now=Date.now()){
+ if(!state.archerLifeBreathLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.archerLifeBreathCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ const mana=archerManaCost(state,LIFE_BREATH.mana);
+ if(!Number.isFinite(state.mp)||state.mp<mana)return {ok:false,reason:'mana'};
+ if(!Number.isFinite(maxHp)||maxHp<=0||!Number.isFinite(state.hp))return {ok:false,reason:'health'};
+ if(state.hp>=maxHp)return {ok:false,reason:'full-health'};
+ state.mp-=mana;state.hp=Math.min(maxHp,state.hp+Math.ceil(maxHp*LIFE_BREATH.healFraction));
+ state.archerLifeBreathCooldownUntil=now+LIFE_BREATH.cooldownMs;
+ return {ok:true,hp:state.hp};
+}
+export function archerManaRegenMultiplier(state,now=Date.now()){
+ return archerAdvancedBuffActive(state,'Ясность разума',now)?ARCHER_ADVANCED_BUFFS['Ясность разума'].mpRegenMultiplier:1;
+}
