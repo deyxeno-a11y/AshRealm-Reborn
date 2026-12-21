@@ -1,5 +1,7 @@
 // Local-only inventory and loot, independent from online state.
 export const ITEMS=Object.freeze({
+ potion_small:{name:'Зелье здоровья (+40 HP)',type:'consumable',heal:40},
+ potion_large:{name:'Большое зелье здоровья (+80 HP)',type:'consumable',heal:80},
  leather:{name:'Кожа',type:'material'},
  steel:{name:'Сталь',type:'material'},
  cloth:{name:'Ткань',type:'material'},
