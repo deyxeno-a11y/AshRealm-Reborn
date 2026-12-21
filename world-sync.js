@@ -1,4 +1,121 @@
-(()=>{'use strict';const endpoint='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_world_sync',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';const remotes=new Map();window.rebornRemoteActors=[];let busy=false,activeId='',lastZone='';async function sync(){const id=String(window.rebornCharacterId||''),local=window.rebornWorldLocal;if(!document.body.classList.contains('reborn-playing')||(document.hidden&&!window.rebornAutoBattle)||!id||!local){remotes.clear();window.rebornRemoteActors=[];return}if(busy)return;let session;try{session=JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')}catch{return}if(!session?.token)return;busy=true;try{const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},signal:AbortSignal.timeout(7000),body:JSON.stringify({p_token:session.token,p_character_id:id,p_zone:local.zone,p_x:local.x,p_y:local.y,p_dir:local.dir,p_moving:local.moving})});if(!r.ok){let detail='HTTP '+r.status;try{const err=await r.json();detail=err.message||err.code||detail}catch{}throw Error(detail)}const data=await r.json();if(data.error)throw Error(data.error);if(id!==window.rebornCharacterId||local.zone!==window.rebornWorldLocal?.zone)return;window.rebornWorldSyncError='';if(id!==activeId||lastZone!==local.zone){remotes.clear();activeId=id;lastZone=local.zone}const seen=new Set();for(const p of data.players||[]){if(!p||p.id===id||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;seen.add(p.id);const previous=remotes.get(p.id);remotes.set(p.id,{...p,x:previous?.x??p.x,y:previous?.y??p.y,goalX:p.x,goalY:p.y})}for(const key of remotes.keys())if(!seen.has(key))remotes.delete(key)}catch(e){console.warn('World sync:',e.message);window.rebornWorldSyncError=e.message}finally{busy=false}}setInterval(sync,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});window.addEventListener('online',sync);let previous=performance.now();function animate(now){const dt=Math.min((now-previous)/1000,.05);previous=now;const arr=[];for(const p of remotes.values()){const factor=Math.min(1,dt*9);p.x+=(p.goalX-p.x)*factor;p.y+=(p.goalY-p.y)*factor;arr.push(p)}window.rebornRemoteActors=arr;requestAnimationFrame(animate)}requestAnimationFrame(animate);})();
+/* Realtime hints are untrusted: read player data exclusively from the authenticated RPC.
+ * On disconnect, return to the previous HTTP polling cadence. */
+(()=>{
+'use strict';
+const root='https://nizbpetjrupbiguovhnn.supabase.co',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
+const remotes=new Map();window.rebornRemoteActors=[];
+let busy=false,activeId='',lastZone='',lastWrite=0,lastRead=0,lastPosition=null,hint=true;
+let ws=null,joined=new Map(),ref=0,retryAt=0,retryDelay=1000,lastHeartbeat=0,heartbeatRef=null,openedAt=0;
+let lastConfig=0,configHint=false;
+const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
+const worldTopic=zone=>'realtime:reborn-world:'+zone,configTopic='realtime:reborn-live-config';
+const channelReady=topic=>joined.get(topic)?.ready===true;
+function send(topic,event,payload,joinRef=null){
+ if(ws?.readyState!==1)return null;
+ const r=String(++ref);ws.send(JSON.stringify({topic,event,payload,ref:r,join_ref:joinRef??(event==='phx_join'?r:null)}));return r;
+}
+function subscribe(topic){
+ if(joined.has(topic))return;
+ const r=send(topic,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[{event:'*',schema:'public',table:'reborn_realtime_hints',filter:'topic=eq.'+topic.slice('realtime:'.length)}],private:false}});
+ if(r)joined.set(topic,{ref:r,ready:false,at:Date.now()});
+}
+function refreshTopics(zone){
+ if(ws?.readyState!==1)return;
+ const wanted=new Set([configTopic,worldTopic(zone)]);
+ for(const [topic,state] of joined)if(!wanted.has(topic)){send(topic,'phx_leave',{},state.ref);joined.delete(topic)}
+ for(const topic of wanted)subscribe(topic);
+}
+function closeSocket(){
+ const old=ws;ws=null;joined.clear();heartbeatRef=null;
+ if(old)try{old.close()}catch{}
+ window.rebornRealtimeStatus='polling';
+}
+function connect(zone){
+ if(typeof WebSocket==='undefined'||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
+ const now=Date.now();
+ if(ws){
+  if((ws.readyState===0&&now-openedAt>10000)||(heartbeatRef&&now-lastHeartbeat>10000)||[...joined.values()].some(s=>!s.ready&&now-s.at>10000)){closeSocket();retryAt=now+retryDelay;retryDelay=Math.min(30000,retryDelay*2);return}
+  if(ws.readyState===1){
+   refreshTopics(zone);
+   if(!heartbeatRef&&now-lastHeartbeat>=20000){heartbeatRef=send('phoenix','heartbeat',{});lastHeartbeat=now}
+  }
+  return;
+ }
+ if(now<retryAt)return;
+ try{
+  const socket=new WebSocket(root.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(apikey)+'&vsn=1.0.0');
+  ws=socket;openedAt=now;lastHeartbeat=now;
+  socket.onopen=()=>{if(ws!==socket)return;refreshTopics(String(window.rebornWorldLocal?.zone||zone));hint=true};
+  socket.onmessage=e=>{
+   if(ws!==socket)return;let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.event==='phx_reply'){
+    if(m.topic==='phoenix'&&m.ref===heartbeatRef){heartbeatRef=null;return}
+    const state=joined.get(m.topic);
+    if(state?.ref===m.ref){
+     if(m.payload?.status==='ok'){state.acked=true}
+     else{closeSocket();retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2)}
+    }
+    return;
+   }
+   if(m.event==='phx_close'||m.event==='phx_error'){closeSocket();retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2);return}
+   if(m.event==='system'&&m.payload?.extension==='postgres_changes'){const state=joined.get(m.topic);if(!state)return;if(m.payload.status==='ok'){state.ready=true;retryDelay=1000;hint=true;window.rebornRealtimeStatus='connected';if(m.topic===configTopic)configHint=true}else{closeSocket();retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2)}return}
+   if(m.event!=='postgres_changes'||!channelReady(m.topic)||m.payload?.data?.table!=='reborn_realtime_hints'||m.payload?.data?.record?.topic!==m.topic.slice('realtime:'.length))return;
+   if(m.topic===worldTopic(String(window.rebornWorldLocal?.zone||'')))hint=true;
+   if(m.topic===configTopic)configHint=true;
+  };
+  socket.onerror=()=>{if(ws===socket)socket.close()};
+  socket.onclose=()=>{if(ws!==socket)return;closeSocket();retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2)};
+ }catch{closeSocket();retryAt=now+retryDelay;retryDelay=Math.min(30000,retryDelay*2)}
+}
+function apply(data,id,zone){
+ if(id!==String(window.rebornCharacterId||'')||zone!==String(window.rebornWorldLocal?.zone||'')||!document.body.classList.contains('reborn-playing'))return;
+ const seen=new Set();
+ for(const p of data.players||[]){
+  if(!p||p.id===id||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
+  seen.add(p.id);const previous=remotes.get(p.id);
+  remotes.set(p.id,{...p,x:previous?.x??p.x,y:previous?.y??p.y,goalX:p.x,goalY:p.y});
+ }
+ for(const key of remotes.keys())if(!seen.has(key))remotes.delete(key);
+ window.rebornWorldSyncError='';
+}
+async function tick(){
+ const id=String(window.rebornCharacterId||''),local=window.rebornWorldLocal,t=token();
+ if(!document.body.classList.contains('reborn-playing')||!id||!local||!t||(document.hidden&&!window.rebornAutoBattle)){
+  remotes.clear();window.rebornRemoteActors=[];activeId='';lastZone='';lastPosition=null;closeSocket();return;
+ }
+ const zone=String(local.zone||'road'),now=Date.now();
+ if(id!==activeId||zone!==lastZone){remotes.clear();window.rebornRemoteActors=[];activeId=id;lastZone=zone;lastPosition=null;lastWrite=lastRead=0;hint=true}
+ connect(zone);
+ if(configHint&&!document.hidden&&now-lastConfig>=1000){configHint=false;lastConfig=now;window.rebornLiveUpdates?.refresh?.();window.rebornHotRuntime?.refresh?.()}
+ if(busy)return;
+ const live=channelReady(worldTopic(zone));
+ const changed=!lastPosition||Math.hypot(local.x-lastPosition.x,local.y-lastPosition.y)>=5||local.dir!==lastPosition.dir||local.moving!==lastPosition.moving;
+ const write=(!lastPosition&&now-lastWrite>=1500)||now-lastWrite>=(live?4000:1500)||(live&&!!lastPosition&&changed&&now-lastWrite>=400);
+ const read=live&&((hint&&now-lastRead>=400)||now-lastRead>=4000);
+ if(!write&&!read)return;
+ const pos={x:local.x,y:local.y,dir:local.dir,moving:local.moving};if(write)lastWrite=now;lastRead=now;hint=false;busy=true;
+ try{
+  const body={p_token:t,p_character_id:id,p_zone:zone};
+  if(write)Object.assign(body,{p_x:pos.x,p_y:pos.y,p_dir:pos.dir,p_moving:pos.moving});
+  const r=await fetch(root+'/rest/v1/rpc/'+(write?'reborn_world_sync':'reborn_world_roster'),{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(7000)});
+  const data=await r.json();if(!r.ok||data.error)throw Error(data.error||data.message||'HTTP '+r.status);
+  if(id===activeId&&zone===lastZone&&write)lastPosition=pos;
+  apply(data,id,zone);
+ }catch(e){window.rebornWorldSyncError=e.message;console.warn('World sync:',e.message)}
+ finally{busy=false}
+}
+setInterval(tick,200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hint=true;tick()}});
+window.addEventListener('online',()=>{retryAt=0;hint=true;tick()});
+window.addEventListener('pagehide',closeSocket);
+let previous=performance.now();
+function animate(now){
+ const dt=Math.max(0,Math.min((now-previous)/1000,.05));previous=now;const arr=[];
+ for(const p of remotes.values()){const factor=Math.min(1,dt*12);p.x+=(p.goalX-p.x)*factor;p.y+=(p.goalY-p.y)*factor;arr.push(p)}
+ window.rebornRemoteActors=arr;requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+})();
 
 /* Revision-checked server checkpoint; this is not a server combat simulator.
  * Client combat remains unchanged until a server worker can own the full fight. */
