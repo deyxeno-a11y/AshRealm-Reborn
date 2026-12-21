@@ -62,7 +62,21 @@ try{
   throw Error('Quest migration changed unrelated saved progress');
  console.log('Browser smoke: waiting for offline cache');
  await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.some(key=>/^ashrealm-solo-shell-v\d+$/.test(key)))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
- console.log('Browser smoke: reloading offline');
+ // Regression: cached navigation documents must not contain redirected responses.
+// Cloudflare Pages canonicalizes .html URLs with HTTP 308; Chromium refuses
+// redirected SW responses for navigations using redirect mode "manual".
+await page.evaluate(async()=>{
+ const cacheName=(await caches.keys()).find(key=>/^ashrealm-solo-shell-v\\d+$/.test(key));
+ if(!cacheName)throw Error('Solo offline shell cache missing');
+ const cache=await caches.open(cacheName);
+ for(const file of ['index.html','world.html']){
+  const response=await cache.match(new URL('./'+file,navigator.serviceWorker.controller?.scriptURL||location.href));
+  if(!response)throw Error('Missing offline HTML: '+file);
+  if(response.redirected)throw Error('Redirected offline navigation: '+file);
+  if(!response.ok)throw Error('Offline HTML not OK: '+file);
+ }
+});
+console.log('Browser smoke: reloading offline');
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForTimeout(500);
