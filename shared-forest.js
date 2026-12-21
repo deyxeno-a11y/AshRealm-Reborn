@@ -24,7 +24,7 @@ async function rpc(c,action,extra={},retry=false){
  let error;
  for(let i=0;i<(retry?3:1);i++){
   if(i)await new Promise(r=>setTimeout(r,500*i));if(!same(c))throw Error('character_changed');
-  try{const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body,signal:AbortSignal.timeout(5000)});const data=await r.json();window.rebornCombatDiagnostic={action,status:r.status,code:data.code||'',message:data.message||data.error||'',details:data.details||'',hint:data.hint||'',mobs:Array.isArray(data.mobs)?data.mobs.length:null};if(!r.ok||data.error){const e=Error(data.error||'HTTP '+r.status+(data.code?' '+data.code:''));e.permanent=r.ok&&data.error!=='rate_limited';throw e}return data}catch(e){error=e;if(e.permanent)throw e}
+  try{const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},body,signal:AbortSignal.timeout(5000)});const data=await r.json();window.rebornCombatDiagnostic={action,status:r.status,code:data.code||'',message:data.message||data.error||'',details:data.details||'',hint:data.hint||'',mobs:Array.isArray(data.mobs)?data.mobs.length:null};if(!r.ok||data.error){const e=Error(data.error||'HTTP '+r.status+(data.code?' '+data.code:''));e.permanent=r.ok&&data.error!=='rate_limited';throw e}return data}catch(e){error=e;if(e.permanent)throw e}
  }throw error;
 }
 async function refresh(){
