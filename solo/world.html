@@ -113,6 +113,13 @@
 .solo-training-row p{margin:5px 0 9px;font-size:12px}
 .solo-training-icon{position:absolute;left:9px;top:10px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #b8985c;border-radius:7px;background:radial-gradient(circle at 40% 30%,#56647d,#222b3d 75%);font-size:23px;color:#f6d5a0}
 @media(max-width:700px){.solo-character-stats{grid-template-columns:1fr 1fr}.solo-character-stats>div{font-size:10px;padding:5px}}
+.solo-inventory-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+.solo-inventory-tabs button{font-size:11px;padding:6px 9px;min-height:30px}
+.solo-inventory-tabs button.active{border-color:#f4d39b;color:#f9e4ba;background:#614b2a}
+.solo-skill{position:relative;overflow:hidden}
+.solo-skill.cooling::after{content:'';position:absolute;pointer-events:none;inset:0 0 auto 0;height:var(--cooldown-progress,0%);background:#020813a8;z-index:1}
+.solo-skill .skill-glyph,.solo-skill .skill-name,.solo-skill .skill-timer{position:relative;z-index:2}
+.solo-skill-rank{position:absolute;top:2px;right:3px;z-index:3;font-size:10px;color:#f6dc9d;background:#13202b;border-radius:3px;padding:1px 3px}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <div id="riftNotice" role="status" hidden></div><div id="riftHud" hidden></div>
