@@ -4,7 +4,7 @@
 'use strict';
 const root='https://nizbpetjrupbiguovhnn.supabase.co',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 const remotes=new Map();window.rebornRemoteActors=[];
-let busy=false,activeId='',lastZone='',lastWrite=0,lastRead=0,lastPosition=null,hint=true;
+let busy=false,activeId='',activeToken='',lastZone='',lastWrite=0,lastRead=0,lastPosition=null,hint=true;
 let ws=null,joined=new Map(),ref=0,retryAt=0,retryDelay=1000,lastHeartbeat=0,heartbeatRef=null,openedAt=0;
 let lastConfig=0,configHint=false;
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
@@ -83,16 +83,16 @@ function apply(data,id,zone){
 async function tick(){
  const id=String(window.rebornCharacterId||''),local=window.rebornWorldLocal,t=token();
  if(!document.body.classList.contains('reborn-playing')||!id||!local||!t||(document.hidden&&!window.rebornAutoBattle)){
-  remotes.clear();window.rebornRemoteActors=[];activeId='';lastZone='';lastPosition=null;closeSocket();return;
+  remotes.clear();window.rebornRemoteActors=[];activeId='';activeToken='';lastZone='';lastPosition=null;closeSocket();return;
  }
  const zone=String(local.zone||'road'),now=Date.now();
- if(id!==activeId||zone!==lastZone){remotes.clear();window.rebornRemoteActors=[];activeId=id;lastZone=zone;lastPosition=null;lastWrite=lastRead=0;hint=true}
+ if(id!==activeId||t!==activeToken||zone!==lastZone){remotes.clear();window.rebornRemoteActors=[];activeId=id;activeToken=t;lastZone=zone;lastPosition=null;lastWrite=lastRead=0;hint=true}
  connect(zone);
  if(configHint&&!document.hidden&&now-lastConfig>=1000){configHint=false;lastConfig=now;window.rebornLiveUpdates?.refresh?.();window.rebornHotRuntime?.refresh?.()}
  if(busy)return;
  const live=channelReady(worldTopic(zone));
  const changed=!lastPosition||Math.hypot(local.x-lastPosition.x,local.y-lastPosition.y)>=5||local.dir!==lastPosition.dir||local.moving!==lastPosition.moving;
- const write=(!lastPosition&&now-lastWrite>=1500)||now-lastWrite>=(live?4000:1500)||(live&&!!lastPosition&&changed&&now-lastWrite>=400);
+ const write=(!lastPosition&&now-lastWrite>=1500)||now-lastWrite>=(live?4000:1500)||(!!lastPosition&&changed&&now-lastWrite>=(live?400:750));
  const read=live&&((hint&&now-lastRead>=400)||now-lastRead>=4000);
  if(!write&&!read)return;
  const pos={x:local.x,y:local.y,dir:local.dir,moving:local.moving};if(write)lastWrite=now;lastRead=now;hint=false;busy=true;
@@ -101,7 +101,8 @@ async function tick(){
   if(write)Object.assign(body,{p_x:pos.x,p_y:pos.y,p_dir:pos.dir,p_moving:pos.moving});
   const r=await fetch(root+'/rest/v1/rpc/'+(write?'reborn_world_sync':'reborn_world_roster'),{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(7000)});
   const data=await r.json();if(!r.ok||data.error)throw Error(data.error||data.message||'HTTP '+r.status);
-  if(id===activeId&&zone===lastZone&&write)lastPosition=pos;
+  if(id!==activeId||t!==activeToken||t!==token()||zone!==lastZone||id!==String(window.rebornCharacterId||'')||zone!==String(window.rebornWorldLocal?.zone||''))return;
+  if(write)lastPosition=pos;
   apply(data,id,zone);
  }catch(e){window.rebornWorldSyncError=e.message;console.warn('World sync:',e.message)}
  finally{busy=false}

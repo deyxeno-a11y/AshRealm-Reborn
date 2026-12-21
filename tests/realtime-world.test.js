@@ -15,6 +15,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  now+=500;socket.message({topic:zone,event:'postgres_changes',payload:{data:{table:'reborn_realtime_hints',record:{topic:'reborn-world:forest',revision:2}}}});await tick();assert.ok(calls.at(-1).url.endsWith('reborn_world_roster'));assert.equal(calls.at(-1).body.p_x,undefined);
  window.rebornWorldLocal.x+=20;now+=400;await tick();assert.ok(calls.at(-1).url.endsWith('reborn_world_sync'));
  socket.onclose();assert.equal(window.rebornRealtimeStatus,'polling');now+=1600;await tick();assert.ok(calls.at(-1).url.endsWith('reborn_world_sync'));
+ window.rebornWorldLocal.x+=20;now+=800;const priorWrites=calls.length;await tick();assert.equal(calls.length,priorWrites+1);assert.ok(calls.at(-1).url.endsWith('reborn_world_sync'));
  playing=false;await tick();assert.equal(window.rebornRemoteActors.length,0);
  console.log('realtime hints, authenticated reads, movement and fallback passed');
 })().catch(e=>{console.error(e);process.exit(1)});

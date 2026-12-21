@@ -13,11 +13,12 @@ function setState(row){
  if(!row||typeof row.id!=='string'||!Number.isFinite(row.hp)||!Number.isFinite(row.generation)||!Number.isFinite(row.revision))return;
  const prev=states.get(row.id);
  if(prev&&row.revision<prev.revision)return;
+ if(prev&&row.generation===prev.generation&&Number.isFinite(row.motionAt)&&Number.isFinite(prev.motionAt)&&row.motionAt<prev.motionAt)return;
  states.set(row.id,row);window.rebornApplySharedMob?.(row);
 }
 async function rpc(c,action,extra={},retry=false){
- const calculated=action==='damage', endpoint=calculated?url+'_damage':url;
- const body=JSON.stringify({p_token:c.t,p_character_id:c.id,p_device_id:c.device,...(calculated?{}:{p_action:action}),...extra});
+ const calculated=action==='damage', snapshot=action==='snapshot', endpoint=snapshot?url.replace('reborn_shared_forest','reborn_forest_motion_snapshot'):calculated?url+'_damage':url;
+ const body=JSON.stringify({p_token:c.t,p_character_id:c.id,p_device_id:c.device,...(calculated||snapshot?{}:{p_action:action}),...extra});
  let error;
  for(let i=0;i<(retry?3:1);i++){
   if(i)await new Promise(r=>setTimeout(r,500*i));if(!same(c))throw Error('character_changed');
