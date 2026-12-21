@@ -56,7 +56,7 @@ async function run(){
     let foe=mob.hp,turns=0,enemyNextHit=simTime+1.8,retries=0;
     while(foe>0&&turns++<120){
      if(x.cancel){x.status='stopped';break}
-     const skill=skills.find(k=>k.learned&&simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost);
+     const skill=skills.filter(k=>k.learned&&simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost).sort((a,b)=>(x.skillsCast[a.name]||0)-(x.skillsCast[b.name]||0)||a.id-b.id)[0];
      const factor=skill?Math.max(1,Number((skill.description.match(/([0-9]+)%/)||[])[1]||100)/100):1;
      // Base outgoing damage follows rebornOutgoing(): base hit 34, magic stat / 34,
      // accuracy miss and 1.5x critical. Skill coefficients remain estimated.
