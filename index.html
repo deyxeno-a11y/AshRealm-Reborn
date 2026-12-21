@@ -347,7 +347,7 @@ function sanctuaryAutoTick(now){
   if(!document.body.classList.contains('reborn-playing')||!(window.rebornAutoBattle||sanctuaryAuto)||!sanctuaryUnlocked()||sanctuaryProgress()>=3||deathFx||teleportFx)return;
   if(hero.x<BW*5||hero.y<TILE_H||document.getElementById('rhStoryDialog'))return;
   const manual=Math.hypot(joyX,joyY)>.08||['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k]);
-  if(manual||sanctuaryAutoBusy||now-sanctuaryAutoAt<1000)return;
+  if(manual){if(sanctuaryAuto){sanctuaryAuto=false;sanctuaryAutoBusy=false}return}if(sanctuaryAutoBusy||now-sanctuaryAutoAt<1000)return;
   const n=sanctuaryProgress(),seal=sanctuarySeals[n];
   const distance=Math.hypot(hero.x-seal.x,hero.y-seal.y);
   if(distance>115){
@@ -361,7 +361,7 @@ function sanctuaryAutoTick(now){
     sanctuaryAutoBusy=false;
     sanctuaryAutoAt=performance.now();
     updateSanctuaryGate();
-    if(n===2)window.rebornZoneBanner?.('Печати пробуждены','Стражи появятся в следующем этапе');
+    if(n===2){sanctuaryAuto=false;window.rebornZoneBanner?.('Печати пробуждены','Утонувший хранитель ждёт у врат')}
   });
 }
 function sanctuarySealPortrait(name){const hue=name.includes('Память')?'#6cd9ce':name.includes('Отречение')?'#c7a0fa':'#f1c779';return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="sg"><stop stop-color="'+hue+'"/><stop offset="1" stop-color="#102a37"/></radialGradient></defs><rect width="100" height="120" fill="#10212c"/><ellipse cx="50" cy="67" rx="42" ry="29" fill="url(#sg)" opacity=".55"/><circle cx="50" cy="58" r="31" fill="none" stroke="'+hue+'" stroke-width="3"/><circle cx="50" cy="58" r="23" fill="none" stroke="#d5e7d8" stroke-width="1"/><path d="M50 32 66 58 50 84 34 58Z" fill="'+hue+'" stroke="#f9eaca" stroke-width="2"/><path d="M50 42V75M37 58H63" stroke="#18313c" stroke-width="3"/><path d="M18 99H82" stroke="'+hue+'" stroke-width="2"/></svg>'}
@@ -377,9 +377,9 @@ function updateSanctuaryGate(){
     sanctuaryPrompt.type='button';
     sanctuaryPrompt.style.cssText='position:fixed;left:50%;bottom:27%;transform:translateX(-50%);z-index:1100;padding:12px 18px;background:#142d36f2;color:#e6e6ce;border:2px solid #6eb7ae;border-radius:12px;font:600 14px Georgia;box-shadow:0 0 25px #4fc7c755;max-width:90vw;cursor:pointer;pointer-events:auto';
     sanctuaryPrompt.onclick=()=>{
-      if(sanctuaryAuto){sanctuaryAuto=false;target=null;return}
+      if(sanctuaryAuto){sanctuaryAuto=false;sanctuaryAutoBusy=false;target=null;return}
       if(!sanctuaryUnlocked()){sanctuaryInteract();return}
-      if(sanctuaryProgress()>=3){sanctuaryInteract();return}
+      if(sanctuaryProgress()>=3){window.rebornOpenSanctuaryTrial?.();return}
       sanctuaryAuto=true;sanctuaryAutoAt=performance.now();
       window.rebornStopAuto?.();
       target=null;
