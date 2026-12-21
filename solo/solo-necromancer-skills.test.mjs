@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced} from './solo-necromancer-skills.js';
+import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced,NECRO_HEROIC,buyNecroHeroic,castNecroHeroic,necroManaRegenMultiplier} from './solo-necromancer-skills.js';
 for(const [name,def] of Object.entries(NECRO_SKILLS)){
  const state={level:1,gold:def.price,mp:100,hp:50};
  assert.equal(buyNecroSkill(state,name).ok,true);
@@ -42,3 +42,29 @@ const weak={x:100,y:0,hp:1};
 assert.equal(tickNecroSummons(advanced,[weak],2000).killed.length,1);
 assert.equal(advanced.hp,43);
 assert.ok(advanced.necroSummonAttackUntil<4000);
+
+for(const [name,def] of Object.entries(NECRO_HEROIC)){
+ const state={level:def.level-1,gold:def.price,mp:100};
+ assert.equal(buyNecroHeroic(state,name).reason,'level');
+ state.level=def.level;
+ assert.equal(buyNecroHeroic(state,name).ok,true);
+ assert.equal(state.gold,0);
+ assert.equal(buyNecroHeroic(state,name).reason,'already-learned');
+}
+const legendary={x:0,y:0,mp:200,necroBoneGolemLearned:true,necroGhostsLearned:true,necroDoomLearned:true,necroEternalServiceLearned:true,necroUnderworldTerrorLearned:true,necroExterminationLearned:true,necroDeathLegionLearned:true,necroSummons:[{kind:'warrior',hp:40,maxHp:40}]};
+assert.equal(castNecroHeroic(legendary,'Призыв костяного голема',{now:1000}).ok,true);
+assert.equal(legendary.necroGolem.hp,180);
+assert.equal(castNecroHeroic(legendary,'Призыв призраков',{now:1000}).ok,true);
+assert.equal(legendary.necroGhosts.length,2);
+const foe={x:100,y:0,hp:100};
+assert.equal(castNecroHeroic(legendary,'Проклятие обречённости',{target:foe,now:1000}).ok,true);
+assert.equal(foe.necroDoomUntil,16000);
+assert.equal(castNecroHeroic(legendary,'Ужас преисподней',{target:foe,mobs:[foe],now:1000}).ok,true);
+assert.equal(foe.stunnedUntil,3000);
+assert.equal(castNecroHeroic(legendary,'Приказ: истребление',{target:foe,mobs:[foe],now:1000}).hits.length,1);
+legendary.necroDestroyCooldownUntil=21000;
+assert.equal(castNecroHeroic(legendary,'Вечная служба',{now:1000}).ok,true);
+assert.equal(legendary.necroDestroyCooldownUntil,11000);
+assert.equal(castNecroHeroic(legendary,'Легион смерти',{now:1000}).ok,true);
+assert.equal(legendary.necroDeathLegionUntil,21000);
+assert.equal(necroManaRegenMultiplier({necroDarkSourceLearned:true}),1.25);
