@@ -1,7 +1,7 @@
 import {flameSealActive,FLAME_SEAL,etherStepActive,ETHER_STEP,BLUE_MAGE_BUFFS,blueMageBuffActive} from './solo-mage-buffs.js';
 // Self-contained combat rules for AshRealm Solo; no network dependencies.
 export const SKILLS = Object.freeze({
- mage:[{id:'bolt',name:'Пепельная стрела',damage:25,range:240,cooldown:2200},{id:'vortex',name:'Огненный вихрь',damage:38,range:155,cooldown:6500,area:true}],
+ mage:[{id:'bolt',name:'Пепельная стрела',damage:25,range:240,cooldown:2200,mana:8},{id:'vortex',name:'Огненный вихрь',damage:38,range:155,cooldown:6500,area:true,mana:15}],
  warrior:[{id:'slash',name:'Тяжёлый удар',damage:29,range:100,cooldown:2500},{id:'sweep',name:'Круговой удар',damage:23,range:115,cooldown:6000,area:true}],
  archer:[{id:'shot',name:'Прицельный выстрел',damage:27,range:280,cooldown:2300},{id:'rain',name:'Дождь стрел',damage:22,range:260,cooldown:7000,area:true}],
  necromancer:[{id:'curse',name:'Тёмный сгусток',damage:24,range:220,cooldown:2300},{id:'drain',name:'Похищение жизни',damage:19,range:185,cooldown:6500,heal:12}]
@@ -40,15 +40,24 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
  if(now<(cooldowns[id]||0))return {ok:false,reason:'cooldown'};
  const target=preferredTarget&&mobs.includes(preferredTarget)&&preferredTarget.hp>0&&Math.hypot(preferredTarget.x-hero.x,preferredTarget.y-hero.y)<=def.range?preferredTarget:nearestMob(mobs,hero.x,hero.y,def.range);
  if(!target)return {ok:false,reason:'out-of-range'};
+ const manaCost=heroClass==='mage'&&skillIndex>=0?Math.ceil((def.mana||0)*(hero.archmageWillLearned?.90:1)):0;
+ if(manaCost&&Number.isFinite(hero.mp)&&hero.mp<manaCost)return {ok:false,reason:'mana'};
  const victims=def.area?mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<85):[target];
  const mageMultiplier=heroClass==='mage'?
   (flameSealActive(hero)?FLAME_SEAL.damageMultiplier:1)*
   (hero.etherCoreLearned?1.10:1)*
+  (hero.flameDominion3Learned?1.22:1)*
   (hero.flameMasterLearned&&def.area?1.15:1):1;
  const critChance=heroClass==='mage'&&blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Магическое превосходство'])?.10:0;
  const damagePerHit=Math.round((def.damage+attackBonus)*mageMultiplier*(critChance&&Math.random()<critChance?1.5:1));
  const killed=[],hits=[];
- for(const mob of victims){const damage=Math.min(mob.hp,damagePerHit);hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-damagePerHit);if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}}
+ for(const mob of victims){
+  const extra=heroClass==='mage'&&hero.ashResonanceLearned&&Math.random()<.15?Math.round((def.damage+attackBonus)*.35):0;
+  const total=damagePerHit+extra,damage=Math.min(mob.hp,total);
+  hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-total);
+  if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}
+ }
+ if(manaCost&&Number.isFinite(hero.mp))hero.mp-=manaCost;
  const castSpeed=heroClass==='mage'?
   (etherStepActive(hero)?ETHER_STEP.speedMultiplier:1)*
   (blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Резонанс эфира'])?1+BLUE_MAGE_BUFFS['Резонанс эфира'].castSpeedBonus:1):1;
