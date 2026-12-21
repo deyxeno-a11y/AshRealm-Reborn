@@ -1,0 +1,19 @@
+{
+  "name": "AshRealm Solo",
+  "short_name": "AshRealm Solo",
+  "description": "Автономная одиночная версия AshRealm",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b20",
+  "theme_color": "#101b20",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
