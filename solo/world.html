@@ -95,6 +95,15 @@
 .solo-equipment-slot-info strong{display:block;color:#f2d69e;margin-bottom:5px}
 .solo-equipment-slot-info button{min-height:28px;padding:4px 7px;margin-top:5px}
 @media(max-width:700px){#equipmentPanel{right:7px;top:7px;max-height:65dvh}.solo-equipment-grid{gap:5px}.solo-equipment-slot{padding:5px;min-height:76px}.solo-equipment-slot .solo-item-icon{width:36px;height:36px;flex-basis:36px}}
+/* Existing class rig preview with equipped slots grouped around the hero. */
+#equipmentPanel{width:min(540px,96vw)}
+.solo-character-layout{display:grid;grid-template-columns:minmax(145px,42%) minmax(0,1fr);gap:9px;align-items:start}
+.solo-character-portrait{min-height:275px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #9b825a78;border-radius:9px;background:radial-gradient(ellipse at 50% 65%,#354552 0%,#182531 48%,#101923 90%)}
+.solo-character-portrait canvas{width:min(100%,200px);height:240px;object-fit:contain}
+.solo-character-name{text-align:center;color:#efd49f;font:600 12px Georgia,serif;padding:0 5px 8px;overflow-wrap:anywhere}
+.solo-character-layout .solo-equipment-grid{grid-template-columns:1fr;margin-top:0}
+.solo-character-layout .solo-equipment-slot{min-height:65px}
+@media(max-width:700px){#equipmentPanel{width:min(480px,97vw)}.solo-character-layout{grid-template-columns:minmax(110px,40%) minmax(0,1fr);gap:5px}.solo-character-portrait{min-height:240px}.solo-character-portrait canvas{height:195px}.solo-character-layout .solo-equipment-slot{min-height:58px}.solo-character-layout .solo-equipment-slot-info{font-size:10px}}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <div id="riftNotice" role="status" hidden></div><div id="riftHud" hidden></div>
