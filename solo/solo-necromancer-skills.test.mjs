@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced,NECRO_HEROIC,buyNecroHeroic,castNecroHeroic,necroManaRegenMultiplier} from './solo-necromancer-skills.js';
+import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced,NECRO_HEROIC,buyNecroHeroic,castNecroHeroic,necroManaRegenMultiplier,necroExhaustionMultiplier,interceptNecroDamage,necroStunResists} from './solo-necromancer-skills.js';
 for(const [name,def] of Object.entries(NECRO_SKILLS)){
  const state={level:1,gold:def.price,mp:100,hp:50};
  assert.equal(buyNecroSkill(state,name).ok,true);
@@ -68,3 +68,15 @@ assert.equal(legendary.necroDestroyCooldownUntil,11000);
 assert.equal(castNecroHeroic(legendary,'Легион смерти',{now:1000}).ok,true);
 assert.equal(legendary.necroDeathLegionUntil,21000);
 assert.equal(necroManaRegenMultiplier({necroDarkSourceLearned:true}),1.25);
+
+assert.equal(necroExhaustionMultiplier({necroExhaustionUntil:20000},1000),.9);
+assert.equal(necroExhaustionMultiplier({necroExhaustionUntil:20000},20000),1);
+const tank={necroGolem:{hp:30,maxHp:180}};
+assert.equal(interceptNecroDamage(tank,20),0);
+assert.equal(tank.necroGolem.hp,10);
+assert.equal(interceptNecroDamage(tank,20),10);
+assert.equal(tank.necroGolem.hp,0);
+assert.equal(necroStunResists({necroSoulUnityLearned:true},.05),true);
+assert.equal(necroStunResists({necroSoulUnityLearned:true},.15),false);
+const ghostsOnly={x:0,y:0,necroGhosts:[{kind:'ghost',hp:35,maxHp:35}],necroSummons:[]};
+assert.equal(tickNecroSummons(ghostsOnly,[{x:100,y:0,hp:100}],1000).hits.length,1);
