@@ -47,7 +47,8 @@
   };
   const loadCharacter = (profileId) => {
     if (!listProfiles().some(p => p.id === profileId)) return null;
-    return read('save.' + profileId, null);
+    const save = read('save.' + profileId, null);
+    return save && typeof save === 'object' && !Array.isArray(save) && save.version === 1 && save.state && typeof save.state === 'object' && !Array.isArray(save.state) ? save : null;
   };
   const selectProfile = (profileId) => {
     if (!listProfiles().some(p => p.id === profileId)) throw new Error('Unknown local profile');
