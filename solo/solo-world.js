@@ -874,10 +874,16 @@ if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){const speed=150*(profile.heroClass==='mage'&&etherStepActive(state)?ETHER_STEP.speedMultiplier:1);if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*speed*dt,35,925):worldX(state.x+dx/len*speed*dt);state.y=crypt?clamp(state.y+dy/len*speed*dt,35,645):worldY(state.y+dy/len*speed*dt);}
 const safeZone=inTown();
 for(const mob of mobs){
+ if(mob.hp>0&&mob.burningUntil>Date.now()&&mob.burningNext<=Date.now()){
+  const ticks=Math.min(3,Math.floor((Date.now()-mob.burningNext)/1000)+1);
+  mob.hp=Math.max(0,mob.hp-(mob.burningDamage||1)*ticks);
+  mob.burningNext+=ticks*1000;
+  if(mob.hp===0)mob.respawn=now+(mob.respawnMs??5000);
+ }
  if(mob.hp<=0){if(!crypt&&!mob.rift&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
  const late=LATE_FOREST.includes(mob.type),ranged=mob.type==='leprechaun'||(late&&forestDefinition(mob.type).ranged),lateMelee=late&&!ranged;
- const chase=!!crypt||!safeZone&&(ranged||lateMelee||mob.type==='ashboss'||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
+ const chase=!(mob.rootedUntil>Date.now())&&(!!crypt||!safeZone&&(ranged||lateMelee||mob.type==='ashboss'||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
  if(lateMelee){
   const hit=stepLateMelee(mob,state,now,chase);
   if(hit&&takeMobDamage(hit,now))break;
