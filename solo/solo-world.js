@@ -72,7 +72,7 @@ function startForge(){
  refreshInventoryIfOpen();openForge();
 }
 const needsArden=()=>onlineStory&&state.quest===3&&!state.starterLearned;
-const skillAvailable=index=>!onlineStory||index!==0||!!state.starterLearned;
+const skillAvailable=index=>(profile.heroClass!=='archer'||index<2||!!state[index===2?'archerWindArrowLearned':'archerArrowFanLearned'])&&(!onlineStory||index!==0||!!state.starterLearned);
 state.quest=Number.isInteger(state.quest)?Math.max(0,Math.min(state.quest,quests.length)):0;
 state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
@@ -1214,10 +1214,11 @@ function renderTraining(message=''){
    const concentration=profile.heroClass==='archer'&&skill.name==='Концентрация';
    const secondWind=profile.heroClass==='archer'&&skill.name==='Второе дыхание';
    const survivalInstinct=profile.heroClass==='archer'&&skill.name==='Инстинкт выживания';
+   const archerAttack=profile.heroClass==='archer'?ARCHER_ORIGINAL_ATTACKS[skill.name]:null;
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1247,6 +1248,19 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(archerAttack){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=archerAttack.id;
+    action.textContent=state[archerAttack.flag]?'Изучено':'Изучить за '+archerAttack.price+' золота';
+    action.disabled=!!state[archerAttack.flag]||state.gold<archerAttack.price;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=buyArcherOriginalAttack(state,skill.name);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(skill.name+' изучено. Умение доступно на панели боя.');
     };
     info.append(action);
    }
