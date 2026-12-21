@@ -412,7 +412,30 @@ function renderInventory(){
   line.classList.add('solo-inventory-item');
   items.append(line);
  }
- if(!entries.length){const empty=document.createElement('p');empty.textContent='Рюкзак пуст';items.append(empty);}
+ const gearEntries=Object.entries(state.items||{}).filter(([id,count])=>count>0&&RECIPES[id]);
+ if(gearEntries.length){
+  const gearTitle=document.createElement('strong');gearTitle.className='solo-inventory-section';gearTitle.textContent='Снаряжение';items.append(gearTitle);
+  for(const [id,count] of gearEntries){
+   const recipe=RECIPES[id],line=document.createElement('div');line.className='solo-inventory-item';
+   const art=equipmentIcon(id);if(art){const icon=document.createElement('img');icon.className='solo-item-icon';icon.src=art;icon.alt='';line.append(icon);}
+   const label=document.createElement('span');label.className='solo-item-label';label.textContent=recipe.name+' ×'+count;line.append(label);
+   const worn=state.equipment?.[recipe.slot]===id;
+   const button=document.createElement('button');button.type='button';button.textContent=worn?'Снять':'Надеть';
+   button.disabled=!worn&&!!recipe.heroClass&&recipe.heroClass!==profile.heroClass;
+   if(button.disabled)button.title='Предмет другого класса';
+   button.onclick=()=>{
+    const previous={equipment:state.equipment,hp:state.hp};
+    const result=worn?unequip(state,recipe.slot):equip(state,id,profile.heroClass);
+    if(!result.ok)return;
+    state.hp=Math.min(state.hp,maxHealth(state));
+    if(!save()){Object.assign(state,previous);return;}
+    renderInventory();
+    if(!document.getElementById('equipmentPanel').hidden)renderEquipment();
+    if(!document.getElementById('craftPanel').hidden)renderCrafting();
+   };line.append(button);items.append(line);
+  }
+ }
+ if(!entries.length&&!gearEntries.length){const empty=document.createElement('p');empty.textContent='Рюкзак пуст';items.append(empty);}
 }
 function renderCrafting(){
  const panel=document.getElementById('craftPanel');panel.replaceChildren();
@@ -475,9 +498,13 @@ function renderEquipment(){
  const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Закрыть экипировку');close.onclick=()=>{panel.hidden=true;};
  heading.append(title,close);panel.append(heading);
  const bonus=equipmentStats(state,profile.heroClass);
+ const stats=document.createElement('div');stats.className='solo-character-stats';
+ const statsRows=[['Уровень',state.level],['Опыт',state.xp+' / '+(state.level*100)],['HP',state.hp+' / '+maxHealth(state)],['Золото',state.gold],['Побед',state.kills],['Боевая мощь',equipmentPower(state)],['Бонус атаки','+'+bonus.attack],['Бонус защиты','+'+bonus.defense]];
+ for(const [label,value] of statsRows){const row=document.createElement('div');const name=document.createElement('span');name.textContent=label;const amount=document.createElement('strong');amount.textContent=value;row.append(name,amount);stats.append(row);}
  const summary=document.createElement('div');summary.className='solo-panel-summary';
  summary.textContent='БМ '+equipmentPower(state)+' · Атака +'+bonus.attack+' · Защита +'+bonus.defense;
  panel.append(summary);
+ panel.append(stats);
  const layout=document.createElement('div');layout.className='solo-character-layout';panel.append(layout);
  const portrait=document.createElement('div');portrait.className='solo-character-portrait';
  const preview=document.createElement('canvas');preview.width=200;preview.height=250;preview.setAttribute('aria-label','Модель персонажа');portrait.append(preview);
