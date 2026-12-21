@@ -143,3 +143,7 @@ for(const type of ['gold','xp']){
  assert.match(decodeURIComponent(rewardArt[type].split(',')[1]),/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
 }
 assert.notEqual(rewardArt.gold,rewardArt.xp);
+
+const {forgeCategories,forgeCategoryFor}=await import('./solo-crafting.js');
+assert.deepEqual(forgeCategories.map(c=>c.name),['Броня','Оружие','Бижутерия']);
+for(const recipe of Object.values(FORGE_RECIPES))assert.equal(forgeCategoryFor(recipe.slot),recipe.category);

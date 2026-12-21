@@ -1,5 +1,16 @@
 // Online forge lesson: exact starterRecipe and travelerDefs from main index.html (2e19bdf).
 export const FORGE_MATERIALS=Object.freeze({wood:20,steel:50,leather:20,cloth:10});
+// Categories in main:index.html, original Ashgard forge (commit 2e19bdf).
+export const forgeCategories=Object.freeze([
+ ['armor','Броня',['helmet','armor','pants','boots','belt']],
+ ['weapon','Оружие',['weapon']],
+ ['jewelry','Бижутерия',['neck','ring','ear']]
+].map(([id,name,slots])=>Object.freeze({id,name,slots:Object.freeze(slots)})));
+
+export function forgeCategoryFor(slot){
+ return forgeCategories.find(category=>category.slots.includes(slot))?.id??null;
+}
+
 const weapon=(name,heroClass)=>({name,slot:'weapon',category:'weapon',heroClass,materials:{wood:20,steel:20},attack:8,power:24});
 export const FORGE_RECIPES=Object.freeze({
  'traveler-weapon':weapon('Посох путника','mage'),

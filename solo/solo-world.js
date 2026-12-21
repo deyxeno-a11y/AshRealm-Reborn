@@ -17,7 +17,7 @@ import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,DUNGEONS,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
-import {RECIPES,FORGE_RECIPES,FORGE_MATERIALS,nextForgeRecipe,maxHealth,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
+import {RECIPES,FORGE_RECIPES,FORGE_MATERIALS,forgeCategories,forgeCategoryFor,nextForgeRecipe,maxHealth,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
 import {RIFT_WAVES,stepRift,riftHit,riftReward,riftId,riftAlive,drawRiftGround,drawRiftEnemy} from './solo-rift.js';
 import {SANCTUARY_GATE,SANCTUARY_SEALS,SANCTUARY_LOCKED,SANCTUARY_AFTERMATH,SEAL_DISTANCE,sanctuaryUnlocked,sealsAwake,awakenSeal,beginGuardian,guardianAction,drawSanctuarySeals} from './solo-sanctuary.js';
 import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
@@ -572,10 +572,28 @@ function renderInventory(){
  }
  if(!(entries.some(([id])=>selectedCategory==='all'||ITEMS[id].type===selectedCategory)||(gearEntries.length&&(selectedCategory==='all'||selectedCategory==='equipment')))){const empty=document.createElement('p');empty.textContent='Рюкзак пуст';items.append(empty);}
 }
+let forgeTab='armor';
 function renderCrafting(){
  const panel=document.getElementById('craftPanel');panel.replaceChildren();
  const power=document.createElement('div'), bonus=equipmentStats(state,profile.heroClass);
  const trainingId=forgeActive()?nextForgeRecipe(profile.heroClass,state.forgeStep):null;
+ const active=trainingId?forgeCategoryFor(RECIPES[trainingId].slot):forgeTab;
+ if(onlineStory){
+  const title=document.createElement('h3');title.className='solo-forge-heading';title.textContent='Кузница Эшгарда · Снаряжение путника';
+  const stock=document.createElement('div');stock.className='solo-forge-stock';stock.setAttribute('aria-label','Запасы материалов');
+  for(const id of ['leather','steel','cloth','wood']){
+   const n=state.inventory[id]||0,cell=document.createElement('span'),icon=document.createElement('img');
+   icon.src=inventoryIcon(id);icon.alt='';cell.title=ITEMS[id].name+' '+n;
+   cell.setAttribute('aria-label',cell.title);cell.append(icon,String(n));stock.append(cell);
+  }
+  const tabs=document.createElement('div');tabs.className='solo-forge-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Категории кузницы');
+  for(const {id,name} of forgeCategories){
+   const tab=document.createElement('button');tab.type='button';tab.dataset.forgeTab=id;tab.textContent=name;
+   tab.disabled=!!trainingId&&id!==active;tab.setAttribute('aria-pressed',String(id===active));
+   tab.onclick=()=>{forgeTab=id;renderCrafting();panel.scrollTop=0;};tabs.append(tab);
+  }
+  panel.append(title,stock,tabs);
+ }
  power.id='gearBonus';power.textContent='БМ '+equipmentPower(state)+' · Атака +'+bonus.attack+' · Защита +'+bonus.defense;
  panel.append(power);
  if(trainingId){
@@ -586,15 +604,19 @@ function renderCrafting(){
  for(const [id,recipe] of Object.entries(RECIPES)){
   if(trainingId&&id!==trainingId)continue;
   if(!trainingId&&(onlineStory!==Object.hasOwn(FORGE_RECIPES,id))&&!(state.items?.[id]>0))continue;
+  if(onlineStory&&!trainingId&&forgeCategoryFor(recipe.slot)!==active)continue;
+
   const line=document.createElement('div');line.style.cssText='border-top:1px solid #766443;padding:6px 0';
   const label=document.createElement('div');
-  label.textContent=recipe.name+' · '+recipe.category+' · '+Object.entries(recipe.materials).map(([m,n])=>ITEMS[m].name+' '+n).join(', ');
+  label.textContent=recipe.name+' · '+(onlineStory?'':recipe.category+' · ')+Object.entries(recipe.materials).map(([m,n])=>ITEMS[m].name+' '+(onlineStory?(state.inventory[m]||0)+'/':'')+n).join(', ');
   const stats=[['attack','Атака'],['defense','Защита'],['magicDefense','Маг. защита'],['maxHp','Макс. HP'],['maxMp','Макс. MP']];
   label.textContent+=stats.filter(([key])=>recipe[key]).map(([key,name])=>' · '+name+' +'+recipe[key]).join('');
   const art=equipmentIcon(id);
   if(art){const icon=document.createElement('img');icon.src=art;icon.alt='';icon.className='solo-item-icon';icon.loading='lazy';line.classList.add('solo-craft-item');line.append(icon);}
   line.append(label);
-  const make=document.createElement('button');make.textContent='Создать';make.dataset.craft=id;make.onclick=()=>{
+  const make=document.createElement('button');make.textContent='Создать';make.dataset.craft=id;
+  make.disabled=onlineStory&&Object.entries(recipe.materials).some(([m,n])=>(state.inventory[m]||0)<n);
+  make.onclick=()=>{
    const previous={inventory:state.inventory,items:state.items,equipment:state.equipment,forgeStep:state.forgeStep,hp:state.hp,mp:state.mp,maxMp:state.maxMp};
    state.inventory={...state.inventory};state.items={...state.items};
    const result=craft(state,id);
