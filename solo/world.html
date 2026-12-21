@@ -104,6 +104,15 @@
 .solo-character-layout .solo-equipment-grid{grid-template-columns:1fr;margin-top:0}
 .solo-character-layout .solo-equipment-slot{min-height:65px}
 @media(max-width:700px){#equipmentPanel{width:min(480px,97vw)}.solo-character-layout{grid-template-columns:minmax(110px,40%) minmax(0,1fr);gap:5px}.solo-character-portrait{min-height:240px}.solo-character-portrait canvas{height:195px}.solo-character-layout .solo-equipment-slot{min-height:58px}.solo-character-layout .solo-equipment-slot-info{font-size:10px}}
+.solo-character-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px 0}
+.solo-character-stats>div{display:flex;justify-content:space-between;gap:6px;background:#101b29;border:1px solid #967b5269;border-radius:5px;padding:6px;font-size:11px}
+.solo-character-stats strong{color:#f3d69b}
+.solo-inventory-section{display:block;margin:9px 0 3px;padding-top:8px;border-top:1px solid #927a54;color:#f2d49d}
+.solo-training-row{position:relative;padding:10px 10px 10px 60px;margin:7px 0;border:1px solid #a58a5c6b;border-radius:8px;background:#17283a}
+.solo-training-row h3{margin:0 0 5px;font-size:14px}
+.solo-training-row p{margin:5px 0 9px;font-size:12px}
+.solo-training-icon{position:absolute;left:9px;top:10px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #b8985c;border-radius:7px;background:radial-gradient(circle at 40% 30%,#56647d,#222b3d 75%);font-size:23px;color:#f6d5a0}
+@media(max-width:700px){.solo-character-stats{grid-template-columns:1fr 1fr}.solo-character-stats>div{font-size:10px;padding:5px}}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <div id="riftNotice" role="status" hidden></div><div id="riftHud" hidden></div>
