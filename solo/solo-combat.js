@@ -5,7 +5,7 @@ import {flameSealActive,FLAME_SEAL,etherStepActive,ETHER_STEP,BLUE_MAGE_BUFFS,bl
 export const SKILLS = Object.freeze({
  mage:[{id:'bolt',name:'Пепельная стрела',damage:25,range:240,cooldown:2200,mana:8},{id:'vortex',name:'Огненный вихрь',damage:38,range:155,cooldown:6500,area:true,mana:15}],
  warrior:[{id:'slash',name:'Тяжёлый удар',damage:29,range:100,cooldown:2500},{id:'sweep',name:'Круговой удар',damage:23,range:115,cooldown:6000,area:true}],
- archer:[{id:'shot',name:'Прицельный выстрел',damage:27,range:280,cooldown:2300},{id:'rain',name:'Дождь стрел',damage:22,range:260,cooldown:7000,area:true},{id:'wind-arrow',name:'Стрела ветра',damage:20,range:330,cooldown:5000,mana:8},{id:'arrow-fan',name:'Веер стрел',damage:14,range:300,cooldown:5000,mana:8,area:true,maxTargets:3,coneDegrees:70},{id:'suppress-arrow',name:'Подавляющая стрела',damage:20,range:330,cooldown:30000,mana:25,silenceMs:3000},{id:'arrow-hurricane',name:'Ураган стрел',damage:26,range:330,cooldown:10000,mana:26,area:true,maxTargets:5,coneDegrees:100,bleedFraction:.18,bleedTicks:3},{id:'binding-arrow',name:'Сковывающая стрела',damage:24,range:330,cooldown:18000,mana:30,rootMs:3000}],
+ archer:[{id:'shot',name:'Прицельный выстрел',damage:27,range:280,cooldown:2300},{id:'rain',name:'Дождь стрел',damage:22,range:260,cooldown:7000,area:true},{id:'wind-arrow',name:'Стрела ветра',damage:20,range:330,cooldown:5000,mana:8},{id:'arrow-fan',name:'Веер стрел',damage:14,range:300,cooldown:5000,mana:8,area:true,maxTargets:3,coneDegrees:70},{id:'suppress-arrow',name:'Подавляющая стрела',damage:20,range:330,cooldown:30000,mana:25,silenceMs:3000},{id:'arrow-hurricane',name:'Ураган стрел',damage:26,range:330,cooldown:10000,mana:26,area:true,maxTargets:5,coneDegrees:100,bleedFraction:.18,bleedTicks:3},{id:'binding-arrow',name:'Сковывающая стрела',damage:24,range:330,cooldown:18000,mana:30,rootMs:3000},{id:'dispel-arrow',name:'Рассеивающая стрела',damage:20,range:330,cooldown:30000,mana:25,dispel:true}],
  necromancer:[{id:'curse',name:'Тёмный сгусток',damage:24,range:220,cooldown:2300},{id:'drain',name:'Похищение жизни',damage:19,range:185,cooldown:6500,heal:12}]
 });
 export const BASIC = Object.freeze({mage:{damage:12,range:210,cooldown:900},warrior:{damage:15,range:90,cooldown:800},archer:{damage:13,range:250,cooldown:850},necromancer:{damage:12,range:205,cooldown:950}});
@@ -59,6 +59,7 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
   if(heroClass==='archer'&&hero.archerSilentWindLearned&&Math.random()<.12)mob.silencedUntil=Date.now()+2000;
   const archerExtra=heroClass==='archer'&&hero.archerWindEchoLearned&&Math.random()<.15?Math.round((def.damage+attackBonus)*.35):0;
   const warriorExtra=heroClass==='warrior'&&hero.warriorEchoStrikeLearned&&Math.random()<.15?Math.round((def.damage+attackBonus)*.35):0;
+  if(def.dispel){mob.buffUntil=0;mob.buffs=[];mob.castingUntil=0;mob.castUntil=0;mob.castInterruptedAt=Date.now();}
   if(def.silenceMs)mob.silencedUntil=Date.now()+def.silenceMs;
   if(def.rootMs&&!mob.boss&&!mob.isBoss)mob.rootedUntil=Date.now()+def.rootMs;
   if(def.bleedTicks){mob.bleedUntil=Date.now()+def.bleedTicks*1000;mob.bleedDamage=Math.max(1,Math.round((def.damage+attackBonus)*def.bleedFraction));mob.bleedNextAt=Date.now()+1000;}
