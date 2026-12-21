@@ -1,7 +1,7 @@
 import {flameSealActive,FLAME_SEAL,etherStepActive,ETHER_STEP} from './solo-mage-buffs.js';
 // Self-contained combat rules for AshRealm Solo; no network dependencies.
 export const SKILLS = Object.freeze({
- mage:[{id:'bolt',name:'Пепельная стрела',damage:25,range:240,cooldown:2200},{id:'vortex',name:'Огненный вихрь',damage:38,range:155,cooldown:6500}],
+ mage:[{id:'bolt',name:'Пепельная стрела',damage:25,range:240,cooldown:2200},{id:'vortex',name:'Огненный вихрь',damage:38,range:155,cooldown:6500,area:true}],
  warrior:[{id:'slash',name:'Тяжёлый удар',damage:29,range:100,cooldown:2500},{id:'sweep',name:'Круговой удар',damage:23,range:115,cooldown:6000,area:true}],
  archer:[{id:'shot',name:'Прицельный выстрел',damage:27,range:280,cooldown:2300},{id:'rain',name:'Дождь стрел',damage:22,range:260,cooldown:7000,area:true}],
  necromancer:[{id:'curse',name:'Тёмный сгусток',damage:24,range:220,cooldown:2300},{id:'drain',name:'Похищение жизни',damage:19,range:185,cooldown:6500,heal:12}]
