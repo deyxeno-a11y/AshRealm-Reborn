@@ -938,7 +938,7 @@ let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.h
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){const reached=target;target=null;dx=dy=0;reached.onReach?.();}}
 if(auto&&!inTown()&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex((s,i)=>skillAvailable(i)&&now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
-const len=Math.hypot(dx,dy);moving=len>0;if(len){const speed=150*(profile.heroClass==='mage'&&etherStepActive(state)?ETHER_STEP.speedMultiplier:1);if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*speed*dt,35,925):worldX(state.x+dx/len*speed*dt);state.y=crypt?clamp(state.y+dy/len*speed*dt,35,645):worldY(state.y+dy/len*speed*dt);}
+const len=Math.hypot(dx,dy);moving=len>0;if(len){const speed=150*(profile.heroClass==='mage'&&etherStepActive(state)?ETHER_STEP.speedMultiplier:profile.heroClass==='archer'&&windStepActive(state)?WIND_STEP.speedMultiplier:1);if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*speed*dt,35,925):worldX(state.x+dx/len*speed*dt);state.y=crypt?clamp(state.y+dy/len*speed*dt,35,645):worldY(state.y+dy/len*speed*dt);}
 const safeZone=inTown();
 for(const mob of mobs){
  if(mob.hp>0&&mob.bleedingUntil>Date.now()&&mob.bleedingNext<=Date.now()){
@@ -1208,10 +1208,11 @@ function renderTraining(message=''){
    const warriorPassive=profile.heroClass==='warrior'?WARRIOR_PASSIVES[skill.name]:null;
    const archerPassive=profile.heroClass==='archer'?ARCHER_PASSIVES[skill.name]:null;
    const hunterMark=profile.heroClass==='archer'&&skill.name==='Метка охотника';
+   const windStep=profile.heroClass==='archer'&&skill.name==='Поступь ветра';
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1241,6 +1242,20 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(windStep){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=WIND_STEP.id;
+    const learned=!!state.archerWindStepLearned,remaining=Math.max(0,(state.archerWindStepCooldownUntil||0)-Date.now());
+    action.textContent=!learned?'Изучить за '+WIND_STEP.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?state.gold<WIND_STEP.price:remaining>0;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=learned?castWindStep(state):buyWindStep(state);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(learned?'Поступь ветра активирована.':'Поступь ветра изучена.');
     };
     info.append(action);
    }
