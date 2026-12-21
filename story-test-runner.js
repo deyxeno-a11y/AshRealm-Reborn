@@ -36,7 +36,7 @@ async function run(){
  view();current=fresh();const x=current;
  const snapshot=window.rebornTestQuestData?.();
  if(!snapshot?.quests?.length){x.errors.push('Игровые данные заданий недоступны');x.status='error';display();return x}
- let balance;try{balance=window.rebornTestBalanceData?.()}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[m.kind,m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
+ let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[m.kind,m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
