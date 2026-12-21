@@ -206,3 +206,49 @@ export function buyArcherControlAttack(state,name){
  if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
  state.gold-=def.price;state[def.flag]=true;return {ok:true,index:def.index};
 }
+
+export const ARCHER_FINAL_SKILLS=Object.freeze({
+ 'Рассеивающая стрела':Object.freeze({id:'dispel-arrow',flag:'archerDispelArrow',level:37,price:30000,index:7}),
+ 'Скорость бури':Object.freeze({id:'storm-speed',flag:'archerStormSpeed',level:39,price:38000,cooldownMs:45000,mana:30}),
+ 'Покров урагана':Object.freeze({id:'hurricane-veil',flag:'archerHurricaneVeil',level:45,price:65000,cooldownMs:60000,durationMs:30000,mana:35,shieldFraction:.30,dodgeBonus:.10})
+});
+export function buyArcherFinalSkill(state,name){
+ const def=ARCHER_FINAL_SKILLS[name];if(!def)return {ok:false,reason:'unknown-skill'};
+ if(state[def.flag+'Learned'])return {ok:false,reason:'already-learned'};
+ if((state.level||1)<def.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
+ state.gold-=def.price;state[def.flag+'Learned']=true;return {ok:true};
+}
+export function castStormSpeed(state,cooldowns,now=Date.now()){
+ const def=ARCHER_FINAL_SKILLS['Скорость бури'];
+ if(!state.archerStormSpeedLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.archerStormSpeedCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ const mana=archerManaCost(state,def.mana);
+ if(!Number.isFinite(state.mp)||state.mp<mana)return {ok:false,reason:'mana'};
+ state.mp-=mana;
+ for(const id of ['shot','rain','wind-arrow','arrow-fan','suppress-arrow','arrow-hurricane','binding-arrow','dispel-arrow']){
+  if(Number.isFinite(cooldowns[id])&&cooldowns[id]>now)cooldowns[id]=now+Math.ceil((cooldowns[id]-now)*.5);
+ }
+ state.archerStormSpeedCooldownUntil=now+def.cooldownMs;
+ return {ok:true};
+}
+export function castHurricaneVeil(state,maxHp,now=Date.now()){
+ const def=ARCHER_FINAL_SKILLS['Покров урагана'];
+ if(!state.archerHurricaneVeilLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.archerHurricaneVeilCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ const mana=archerManaCost(state,def.mana);
+ if(!Number.isFinite(state.mp)||state.mp<mana)return {ok:false,reason:'mana'};
+ if(!Number.isFinite(maxHp)||maxHp<=0)return {ok:false,reason:'health'};
+ state.mp-=mana;state.archerHurricaneVeilShield=Math.ceil(maxHp*def.shieldFraction);
+ state.archerHurricaneVeilUntil=now+def.durationMs;state.archerHurricaneVeilCooldownUntil=now+def.cooldownMs;
+ return {ok:true,shield:state.archerHurricaneVeilShield};
+}
+export function hurricaneVeilActive(state,now=Date.now()){
+ return !!state.archerHurricaneVeilLearned&&now<(state.archerHurricaneVeilUntil||0);
+}
+export function absorbHurricaneVeil(state,damage,now=Date.now()){
+ if(!hurricaneVeilActive(state,now)||!(state.archerHurricaneVeilShield>0))return damage;
+ const absorbed=Math.min(damage,state.archerHurricaneVeilShield);
+ state.archerHurricaneVeilShield-=absorbed;
+ return damage-absorbed;
+}
