@@ -68,6 +68,17 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_ENV"
           fi
+      - name: Verify staged source syntax and Solo offline contracts
+        if: env.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in solo-repo/solo/online-sources/*.js; do
+            [ -f "$source" ] || continue
+            node --check "$source"
+          done
+          node solo-repo/solo/solo-offline.test.mjs
+          node solo-repo/solo/solo-storage.test.js
       - name: Create safe sync pull request
         if: env.changed == 'true'
         env:
