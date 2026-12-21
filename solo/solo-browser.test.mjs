@@ -98,6 +98,22 @@ try{
   return api.loadCharacter(api.activeProfile().id).state;
  });
  if(returned.x!==480||returned.y!==340||returned.gold!==25||returned.cryptReadyAt)throw Error('Abandoned crypt changed saved location, gold, or lockout');
+ // Finish a fresh run entirely offline and verify one persisted boss reward.
+ await page.locator('#dungeonOpen').click();
+ await page.locator('#dungeonEnter').click();
+ await page.locator('#auto').click();
+ await page.getByText('Склеп Пепла · зачищено',{exact:true}).waitFor({timeout:40000});
+ await page.locator('#dungeonOpen').click();
+ const victory=await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id).state;
+ });
+ if(victory.gold!==125||victory.xp!==120||victory.level!==10||!(victory.cryptReadyAt>Date.now()))
+  throw Error('Incorrect saved dungeon reward or lockout: '+JSON.stringify(victory));
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#dungeonOpen').click();
+ await page.getByText(/Страж возродится через/).waitFor();
+ if(!await page.locator('#dungeonEnter').isDisabled())throw Error('Could re-enter before lockout ended');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
