@@ -32,7 +32,7 @@ async function refresh(){
  if(c.id!==owner){owner=c.id;states.clear();visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
  if(busy||Date.now()-lastRefresh<300)return;
  busy=true;lastRefresh=Date.now();
- try{let r;try{r=await rpc(c,'snapshot')}catch(err){if(!/HTTP 404|PGRST202/i.test(err.message))throw err;r=await rpc(c,'snapshot_legacy',{p_action:'snapshot'});}if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
+ try{let r;try{r=await rpc(c,'snapshot')}catch(err){if(!/HTTP 404|PGRST202/i.test(err.message))throw err;r=await rpc(c,'snapshot_legacy',{p_action:'snapshot',p_mob_id:null,p_generation:null,p_hit_id:null,p_damage:null});}if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
  catch(e){if(same(c)){ready=false;window.rebornSharedCombatStatus=e.message}}
  finally{busy=false}
 }
