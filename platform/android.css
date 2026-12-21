@@ -80,3 +80,6 @@ html[data-ashrealm-platform="android-app"] body.reborn-playing .apk-farm-panel s
 html[data-ashrealm-platform="android-app"] body.reborn-playing #ashrealm-apk-editor-menu {
   font-size: 10px!important;
 }
+
+html[data-ashrealm-platform="android-app"] body.reborn-playing.apk-menu-open .rh-nav{display:none!important}
+html[data-ashrealm-platform="android-app"] #ashrealm-apk-menu[hidden],html[data-ashrealm-platform="android-app"] body:has(#rhPanel:not([hidden])) #ashrealm-apk-menu{display:none!important}
