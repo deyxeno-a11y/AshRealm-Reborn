@@ -391,8 +391,8 @@ function renderInventory(){
  heading.append(title,close);panel.append(heading);
  const entries=Object.entries(state.inventory).filter(([id,count])=>count>0&&ITEMS[id]);
  const tabs=document.createElement('div');tabs.className='solo-inventory-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Категории рюкзака');
- const filters=[['all','Все'],['consumable','Расходники'],['material','Материалы'],['equipment','Экипировка']];
- for(const [key,label] of filters){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.category=key;button.onclick=()=>{panel.dataset.category=key;renderInventory();};button.classList.toggle('active',(panel.dataset.category||'all')===key);tabs.append(button);}
+ const filters=[['all','Все'],['consumable','Расходники'],['scroll','Свитки'],['material','Материалы'],['equipment','Экипировка']];
+ for(const [key,label] of filters){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.category=key;button.onclick=()=>{panel.dataset.category=key;renderInventory();};button.classList.toggle('active',(panel.dataset.category||'all')===key);button.setAttribute('aria-pressed',String((panel.dataset.category||'all')===key));tabs.append(button);}
  panel.append(tabs);
  const selectedCategory=panel.dataset.category||'all';
  const summary=document.createElement('div');summary.className='solo-panel-summary';summary.textContent='Предметов: '+(entries.reduce((sum,[,count])=>sum+count,0)+Object.values(state.items||{}).reduce((sum,count)=>sum+(Number.isSafeInteger(count)&&count>0?count:0),0))+' · Видов: '+(entries.length+Object.keys(state.items||{}).filter(id=>(state.items[id]||0)>0&&RECIPES[id]).length);
