@@ -5,11 +5,11 @@ async function load(name){
  const src=await readFile(new URL(name,import.meta.url),'utf8');
  return import('data:text/javascript,'+encodeURIComponent(src));
 }
-const {grantLoot}=await load('./solo-inventory.js');
+const {grantLoot}=await import('./solo-inventory.js');
 const {craft,equip,unequip,equipmentPower,equipmentStats,RECIPES}=await load('./solo-crafting.js');
 const {performAttack,receiveDamage,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await load('./solo-combat.js');
 for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'],['scrapper','steel'],['weaver','cloth']]){
- const bag={};assert.equal(grantLoot(bag,type).id,id);assert.equal(bag[id],10);
+ const bag={};assert.equal(grantLoot(bag,type,()=>0).id,id);assert.equal(bag[id],10);
 }
 // Target selection must override nearest-enemy ordering without bypassing range checks.
 {
@@ -160,4 +160,7 @@ assert.equal(setTitle(hunter,'first'),true);
 assert.equal(selectedTitle(JSON.parse(JSON.stringify(hunter))),'Новобранец');
 assert.equal(setTitle(hunter,''),true);
 assert.equal(selectedTitle(hunter),'');
+const respawnMob={x:0,y:0,hp:1,max:100,respawnMs:15000};
+performAttack({heroClass:'mage',mobs:[respawnMob],hero:{x:0,y:0},now:1000,cooldowns:{}});
+assert.equal(respawnMob.respawn,16000);
 console.log('Solo progression tests passed');

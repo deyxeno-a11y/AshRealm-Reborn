@@ -1,3 +1,4 @@
+import {forestLoot,isPortedForest} from './solo-forest.js';
 // Local-only inventory and loot, independent from online state.
 export const ITEMS=Object.freeze({
  potion_small:{name:'Зелье здоровья (+40 HP)',type:'consumable',heal:40},
@@ -22,15 +23,15 @@ export function addItem(inventory,id,count){
  inventory[id]=current+count;
  return inventory[id];
 }
-export function rewardForMob(type){
- if(type==='wolf'||type==='boar')return {id:'leather',count:10};
+export function rewardForMob(type,roll){
+ if(isPortedForest(type))return forestLoot(type,roll);
  if(type==='woodling')return {id:'wood',count:10};
  if(type==='scrapper')return {id:'steel',count:10};
  if(type==='weaver')return {id:'cloth',count:10};
  return null;
 }
-export function grantLoot(inventory,type){
- const loot=rewardForMob(type);
+export function grantLoot(inventory,type,roll){
+ const loot=rewardForMob(type,roll);
  if(loot)addItem(inventory,loot.id,loot.count);
  return loot;
 }

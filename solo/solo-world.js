@@ -1,3 +1,4 @@
+import {FOREST,forestDefinition,isPortedForest} from './solo-forest.js';
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
@@ -25,10 +26,16 @@ const quests=[{"title":"Первый разговор","npc":"Элира","text"
 state.quest=Number.isInteger(state.quest)?Math.max(0,Math.min(state.quest,quests.length)):0;
 state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
-const bestiaryTypes={wolf:{name:'Волк',drop:'Кожа ×10'},boar:{name:'Кабан',drop:'Кожа ×10'},woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'},leprechaun:{name:'Лепрекон',drop:'Золото'}};
+const bestiaryTypes={woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'},leprechaun:{name:'Лепрекон',drop:'Золото'}};
 
 const forestMobs=[{type:'leprechaun',x:845,y:560,hp:95,max:95,minLevel:8},{type:'leprechaun',x:875,y:610,hp:95,max:95,minLevel:8},{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
-forestMobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;});
+forestMobs.forEach((m,i)=>{
+ if(isPortedForest(m.type)){
+  const def=forestDefinition(m.type);
+  Object.assign(m,{name:def.name,hp:def.hp,max:def.hp,damage:def.damage,respawnMs:def.respawnSeconds*1000});
+ }
+ m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;
+});
 let mobs=forestMobs, crypt=null, returnPoint=null;
 const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius??300,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0;
@@ -381,7 +388,19 @@ const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getE
 document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildren();for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}mapPanel.hidden=false;};
 document.getElementById('mapClose').onclick=()=>mapPanel.hidden=true;
 const bestiaryPanel=document.getElementById('bestiaryPanel');
-document.getElementById('bestiaryButton').onclick=()=>{const entries=document.getElementById('bestiaryEntries');entries.replaceChildren();for(const [id,entry] of Object.entries(bestiaryTypes)){const row=document.createElement('div');row.style.cssText='padding:9px 0;border-bottom:1px solid #6b5942';const kills=state.bestiary[id]||0;row.textContent=entry.name+' · Убито: '+kills+' · Добыча: '+entry.drop;entries.append(row);}bestiaryPanel.hidden=false;};
+document.getElementById('bestiaryButton').onclick=()=>{
+ const entries=document.getElementById('bestiaryEntries');entries.replaceChildren();
+ function add(text){const row=document.createElement('div');row.style.cssText='padding:9px 0;border-bottom:1px solid #6b5942';row.textContent=text;entries.append(row);}
+ const title=document.createElement('h4');title.textContent='Лесной каталог онлайн-версии';entries.append(title);
+ for(const def of FOREST){
+  const chance=Math.round(def.chance*100);
+  const place=isPortedForest(def.kind)?' · Побед: '+(state.bestiary[def.kind]||0):' · Онлайн-версия монстра ещё не перенесена';
+  add(def.name+' · Ур. '+def.level+' · '+def.territory+' · '+ITEMS[def.drop].name+' ×10 ('+chance+'%)'+place);
+ }
+ const legacy=document.createElement('h4');legacy.textContent='Прочие текущие противники Solo';entries.append(legacy);
+ for(const [id,entry] of Object.entries(bestiaryTypes))add(entry.name+' · Убито: '+(state.bestiary[id]||0)+' · Добыча: '+entry.drop);
+ bestiaryPanel.hidden=false;
+};
 document.getElementById('bestiaryClose').onclick=()=>bestiaryPanel.hidden=true;
 document.getElementById('attack').onclick=()=>attack(performance.now());
 const trainingPanel=document.getElementById('trainingPanel');

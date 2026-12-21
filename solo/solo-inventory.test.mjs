@@ -1,17 +1,34 @@
 // Run from repository root: node solo/solo-inventory.test.mjs
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const source=await readFile(new URL('./solo-inventory.js',import.meta.url),'utf8');
-const {ITEMS,normalizeInventory,addItem,rewardForMob,grantLoot}=await import('data:text/javascript,'+encodeURIComponent(source));
+import {ITEMS,normalizeInventory,addItem,rewardForMob,grantLoot} from './solo-inventory.js';
+import {FOREST,forestDefinition,forestLoot,isPortedForest} from './solo-forest.js';
 const bag=normalizeInventory({leather:5,unknown:99,steel:-2});
 assert.deepEqual(bag,{leather:5});
 assert.equal(addItem(bag,'leather',10),15);
-assert.deepEqual(rewardForMob('wolf'),{id:'leather',count:10});
-assert.deepEqual(rewardForMob('boar'),{id:'leather',count:10});
+assert.deepEqual(rewardForMob('wolf',()=>.0599),{id:'leather',count:10});
+assert.deepEqual(rewardForMob('boar',()=>.0799),{id:'leather',count:10});
 assert.equal(rewardForMob('other'),null);
-assert.deepEqual(grantLoot(bag,'wolf'),{id:'leather',count:10});
+assert.deepEqual(grantLoot(bag,'wolf',()=>0),{id:'leather',count:10});
 assert.equal(bag.leather,25);
 assert.throws(()=>addItem(bag,'invalid',1),/Invalid/);
 assert.throws(()=>addItem(bag,'leather',-1),/Invalid/);
 assert.equal(ITEMS.leather.name,'Кожа');
+assert.equal(grantLoot(bag,'wolf',()=>.06),null);
+assert.equal(grantLoot(bag,'boar',()=>.08),null);
+assert.equal(bag.leather,25);
+assert.deepEqual(
+ ['wolf','boar'].map(kind=>{const {level,hp,respawnSeconds}=forestDefinition(kind);return [level,hp,respawnSeconds];}),
+ [[1,100,15],[4,160,15]]);
+const rewardSQL=await readFile(new URL('../supabase/migrations/reborn_forest_reward_receipts.sql',import.meta.url),'utf8');
+const rows=[...rewardSQL.matchAll(/\('([a-z]+)',(\d+),(\d+),'([a-z]+)',([\d.]+)\)/g)];
+assert.equal(rows.length,16);
+assert.equal(FOREST.length,rows.length);
+for(const [,kind,level,count,drop,chance] of rows){
+ const actual=forestDefinition(kind);
+ assert.deepEqual([actual.level,actual.count,actual.drop,actual.chance],[+level,+count,drop,+chance]);
+ assert.deepEqual(forestLoot(kind,()=>+chance-.0001),{id:drop,count:10});
+ assert.equal(forestLoot(kind,()=>+chance),null);
+}
+assert.equal(isPortedForest('leprechaun'),false);
 console.log('Solo inventory tests passed');

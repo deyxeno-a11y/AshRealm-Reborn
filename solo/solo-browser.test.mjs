@@ -169,6 +169,11 @@ try{
  });
  if(finalState.skillRanks?.bolt!==2||finalState.newcomer?.claimed!==1||finalState.equipment?.weapon!=='travelerStaff')
   throw Error('Offline entry-to-world cycle lost progression');
+ await page.locator('#achClose').click();
+ await page.locator('#bestiaryButton').click();
+ await page.getByText(/Лесной волк.*Волчья чаща.*Кожа ×10 \(6%\)/).waitFor();
+ await page.getByText(/Лесной кабан.*Кабанья низина.*Кожа ×10 \(8%\)/).waitFor();
+ await page.getByText(/Лесной разбойник.*ещё не перенесена/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
