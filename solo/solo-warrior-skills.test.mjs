@@ -29,3 +29,20 @@ for(const [name,def] of Object.entries(WARRIOR_ACTIVES)){
  if(def.bleedMs)assert.equal(mob.bleedingUntil,10000+def.bleedMs);
 }
 console.log('Solo warrior passive regression tests passed');
+
+for(const [name,def] of Object.entries(WARRIOR_ACTIVES)){
+ const hero={level:def.level,gold:def.price,x:0,y:0};
+ assert.equal(buyWarriorActive(hero,name).ok,true);
+ const distant={x:def.range+1,y:0,hp:100};
+ assert.equal(castWarriorActive(hero,def,[distant],20,20000).reason,'out-of-range',name);
+ assert.equal(hero[def.flag+'CooldownUntil']||0,0,'miss must not start cooldown: '+name);
+ const mobs=Array.from({length:5},(_,i)=>({x:10+i*5,y:0,hp:1,respawnMs:6000}));
+ const hit=castWarriorActive(hero,def,mobs,20,20000);
+ assert.equal(hit.ok,true,name);
+ assert.equal(hit.hits.length,def.targets,name);
+ assert.equal(hit.killed.length,def.targets,name);
+ assert.equal(mobs.filter(m=>m.hp===0).length,def.targets,name);
+ assert.ok(hit.killed.every(m=>m.respawn===26000),name);
+ assert.equal(mobs.filter(m=>m.hp===1).length,5-def.targets,name);
+}
+console.log('Solo warrior target limits, range and kill rewards regression passed');
