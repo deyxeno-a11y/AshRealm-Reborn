@@ -383,7 +383,15 @@ function refreshInventoryIfOpen(){if(!document.getElementById('inventoryPanel').
 function renderInventory(){
  const panel=document.getElementById('inventoryPanel');
  panel.replaceChildren();
- for(const [id,count] of Object.entries(state.inventory)){
+ const heading=document.createElement('header');heading.className='solo-panel-heading';
+ const title=document.createElement('strong');title.textContent='Рюкзак';
+ const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Закрыть рюкзак');close.onclick=()=>{panel.hidden=true;};
+ heading.append(title,close);panel.append(heading);
+ const entries=Object.entries(state.inventory).filter(([id,count])=>count>0&&ITEMS[id]);
+ const summary=document.createElement('div');summary.className='solo-panel-summary';summary.textContent='Предметов: '+entries.reduce((sum,[,count])=>sum+count,0)+' · Видов: '+entries.length;
+ panel.append(summary);
+ const items=document.createElement('div');items.className='solo-inventory-items';panel.append(items);
+ for(const [id,count] of entries){
   const line=document.createElement('div');
   line.textContent=ITEMS[id].name+' ×'+count;
   if(id==='return-scroll'){
@@ -398,9 +406,10 @@ function renderInventory(){
    };
    line.append(' ',use);
   }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=maxHealth(state)){document.getElementById('status').textContent='Здоровье уже полное';return;}state.hp=Math.min(maxHealth(state),state.hp+(id==='recovery'?50+5*(state.level-1):ITEMS[id].heal));state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];save();renderInventory();};line.append(' ',use);}
-  panel.append(line);
+  line.classList.add('solo-inventory-item');
+  items.append(line);
  }
- if(!panel.childElementCount)panel.textContent='Пусто';
+ if(!entries.length){const empty=document.createElement('p');empty.textContent='Рюкзак пуст';items.append(empty);}
 }
 function renderCrafting(){
  const panel=document.getElementById('craftPanel');panel.replaceChildren();
