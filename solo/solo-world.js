@@ -1206,10 +1206,11 @@ function renderTraining(message=''){
    const blue=profile.heroClass==='mage'?(BLUE_MAGE_BUFFS[skill.name]||(skill.name==='Боевое лечение'?BATTLE_HEAL:null)):null;
    const heroic=profile.heroClass==='mage'?HEROIC_MAGE_SKILLS[skill.name]:null;
    const warriorPassive=profile.heroClass==='warrior'?WARRIOR_PASSIVES[skill.name]:null;
+   const archerPassive=profile.heroClass==='archer'?ARCHER_PASSIVES[skill.name]:null;
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1239,6 +1240,18 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(archerPassive){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=archerPassive.id;
+    action.textContent=state[archerPassive.flag]?'Изучено':(state.level||1)<archerPassive.level?'Требуется уровень '+archerPassive.level:'Изучить за '+archerPassive.price+' золота';
+    action.disabled=!!state[archerPassive.flag]||(state.level||1)<archerPassive.level||state.gold<archerPassive.price;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=buyArcherPassive(state,skill.name);if(!result.ok)return;
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(skill.name+' изучено.');
     };
     info.append(action);
    }
