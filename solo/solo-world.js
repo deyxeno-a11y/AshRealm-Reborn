@@ -1,3 +1,4 @@
+import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
@@ -61,6 +62,7 @@ function attack(now,skillIndex=-1){
    if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
    while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
  }
+ if(result.killed.length&&syncAchievements(state,Date.now()))save();
  return result;
 }
 function levelUp(){
@@ -136,6 +138,40 @@ newcomerClaim.onclick=()=>{
  levelUp();
  if(!save()){Object.assign(state,snapshot);renderNewcomer('Не удалось сохранить. Награда ещё доступна.');return;}
  renderNewcomer('Получено: '+reward.gold+' золота · '+reward.xp+' опыта');
+};
+
+const achPanel=document.getElementById('achPanel'),achTitle=document.getElementById('achTitle');
+const achSummary=document.getElementById('achSummary'),achList=document.getElementById('achList');
+function renderAchievements(){
+ const previous=state.achievements;
+ if(syncAchievements(state,Date.now())&&!save())state.achievements=previous;
+ const earned=ACHIEVEMENTS.filter(def=>state.achievements?.[def.id]);
+ achSummary.textContent='Открыто '+earned.length+' из '+ACHIEVEMENTS.length+' достижений. Прогресс считается по победам из бестиария.';
+ achTitle.replaceChildren();
+ for(const [id,name] of [['','Без титула'],...earned.map(def=>[def.id,def.title])]){
+  const option=document.createElement('option');option.value=id;option.textContent=name;achTitle.append(option);
+ }
+ achTitle.value=selectedTitle(state)?state.selectedTitle:'';
+ achList.replaceChildren();
+ for(const def of ACHIEVEMENTS){
+  const unlocked=!!state.achievements?.[def.id];
+  const count=Math.min(def.need,achievementProgress(def,state.bestiary));
+  const row=document.createElement('article'), heading=document.createElement('h3');
+  row.className=unlocked?'done':'';
+  heading.textContent=def.name;
+  const desc=document.createElement('p');desc.textContent=def.desc;
+  const bar=document.createElement('progress');bar.max=def.need;bar.value=count;bar.setAttribute('aria-label',def.name);
+  const status=document.createElement('small');
+  status.textContent=unlocked?'Выполнено · титул «'+def.title+'»':count.toLocaleString('ru-RU')+' / '+def.need.toLocaleString('ru-RU')+(def.kind==='rift'?' · Пепельный разлом ещё не перенесён':'');
+  row.append(heading,desc,bar,status);achList.append(row);
+ }
+}
+document.getElementById('achOpen').onclick=()=>{renderAchievements();if(!achPanel.open)achPanel.showModal();};
+document.getElementById('achClose').onclick=()=>achPanel.close();
+achTitle.onchange=()=>{
+ const previous=state.selectedTitle;
+ if(!setTitle(state,achTitle.value))return;
+ if(!save()){state.selectedTitle=previous;achTitle.value=previous||'';achSummary.textContent='Не удалось сохранить титул.';}
 };
 
 function renderInventory(){
@@ -251,13 +287,14 @@ try{
  }
 }catch(err){ctx.fillStyle='#e2c28b';ctx.fillRect(-12,-35,24,45);if(!window.soloRigError){window.soloRigError=err;console.error('Solo rig:',err);}}
 ctx.restore();ctx.restore();
-document.getElementById('identity').textContent=profile.nickname+' · '+profile.heroClass;
+const title=selectedTitle(state);
+document.getElementById('identity').textContent=(title?'«'+title+'» ':'')+profile.nickname+' · '+profile.heroClass;
 const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc;}else tracker.textContent='📜 Начальная цепочка завершена';
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
-if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
@@ -281,7 +318,7 @@ render();renderSkills(now);if(!document.getElementById('inventoryPanel').hidden)
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
+addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const wx=clamp((x-(canvas.width-960*scale)/2)/scale,35,925),wy=clamp((y-(canvas.height-680*scale)/2)/scale,35,645);
  if(!crypt){

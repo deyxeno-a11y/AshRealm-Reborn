@@ -1,0 +1,31 @@
+// Catalog copied unchanged from online achievements.js at 2e19bdffd28428596f37f19f76e1cd81036dc9b0.
+export const ACHIEVEMENTS=Object.freeze([{id:'first',name:'Первая кровь',desc:'Победить 1 монстра',need:1,kind:'all',title:'Новобранец'},{id:'hunter100',name:'Начинающий охотник',desc:'Победить 100 монстров',need:100,kind:'all',title:'Охотник'},{id:'hunter1000',name:'Истребитель чудовищ',desc:'Победить 1 000 монстров',need:1000,kind:'all',title:'Истребитель'},{id:'hunter10000',name:'Легенда охоты',desc:'Победить 10 000 монстров',need:10000,kind:'all',title:'Гроза чудовищ'},{id:'wolf100',name:'Следопыт',desc:'Победить 100 волков',need:100,kind:'wolf',title:'Следопыт'},{id:'wolf1000',name:'Волчий кошмар',desc:'Победить 1 000 волков',need:1000,kind:'wolf',title:'Гроза стаи'},{id:'wolf10000',name:'Проклятие стаи',desc:'Победить 10 000 волков',need:10000,kind:'wolf',title:'Повелитель охоты'},{id:'species',name:'Знаток существ',desc:'Победить хотя бы по одному монстру 5 видов',need:5,kind:'species',title:'Исследователь'},{id:'species10',name:'Мастер бестиария',desc:'Победить хотя бы по одному монстру 10 видов',need:10,kind:'species',title:'Хранитель знаний'},{"id":"kills10","name":"Путь охотника · 10","desc":"Уничтожить 10 монстров","need":10,"kind":"all","title":"Ветеран 10"},{"id":"kills50","name":"Путь охотника · 50","desc":"Уничтожить 50 монстров","need":50,"kind":"all","title":"Ветеран 50"},{"id":"kills500","name":"Путь охотника · 500","desc":"Уничтожить 500 монстров","need":500,"kind":"all","title":"Ветеран 500"},{"id":"kills2500","name":"Путь охотника · 2 500","desc":"Уничтожить 2 500 монстров","need":2500,"kind":"all","title":"Ветеран 2500"},{"id":"kills5000","name":"Путь охотника · 5 000","desc":"Уничтожить 5 000 монстров","need":5000,"kind":"all","title":"Ветеран 5000"},{"id":"kills25000","name":"Путь охотника · 25 000","desc":"Уничтожить 25 000 монстров","need":25000,"kind":"all","title":"Ветеран 25000"},{"id":"kills50000","name":"Путь охотника · 50 000","desc":"Уничтожить 50 000 монстров","need":50000,"kind":"all","title":"Ветеран 50000"},{"id":"kills100000","name":"Путь охотника · 100 000","desc":"Уничтожить 100 000 монстров","need":100000,"kind":"all","title":"Ветеран 100000"},{"id":"wolves10","name":"Волчья охота · 10","desc":"Уничтожить 10 волков","need":10,"kind":"wolf","title":"Волкоборец 10"},{"id":"wolves50","name":"Волчья охота · 50","desc":"Уничтожить 50 волков","need":50,"kind":"wolf","title":"Волкоборец 50"},{"id":"wolves500","name":"Волчья охота · 500","desc":"Уничтожить 500 волков","need":500,"kind":"wolf","title":"Волкоборец 500"},{"id":"wolves2500","name":"Волчья охота · 2 500","desc":"Уничтожить 2 500 волков","need":2500,"kind":"wolf","title":"Волкоборец 2500"},{"id":"wolves5000","name":"Волчья охота · 5 000","desc":"Уничтожить 5 000 волков","need":5000,"kind":"wolf","title":"Волкоборец 5000"},{"id":"wolves25000","name":"Волчья охота · 25 000","desc":"Уничтожить 25 000 волков","need":25000,"kind":"wolf","title":"Волкоборец 25000"},{"id":"species2extra","name":"Исследователь видов · 2","desc":"Победить монстров 2 разных видов","need":2,"kind":"species","title":"Знаток 2"},{"id":"species3extra","name":"Исследователь видов · 3","desc":"Победить монстров 3 разных видов","need":3,"kind":"species","title":"Знаток 3"},{"id":"species7extra","name":"Исследователь видов · 7","desc":"Победить монстров 7 разных видов","need":7,"kind":"species","title":"Знаток 7"},{"id":"species12extra","name":"Исследователь видов · 12","desc":"Победить монстров 12 разных видов","need":12,"kind":"species","title":"Знаток 12"},{"id":"species15extra","name":"Исследователь видов · 15","desc":"Победить монстров 15 разных видов","need":15,"kind":"species","title":"Знаток 15"},{"id":"rift10","name":"Угроза разлому · 10","desc":"Победить 10 существ Пепельного разлома","need":10,"kind":"rift","title":"Пепельный страж 10"},{"id":"rift50","name":"Угроза разлому · 50","desc":"Победить 50 существ Пепельного разлома","need":50,"kind":"rift","title":"Пепельный страж 50"},{"id":"rift100","name":"Угроза разлому · 100","desc":"Победить 100 существ Пепельного разлома","need":100,"kind":"rift","title":"Пепельный страж 100"},{"id":"rift500","name":"Угроза разлому · 500","desc":"Победить 500 существ Пепельного разлома","need":500,"kind":"rift","title":"Пепельный страж 500"},{"id":"rift1000","name":"Угроза разлому · 1000","desc":"Победить 1000 существ Пепельного разлома","need":1000,"kind":"rift","title":"Пепельный страж 1000"},{"id":"forest10","name":"Защитник опушки · 10","desc":"Победить 10 лесных существ","need":10,"kind":"forest","title":"Защитник леса 10"},{"id":"forest100","name":"Защитник опушки · 100","desc":"Победить 100 лесных существ","need":100,"kind":"forest","title":"Защитник леса 100"},{"id":"forest500","name":"Защитник опушки · 500","desc":"Победить 500 лесных существ","need":500,"kind":"forest","title":"Защитник леса 500"}].map(Object.freeze));
+const definitions=new Map(ACHIEVEMENTS.map(def=>[def.id,def]));
+
+export function achievementProgress(def,bestiary={}){
+ // Old Solo saves used bare forest species IDs; retain those counts.
+ const entries=Object.entries(bestiary).map(([key,count])=>[
+  key.includes(':')?key:'forest:'+key,Math.max(0,Number(count)||0)
+ ]);
+ if(def.kind==='species')return new Set(entries.filter(([,count])=>count>0).map(([key])=>key)).size;
+ if(def.kind==='all')return entries.reduce((sum,[,count])=>sum+count,0);
+ const matches=def.kind==='wolf'?key=>key.endsWith(':wolf'):key=>key.startsWith(def.kind+':');
+ return entries.filter(([key])=>matches(key)).reduce((sum,[,count])=>sum+count,0);
+}
+
+export function syncAchievements(hero,now){
+ const previous=hero.achievements||{};
+ const unlockable=ACHIEVEMENTS.filter(def=>!previous[def.id]&&achievementProgress(def,hero.bestiary)>=def.need);
+ if(!unlockable.length)return false;
+ hero.achievements={...previous,...Object.fromEntries(unlockable.map(def=>[def.id,now]))};
+ return true;
+}
+
+export function selectedTitle(hero){
+ return hero.achievements?.[hero.selectedTitle]?definitions.get(hero.selectedTitle)?.title||'':'';
+}
+
+export function setTitle(hero,id){
+ if(id!==''&&(!definitions.has(id)||!hero.achievements?.[id]))return false;
+ hero.selectedTitle=id;return true;
+}

@@ -39,7 +39,7 @@ try{
  // Seed only this disposable character before the world starts saving it.
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
-  api.saveCharacter(profile.id,{version:1,x:480,y:340,level:10,xp:0,quest:18,gold:50,hp:100,kills:0,autoFarm:false,inventory:{leather:30,wood:20,cloth:10}});
+  api.saveCharacter(profile.id,{version:1,x:480,y:340,level:10,xp:0,quest:18,gold:50,hp:100,kills:0,autoFarm:false,inventory:{leather:30,wood:20,cloth:10},bestiary:{wolf:100,boar:2}});
  });
  const worldLink=page.locator('a[href="./world.html"]');
  if(!await worldLink.isVisible())throw Error('World entry link missing');
@@ -61,7 +61,7 @@ try{
  if(migrated.quest!==16||migrated.gold!==50||migrated.level!==10||migrated.inventory.leather!==30)
   throw Error('Quest migration changed unrelated saved progress');
  console.log('Browser smoke: waiting for offline cache');
- await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v9'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
+ await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v10'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
  console.log('Browser smoke: reloading offline');
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
@@ -141,6 +141,19 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('#newcomerOpen').click();
  if(!await page.locator('#newcomerClaim').isDisabled())throw Error('Daily reward lock did not persist offline');
+ await page.locator('#newcomerClose').click();
+ await page.locator('#achOpen').click();
+ await page.getByRole('heading',{name:'Достижения'}).waitFor();
+ if(await page.locator('#achList article').count()!==36)throw Error('Missing online achievement definitions');
+ const options=await page.locator('#achTitle option').allTextContents();
+ if(!options.includes('Новобранец')||!options.includes('Следопыт')||options.includes('Пепельный страж 10'))
+  throw Error('Achievement titles do not match offline bestiary progress');
+ await page.locator('#achTitle').selectOption('first');
+ await page.locator('#achClose').click();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByText(/«Новобранец» SmokeHero/).waitFor();
+ await page.locator('#achOpen').click();
+ if(await page.locator('#achTitle').inputValue()!=='first')throw Error('Title did not survive offline reload');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
