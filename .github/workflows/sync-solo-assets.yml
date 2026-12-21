@@ -8,6 +8,16 @@ on:
       - 'sprites/**'
       - 'audio/**'
       - 'icons/**'
+      - 'story-chapters.json'
+      - 'forest-catalog.js'
+      - 'mage-heroic-catalog.js'
+      - 'reborn-archer.js'
+      - 'reborn-warrior.js'
+      - 'reborn-necromancer.js'
+      - 'shared-wolf.js'
+      - 'shared-forest.js'
+      - 'forest-rewards.js'
+      - 'newcomer-rewards.js'
       - '.github/workflows/sync-solo-assets.yml'
   workflow_dispatch:
 permissions:
@@ -42,8 +52,16 @@ jobs:
               cp -a "online-repo/$folder" "solo-repo/solo/online-assets/$folder"
             fi
           done
+          mkdir -p solo-repo/solo/online-sources
+          for file in story-chapters.json forest-catalog.js mage-heroic-catalog.js reborn-archer.js reborn-warrior.js reborn-necromancer.js shared-wolf.js shared-forest.js forest-rewards.js newcomer-rewards.js; do
+            if [ -f "online-repo/$file" ]; then
+              cp "online-repo/$file" "solo-repo/solo/online-sources/$file"
+            else
+              rm -f "solo-repo/solo/online-sources/$file"
+            fi
+          done
           cd solo-repo
-          git add -A solo/online-assets
+          git add -A solo/online-assets solo/online-sources
           if git diff --cached --quiet; then
             echo "No original asset changes to sync."
             echo "changed=false" >> "$GITHUB_ENV"
@@ -64,6 +82,6 @@ jobs:
           git commit -m "sync(solo): update original game assets from main"
           git push --force-with-lease origin HEAD:automation/sync-original-assets
           gh pr create --base offline-solo --head automation/sync-original-assets \
-            --title "Sync original AshRealm assets into Solo" \
-            --body "Automated asset-only sync from main. Review compatibility and merge after Solo tests. No changes to Solo gameplay, authentication or Supabase." \
+            --title "Sync original AshRealm sources and assets into Solo" \
+            --body "Automated source-and-asset snapshot from main. These source files are staged for Solo integration, not executed or imported automatically. No Solo gameplay, authentication or Supabase is overwritten." \
             || echo "Sync PR already exists; branch updated."
