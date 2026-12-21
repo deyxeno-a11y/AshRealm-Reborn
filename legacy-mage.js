@@ -50,14 +50,14 @@ function mage(){
  at(0,walkingBob());c.scale(side,1);
  function walkingBob(){return cityPose.moving&&reach<.08?-Math.abs(gait)*1.2:0}
  // Split mantle and layered robe
- poly([-9,-31,-21,-26,-29,0,-43+sway,20,-32+sway,17,-36+sway,29,-16,24,2,8],dark);
- poly([-10,-29,-19,-26,-27,2,-40+sway,18,-23,12,-14,0],silk);
- line([-17,-27,-24,0,-38+sway,16],gold,1.5);
- poly([-12,-18,-17,8,-31+sway,25,-14,19,0,10],'#621732');
+ poly([-9,-31,-21,-26,-29,0,-43+sway,25,-32+sway,23,-36+sway,34,-16,30,2,8],dark);
+ poly([-10,-29,-19,-26,-27,2,-40+sway,24,-23,19,-14,0],silk);
+ line([-17,-27,-24,0,-38+sway,22],gold,1.5);
+ poly([-12,-18,-17,8,-31+sway,31,-14,25,0,10],'#621732');
  // Separate articulated boots and shins beneath the split robe. Feet stay visible at game scale.
  const walking=cityPose.moving&&reach<.08,phase=cityPose.stride;
  function leg(k){const swing=walking?Math.sin(phase+(k===-1?Math.PI:0)):0,lift=walking?Math.max(0,Math.cos(phase+(k===-1?Math.PI:0)))*5:0;
- const hipX=k*7,hipY=9,kneeX=k*9+swing*5,kneeY=21-lift*.35,ankleX=k*12+swing*11,ankleY=33-lift;
+ const hipX=k*7,hipY=9,kneeX=k*9+swing*5,kneeY=21-lift*.35,ankleX=k*11+swing*8,ankleY=33-lift;
  line([hipX,hipY,kneeX,kneeY,ankleX,ankleY],dark,10);
  line([hipX,hipY,kneeX,kneeY],'#562c42',7);
  line([kneeX,kneeY,ankleX,ankleY],'#635064',6.5);
@@ -69,12 +69,12 @@ function mage(){
  line([-4,4,10,4],'#d5ad77',1.2);end();
  }
  leg(-1);leg(1);
- poly([-12,-26,10,-25,8,-5,21,20,8,25,1,17,-10,25,-25,20,-9,-6],dark);
- poly([-11,-24,8,-25,7,-4,17,18,6,22,0,14,-6,18,-21,19,-7,-7],'#49234e');
- poly([-7,-17,1,-4,-10,21,-19,22],'#861f39');
- poly([1,-6,7,-7,13,21,6,18],'#be3632');
- line([-22,19,-11,23,0,15,7,22,18,19],gold,1.7);
- poly([-4,-6,5,-6,4,21,0,26,-6,20],'#221936');line([-4,-5,-5,19,0,24,4,20,5,-6],gold,1.1);
+ poly([-12,-26,10,-25,8,-5,22,30,10,34,0,29,-11,34,-25,30,-9,-6],dark);
+ poly([-11,-24,8,-25,7,-4,18,28,9,31,0,26,-8,31,-21,28,-7,-7],'#49234e');
+ poly([-7,-17,1,-4,-9,30,-19,29],'#861f39');
+ poly([1,-6,7,-7,17,29,8,31],'#be3632');
+ line([-22,29,-11,32,0,27,9,32,19,29],gold,1.7);
+ poly([-4,-6,5,-6,5,29,0,34,-6,29],'#221936');line([-4,-5,-5,28,0,32,4,28,5,-6],gold,1.1);
  line([-9,-6,8,-8],gold,3);poly([-4,-6,0,-11,4,-7,0,-2],cream);
  at(3*reach-3*wind,-25+Math.sin(time*3)-wind*2);
  poly([-13,0,-23,-9,-14,8,1,16,16,5,19,-9,7,-2],'#76243c');
