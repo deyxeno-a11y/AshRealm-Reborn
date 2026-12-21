@@ -95,7 +95,10 @@ jobs:
           git checkout -B automation/sync-original-assets
           git commit -m "sync(solo): update original sources and assets from main"
           git push origin HEAD:automation/sync-original-assets --force-with-lease
-          gh pr create --base offline-solo --head automation/sync-original-assets \
-            --title "Sync original AshRealm sources and assets into Solo" \
-            --body "Automated source-and-asset snapshot from main. These source files are staged for Solo integration, not executed or imported automatically. No Solo gameplay, authentication or Supabase is overwritten." \
-            || echo "Sync PR already exists; branch updated."
+          if gh pr list --base offline-solo --head automation/sync-original-assets --state open --json number --jq "length" | grep -qx 0; then
+            gh pr create --base offline-solo --head automation/sync-original-assets \
+              --title "Sync original AshRealm sources and assets into Solo" \
+              --body "Automated source-and-asset snapshot from main. Sources are staged, not executed automatically. No Solo authentication, saves, or Supabase is overwritten."
+          else
+            echo "Existing Solo sync PR updated with latest original sources."
+          fi
