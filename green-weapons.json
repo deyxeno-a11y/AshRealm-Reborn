@@ -33,7 +33,7 @@
   },
   {
     "id": "green-weapon-necromancer-1",
-    "name": "Посох Костей",
+    "name": "Гримуар мёртвых",
     "slot": "weapon",
     "requiredClass": "necromancer",
     "rarity": "uncommon",
@@ -45,11 +45,12 @@
     "recipe": {
       "wood": 40,
       "steel": 40
-    }
+    },
+    "art": "boneStaff"
   },
   {
     "id": "green-weapon-necromancer-2",
-    "name": "Посох Бездны",
+    "name": "Гримуар Бездны",
     "slot": "weapon",
     "requiredClass": "necromancer",
     "rarity": "uncommon",
@@ -61,7 +62,8 @@
     "recipe": {
       "wood": 40,
       "steel": 40
-    }
+    },
+    "art": "boneStaff"
   },
   {
     "id": "green-weapon-warrior-1",
