@@ -150,7 +150,7 @@ export function castNecroHeroic(state,name,{target=null,mobs=[],now=Date.now()}=
  }
  case 'Приказ: истребление':{
   const count=(state.necroSummons||[]).filter(s=>s.hp>0).length;
-  const damage=Math.round(count*12*.6);
+  const damage=Math.round(necroSummonDamage(state,now)*.6);
   const victims=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<=170).slice(0,5);
   if(!victims.includes(target))victims.unshift(target);
   const hits=[],killed=[];
