@@ -27,3 +27,32 @@ html[data-ashrealm-platform="android-app"] #ashrealm-apk-menu {
   border: 1px solid #b89a62; border-radius: 8px; background: #17232cf2;
   color: #e8d1a3; font-size: 24px;
 }
+
+/* Live HUD refinement: one menu, smaller map, clear quest and zone labels. */
+html[data-ashrealm-platform="android-app"] body.reborn-playing #rhMenu {display:none!important;}
+html[data-ashrealm-platform="android-app"] body.reborn-playing .rh-wallet {
+  right: 58px!important; top: 7px!important; transform: scale(.86); transform-origin: top right;
+}
+html[data-ashrealm-platform="android-app"] #ashrealm-apk-menu {
+  top: 8px!important; right: 8px!important; width: 42px!important; height: 42px!important;
+  font-size: 23px!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing #rhMiniMap {
+  top: 76px!important; right: 8px!important; width: 112px!important; padding: 2px!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing #rhMiniMap span {
+  font-size: 10px!important; padding: 2px 0!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing #rhQuestTrack {
+  top: 203px!important; right: 8px!important; width: 130px!important;
+  max-width: 34vw!important; padding: 5px!important; font-size: 10px!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing .rh-location {
+  top: 110px!important; left: 38%!important; max-width: 35vw!important;
+  padding: 3px 4px!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing .rh-location strong {font-size: 17px!important;}
+html[data-ashrealm-platform="android-app"] body.reborn-playing .rh-location small {font-size: 9px!important;}
+html[data-ashrealm-platform="android-app"] body.reborn-playing .rh-nav {
+  top: 60px!important; right: 8px!important; z-index: 9998;
+}
