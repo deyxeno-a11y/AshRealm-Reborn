@@ -77,6 +77,182 @@ export const ORIGINAL_MAGE_SKILLS=Object.freeze([
     "cooldown": 60,
     "mana": 20,
     "implemented": false
+  },
+  {
+    "index": 7,
+    "name": "Ядро эфира",
+    "description": "+10% магической атаки",
+    "type": "Пассивное",
+    "level": 20,
+    "price": 5000,
+    "cooldown": 0,
+    "mana": 0,
+    "implemented": false
+  },
+  {
+    "index": 8,
+    "name": "Повелитель пламени",
+    "description": "+15% урона массовых заклинаний",
+    "type": "Пассивное",
+    "level": 22,
+    "price": 6500,
+    "cooldown": 0,
+    "mana": 0,
+    "implemented": false
+  },
+  {
+    "index": 9,
+    "name": "Печать безмолвия",
+    "description": "Безмолвие цели на 3 сек. (PvP)",
+    "type": "PvP",
+    "level": 24,
+    "price": 8000,
+    "cooldown": 30,
+    "mana": 25,
+    "implemented": false
+  },
+  {
+    "index": 10,
+    "name": "Магическое превосходство",
+    "description": "+10 п.п. магического крита на 60 сек.",
+    "type": "Усиление",
+    "level": 26,
+    "price": 10000,
+    "cooldown": 60,
+    "mana": 25,
+    "implemented": false
+  },
+  {
+    "index": 11,
+    "name": "Резонанс эфира",
+    "description": "+15% скорости каста на 60 сек.",
+    "type": "Усиление",
+    "level": 28,
+    "price": 12000,
+    "cooldown": 60,
+    "mana": 25,
+    "implemented": false
+  },
+  {
+    "index": 12,
+    "name": "Боевое лечение",
+    "description": "Восстанавливает 8% максимального HP",
+    "type": "Активное",
+    "level": 30,
+    "price": 14000,
+    "cooldown": 15,
+    "mana": 12,
+    "implemented": false
+  },
+  {
+    "index": 13,
+    "name": "Поток маны",
+    "description": "+25% регенерации MP на 60 сек.",
+    "type": "Усиление",
+    "level": 32,
+    "price": 16000,
+    "cooldown": 60,
+    "mana": 20,
+    "implemented": false
+  },
+  {
+    "index": 14,
+    "name": "Воля архимага",
+    "description": "−10% расхода MP",
+    "type": "Пассивное",
+    "level": 35,
+    "price": 20000,
+    "cooldown": 0,
+    "mana": 0,
+    "implemented": false
+  },
+  {
+    "index": 15,
+    "name": "Пепельный шторм",
+    "description": "200% магического урона по 5 целям в радиусе 170; горение: 18% магической атаки каждую секунду в течение 3 сек.",
+    "type": "Активное",
+    "level": 36,
+    "price": 26000,
+    "cooldown": 10,
+    "mana": 26,
+    "implemented": false
+  },
+  {
+    "index": 16,
+    "name": "Поглощение магии",
+    "description": "Снимает положительные эффекты цели и прерывает подготовку заклинания.",
+    "type": "Активное",
+    "level": 37,
+    "price": 30000,
+    "cooldown": 30,
+    "mana": 25,
+    "implemented": false
+  },
+  {
+    "index": 17,
+    "name": "Пепельное безмолвие",
+    "description": "12% шанс наложить немоту на 2 сек. при попадании магической атакой.",
+    "type": "Пассивное",
+    "level": 38,
+    "price": 34000,
+    "cooldown": 0,
+    "mana": 0,
+    "implemented": false
+  },
+  {
+    "index": 18,
+    "name": "Перерождение пламени",
+    "description": "Сокращает оставшуюся перезарядку атакующих заклинаний на 50%.",
+    "type": "Активное",
+    "level": 39,
+    "price": 38000,
+    "cooldown": 45,
+    "mana": 30,
+    "implemented": false
+  },
+  {
+    "index": 19,
+    "name": "Обсидиановый кристалл",
+    "description": "180% магического урона; обездвиживает обычную цель на 3 сек.",
+    "type": "Активное",
+    "level": 40,
+    "price": 42000,
+    "cooldown": 18,
+    "mana": 30,
+    "implemented": false
+  },
+  {
+    "index": 20,
+    "name": "Владычество пламени III",
+    "description": "+22% магической атаки; +8% пробивания защиты защищённых целей.",
+    "type": "Пассивное",
+    "level": 42,
+    "price": 50000,
+    "cooldown": 0,
+    "mana": 0,
+    "implemented": false
+  },
+  {
+    "index": 21,
+    "name": "Пепельный резонанс",
+    "description": "15% шанс дополнительного взрыва на 35% магической атаки при попадании.",
+    "type": "Пассивное",
+    "level": 44,
+    "price": 58000,
+    "cooldown": 0,
+    "mana": 0,
+    "implemented": false
+  },
+  {
+    "index": 22,
+    "name": "Покров феникса",
+    "description": "На 30 сек. поглощает входящий урон до 30% максимального HP; −10% получаемого урона.",
+    "type": "Усиление",
+    "level": 45,
+    "price": 65000,
+    "cooldown": 60,
+    "mana": 35,
+    "implemented": false
   }
 ]);
 
