@@ -1,0 +1,48 @@
+do $test$
+declare a uuid;c uuid;t text:=gen_random_uuid()::text;dev uuid:=gen_random_uuid();n text:='Zshadow'||substr(replace(gen_random_uuid()::text,'-',''),1,8);w reborn_internal.shared_wolves%rowtype;s reborn_internal.forest_combat_shadow%rowtype;r jsonb;before_x float8;before_y float8;before_hp int;second_a uuid;second_c uuid;second_t text:=gen_random_uuid()::text;h uuid:=gen_random_uuid();before_count int;
+begin begin
+ select count(*) into before_count from reborn_internal.shared_wolves where active;
+ select * into w from reborn_internal.shared_wolves where kind='wolf' and active and hp=max_hp and reborn_internal.forest_nav_clear(home_x,home_y,15) and reborn_internal.forest_nav_clear(home_x+130,home_y,12) order by mob_id limit 1 for update;
+ if not found then raise exception 'no available wolf fixture';end if;
+ before_hp:=w.hp;
+ insert into public.reborn_accounts(nickname,password_hash) values(n,'test-only') returning id into a;
+ insert into public.reborn_characters(account_id,nickname,class_id,level) values(a,n,'mage',1) returning id into c;
+ insert into public.reborn_sessions(token_hash,account_id,expires_at) values(encode(extensions.digest(t,'sha256'),'hex'),a,now()+interval '1 min');
+ perform public.reborn_world_sync(t,c,'forest',w.home_x+130,w.home_y,1,false);
+ r:=reborn_internal.shared_forest_api(t,c,dev,'hit',w.mob_id,w.generation,h,1,'all');
+ if r->>'accepted' is distinct from 'true' then raise exception 'hit rejected %',r;end if;
+ select * into s from reborn_internal.forest_combat_shadow where mob_id=w.mob_id;
+ if not found or s.target_id is distinct from c then raise exception 'trigger not registered';end if;
+ before_x:=s.x;before_y:=s.y;
+ r:=reborn_internal.shared_forest_api(t,c,dev,'hit',w.mob_id,w.generation,h,1,'all');
+ if r->>'duplicate' is distinct from 'true' then raise exception 'duplicate not protected';end if;
+ insert into public.reborn_accounts(nickname,password_hash) values(n||'b','test-only') returning id into second_a;
+ insert into public.reborn_characters(account_id,nickname,class_id,level) values(second_a,n||'b','mage',1) returning id into second_c;
+ insert into public.reborn_sessions(token_hash,account_id,expires_at) values(encode(extensions.digest(second_t,'sha256'),'hex'),second_a,now()+interval '1 min');
+ perform public.reborn_world_sync(second_t,second_c,'forest',w.home_x+100,w.home_y,1,false);
+ r:=reborn_internal.shared_forest_api(second_t,second_c,dev,'hit',w.mob_id,w.generation,gen_random_uuid(),1,'all');
+ if r->>'accepted' is distinct from 'true' or (select target_id from reborn_internal.forest_combat_shadow where mob_id=w.mob_id) is distinct from c then raise exception 'first target lost';end if;
+ update reborn_internal.forest_combat_shadow set last_step_at=clock_timestamp()-interval '1 second' where mob_id=w.mob_id;
+ perform reborn_internal.forest_shadow_tick();
+ select * into s from reborn_internal.forest_combat_shadow where mob_id=w.mob_id;
+ if (s.x-before_x)^2+(s.y-before_y)^2<=0 or not reborn_internal.forest_nav_clear(s.x,s.y,10) then raise exception 'chase or collision failed %',s;end if;
+ -- At melee range, force a due wind-up, then verify one impact.
+ perform public.reborn_world_sync(t,c,'forest',s.x+45,s.y,1,false);
+ update reborn_internal.forest_combat_shadow set last_step_at=clock_timestamp()-interval '1 second',next_attack_at=clock_timestamp()-interval '1 second',hit_at=null where mob_id=w.mob_id;
+ perform reborn_internal.forest_shadow_tick();
+ select * into s from reborn_internal.forest_combat_shadow where mob_id=w.mob_id;
+ if s.attack_seq<>1 or s.attack_landed is distinct from true or s.last_damage is null or s.last_raw is null then raise exception 'attack schedule failed %',s;end if;
+ perform reborn_internal.forest_shadow_tick();
+ if (select attack_seq from reborn_internal.forest_combat_shadow where mob_id=w.mob_id)<>1 then raise exception 'duplicate attack';end if;
+ r:=public.reborn_forest_motion_snapshot(t,c,dev);
+ if not exists(select 1 from jsonb_array_elements(r->'mobs') m where m->>'id'=w.mob_id and m#>>'{shadow,targetSelf}'='true' and (m#>>'{shadow,sequence}')::int=1) then raise exception 'owner snapshot missing';end if;
+ r:=public.reborn_forest_motion_snapshot(second_t,second_c,dev);
+ if not exists(select 1 from jsonb_array_elements(r->'mobs') m where m->>'id'=w.mob_id and m#>>'{shadow,targetSelf}'='false' and m#>>'{shadow,damage}' is null) then raise exception 'spectator damage leaked';end if;
+ if (select hp from reborn_internal.shared_wolves where mob_id=w.mob_id)<>before_hp-2 then raise exception 'shadow modified HP';end if;
+ perform public.reborn_world_sync(t,c,'city',100,100,1,false);
+ perform reborn_internal.forest_shadow_tick();
+ if exists(select 1 from reborn_internal.forest_combat_shadow where mob_id=w.mob_id and target_id is not null) then raise exception 'target did not disengage';end if;
+ if (select count(*) from reborn_internal.shared_wolves where active)<>before_count then raise exception 'population changed';end if;
+ raise sqlstate 'P0002' using message='rollback fixtures';
+ exception when sqlstate 'P0002' then null;end;
+end $test$;

@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const url='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_shared_forest',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
-const states=new Map();let owner='',ready=false,disabledKinds=new Set(),busy=false,lastRefresh=0;
+const states=new Map();let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,lastRefresh=0;
 const counts={wolf:32,boar:28,bandit:26,spirit:24,golem:22,spider:24,bear:22,leprechaun:22,thorn:18,bog:18,crypt:16,cinder:16,crystal:16,wraith:16,knight:14,sentinel:14};
 const zoneOk=()=>['forest','sanctuary'].includes(window.rebornWorldLocal?.zone);
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
@@ -14,6 +14,8 @@ function setState(row){
  const prev=states.get(row.id);
  if(prev&&row.revision<prev.revision)return;
  if(prev&&row.generation===prev.generation&&Number.isFinite(row.motionAt)&&Number.isFinite(prev.motionAt)&&row.motionAt<prev.motionAt)return;
+ // Hit responses carry HP, not the latest motion snapshot. Retain shadow only within the same living generation.
+ if(prev&&row.hp>0&&prev.generation===row.generation&&!Number.isFinite(row.motionAt)&&prev.shadow)row={...row,shadow:prev.shadow};
  states.set(row.id,row);window.rebornApplySharedMob?.(row);
 }
 async function rpc(c,action,extra={},retry=false){
@@ -27,10 +29,10 @@ async function rpc(c,action,extra={},retry=false){
 }
 async function refresh(){
  const c=context();if(!c||!zoneOk()){ready=false;return}
- if(c.id!==owner){owner=c.id;states.clear();ready=false;disabledKinds.clear();lastRefresh=0}
+ if(c.id!==owner){owner=c.id;states.clear();visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
  if(busy||Date.now()-lastRefresh<300)return;
  busy=true;lastRefresh=Date.now();
- try{const r=await rpc(c,'snapshot');if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
+ try{const r=await rpc(c,'snapshot');if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
  catch(e){if(same(c)){ready=false;window.rebornSharedCombatStatus=e.message}}
  finally{busy=false}
 }
@@ -54,7 +56,13 @@ function hit(e,d,proof){
  }).catch(err=>{if(same(c)){window.rebornSharedCombatStatus=err.message;const latest=states.get(id);if(latest)window.rebornApplySharedMob?.(latest);refresh()}})
  return true;
 }
-window.rebornSharedCombat={managed,canHit,hit,refresh};
+function shadowRows(){if(!ready||!zoneOk()||context()?.id!==owner)return [];return [...states.values()].filter(r=>visibleIds.has(r.id)&&r.hp>0&&r.shadow&&Number.isFinite(r.shadow.x)&&Number.isFinite(r.shadow.y)).map(r=>({id:r.id,kind:r.kind,generation:r.generation,...r.shadow}));}
+window.rebornSharedCombat={managed,canHit,hit,refresh,shadowRows};
+if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('server-combat-test')==='1'){
+ window.rebornServerCombatDebug=true;
+ const panel=document.createElement('section');panel.style.cssText='position:fixed;left:8px;top:120px;z-index:99998;width:min(280px,calc(100vw - 16px));max-height:35vh;overflow:auto;white-space:pre-line;background:#152027ed;color:#f4e7d0;padding:9px;border:1px solid #9f8459;border-radius:7px;font:13px/1.4 Arial;pointer-events:none';panel.hidden=true;document.body.append(panel);
+ setInterval(()=>{panel.hidden=!context()||!zoneOk();if(panel.hidden)return;const rows=shadowRows(),mine=rows.filter(r=>r.targetSelf);panel.textContent='Серверный бой · сравнение\nАктивных монстров: '+rows.length+' · Преследуют вас: '+mine.length+'\nHP игрока не изменяется этим тестом.\n'+mine.slice(0,8).map(r=>r.id+' · '+({chase:'Погоня',combat:'Бой',windup:'Замах',returning:'Возврат',blocked:'Препятствие'}[r.phase]||r.phase)+'\n'+Math.round(r.x)+', '+Math.round(r.y)+' · Атак: '+r.sequence+(r.damage==null?'':' · расчёт урона: '+r.damage)).join('\n')},500);
+}
 setInterval(refresh,1000);
 window.addEventListener('online',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 (async()=>{
- let now=10000,row={id:'wolf-0',hp:100,generation:1,revision:0,x:10,y:20,motionAt:10000},applied=[],kills=[],receipts=[],calls=[],seq=0;
+ let now=10000,row={id:'wolf-0',hp:100,generation:1,revision:0,x:10,y:20,motionAt:10000,shadow:{x:10,y:20,phase:'chase',targetSelf:true,sequence:0}},applied=[],kills=[],receipts=[],calls=[],seq=0;
  const window={rebornCharacterId:'hero',rebornWorldLocal:{zone:'forest'},rebornForestRewards:{deviceId:()=> 'device',newId:()=>String(++seq),receive:(id,r)=>receipts.push(r)},rebornApplySharedMob:r=>applied.push({...r}),rebornSharedMobKilled:(e,r)=>kills.push({e,r}),addEventListener(){}};
  const document={body:{classList:{contains:()=>true}},addEventListener(){}};
  const fetch=async(url,opts)=>{const b=JSON.parse(opts.body);calls.push({url,b});if(url.endsWith('reborn_forest_motion_snapshot'))return{ok:true,json:async()=>({ok:true,mobs:[row]})};
@@ -10,10 +10,10 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
  vm.runInNewContext(fs.readFileSync(process.argv[2]||'shared-forest.js','utf8'),{window,document,localStorage:{getItem:()=>JSON.stringify({token:'test'})},fetch,AbortSignal,performance:{now:()=>now},Date:{now:()=>now},console,setInterval(){},setTimeout:fn=>fn()});
  const api=window.rebornSharedCombat,e={id:'wolf-0',kind:'wolf',hp:100,x:1,y:2};
  assert.equal(api.managed(e),true);assert.equal(api.canHit(e),false);
- await api.refresh();assert.equal(api.canHit(e),true);assert.equal(applied.at(-1).x,10);assert.equal(applied.at(-1).motionAt,10000);assert.equal(calls.at(-1).b.p_action,undefined);
+ await api.refresh();assert.equal(api.canHit(e),true);assert.equal(applied.at(-1).x,10);assert.equal(applied.at(-1).motionAt,10000);assert.equal(calls.at(-1).b.p_action,undefined);assert.equal(api.shadowRows().length,1);assert.equal(api.shadowRows()[0].targetSelf,true);
  const proof={raw:40,power:34,defense:0,critical:false,charged:false,buff:false,pierce:false};assert.equal(api.hit(e,40,proof),true);assert.equal(e.hp,60);await new Promise(r=>setImmediate(r));assert.equal(applied.at(-1).hp,60);assert.equal(kills.length,0);assert.equal(calls.at(-1).url.endsWith('_damage'),true);assert.deepEqual(calls.at(-1).b.p_hit,proof);assert.equal(calls.at(-1).b.p_damage,undefined);assert.equal(window.rebornServerDamageStatus,'matched');
- assert.equal(api.hit(e,60),true);await new Promise(r=>setImmediate(r));assert.equal(kills.length,1);assert.equal(receipts.length,1);assert.equal(calls.at(-1).url.endsWith('_damage'),false);assert.equal(api.canHit(e),false);
- row={...row,hp:100,generation:2,revision:3};now+=1200;await api.refresh();assert.equal(api.canHit(e),true);assert.equal(applied.at(-1).generation,2);
+ assert.equal(api.hit(e,60),true);await new Promise(r=>setImmediate(r));assert.equal(kills.length,1);assert.equal(receipts.length,1);assert.equal(calls.at(-1).url.endsWith('_damage'),false);assert.equal(api.canHit(e),false);assert.equal(api.shadowRows().length,0);
+ row={...row,hp:100,generation:2,revision:3,shadow:null};now+=1200;await api.refresh();assert.equal(api.canHit(e),true);assert.equal(applied.at(-1).generation,2);
  assert.equal(api.managed({id:'wolf-0',kind:'wolf',ash:true}),false);
  assert.equal(api.managed({id:'boar-0',kind:'boar'}),true);assert.equal(api.managed({id:'sentinel-13',kind:'sentinel'}),true);assert.equal(api.managed({id:'sentinel-14',kind:'sentinel'}),false);window.rebornWorldLocal.zone='sanctuary';now+=1200;row={id:'sentinel-13',kind:'sentinel',maxHp:1350,hp:1350,generation:1,revision:0};await api.refresh();assert.equal(api.canHit({id:'sentinel-13',kind:'sentinel'}),true);window.rebornLiveUpdates={get:()=>({mobs:{sentinel:{hp:1500}}})};assert.equal(api.managed({id:'sentinel-13',kind:'sentinel'}),false);
  console.log('shared forest snapshots, prediction, reward, sanctuary and live override passed');
