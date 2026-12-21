@@ -37,7 +37,10 @@
     write('profiles', profiles.concat(profile));
     return profile;
   };
-  const listProfiles = () => read('profiles', []);
+  const listProfiles = () => {
+    const profiles = read('profiles', []);
+    return Array.isArray(profiles) ? profiles.filter(p => p && typeof p.id === 'string' && typeof p.nickname === 'string' && CLASSES.has(p.heroClass)) : [];
+  };
   const saveCharacter = (profileId, snapshot) => {
     if (!listProfiles().some(p => p.id === profileId)) throw new Error('Unknown local profile');
     if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) throw new Error('Invalid save data');
