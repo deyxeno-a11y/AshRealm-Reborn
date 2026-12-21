@@ -20,3 +20,15 @@ for(const [file,name] of Object.entries(expected)){
 const story=JSON.parse(fs.readFileSync(path.join(root,'story-chapters.json'),'utf8'));
 assert.ok(story&&typeof story==='object'&&!Array.isArray(story),'Story chapters must be a JSON object');
 console.log('Solo shared class imports and story contract OK');
+
+const offlineOnly=['solo/solo-world.js','solo/solo-forest.js','solo/solo-inventory.js','solo/solo-story.js'];
+for(const file of offlineOnly){
+ const source=fs.readFileSync(path.join(root,file),'utf8');
+ assert.doesNotMatch(source,/import\\s*(?:[^;]*?)from\\s*['"]\\.\\.\\/(?:forest-catalog|forest-rewards|shared-forest|shared-wolf)\\.js['"]/,
+   file+' must not import online server-only forest modules');
+}
+const offlineForest=fs.readFileSync(path.join(root,'solo/solo-forest.js'),'utf8');
+assert.match(offlineForest,/export\\s+const\\s+FOREST\\b/,'Solo must retain local forest definitions');
+const offlineInventory=fs.readFileSync(path.join(root,'solo/solo-inventory.js'),'utf8');
+assert.match(offlineInventory,/export\\s+const\\s+ITEMS\\b/,'Solo must retain local inventory definitions');
+console.log('Solo server isolation and local content contracts OK');
