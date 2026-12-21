@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -76,3 +76,16 @@ assert.equal(castSecondWind(second,100,1001).reason,'cooldown');
 assert.equal(castSecondWind({...second,hp:5},100,1000+SECOND_WIND.cooldownMs).reason,'health');
 assert.equal(castSecondWind({...second,mp:100},100,1000+SECOND_WIND.cooldownMs).reason,'full-mana');
 assert.equal(castSecondWind({...second,hp:100,mp:95},100,1000+SECOND_WIND.cooldownMs).mp,100);
+
+const survivor={level:1,gold:SURVIVAL_INSTINCT.price};
+assert.equal(castSurvivalInstinct(survivor,1000).reason,'unlearned');
+assert.equal(buySurvivalInstinct(survivor).ok,true);
+assert.equal(survivor.gold,0);
+assert.equal(buySurvivalInstinct(survivor).reason,'already-learned');
+assert.equal(castSurvivalInstinct(survivor,1000).ok,true);
+assert.equal(survivalInstinctActive(survivor,1001),true);
+assert.equal(archerDodgesBasicAttack(survivor,.09,1001),true);
+assert.equal(archerDodgesBasicAttack(survivor,.10,1001),false);
+assert.equal(castSurvivalInstinct(survivor,1001).reason,'cooldown');
+assert.equal(survivalInstinctActive(survivor,1000+SURVIVAL_INSTINCT.durationMs),false);
+assert.equal(archerDodgesBasicAttack(survivor,0,1000+SURVIVAL_INSTINCT.durationMs),false);
