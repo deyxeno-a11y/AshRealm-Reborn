@@ -1,5 +1,5 @@
 // Scope is /solo/ only. Never cache online API requests or mutate online clients.
-const CACHE='ashrealm-solo-shell-v11';
+const CACHE='ashrealm-solo-shell-v12';
 const ASSETS=[
  './index.html','./world.html','./solo-storage.js','./solo-world.js',
  './solo-combat.js','./solo-dungeon.js','./solo-newcomer.js','./solo-achievements.js','./solo-inventory.js','./solo-crafting.js',
@@ -33,9 +33,17 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
    const target=new URL(worldRoutes.has(path)?'./world.html':'./index.html',self.registration.scope);
-   const hit=await cache.match(target.href);
-   if(hit)return hit;
-   return fetch(target.href);
+   // Navigation must refresh too, otherwise old HTML can keep loading outdated modules.
+   try{
+    const response=await fetch(target.href,{cache:'no-store'});
+    if(response.ok){await cache.put(target.href,response.clone());return response;}
+    const fallback=await cache.match(target.href);
+    return fallback||response;
+   }catch(error){
+    const fallback=await cache.match(target.href);
+    if(fallback)return fallback;
+    throw error;
+   }
   })());
   return;
  }
