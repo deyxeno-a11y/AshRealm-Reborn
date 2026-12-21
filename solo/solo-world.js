@@ -1,3 +1,4 @@
+import {SKILLS,BASIC,nearestMob,performAttack} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
 import {drawLegacyArcher} from '../reborn-archer.js';
@@ -10,15 +11,30 @@ const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
 const mobs=[{x:190,y:200,hp:35,max:35},{x:750,y:250,hp:35,max:35},{x:260,y:570,hp:35,max:35},{x:720,y:550,hp:35,max:35}];
-const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
+const cooldowns={};const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}
-function attack(now){
-if(now-lastAttack<650)return;let mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];
-if(!mob||Math.hypot(mob.x-state.x,mob.y-state.y)>95)return;
-lastAttack=now;attackAnimation=now;mob.hp-=profile.heroClass==='warrior'?17:20;
-if(mob.hp<=0){state.kills++;state.gold+=5;state.xp+=25;if(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}mob.respawn=now+5000;}
+function attack(now,skillIndex=-1){
+ const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs,hero:state,now,cooldowns});
+ if(!result.ok)return result;
+ lastAttack=now;attackAnimation=now;
+ for(const mob of result.killed){
+   state.kills++;state.gold+=5;state.xp+=25;
+   while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
+ }
+ return result;
 }
+function renderSkills(now){
+ const panel=document.getElementById('skillButtons');
+ for(const button of panel.children){
+   const index=Number(button.dataset.skill);
+   const def=SKILLS[profile.heroClass][index];
+   const remaining=Math.max(0,(cooldowns[def.id]||0)-now);
+   button.disabled=remaining>0;
+   button.textContent=def.name+(remaining?' ('+(remaining/1000).toFixed(1)+'с)':'');
+ }
+}
+
 function render(){
 const w=canvas.width,h=canvas.height,scale=Math.min(w/960,h/680);
 ctx.fillStyle='#243b31';ctx.fillRect(0,0,w,h);
@@ -46,11 +62,11 @@ const dt=Math.min((now-last)/1000,.05);last=now;
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
-if(auto&&!dx&&!dy){const mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];if(mob){dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<75)dx=dy=0;attack(now);}}
+if(auto&&!dx&&!dy){const mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];if(mob){dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
 for(const mob of mobs)if(mob.hp<=0&&now>=mob.respawn)mob.hp=mob.max;
 if(now-lastSave>10000){save();lastSave=now;}
-render();requestAnimationFrame(frame);
+render();renderSkills(now);requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
@@ -58,6 +74,11 @@ addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['ArrowUp','Arro
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;target={x:clamp((x-(canvas.width-960*scale)/2)/scale,35,925),y:clamp((y-(canvas.height-680*scale)/2)/scale,35,645)};});
 document.getElementById('attack').onclick=()=>attack(performance.now());
+const skillButtons=document.getElementById('skillButtons');
+SKILLS[profile.heroClass].forEach((skill,index)=>{
+ const button=document.createElement('button');button.type='button';button.dataset.skill=index;button.textContent=skill.name;
+ button.onclick=()=>attack(performance.now(),index);skillButtons.append(button);
+});
 document.getElementById('auto').onclick=()=>{auto=!auto;document.getElementById('auto').textContent='Авто: '+(auto?'вкл.':'выкл.');};
 document.getElementById('save').onclick=save;
 addEventListener('pagehide',save);
