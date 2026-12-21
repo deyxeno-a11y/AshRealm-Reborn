@@ -41,7 +41,11 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
  const target=preferredTarget&&mobs.includes(preferredTarget)&&preferredTarget.hp>0&&Math.hypot(preferredTarget.x-hero.x,preferredTarget.y-hero.y)<=def.range?preferredTarget:nearestMob(mobs,hero.x,hero.y,def.range);
  if(!target)return {ok:false,reason:'out-of-range'};
  const victims=def.area?mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<85):[target];
- const damagePerHit=Math.round((def.damage+attackBonus)*(heroClass==='mage'&&flameSealActive(hero)?FLAME_SEAL.damageMultiplier:1));
+ const mageMultiplier=heroClass==='mage'?
+  (flameSealActive(hero)?FLAME_SEAL.damageMultiplier:1)*
+  (hero.etherCoreLearned?1.10:1)*
+  (hero.flameMasterLearned&&def.area?1.15:1):1;
+ const damagePerHit=Math.round((def.damage+attackBonus)*mageMultiplier);
  const killed=[],hits=[];
  for(const mob of victims){const damage=Math.min(mob.hp,damagePerHit);hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-damagePerHit);if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}}
  cooldowns[id]=now+Math.round(def.cooldown/(heroClass==='mage'&&etherStepActive(hero)?ETHER_STEP.speedMultiplier:1));
