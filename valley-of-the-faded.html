@@ -19,7 +19,7 @@ const valleySpecies=[
 ];
 const spotMix=[[0,1,2,3],[2,3,4,5,6],[4,5,6,7]];
 // Only approved/reworked species appear on the map; others remain hidden until redesigned.
-const activeValleySpecies=[5];
+const activeValleySpecies=[4];
 const mobs=spots.flatMap((s,j)=>Array.from({length:8},(_,i)=>{
  const species=activeValleySpecies[(i+j*2)%activeValleySpecies.length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/8)*s.r*.72;
  return {spot:j,species,x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,phase:i*2+j*5};
@@ -272,7 +272,47 @@ function drawCrimsonMoth(m,now){
  ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#160e16';ctx.strokeText('Багровый мотылёк · 23 ур.',0,-86);ctx.fillStyle='#f2d7c2';ctx.fillText('Багровый мотылёк · 23 ур.',0,-86);
  ctx.restore();
 }
+// Compact bone prowler: a feral quadruped made of uneven ribs and hooked skeletal limbs.
+function drawBoneWanderer(m,now){
+ const t=now/1000+m.phase,step=Math.sin(t*3.5),cycle=(t*.65+m.phase*.12)%5.2;
+ const windup=cycle>3&&cycle<3.7?(cycle-3)/.7:0,slash=cycle>=3.7&&cycle<4.15?Math.sin((cycle-3.7)/.45*Math.PI):0;
+ const x=m.x+Math.sin(t*.7)*5+slash*8,y=m.y+Math.cos(t*.8)*2-slash*3;
+ ctx.save();ctx.translate(x,y);ctx.scale(.66,.66);
+ const line=(p,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke()};
+ const poly=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
+ ctx.fillStyle='#0c0a1099';ctx.beginPath();ctx.ellipse(0,8,37,7,0,0,Math.PI*2);ctx.fill();
+ // Four distinct jointed legs, moving in opposing pairs.
+ for(const [px,side,front] of [[-25,-1,false],[22,1,false],[-18,1,true],[27,-1,true]]){
+  const swing=step*side*6;
+  line([[px,-25],[px+side*6,-8+swing],[px+side*11,7]],front?'#c0b5a3':'#847b71',5);
+  line([[px+side*11,7],[px+side*17,11]],'#e1cdb2',2);
+  for(let k=0;k<3;k++)line([[px+side*17,11],[px+side*(20+k*3),14]],'#cbb9a2',1.4);
+ }
+ // Exposed backbone and asymmetrical rib cage.
+ line([[-42,-36],[-27,-46],[-7,-51],[14,-47],[33,-37]],'#ddd0b9',7);
+ for(let i=0;i<7;i++){
+  const px=-30+i*9,py=-45-Math.sin(i*.6)*4;
+  line([[px,py],[px-6,-28],[px+1,-16]],i%2?'#a99e8d':'#d3c3a9',3);
+  line([[px,py],[px+8,-29],[px+4,-18]],'#8c8278',2.4);
+ }
+ poly([[-42,-32],[-37,-48],[-26,-53],[-20,-38]],'#b5aa99');
+ // Elongated animal skull with jaw hinge, fangs and a glowing empty eye socket.
+ poly([[21,-46],[35,-57],[49,-50],[57,-39],[73,-34],[68,-26],[46,-26],[30,-30]],'#c8bdab');
+ poly([[37,-54],[38,-70],[48,-53]],'#a99d8d');
+ poly([[51,-48],[61,-64],[60,-41]],'#8b8075');
+ poly([[51,-29],[71,-28],[66,-19],[47,-23]],'#8c7c72');
+ for(let k=0;k<4;k++)poly([[52+k*4,-27],[54+k*4,-21],[56+k*4,-27]],'#e7dac3');
+ ctx.shadowBlur=8;ctx.shadowColor='#e78e64';ctx.fillStyle='#f5a47a';ctx.beginPath();ctx.arc(48,-43,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // A crooked scythe-like forelimb rises for the strike.
+ line([[8,-37],[24+windup*8,-48-windup*14],[39+slash*16,-37-slash*17]],'#b5a797',6);
+ poly([[38+slash*16,-38-slash*17],[56+slash*23,-60-slash*22],[50+slash*18,-34-slash*12]],'#e1d6bd');
+ line([[-39,-36],[-53,-45+step*4],[-65,-35+step*6]],'#a99d8c',4);
+ if(slash){ctx.strokeStyle='rgba(239,195,148,'+(slash*.8)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(42,-38,30+slash*12,-1.5,.65);ctx.stroke()}
+ ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#171019';ctx.strokeText('Костяной скиталец · 23 ур.',0,-87);ctx.fillStyle='#f0ddc5';ctx.fillText('Костяной скиталец · 23 ур.',0,-87);
+ ctx.restore();
+}
 function drawValleyMob(m,now){
+ if(m.species===4)return drawBoneWanderer(m,now);
  if(m.species===5)return drawCrimsonMoth(m,now);
  if(m.species===2||m.species===3)return drawValleyHunterFlower(m,now);
  if(m.species===0||m.species===1)return drawValleyBeast(m,now);
