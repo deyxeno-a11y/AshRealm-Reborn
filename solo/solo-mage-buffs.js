@@ -54,3 +54,25 @@ export function castEtherStep(state,now=Date.now()){
 export function etherStepActive(state,now=Date.now()){
  return !!state.etherStepLearned&&now<(state.etherStepUntil||0);
 }
+
+export const SACRIFICIAL_RITE={id:'sacrificial-rite',price:1000,cooldownMs:20000,hpFraction:.05,mpFraction:.10};
+export function buySacrificialRite(state){
+ if(state.sacrificialRiteLearned)return {ok:false,reason:'already-learned'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<SACRIFICIAL_RITE.price)return {ok:false,reason:'gold'};
+ state.gold-=SACRIFICIAL_RITE.price;state.sacrificialRiteLearned=true;
+ return {ok:true};
+}
+export function castSacrificialRite(state,maxHp,now=Date.now()){
+ if(!state.sacrificialRiteLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.sacrificialRiteCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ if(!Number.isFinite(maxHp)||maxHp<=0)return {ok:false,reason:'invalid-health'};
+ ensureMageMana(state);
+ const hpCost=Math.max(1,Math.ceil(maxHp*SACRIFICIAL_RITE.hpFraction));
+ const mpGain=Math.max(1,Math.round(state.maxMp*SACRIFICIAL_RITE.mpFraction));
+ if(!Number.isFinite(state.hp)||state.hp<=hpCost)return {ok:false,reason:'health'};
+ if(state.mp>=state.maxMp)return {ok:false,reason:'mana-full'};
+ state.hp-=hpCost;
+ state.mp=Math.min(state.maxMp,state.mp+mpGain);
+ state.sacrificialRiteCooldownUntil=now+SACRIFICIAL_RITE.cooldownMs;
+ return {ok:true,hpCost,mpGain};
+}
