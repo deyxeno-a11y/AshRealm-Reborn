@@ -1,3 +1,4 @@
+import {recoveryResult} from './solo-recovery.js';
 import {WARRIOR_PASSIVES,buyWarriorPassive} from './solo-warrior-skills.js';
 import {createMinimap} from './solo-minimap.js';
 import {addTerritoryMap} from './solo-map.js';
@@ -424,6 +425,27 @@ function useReturnScroll(){
  target=selectedMob=null;rootedUntil=stunnedUntil=0;keys.clear();
  refreshFarmUI();refreshInventoryIfOpen();updateQuickScroll();
 }
+function useRecoveryPotion(){
+ const now=Date.now(),status=document.getElementById('status');
+ const result=recoveryResult({
+  hp:state.hp,maxHp:maxHealth(state),mp:state.mp,maxMp:state.maxMp,level:state.level,
+  stock:state.inventory.recovery||0,readyAt:state.recoveryReadyAt||0
+ },now);
+ if(!result){
+  if(now<(state.recoveryReadyAt||0))status.textContent='Зелье ещё восстанавливается.';
+  else if(state.hp>=maxHealth(state)&&(!Number.isFinite(state.mp)||state.mp>=state.maxMp))status.textContent='Здоровье и мана уже полные.';
+  return;
+ }
+ const previous={hp:state.hp,mp:state.mp,inventory:state.inventory,recoveryReadyAt:state.recoveryReadyAt};
+ state.hp=result.hp;
+ if(result.restored)state.mp=result.mp;
+ state.recoveryReadyAt=result.readyAt;
+ state.inventory={...state.inventory};
+ if(result.stock)state.inventory.recovery=result.stock;else delete state.inventory.recovery;
+ if(!save()){Object.assign(state,previous);status.textContent='Не удалось сохранить использование зелья';return;}
+ status.textContent='Восстановлено: '+[result.healed?'HP +'+result.healed:'',result.restored?'MP +'+result.restored:''].filter(Boolean).join(' · ');
+ refreshInventoryIfOpen();
+}
 function renderInventory(){
  const panel=document.getElementById('inventoryPanel');
  panel.replaceChildren();
@@ -450,9 +472,11 @@ function renderInventory(){
    const use=document.createElement('button');use.textContent='Использовать';
    use.onclick=useReturnScroll;
    line.append(' ',use);
+  }else if(id==='recovery'){
+   const use=document.createElement('button');use.textContent='Использовать';use.onclick=useRecoveryPotion;line.append(' ',use);
   }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=maxHealth(state)){document.getElementById('status').textContent='Здоровье уже полное';return;}const previousHp=state.hp,previousInventory=state.inventory;
     state.inventory={...state.inventory};
-    state.hp=Math.min(maxHealth(state),state.hp+(id==='recovery'?50+5*(state.level-1):ITEMS[id].heal));
+    state.hp=Math.min(maxHealth(state),state.hp+ITEMS[id].heal);
     state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];
     if(!save()){state.hp=previousHp;state.inventory=previousInventory;document.getElementById('status').textContent='Не удалось сохранить использование зелья';return;}
     renderInventory();};line.append(' ',use);}

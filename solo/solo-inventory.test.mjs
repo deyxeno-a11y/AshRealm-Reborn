@@ -81,3 +81,12 @@ for(const [kind,item,chance,ranged] of [
  assert.equal(grantLoot({},kind,()=>chance),null);
 }
 console.log('Solo inventory tests passed');
+
+const {recoveryValues,recoveryResult}=await import('./solo-recovery.js');
+assert.deepEqual(recoveryValues(4),{hp:65,mp:39});
+const recover={level:1,hp:100,maxHp:100,mp:30,maxMp:115,stock:2,readyAt:0};
+assert.deepEqual(recoveryResult(recover,50),{stock:1,hp:100,mp:60,healed:0,restored:30,readyAt:1050});
+assert.equal(recoveryResult({...recover,mp:115},50),null);
+assert.equal(recoveryResult({...recover,readyAt:100},50),null);
+assert.equal(recoveryResult({...recover,hp:0},50),null);
+assert.deepEqual(recoveryResult({...recover,hp:95,mp:110},50),{stock:1,hp:100,mp:115,healed:5,restored:5,readyAt:1050});

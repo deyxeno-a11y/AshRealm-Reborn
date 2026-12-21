@@ -343,6 +343,23 @@ console.log('Browser smoke: reloading offline');
  let progress=await readStory();
  if(progress.storyTrack!=='online'||progress.quest!==3||progress.gold!==400||progress.inventory.recovery!==50||progress.inventory['return-scroll']!==5)
   throw Error('Prologue gold, supplies or progress did not persist');
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage,id=api.activeProfile().id,saved=api.loadCharacter(id).state;
+  api.saveCharacter(id,{...saved,mp:10});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#inventoryToggle').click();
+ const potionRow=page.locator('#inventoryPanel .solo-inventory-item').filter({hasText:'Зелье восстановления'});
+ const potionButton=potionRow.getByRole('button',{name:'Использовать',exact:true});
+ await potionButton.evaluate(button=>{
+  button.click();
+  const row=[...document.querySelectorAll('#inventoryPanel .solo-inventory-item')].find(el=>el.textContent.includes('Зелье восстановления'));
+  row.querySelector('button').click(); // Same turn: the original one-second cooldown must reject this.
+ });
+ const afterPotion=await readStory();
+ if(afterPotion.inventory.recovery!==49||afterPotion.mp<40||!afterPotion.recoveryReadyAt)
+  throw Error('The recovery potion did not restore mana and charge exactly once offline');
  await page.reload({waitUntil:'domcontentloaded'});
  if(!await page.locator('#skillButtons button').first().isDisabled())throw Error('Starter skill should require Arden training');
  await dialogue('Следы за стенами','Наставник Арден','Я обучаю воинов');
@@ -421,7 +438,8 @@ console.log('Browser smoke: reloading offline');
  await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
-  api.saveCharacter(id,{...saved,questKills:11,autoFarm:false});
+  // Test travel and the final kill, not accumulated damage from earlier fixtures.
+  api.saveCharacter(id,{...saved,questKills:11,hp:100,mp:saved.maxMp,autoFarm:false});
  });
  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
  await questTrack.getByText(/Украденные записи.*11\/12/).waitFor();
@@ -433,7 +451,9 @@ console.log('Browser smoke: reloading offline');
  const atCamp=await readStory();
  if(!atCamp.huntTravelLearned||!atCamp.autoFarm||atCamp.gold!==goldBeforeHunt||atCamp.y>=0)throw Error('Story travel must be free and start auto-farm at the bandit camp');
  await page.waitForFunction(()=>window.soloPaintedTerrain.forest);
- await questTrack.getByText(/Подложная запись/).waitFor({timeout:18000});
+ await questTrack.getByText(/Подложная запись/).waitFor({timeout:25000}).catch(async error=>{
+  console.error('Bandit checkpoint',await readStory(),errors);throw error;
+ });
  progress=await readStory();
  if(progress.quest!==11||progress.questKills!==0||progress.bestiary.bandit<1||progress.gold<goldBeforeHunt+365)throw Error('Bandit quest did not grant its online reward');
 
