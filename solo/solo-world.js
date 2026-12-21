@@ -1,4 +1,4 @@
-import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
 import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
 import {createMinimap} from './solo-minimap.js';
@@ -73,7 +73,7 @@ function startForge(){
  refreshInventoryIfOpen();openForge();
 }
 const needsArden=()=>onlineStory&&state.quest===3&&!state.starterLearned;
-const skillAvailable=index=>(profile.heroClass!=='archer'||index<2||!!state[index===2?'archerWindArrowLearned':'archerArrowFanLearned'])&&(!onlineStory||index!==0||!!state.starterLearned);
+const skillAvailable=index=>(profile.heroClass!=='archer'||index<2||!!state[({2:'archerWindArrowLearned',3:'archerArrowFanLearned',4:'archerSuppressArrowLearned',5:'archerArrowHurricaneLearned',6:'archerBindingArrowLearned'})[index]])&&(!onlineStory||index!==0||!!state.starterLearned);
 state.quest=Number.isInteger(state.quest)?Math.max(0,Math.min(state.quest,quests.length)):0;
 state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
@@ -1226,10 +1226,11 @@ function renderTraining(message=''){
    const archerAdvanced=profile.heroClass==='archer'?ARCHER_ADVANCED_PASSIVES[skill.name]:null;
    const archerBuff=profile.heroClass==='archer'?ARCHER_ADVANCED_BUFFS[skill.name]:null;
    const lifeBreath=profile.heroClass==='archer'&&skill.name==='Дыхание жизни';
+   const archerControl=profile.heroClass==='archer'?ARCHER_CONTROL_ATTACKS[skill.name]:null;
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||archerControl||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1259,6 +1260,19 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(archerControl){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=archerControl.id;
+    action.textContent=state[archerControl.flag]?'Изучено':(state.level||1)<archerControl.level?'Требуется уровень '+archerControl.level:'Изучить за '+archerControl.price+' золота';
+    action.disabled=!!state[archerControl.flag]||(state.level||1)<archerControl.level||state.gold<archerControl.price;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=buyArcherControlAttack(state,skill.name);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(skill.name+' изучено. Умение доступно на панели боя.');
     };
     info.append(action);
    }
