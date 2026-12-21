@@ -111,6 +111,8 @@ console.log('Browser smoke: reloading offline');
  if(!skillArtwork?.startsWith('data:image/svg+xml'))throw Error('Original class skill artwork missing from hotbar');
  await page.locator('#inventoryToggle').click();
  await page.locator('#inventoryPanel .solo-inventory-tabs button[data-category="material"]').click();
+ await page.locator('#inventoryPanel .solo-inventory-tabs button[data-category="scroll"]').click();
+ if(!await page.locator('#inventoryPanel .solo-inventory-tabs button[data-category="scroll"]').getAttribute('aria-pressed').then(x=>x==='true'))throw Error('Scroll inventory tab did not activate');
  if(!await page.locator('#inventoryPanel').isVisible())throw Error('Inventory category tab closed the inventory');
  await page.locator('#equipmentToggle').click();
  if(await page.locator('#inventoryPanel').isVisible())throw Error('Equipment window overlaps inventory');
