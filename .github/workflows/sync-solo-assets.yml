@@ -14,6 +14,7 @@ on:
       - 'reborn-archer.js'
       - 'reborn-warrior.js'
       - 'reborn-necromancer.js'
+      - 'legacy-mage.js'
       - 'shared-wolf.js'
       - 'shared-forest.js'
       - 'forest-rewards.js'
@@ -52,6 +53,11 @@ jobs:
               cp -a "online-repo/$folder" "solo-repo/solo/online-assets/$folder"
             fi
           done
+          # Solo already imports these original class modules directly from its parent directory.
+          # Syncing the live module paths makes class fixes available without replacing Solo logic.
+          for file in legacy-mage.js reborn-warrior.js reborn-archer.js reborn-necromancer.js; do
+            cp "online-repo/$file" "solo-repo/$file"
+          done
           mkdir -p solo-repo/solo/online-sources
           for file in story-chapters.json forest-catalog.js mage-heroic-catalog.js reborn-archer.js reborn-warrior.js reborn-necromancer.js shared-wolf.js shared-forest.js forest-rewards.js newcomer-rewards.js; do
             if [ -f "online-repo/$file" ]; then
@@ -61,7 +67,7 @@ jobs:
             fi
           done
           cd solo-repo
-          git add -A solo/online-assets solo/online-sources
+          git add -A solo/online-assets solo/online-sources legacy-mage.js reborn-warrior.js reborn-archer.js reborn-necromancer.js
           if git diff --cached --quiet; then
             echo "No original asset changes to sync."
             echo "changed=false" >> "$GITHUB_ENV"
@@ -73,7 +79,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for source in solo-repo/solo/online-sources/*.js; do
+          for source in solo-repo/legacy-mage.js solo-repo/reborn-warrior.js solo-repo/reborn-archer.js solo-repo/reborn-necromancer.js solo-repo/solo/online-sources/*.js; do
             [ -f "$source" ] || continue
             node --check "$source"
           done
