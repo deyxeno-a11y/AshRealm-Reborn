@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('./solo-dungeon.js',import.meta.url),'utf8');
-const {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats}=await import('data:text/javascript,'+encodeURIComponent(source));
+const {CRYPT,DUNGEONS,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats}=await import('data:text/javascript,'+encodeURIComponent(source));
 const now=1000000;
 const low={level:9,gold:0,xp:0};
 assert.equal(cryptAccess(low,now).reason,'level');
@@ -27,3 +27,9 @@ assert.equal(cryptAccess(persisted,now+CRYPT.cooldown-1).reason,'cooldown');
 assert.equal(cryptAccess(persisted,now+CRYPT.cooldown).ok,true);
 assert.ok(beginCrypt(persisted,now+CRYPT.cooldown));
 console.log('Solo crypt regression checks passed');
+
+const original=await readFile(new URL('../dungeons-menu.js',import.meta.url),'utf8');
+const catalog=original.slice(original.indexOf('const dungeons='),original.indexOf('];const css'));
+assert.deepEqual(DUNGEONS.map(({name,level,description})=>[name,level,description]),
+ [...catalog.matchAll(/\['([^']+)',(\d+),'([^']+)'\]/g)].map(([,name,level,description])=>[name,Number(level),description]));
+assert.deepEqual(DUNGEONS.filter(d=>d.playable).map(d=>d.name),[CRYPT.name]);

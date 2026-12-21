@@ -147,6 +147,12 @@
 #miniMapButton[hidden]{display:none}#miniMapButton canvas{display:block;width:100%;height:auto;border-radius:5px}
 @media(min-width:851px){#sideMenu{top:113px}}
 @media(max-width:850px){#miniMapButton{right:5px;width:min(29vw,124px)}}
+#dungeonPanel .solo-dungeon-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#dungeonPanel .solo-dungeon-header h2{margin:0}
+#dungeonCatalog{display:grid;gap:7px}
+#dungeonCatalog article{padding:10px;border:1px solid #786648;border-radius:8px;background:#25313b}
+#dungeonCatalog h3{margin:0;color:#f0d7a7;font-size:15px}
+#dungeonCatalog p{margin:5px 0;font-size:13px;color:#d4d8d8}#dungeonCatalog small{color:#e6c18c}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <button id="miniMapButton" type="button" aria-label="Открыть карту мира"><canvas width="156" height="88" aria-hidden="true"></canvas><span>Эшгард</span></button>
@@ -171,10 +177,11 @@
 </dialog>
 <dialog id="sanctuaryPanel" aria-labelledby="sanctuaryTitle"><h2 id="sanctuaryTitle"></h2><div id="sanctuaryBody"></div><div id="sanctuaryActions"></div></dialog>
 <dialog id="dungeonPanel" aria-labelledby="dungeonTitle">
- <h2 id="dungeonTitle">Склеп Пепла</h2>
- <p id="dungeonInfo"></p>
- <button id="dungeonEnter" type="button">Войти</button>
- <button id="dungeonClose" type="button">Закрыть</button>
+ <header class="solo-dungeon-header"><h2 id="dungeonTitle">Подземелья</h2><button id="dungeonClose" type="button">Закрыть</button></header>
+ <p>Подземелья доступны с 10 уровня. Перезапуск боссов — через 20 минут после победы.</p>
+ <div id="dungeonCatalog">
+  <article><h3>Склеп Пепла</h3><p id="cryptDescription"></p><p id="dungeonInfo"></p><button id="dungeonEnter" type="button">Войти</button></article>
+ </div>
 </dialog>
 <dialog id="trainingPanel" aria-labelledby="trainingTitle">
  <h2 id="trainingTitle">Ранги умений</h2>

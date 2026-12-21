@@ -2,6 +2,15 @@
 export const CRYPT=Object.freeze({
  name:'Склеп Пепла',level:10,cooldown:20*60*1000,gold:100,xp:120
 });
+// Original directory, from main:dungeons-menu.js at 2e19bdffd28428596f37f19f76e1cd81036dc9b0.
+// Only the existing playable Solo crypt is enterable; the other four are catalogue entries.
+export const DUNGEONS=Object.freeze([
+ {name:CRYPT.name,level:CRYPT.level,description:'Забытые залы и Страж пепельного алтаря.',playable:true},
+ {name:'Затопленные катакомбы',level:10,description:'Древние подземные коридоры под городом.',playable:false},
+ {name:'Зал Осквернённых',level:10,description:'Место, где исчезают имена павших.',playable:false},
+ {name:'Кузница Бездны',level:10,description:'Пылающие горны под расколотой землёй.',playable:false},
+ {name:'Святилище Теней',level:10,description:'Последний рубеж забытых хранителей.',playable:false}
+].map(Object.freeze));
 const waves=[
  [{id:'watcher-1',name:'Пепельный часовой',x:385,y:205,max:58,damage:7},
   {id:'watcher-2',name:'Пепельный часовой',x:575,y:205,max:58,damage:7}],

@@ -10,7 +10,7 @@ import {drawBandit} from './solo-bandit-model.js';
 import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns,soloSpiderSpawns,soloBearAndLeprechaunSpawns,soloLateForestSpawns,LATE_FOREST} from './solo-forest.js';
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
-import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
+import {CRYPT,DUNGEONS,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,FORGE_RECIPES,FORGE_MATERIALS,nextForgeRecipe,maxHealth,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
 import {RIFT_WAVES,stepRift,riftHit,riftReward,riftId,riftAlive,drawRiftGround,drawRiftEnemy} from './solo-rift.js';
 import {SANCTUARY_GATE,SANCTUARY_SEALS,SANCTUARY_LOCKED,SANCTUARY_AFTERMATH,SEAL_DISTANCE,sanctuaryUnlocked,sealsAwake,awakenSeal,beginGuardian,guardianAction,drawSanctuarySeals} from './solo-sanctuary.js';
@@ -287,6 +287,14 @@ function journeyToSanctuary(index=null){
 const dungeonPanel=document.getElementById('dungeonPanel');
 const dungeonButton=document.getElementById('dungeonOpen');
 const dungeonEnter=document.getElementById('dungeonEnter');
+document.getElementById('cryptDescription').textContent=DUNGEONS[0].description;
+const dungeonCatalog=document.getElementById('dungeonCatalog');
+for(const def of DUNGEONS.filter(d=>!d.playable)){
+ const card=document.createElement('article'),title=document.createElement('h3'),desc=document.createElement('p'),availability=document.createElement('small');
+ title.textContent=def.name;desc.textContent=def.description;availability.textContent='Уровень '+def.level+' · В разработке';
+ card.append(title,desc,availability);dungeonCatalog.append(card);
+}
+
 function setCryptControls(active){
  for(const id of ['mapButton','questButton','newcomerOpen'])document.getElementById(id).disabled=active;
  dungeonButton.textContent=active?'Покинуть склеп':'Подземелья';
