@@ -1,10 +1,20 @@
 // Port of original AshRealm mage model, isolated from legacy game systems.
-export function drawLegacyMage(ctx,seconds,casting=false,dir=1,shot=null,vortex=null,buff=null){
+// Shared skeleton pose, used both by the model and by projectile launch coordinates.
+export function mageAnimationPose(skill,elapsed,seconds=0,dir=1,moving=false){
+ const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+ const key=skill===-1?'basic':skill===0?'shot':skill===1?'vortex':skill===15?'storm':[9,16,19].includes(skill)?'control':skill===4?'sacrifice':skill===12?'heal':[5,22].includes(skill)?'ward':skill===18?'reset':'buff';
+ const cfg={basic:[.12,.42,.85,16,-3,1.25,9,-2],shot:[.22,.80,1.05,23,-5,1.43,15,-2],vortex:[.30,.80,1.05,12,-19,-.32,8,-25],storm:[.35,.80,1.05,5,-28,-.48,18,-28],control:[.28,.80,1.05,16,-11,.95,22,-12],sacrifice:[.32,.68,1.2,-5,7,.22,17,4],heal:[.35,.78,1.2,-8,-9,-.23,21,-12],ward:[.35,.78,1.2,-6,-25,-.40,-10,-29],reset:[.35,.78,1.2,9,-24,-.38,18,-24],buff:[.38,.78,1.2,-6,-29,-.48,-10,-26]}[key];
+ const [windup,hold,end,dx,dy,dt,hx,hy]=cfg,t=Number.isFinite(elapsed)?Math.max(0,elapsed):end;
+ const e=t<windup?ease(t/windup):t<hold?1:ease((end-t)/(end-hold));const gait=moving&&e<.08?Math.sin(seconds*11):0,wind=Math.sin(Math.PI*e)*.5,tilt=.13+dt*e+gait*.055;
+ const x=20+dx*e+gait*2,y=-14+dy*e+Math.sin(seconds*3)*1.2+gait*1.5;
+ return {side:dir<0?-1:1,pitch:0,x,y,tilt,wind,reach:e,hx:-19+hx*e+gait*2,hy:-8+hy*e-5*wind,gait,tip:{x:(dir<0?-1:1)*(x+34*Math.sin(tilt)),y:y-34*Math.cos(tilt)}};
+}
+export function drawLegacyMage(ctx,seconds,casting=false,dir=1,shot=null,vortex=null,buff=null,motion=null){
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,R=n=>Math.random()*n;
 const colors=['#ff8a33','#ff6c27','#78cfff','#d6a5ff'];
 const aim=dir>0?0:Math.PI;
 const action=casting?{i:1,start:time-.24,duration:.63}:null;
-const lastSpell=1,lastRelease=casting?time-.12:time-5,cityPose={moving:false,stride:0};
+const lastSpell=1,lastRelease=casting?time-.12:time-5,cityPose={moving:!!motion?.moving,stride:time*11};
 function path(p){c.beginPath();if(p.length<2)return;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
 function poly(p,col){path(p);c.fillStyle=col;c.fill()}
 function line(p,col,w=1){path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
@@ -29,9 +39,11 @@ function pose(i,p){
 function mage(){
  const i=action?action.i:lastSpell;
  const p=action?Math.min(1,(time-action.start)/action.duration):Math.max(0,1-(time-lastRelease)/.18);
- let {side,pitch,x,y,tilt,wind,reach}=pose(i,p);if(shot!==null){const t=Math.max(0,shot),a=t<.22?t/.22:t<.8?1:Math.max(0,1-(t-.8)/.25),e=a*a*(3-2*a);x=20+19*e;y=-14-5*e;tilt=.13+1.40*e;reach=e;wind=Math.sin(e*Math.PI)*.5;}
- if(vortex!==null){const t=Math.max(0,vortex),a=t<.3?t/.3:t<.8?1:Math.max(0,1-(t-.8)/.25),e=a*a*(3-2*a);x=20+10*e;y=-14-17*e;tilt=.13-.28*e;reach=e;wind=Math.sin(e*Math.PI)*.4;}if(buff!==null){const t=Math.max(0,buff),a=t<.38?t/.38:t<.78?1:Math.max(0,1-(t-.78)/.42),e=a*a*(3-2*a);x=20-6*e;y=-14-29*e;tilt=.13-.48*e;reach=e;wind=Math.sin(e*Math.PI)*.65;}const col=colors[i]||'#ff872c',gold='#e7ac54',silk='#b32d35',dark='#120c21',cream='#ffe6a4';
- const sway=4*Math.sin(time*3)+wind*6;
+ const skill=motion?.skill??(shot!==null?0:vortex!==null?1:buff!==null?6:casting?1:0);
+ const elapsed=motion?motion.elapsed:(shot??vortex??buff??(casting?.4:Infinity));
+ const {side,pitch,x,y,tilt,wind,reach,hx,hy,gait}=mageAnimationPose(skill,elapsed,time,dir,cityPose.moving);
+ const col=[5,13,3].includes(skill)?'#78cfff':[9,16,10].includes(skill)?'#d6a5ff':skill===12?'#9be8b2':skill===4?'#df65a9':skill===19?'#ff7250':colors[0],gold='#e7ac54',silk='#b32d35',dark='#120c21',cream='#ffe6a4';
+ const sway=4*Math.sin(time*3)+wind*6+gait*8;
  c.lineJoin='round';c.lineCap='round';
  at(0,22);c.scale(1,.46);glow(0,0,60,'#010410fc');c.beginPath();c.arc(0,0,49,0,tau);c.fillStyle='#ff45452b';c.fill();ring(0,0,49,'#ff555588',1.7);
  at(0,0,time*.46);rune(56,16,'#ff4545a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],'#ff353565',1.2)}end();end();
@@ -67,18 +79,18 @@ function mage(){
  line([s*10,-21,ex,ey,hx,hy],dark,11);line([s*10,-21,ex,ey],'#962440',8);
  line([ex,ey,hx,hy],'#492548',7);line([ex,ey-3,hx,hy-3],gold,1.5);
  dot(hx,hy,4.3,gold);dot(hx,hy,3,'#603335')}
- const hx=-19+reach*(i===2?-11:14),hy=-8-16*wind+(i===1?-23:8)*reach;
+ 
  sleeve(-1,-18,-12,hx,hy);
- if(action){glow(hx,hy,17,col);dot(hx,hy,2+wind*2,cream)}
+ if(reach>.01){glow(hx,hy,9+reach*10,col);dot(hx,hy,2+wind*2,cream)}
  sleeve(1,13+reach*3,-10-wind*5,x,y);
  at(x,y,tilt);
  line([0,32,0,-29],dark,5);line([0,32,0,-29],gold,2.6);line([0,6,0,-5],'#6e3424',4);
  for(const s of [-1,1]){at(0,0);c.scale(s,1);
  poly([0,-20,10,-31,9,-42,6,-32,0,-28],gold);
  line([0,-23,8,-31,9,-39],cream,1.2);end()}
- glow(0,-34,19+13*p,col+'db');poly([0,-46,6,-34,0,-24,-6,-34],col);
+ glow(0,-34,19+13*reach,col+'db');poly([0,-46,6,-34,0,-24,-6,-34],col);
  poly([0,-43,2,-34,0,-28,-3,-34],'#fffadd');
- if(action){at(0,-34,time*5);ring(0,0,12+p*4,col,1.4);for(let j=0;j<5;j++){c.rotate(tau/5);dot(0,12+p*4,1.8,cream)}end()}
+ if(reach>.01){at(0,-34,time*5);ring(0,0,12+reach*4,col,1.4);for(let j=0;j<5;j++){c.rotate(tau/5);dot(0,12+p*4,1.8,cream)}end()}
  end();end()
 }
 mage();
