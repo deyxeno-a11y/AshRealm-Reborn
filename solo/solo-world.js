@@ -43,10 +43,10 @@ forestMobs.forEach((m,i)=>{
  m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;
 });
 let mobs=forestMobs, crypt=null, returnPoint=null;
-const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius??300,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
+const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius==='infinite'||state.farmRadius===null?Infinity:([200,300,400].includes(state.farmRadius)?state.farmRadius:300),last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0,rootedUntil=0,stunnedUntil=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
+function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius===Infinity?'infinite':farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 // Mobile browsers may suspend a background tab without firing the regular autosave timer.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){keys.clear();save();}});
 window.addEventListener('blur',()=>keys.clear());
