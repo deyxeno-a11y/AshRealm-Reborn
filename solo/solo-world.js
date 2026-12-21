@@ -883,7 +883,7 @@ for(const mob of mobs){
  if(mob.hp<=0){if(!crypt&&!mob.rift&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
  const late=LATE_FOREST.includes(mob.type),ranged=mob.type==='leprechaun'||(late&&forestDefinition(mob.type).ranged),lateMelee=late&&!ranged;
- const chase=!(mob.rootedUntil>Date.now())&&(!!crypt||!safeZone&&(ranged||lateMelee||mob.type==='ashboss'||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
+ const chase=!(mob.rootedUntil>Date.now())&&(!!crypt||!safeZone&&(ranged||lateMelee||mob.type==='ashboss'||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220));
  if(lateMelee){
   const hit=stepLateMelee(mob,state,now,chase);
   if(hit&&takeMobDamage(hit,now))break;
