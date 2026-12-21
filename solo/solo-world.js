@@ -43,7 +43,8 @@ const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 // Mobile browsers may suspend a background tab without firing the regular autosave timer.
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){keys.clear();save();}});
+window.addEventListener('blur',()=>keys.clear());
 window.addEventListener('pagehide',save);
 function attack(now,skillIndex=-1){
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
