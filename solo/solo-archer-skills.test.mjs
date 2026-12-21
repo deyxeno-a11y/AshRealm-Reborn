@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -49,3 +49,17 @@ const windCooldown={};
 performAttack({heroClass:'archer',skillIndex:0,mobs:structuredClone(mob),hero:{x:0,y:0},now:1000,cooldowns:normalCooldown});
 performAttack({heroClass:'archer',skillIndex:0,mobs:structuredClone(mob),hero:{x:0,y:0,...wind},now:1000,cooldowns:windCooldown});
 assert.ok(windCooldown.shot<normalCooldown.shot,'wind step reduces attack cooldown');
+
+const concentration={level:1,gold:ARCHER_CONCENTRATION.price,mp:40,maxMp:100};
+assert.equal(buyArcherConcentration(concentration).ok,true);
+assert.equal(concentration.gold,0);
+assert.equal(concentration.maxMp,115);
+assert.equal(concentration.mp,55);
+assert.equal(buyArcherConcentration(concentration).reason,'already-learned');
+const lowLevel={level:0,gold:500};
+assert.equal(buyArcherConcentration(lowLevel).ok,true); // Solo minimum level defaults to 1.
+const insufficient={level:1,gold:499};
+assert.equal(buyArcherConcentration(insufficient).reason,'gold');
+const loaded={archerConcentrationLearned:true,mp:115,maxMp:115};
+ensureArcherMana(loaded);
+assert.equal(loaded.mp,115);
