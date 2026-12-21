@@ -1,5 +1,5 @@
 import {storyPortrait} from './solo-npc-portraits.js';
-import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
 import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
 import {createMinimap} from './solo-minimap.js';
@@ -74,7 +74,7 @@ function startForge(){
  refreshInventoryIfOpen();openForge();
 }
 const needsArden=()=>onlineStory&&state.quest===3&&!state.starterLearned;
-const skillAvailable=index=>(profile.heroClass!=='archer'||index<2||!!state[({2:'archerWindArrowLearned',3:'archerArrowFanLearned',4:'archerSuppressArrowLearned',5:'archerArrowHurricaneLearned',6:'archerBindingArrowLearned'})[index]])&&(!onlineStory||index!==0||!!state.starterLearned);
+const skillAvailable=index=>(profile.heroClass!=='archer'||index<2||!!state[({2:'archerWindArrowLearned',3:'archerArrowFanLearned',4:'archerSuppressArrowLearned',5:'archerArrowHurricaneLearned',6:'archerBindingArrowLearned',7:'archerDispelArrowLearned'})[index]])&&(!onlineStory||index!==0||!!state.starterLearned);
 state.quest=Number.isInteger(state.quest)?Math.max(0,Math.min(state.quest,quests.length)):0;
 state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
@@ -912,9 +912,9 @@ document.getElementById('stats').textContent='Ур. '+state.level+' · Побе�
 }
 function takeMobDamage(amount,now,magic=false){
  if(!crypt&&inTown())return false;
- if(profile.heroClass==='archer'&&!magic&&archerDodgesBasicAttack(state))return false;
+ if(profile.heroClass==='archer'&&!magic&&(archerDodgesBasicAttack(state)||hurricaneVeilActive(state)&&Math.random()<.10))return false;
  const incoming=receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense);
- const actual=profile.heroClass==='mage'?applyMageProtection(state,incoming,maxHealth(state),Date.now()):incoming;
+ const actual=profile.heroClass==='mage'?applyMageProtection(state,incoming,maxHealth(state),Date.now()):profile.heroClass==='archer'?absorbHurricaneVeil(state,incoming):incoming;
  state.hp=Math.max(0,state.hp-actual);
  damageFlash=now+220;
  if(state.hp>0)return false;
@@ -1248,10 +1248,11 @@ function renderTraining(message=''){
    const archerBuff=profile.heroClass==='archer'?ARCHER_ADVANCED_BUFFS[skill.name]:null;
    const lifeBreath=profile.heroClass==='archer'&&skill.name==='Дыхание жизни';
    const archerControl=profile.heroClass==='archer'?ARCHER_CONTROL_ATTACKS[skill.name]:null;
+   const archerFinal=profile.heroClass==='archer'?ARCHER_FINAL_SKILLS[skill.name]:null;
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||archerControl||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||archerAttack||archerAdvanced||archerBuff||lifeBreath||archerControl||archerFinal||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1281,6 +1282,20 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(archerFinal){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=archerFinal.id;
+    const learned=!!state[archerFinal.flag+'Learned'],remaining=Math.max(0,(state[archerFinal.flag+'CooldownUntil']||0)-Date.now());
+    action.textContent=!learned?(state.level||1)<archerFinal.level?'Требуется уровень '+archerFinal.level:'Изучить за '+archerFinal.price+' золота':archerFinal.index?'Изучено':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?(state.level||1)<archerFinal.level||state.gold<archerFinal.price:archerFinal.index||remaining>0||state.mp<archerManaCost(state,archerFinal.mana);
+    action.onclick=()=>{
+     const snapshot={...state},cooldownSnapshot={...cooldowns};
+     const result=!learned?buyArcherFinalSkill(state,skill.name):skill.name==='Скорость бури'?castStormSpeed(state,cooldowns,Date.now()):castHurricaneVeil(state,maxHealth(state));
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);Object.assign(cooldowns,cooldownSnapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(skill.name+(learned?' активировано.':' изучено.'));
     };
     info.append(action);
    }
