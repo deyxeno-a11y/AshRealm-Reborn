@@ -30,8 +30,9 @@ for k in select unnest(array['mage','warrior','archer','necromancer']) loop
  if k in ('warrior','archer') and (select count(distinct due_at) from reborn_internal.ascension_pending_hits where character_id=cid and proc_id=hit)<>3 then raise exception 'wave timing';end if;
  if k='mage' and (select min(extract(epoch from due_at-started_at)) from reborn_internal.ascension_pending_hits where character_id=cid and proc_id=hit)<>2 then raise exception 'mage delay';end if;
  update reborn_internal.ascension_pending_hits set due_at=clock_timestamp()+interval '3 seconds' where character_id=cid and proc_id=hit;
- res:=reborn_internal.ascension_process_pending(tok,cid,device);
- if jsonb_array_length(res)<>0 then raise exception 'early damage';end if;
+ res:=public.reborn_forest_motion_snapshot(tok,cid,device);
+ if res->>'ok'<>'true' or jsonb_array_length(res->'ascensionHits')<>0 then raise exception 'early snapshot damage';end if;
+ if k='mage' and not exists(select 1 from jsonb_array_elements(res->'mobs') row where (row->>'pullMs')::int>0) then raise exception 'gravity pull is not synchronized';end if;
  update reborn_internal.ascension_pending_hits set due_at=clock_timestamp()-interval '1 second' where character_id=cid and proc_id=hit;
  res:=reborn_internal.ascension_process_pending('invalid',cid,device);
  if jsonb_array_length(res)<>0 then raise exception 'invalid auth';end if;
