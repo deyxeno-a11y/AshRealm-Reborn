@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -119,4 +119,19 @@ for(const [name,def] of Object.entries(ARCHER_ADVANCED_PASSIVES)){
 assert.equal(archerManaCost({},8),8);
 assert.equal(archerManaCost({archerConcentrationMasterLearned:true},8),8);
 assert.equal(archerManaCost({archerConcentrationMasterLearned:true},25),23);
-assert.ok(damage({archerWindDominion3Learned:true},0)>damage({},0));
+const target=()=>[{x:100,y:0,hp:1000}];
+const baseHit=performAttack({heroClass:'archer',skillIndex:0,mobs:target(),hero:{x:0,y:0},now:1000,cooldowns:{}}).hits[0].damage;
+const dominionHit=performAttack({heroClass:'archer',skillIndex:0,mobs:target(),hero:{x:0,y:0,archerWindDominion3Learned:true},now:1000,cooldowns:{}}).hits[0].damage;
+assert.ok(dominionHit>baseHit);
+
+for(const [name,def] of Object.entries(ARCHER_ADVANCED_BUFFS)){
+ const state={level:def.level,gold:def.price,mp:100,maxMp:100};
+ assert.equal(castArcherAdvancedBuff(state,name,1000).reason,'unlearned');
+ assert.equal(buyArcherAdvancedBuff(state,name).ok,true);
+ assert.equal(state.gold,0);
+ assert.equal(castArcherAdvancedBuff(state,name,1000).ok,true);
+ assert.equal(state.mp,100-def.mana);
+ assert.equal(archerAdvancedBuffActive(state,name,1001),true);
+ assert.equal(castArcherAdvancedBuff(state,name,1001).reason,'cooldown');
+ assert.equal(archerAdvancedBuffActive(state,name,1000+def.durationMs),false);
+}
