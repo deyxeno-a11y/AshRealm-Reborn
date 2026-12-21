@@ -1,3 +1,4 @@
+import {storyPortrait} from './solo-npc-portraits.js';
 import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
 import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
@@ -216,7 +217,7 @@ function showSanctuary(){if(!sanctuaryPanel.open)sanctuaryPanel.showModal();}
 function sanctuaryScene(scenes,index=0,finish=null){
  const scene=scenes[index];sanctuaryTitle.textContent=scene.name;
  const portrait=document.createElement('div');portrait.className='sanctuaryPortrait';
- portrait.setAttribute('aria-hidden','true');portrait.textContent=scene.portrait;
+ portrait.setAttribute('aria-hidden','true');portrait.append(portraitImage(scene.name,scene.portrait));
  const text=document.createElement('p');text.textContent=scene.text;
  sanctuaryBody.replaceChildren(portrait,text);sanctuaryActions.replaceChildren();
  sanctuaryButton(index+1===scenes.length?'Завершить':'Далее',()=>{
@@ -1039,6 +1040,19 @@ const dialogueScenes={
  'Страж Рован':['За стенами города нет безопасных дорог. Следи за запасом здоровья.','У ворот я всегда узнаю новости о существах, замеченных в лесу.'],
  'Наставник Арден':['Сила героя — не только в уровне, но и в правильном применении умений.','Проверь экипировку и настрой автофарм перед долгой охотой.']
 };
+function portraitImage(name,previous){
+ const img=document.createElement('img');
+ img.src=storyPortrait(name==='Наставник Арден'?'Арден · Наставник':name,previous);
+ img.alt='';img.className='solo-dialogue-portrait';
+ return img;
+}
+function showNpcPortrait(person){
+ const container=document.getElementById('npcPortrait');
+ if(!onlineStory){container.textContent=person.portrait;return;}
+ if(container.dataset.npc===person.name&&container.firstElementChild)return;
+ container.dataset.npc=person.name;
+ container.replaceChildren(portraitImage(person.name,person.portrait));
+}
 function openNpc(person=npc,stage=0){
  const q=quests[state.quest],owner=q?.npc===person.name;
  if(person===forge&&(!owner||forgeActive())){openForge();return;}
@@ -1047,7 +1061,7 @@ function openNpc(person=npc,stage=0){
  const teaching=needsArden()&&person.role==='mentor';
  const lines=teaching?ARDEN_TUTORIAL:owner&&q.lines?q.lines:dialogueScenes[person===npc?'Элира':person.name]||['Приветствую тебя, путник.'];
  document.getElementById('npcName').textContent=person.name;
- document.getElementById('npcPortrait').textContent=person.portrait;
+ showNpcPortrait(person);
  if(stage<lines.length){
   document.getElementById('npcText').textContent=lines[stage];
   button.hidden=false;button.textContent='Далее';
@@ -1075,7 +1089,7 @@ function openNpc(person=npc,stage=0){
 
 function openMerchant(){
  document.getElementById('npcName').textContent=merchant.name;
- document.getElementById('npcPortrait').textContent=merchant.portrait;
+ showNpcPortrait(merchant);
  const button=document.getElementById('npcContinue');
  const index=Number(button.dataset.merchantIndex||0)%merchant.wares.length;
  const item=merchant.wares[index];
@@ -1130,7 +1144,7 @@ function showHuntTravel(q,line=0){
  if(q!==quests[state.quest])return;
  document.getElementById('npcPanel').hidden=false;
  document.getElementById('npcName').textContent=npc.name;
- document.getElementById('npcPortrait').textContent=npc.portrait;
+ showNpcPortrait(npc);
  document.getElementById('npcText').textContent=HUNT_TRAVEL_LESSON[line];
  const button=document.getElementById('npcContinue');
  button.hidden=false;button.textContent=line+1===HUNT_TRAVEL_LESSON.length?'К лагерю':'Далее';

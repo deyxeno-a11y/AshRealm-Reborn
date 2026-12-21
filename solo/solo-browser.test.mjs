@@ -331,6 +331,9 @@ console.log('Browser smoke: reloading offline');
   await nextLine.click();
  }
  await dialogue('Пробуждение','Элиана','Три ночи назад над Эшгардом');
+ const elianaArt=await page.locator('#npcPortrait img').getAttribute('src');
+ if(!elianaArt?.startsWith('data:image/svg+xml,'))throw Error('Eliana dialogue did not use original offline portrait art');
+ await page.waitForFunction(()=>document.querySelector('#npcPortrait img')?.naturalWidth>0);
  await nextLine.click();
  await dialogue('Печать без имени','Элиана','Не показывай печать стражникам');
  await nextLine.click();
@@ -384,6 +387,8 @@ console.log('Browser smoke: reloading offline');
  await page.reload({waitUntil:'domcontentloaded'});
  if(!await page.locator('#skillButtons button').first().isDisabled())throw Error('Starter skill should require Arden training');
  await dialogue('Следы за стенами','Наставник Арден','Я обучаю воинов');
+ const ardenArt=await page.locator('#npcPortrait img').getAttribute('src');
+ if(ardenArt===elianaArt||!decodeURIComponent(ardenArt).includes('ardenBg'))throw Error('The mentor portrait is not his original artwork');
  await nextLine.click();
  const learn=page.getByRole('button',{name:'Изучить бесплатно'});
  await learn.click();
@@ -521,6 +526,7 @@ console.log('Browser smoke: reloading offline');
  for(const [index,seal] of [[2044,1219,'Память'],[2324,1238,'Отречение'],[2200,1408,'Имя']].entries()){
   await seedSanctuary(seal[0],seal[1]);
   await page.getByRole('heading',{name:'Печать: '+seal[2]}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('.sanctuaryPortrait img')?.naturalWidth>0);
   await page.waitForFunction(()=>window.soloPaintedTerrain.sanctuary);
   if(index===0){
    await page.locator('[data-sanctuary="close"]').click();

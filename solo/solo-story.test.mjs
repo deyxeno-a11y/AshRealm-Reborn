@@ -129,3 +129,11 @@ assert.equal(equipmentStats(fullTraveler,'mage').defense,9);
 assert.equal(equipmentStats(fullTraveler,'mage',true).defense,10);
 assert.equal(unequip(fullTraveler,'belt').ok,true);
 assert.equal(maxHealth(fullTraveler),100);
+
+const {storyPortrait}=await import('./solo-npc-portraits.js');
+const svg=name=>decodeURIComponent(storyPortrait(name).split(',')[1]);
+assert.match(svg('Элиана'),/<svg viewBox="0 0 100 120"/);
+assert.match(svg('Арден · Наставник'),/ardenBg/);
+assert.notEqual(svg('Элиана'),svg('Бакалейщик'));
+assert.match(svg('Печать: Память'),/#6cd9ce/);
+assert.match(svg('Печать: Отречение'),/#c7a0fa/);

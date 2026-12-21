@@ -46,8 +46,9 @@ assert.equal(windStepActive(wind,1000+WIND_STEP.durationMs),false);
 const mob=[{x:40,y:0,hp:1000}];
 const normalCooldown={};
 const windCooldown={};
+// Attack cooldowns use the frame clock; persisted buff expiry uses wall time.
 performAttack({heroClass:'archer',skillIndex:0,mobs:structuredClone(mob),hero:{x:0,y:0},now:1000,cooldowns:normalCooldown});
-performAttack({heroClass:'archer',skillIndex:0,mobs:structuredClone(mob),hero:{x:0,y:0,...wind},now:1000,cooldowns:windCooldown});
+performAttack({heroClass:'archer',skillIndex:0,mobs:structuredClone(mob),hero:{x:0,y:0,...wind,archerWindStepUntil:Date.now()+WIND_STEP.durationMs},now:1000,cooldowns:windCooldown});
 assert.ok(windCooldown.shot<normalCooldown.shot,'wind step reduces attack cooldown');
 
 const concentration={level:1,gold:ARCHER_CONCENTRATION.price,mp:40,maxMp:100};
