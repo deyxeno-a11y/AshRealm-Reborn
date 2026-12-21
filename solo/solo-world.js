@@ -14,6 +14,7 @@ import {SANCTUARY_GATE,SANCTUARY_SEALS,SANCTUARY_LOCKED,SANCTUARY_AFTERMATH,SEAL
 import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
+import {skillArtwork} from './solo-skill-icons.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -1043,7 +1044,7 @@ function renderTraining(message=''){
   const rank=skillRank(state,def.id), current=skillStats(def,rank), cost=skillUpgradeCost(rank);
   const row=document.createElement('section'), title=document.createElement('h3');
   row.className='solo-training-row';
-  const icon=document.createElement('span');icon.className='solo-training-icon';icon.textContent=['✦','✺','❖','☄'][SKILLS[profile.heroClass].indexOf(def)%4];icon.setAttribute('aria-hidden','true');row.append(icon);
+  const icon=document.createElement('span');icon.className='solo-training-icon';icon.textContent='';const artwork=skillArtwork(profile.heroClass,SKILLS[profile.heroClass].indexOf(def));if(artwork){const image=document.createElement('img');image.src=artwork;image.alt='';icon.append(image);}icon.setAttribute('aria-hidden','true');row.append(icon);
   title.textContent=def.name+' · Ранг '+rank;
   row.dataset.skill=def.id;
   const detail=document.createElement('p');
@@ -1093,7 +1094,7 @@ document.getElementById('trainingClose').onclick=()=>trainingPanel.close();
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
  const button=document.createElement('button');button.type='button';button.dataset.skill=index;button.className='solo-skill';button.title=skill.name;
- const glyph=document.createElement('span');glyph.className='skill-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent=['✦','✺','❖','☄'][index%4];
+ const glyph=document.createElement('span');glyph.className='skill-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent='';const skillImage=skillArtwork(profile.heroClass,index);if(skillImage){const image=document.createElement('img');image.src=skillImage;image.alt='';glyph.append(image);}
  const label=document.createElement('span');label.className='skill-name';label.textContent=skill.name;
  const timer=document.createElement('span');timer.className='skill-timer';
  const rankBadge=document.createElement('span');rankBadge.className='solo-skill-rank';rankBadge.textContent='I';
