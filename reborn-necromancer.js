@@ -59,15 +59,17 @@ export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,castProgress=nul
  const hx=-19+reach*handX+gait*4,hy=-8-8*wind+handY*reach;
  sleeve(-1,-18,-12,hx,hy);
  if(action){glow(hx,hy,10+reach*10,col);dot(hx,hy,2+wind*2,cream)}
- sleeve(1,13+reach*6,-10-wind*5+reach*(style==='summon'||style==='buff'?-8:0),x-gait*3,y+gait*2);
- at(x-gait*3,y+gait*2,tilt+gait*.09);
- line([0,32,0,-29],dark,5);line([0,32,0,-29],gold,2.6);line([0,6,0,-5],'#2e5948',4);
- for(const s of [-1,1]){at(0,0);c.scale(s,1);
- poly([0,-20,10,-31,9,-42,6,-32,0,-28],gold);
- line([0,-23,8,-31,9,-39],cream,1.2);end()}
- glow(0,-34,19+13*p,col+'db');poly([0,-46,6,-34,0,-24,-6,-34],col);
- poly([0,-43,2,-34,0,-28,-3,-34],'#e1ffe9');
- if(action){at(0,-34,time*5);ring(0,0,12+p*4,col,1.4);for(let j=0;j<5;j++){c.rotate(tau/5);dot(0,12+p*4,1.8,cream)}end()}
+ const bx=24+reach*(style==='summon'||style==='buff'?4:12),by=-15+Math.sin(time*3)*2-reach*(style==='summon'||style==='buff'?19:5);
+ sleeve(1,15,-10-wind*4,bx-12,by+9);
+ at(bx,by, .12+gait*.06-reach*.16);
+ const open=.35+.65*Math.max(reach,action?phase:0),w=12+open*7;
+ glow(0,0,24+reach*12,col+'88');
+ poly([-w,-11,0,-7,w,-11,w,13,0,18,-w,13],dark);
+ poly([-w+2,-9,-1,-5,-1,15,-w+2,11],'#a9b5a0');
+ poly([1,-5,w-2,-9,w-2,11,1,15],'#d4d7b8');
+ line([0,-6,0,16],gold,2);
+ for(let j=0;j<4;j++){line([-w+5,-5+j*4,-4,-2+j*4],'#496b57',.8);line([4,-2+j*4,w-5,-5+j*4],'#496b57',.8)}
+ if(action){const flip=Math.sin(time*13)*open;poly([0,-5,flip*w,-15,flip*w,6,0,15],'#e2e9ca');glow(0,-19,15+reach*12,col+'aa');at(0,-20,time*2);ring(0,0,8+reach*7,col,1.3);rune(8+reach*7,5,col);end();for(let j=0;j<5;j++){const a=time*2+j*tau/5;dot(Math.cos(a)*(14+reach*7),-20+Math.sin(a)*7,1.4,cream)}}
  end();end()
 }
 
