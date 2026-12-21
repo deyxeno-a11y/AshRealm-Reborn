@@ -42,6 +42,8 @@ assert.match(world,/type="module" src="\.\/solo-world\.js"/);
 assert.match(sw,/request\.method!=='GET'/);
 assert.match(sw,/url\.origin!==self\.location\.origin/);
 assert.match(sw,/allowed\.has\(url\.href\)/);
+assert.match(sw,/path\.endsWith\('\.html'\)/,'HTML navigation responses must be normalized');
+assert.match(sw,/new Response\(await response\.blob\(\),\{status:200,headers:response\.headers\}\)/,'Do not cache redirected HTML responses');
 assert.match(sw,/const cached=await cache\.match\(target\.href\)/);
 assert.match(sw,/if\(cached\)return cached/);
 assert.match(sw,/fetch\(request,\{cache:'no-store'\}\)/);
