@@ -80,3 +80,14 @@ assert.equal(necroStunResists({necroSoulUnityLearned:true},.05),true);
 assert.equal(necroStunResists({necroSoulUnityLearned:true},.15),false);
 const ghostsOnly={x:0,y:0,necroGhosts:[{kind:'ghost',hp:35,maxHp:35}],necroSummons:[]};
 assert.equal(tickNecroSummons(ghostsOnly,[{x:100,y:0,hp:100}],1000).hits.length,1);
+
+const killArmy={mp:100,necroSlaughterLearned:true,necroExterminationLearned:true,necroSummons:[{kind:'warrior',hp:40,maxHp:40},{kind:'warrior',hp:40,maxHp:40}]};
+const targets=[{x:100,y:0,hp:3},{x:110,y:0,hp:4},{x:120,y:0,hp:5}];
+const massacre=castNecroAdvanced(killArmy,'Приказ: резня',{target:targets[0],mobs:targets,now:1000});
+assert.equal(massacre.ok,true);
+assert.equal(massacre.killed.length,3);
+assert.ok(targets.every(m=>m.hp===0));
+const secondWave=[{x:100,y:0,hp:3},{x:110,y:0,hp:4}];
+const annihilation=castNecroHeroic(killArmy,'Приказ: истребление',{target:secondWave[0],mobs:secondWave,now:1000});
+assert.equal(annihilation.ok,true);
+assert.equal(annihilation.killed.length,2);
