@@ -385,21 +385,27 @@ function drawAncientDevastator(m,now){
  const prep=cycle>2.7&&cycle<3.55?(cycle-2.7)/.85:0;
  const smash=cycle>=3.55&&cycle<4.1?Math.sin((cycle-3.55)/.55*Math.PI):0;
  const wave=cycle>=3.85&&cycle<4.65?(cycle-3.85)/.8:-1;
- const x=m.x+Math.sin(t*.52)*4+smash*7,y=m.y+Math.cos(t*.7)*2+prep*5-smash*7;
+ const impact=cycle>=3.82&&cycle<4.15?Math.sin((cycle-3.82)/.33*Math.PI):0;
+ const recoil=cycle>=4.15&&cycle<4.75?Math.sin((cycle-4.15)/.6*Math.PI):0;
+ const x=m.x+Math.sin(t*.52)*4+smash*7-recoil*4,y=m.y+Math.cos(t*.7)*2+prep*5-smash*5+impact*5;
+ const stride=1-Math.max(prep,smash,recoil)*.85;
  ctx.save();ctx.translate(x,y);ctx.scale(.6,.6);
  const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}};
  const line=(pts,color,w)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
  ctx.fillStyle='#0c0b0c99';ctx.beginPath();ctx.ellipse(0,9,48,8,0,0,7);ctx.fill();
  // Four stocky clawed legs: diagonal gait and a brief planted stance during the slam.
  for(const [px,side] of [[-28,-1],[24,1],[-12,1],[36,-1]]){
-  const swing=smash?0:step*side*5;
-  poly([[px-9,-24],[px+6,-23],[px+9,-5+swing],[px+3,8],[px-10,8],[px-13,-6+swing]],side>0?'#77746b':'#555b52','#373c36');
-  for(let k=0;k<3;k++)poly([[px-9+k*6,6],[px-7+k*6,15],[px-2+k*6,7]],'#c6b8a0');
+  const phase=t*2.1+(side>0?Math.PI:0)+(px>0?Math.PI:0);
+  const swing=Math.sin(phase)*7*stride,footLift=Math.max(0,Math.cos(phase))*6*stride;
+  const footX=px+swing,footY=8-footLift+impact*3;
+  poly([[px-9,-24],[px+6,-23],[px+10+swing*.4,-7],[footX+5,footY],[footX-10,footY],[px-13+swing*.4,-7]],side>0?'#77746b':'#555b52','#373c36');
+  for(let k=0;k<3;k++)poly([[footX-9+k*6,footY-1],[footX-7+k*6,footY+7],[footX-2+k*6,footY]],'#c6b8a0');
  }
  // Massive sloped armored back, fractured stone plates and embedded roots.
  poly([[-47,-27],[-36,-49],[-17,-63],[7,-60],[31,-48],[41,-28],[31,-17],[-33,-14]],'#646b5c','#343d35');
  for(const [px,py,r] of [[-29,-44,13],[-7,-51,16],[19,-42,14],[2,-29,12]]){
-  poly([[px-r,py],[px-r*.5,py-r*.8],[px+r*.6,py-r*.65],[px+r,py+2],[px,py+r*.4]],'#89877a','#494d43');
+  const pulse=Math.sin(t*1.6+px*.14)*1.5+prep*4-impact*3;
+  poly([[px-r,py+pulse],[px-r*.5,py-r*.8+pulse],[px+r*.6,py-r*.65+pulse],[px+r,py+2+pulse],[px,py+r*.4+pulse]],'#89877a','#494d43');
   line([[px-4,py-5],[px+2,py+2],[px+8,py-1]],'#4a5147',2);
  }
  for(let i=0;i<5;i++){const px=-31+i*14;line([[px,-47],[px+Math.sin(t*.8+i)*3,-61],[px+4,-65]],'#647a5b',2)}
@@ -410,10 +416,13 @@ function drawAncientDevastator(m,now){
  poly([[47,-19],[67,-18],[62,-12],[48,-14]],'#49473f');
  ctx.shadowColor='#ffb56a';ctx.shadowBlur=8;ctx.fillStyle='#ffbd76';ctx.beginPath();ctx.arc(52,-33,3,0,7);ctx.fill();ctx.shadowBlur=0;
  // Jointed tail swings overhead and lands with a ground-shaking stone hammer.
- const lift=prep*31+smash*18;
- line([[-40,-31],[-60,-31-lift*.4],[-76,-15-lift]],'#66695c',10);
- poly([[-89,-29-lift],[-72,-39-lift],[-58,-21-lift],[-67,-5-lift],[-86,-8-lift]],'#a09a88','#41483e');
- for(let i=0;i<3;i++)poly([[-88+i*8,-28-lift],[-86+i*8,-37-lift],[-80+i*8,-27-lift]],'#c3b9a0');
+ const tailLift=prep*46+smash*19-impact*15;
+ const tailX=-76+smash*13,tailY=-15-tailLift+impact*20;
+ line([[-40,-31],[-57,-31-tailLift*.4],[tailX,tailY]],'#66695c',10);
+ poly([[tailX-13,tailY-14],[tailX+4,tailY-24],[tailX+18,tailY-6],[tailX+9,tailY+10],[tailX-10,tailY+7]],'#a09a88','#41483e');
+ for(let i=0;i<3;i++)poly([[tailX-12+i*8,tailY-13],[tailX-10+i*8,tailY-22],[tailX-4+i*8,tailY-12]],'#c3b9a0');
+ if(prep>0){ctx.globalAlpha=prep*.65;ctx.strokeStyle='#f0c995';ctx.lineWidth=2+prep*2;ctx.beginPath();ctx.arc(tailX,tailY,17+prep*12,Math.PI*.9,Math.PI*1.9);ctx.stroke();ctx.globalAlpha=1}
+ if(impact>0){ctx.save();ctx.globalAlpha=impact*.6;ctx.fillStyle='#d6b78a';ctx.beginPath();ctx.ellipse(tailX,8,26+impact*22,6+impact*7,0,0,7);ctx.fill();ctx.restore()}
  if(wave>=0){ctx.save();ctx.globalAlpha=1-wave;ctx.strokeStyle='#e0c79d';ctx.lineWidth=5*(1-wave);ctx.beginPath();ctx.ellipse(-64,6,12+wave*90,5+wave*27,0,0,7);ctx.stroke();
  for(let i=0;i<18;i++){const a=i*2.399,r=wave*(22+i%5*11);ctx.fillStyle=i%2?'#c6b597':'#82796a';ctx.beginPath();ctx.arc(-64+Math.cos(a)*r,3+Math.sin(a)*r*.45,2+i%3,0,7);ctx.fill()}ctx.restore()}
  ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#181412';ctx.strokeText('Древний опустошитель · 25 ур.',0,-86);ctx.fillStyle='#f1dfc6';ctx.fillText('Древний опустошитель · 25 ур.',0,-86);
