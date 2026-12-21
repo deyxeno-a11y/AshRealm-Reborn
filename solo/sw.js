@@ -1,5 +1,5 @@
 // Scope is /solo/ only. Never cache online API requests or mutate online clients.
-const CACHE='ashrealm-solo-shell-v23';
+const CACHE='ashrealm-solo-shell-v24';
 const ASSETS=[
  './index.html','./world.html','./solo-storage.js','./solo-world.js',
  './solo-combat.js','./solo-forest.js','./solo-bandit-model.js','./solo-spirit.js','./solo-golem.js','./solo-spider-model.js','./solo-bear-leprechaun.js','./solo-late-forest.js','./solo-dungeon.js','./solo-newcomer.js','./solo-achievements.js','./solo-inventory.js','./solo-crafting.js',
@@ -10,7 +10,18 @@ self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   // Fail installation rather than claim offline readiness with missing required modules.
-  await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
+  for(const path of ASSETS){
+   const url=new URL(path,self.registration.scope);
+   const response=await fetch(new Request(url,{cache:'reload'}));
+   if(!response.ok)throw new Error('Offline asset failed: '+path+' ('+response.status+')');
+   // Pages canonicalizes *.html to extensionless URLs with HTTP 308.
+   // Cache a fresh, non-redirected Response: Chromium rejects redirected
+   // responses when a Service Worker serves a navigation in manual mode.
+   const clean=path.endsWith('.html')
+    ?new Response(await response.blob(),{status:200,headers:response.headers})
+    :response;
+   await cache.put(url.href,clean);
+  }
   await self.skipWaiting();
  })());
 });
