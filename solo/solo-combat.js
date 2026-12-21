@@ -31,7 +31,7 @@ export function upgradeSkill(hero,heroClass,id){
 export function nearestMob(mobs,x,y,range=Infinity){
  return mobs.filter(m=>m.hp>0&&Math.hypot(m.x-x,m.y-y)<=range).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;
 }
-export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,attackBonus=0,preferredTarget=null}){
+export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,attackBonus=0,preferredTarget=null,maxHp=100}){
  const base=skillIndex<0?BASIC[heroClass]:SKILLS[heroClass]?.[skillIndex];
  if(!base)return {ok:false,reason:'unknown-skill'};
  const id=skillIndex<0?'basic':base.id;
@@ -44,7 +44,7 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
  const killed=[],hits=[];
  for(const mob of victims){const damage=Math.min(mob.hp,damagePerHit);hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-damagePerHit);if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}}
  cooldowns[id]=now+def.cooldown;
- if(def.heal)hero.hp=Math.min(100,(hero.hp||0)+def.heal);
+ if(def.heal)hero.hp=Math.min(maxHp,(hero.hp||0)+def.heal);
  return {ok:true,id,target,victims,hits,killed,cooldown:def.cooldown};
 }
 

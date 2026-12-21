@@ -1,5 +1,23 @@
-// Offline-only starter equipment. Recipes are intentionally limited to available materials.
+// Online forge lesson: exact starterRecipe and travelerDefs from main index.html (2e19bdf).
+export const FORGE_MATERIALS=Object.freeze({wood:20,steel:50,leather:20,cloth:10});
+const weapon=(name,heroClass)=>({name,slot:'weapon',category:'weapon',heroClass,materials:{wood:20,steel:20},attack:8,power:24});
+export const FORGE_RECIPES=Object.freeze({
+ 'traveler-weapon':weapon('Посох путника','mage'),
+ 'traveler-weapon-warrior':weapon('Двуручный меч путника','warrior'),
+ 'traveler-weapon-archer':weapon('Лук путника','archer'),
+ 'traveler-weapon-necromancer':weapon('Костяной посох путника','necromancer'),
+ 'traveler-armor':{name:'Броня путника',slot:'armor',category:'armor',materials:{steel:20,leather:20,cloth:10},defense:6,magicDefense:4,power:10},
+ 'traveler-ring':{name:'Кольцо путника',slot:'ring',category:'jewelry',materials:{steel:10},maxHp:8,maxMp:5,power:3}
+});
+export function nextForgeRecipe(heroClass,step){
+ return [(heroClass==='mage'?'traveler-weapon':'traveler-weapon-'+heroClass),'traveler-armor','traveler-ring'][step]??null;
+}
+export function maxHealth(state){
+ return 100+(FORGE_RECIPES[state.equipment?.ring]?.maxHp||0);
+}
+
 export const RECIPES=Object.freeze({
+ ...FORGE_RECIPES,
  travelerVest:{name:'Куртка путника',slot:'armor',category:'armor',materials:{leather:30},power:3,defense:2},
  travelerBoots:{name:'Сапоги путника',slot:'boots',category:'armor',materials:{leather:20},power:2,defense:1},
  travelerGloves:{name:'Перчатки путника',slot:'gloves',category:'armor',materials:{leather:20},power:2,defense:1},
@@ -35,14 +53,14 @@ export function unequip(state,slot){
  state.equipment=equipment;
  return {ok:true,id};
 }
-export function equipmentStats(state,heroClass){
+export function equipmentStats(state,heroClass,magic=false){
  const stats={attack:0,defense:0};
  for(const [slot,id] of Object.entries(state.equipment||{})){
   if(!Object.hasOwn(RECIPES,id))continue;
   const recipe=RECIPES[id];
   if(recipe.slot!==slot||!(state.items?.[id]>0)||(recipe.heroClass&&recipe.heroClass!==heroClass))continue;
   stats.attack+=recipe.attack||0;
-  stats.defense+=recipe.defense||0;
+  stats.defense+=(magic?recipe.magicDefense??recipe.defense:recipe.defense)||0;
  }
  return stats;
 }

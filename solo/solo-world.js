@@ -8,7 +8,7 @@ import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
-import {RECIPES,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
+import {RECIPES,FORGE_RECIPES,FORGE_MATERIALS,nextForgeRecipe,maxHealth,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
 import {PROLOGUE,ARDEN_TUTORIAL,storyTrack,countPrologueDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
@@ -39,7 +39,19 @@ const legacyQuests=[{"title":"Первый разговор","npc":"Элира",
 // An index from the old Solo chain has no meaning in the online story.
 state.storyTrack=storyTrack(state);
 const onlineStory=state.storyTrack==='online', quests=onlineStory?PROLOGUE:legacyQuests;
+const forge=onlineCityNpcs.find(v=>v.role==='craft');
 if(onlineStory){npc.name='Элиана';merchant.name='Бакалейщик';}
+const forgeActive=()=>onlineStory&&quests[state.quest]?.forge&&Number.isInteger(state.forgeStep);
+const openForge=()=>{document.getElementById('npcPanel').hidden=true;document.getElementById('craftPanel').hidden=false;renderCrafting();};
+function startForge(){
+ if(!quests[state.quest]?.forge||forgeActive())return;
+ const previous=state.inventory;state.inventory={...previous};
+ try{for(const [id,count] of Object.entries(FORGE_MATERIALS))addItem(state.inventory,id,count);}
+ catch{state.inventory=previous;document.getElementById('status').textContent='Нет места для материалов.';return;}
+ state.forgeStep=0;
+ if(!save()){state.inventory=previous;delete state.forgeStep;return;}
+ refreshInventoryIfOpen();openForge();
+}
 const needsArden=()=>onlineStory&&state.quest===3&&!state.starterLearned;
 const skillAvailable=index=>!onlineStory||index!==0||!!state.starterLearned;
 state.quest=Number.isInteger(state.quest)?Math.max(0,Math.min(state.quest,quests.length)):0;
@@ -81,7 +93,7 @@ function attack(now,skillIndex=-1){
  if(skillIndex>=0&&!skillAvailable(skillIndex))return {ok:false,reason:'unlearned'};
  if(now<stunnedUntil)return {ok:false,reason:'stunned'};
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
- const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,preferredTarget:selectedMob,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
+ const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,preferredTarget:selectedMob,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack,maxHp:maxHealth(state)});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
  for(const {mob:victim,damage} of result.hits){victim.aggroUntil=now+6500;victim.hitAt=now;effects.push({x:victim.x,y:victim.y,at:now,damage});}
@@ -106,14 +118,14 @@ function attack(now,skillIndex=-1){
    }else{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
    state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=mob.type==='leprechaun'?20:5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
-   if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
-   while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
+   if(loot){document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;refreshInventoryIfOpen();}
+   while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=maxHealth(state);}
  }
  if(result.killed.length){syncAchievements(state,Date.now());save();}
  return result;
 }
 function levelUp(){
- while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
+ while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=maxHealth(state);}
 }
 const dungeonPanel=document.getElementById('dungeonPanel');
 const dungeonButton=document.getElementById('dungeonOpen');
@@ -221,6 +233,7 @@ achTitle.onchange=()=>{
  if(!save()){state.selectedTitle=previous;achTitle.value=previous||'';achSummary.textContent='Не удалось сохранить титул.';}
 };
 
+function refreshInventoryIfOpen(){if(!document.getElementById('inventoryPanel').hidden)renderInventory();}
 function renderInventory(){
  const panel=document.getElementById('inventoryPanel');
  panel.replaceChildren();
@@ -238,7 +251,7 @@ function renderInventory(){
     target=selectedMob=null;refreshFarmUI();renderInventory();
    };
    line.append(' ',use);
-  }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=100){document.getElementById('status').textContent='Здоровье уже полное';return;}state.hp=Math.min(100,state.hp+(id==='recovery'?50+5*(state.level-1):ITEMS[id].heal));state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];save();renderInventory();};line.append(' ',use);}
+  }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=maxHealth(state)){document.getElementById('status').textContent='Здоровье уже полное';return;}state.hp=Math.min(maxHealth(state),state.hp+(id==='recovery'?50+5*(state.level-1):ITEMS[id].heal));state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];save();renderInventory();};line.append(' ',use);}
   panel.append(line);
  }
  if(!panel.childElementCount)panel.textContent='Пусто';
@@ -246,30 +259,47 @@ function renderInventory(){
 function renderCrafting(){
  const panel=document.getElementById('craftPanel');panel.replaceChildren();
  const power=document.createElement('div'), bonus=equipmentStats(state,profile.heroClass);
+ const trainingId=forgeActive()?nextForgeRecipe(profile.heroClass,state.forgeStep):null;
  power.id='gearBonus';power.textContent='БМ '+equipmentPower(state)+' · Атака +'+bonus.attack+' · Защита +'+bonus.defense;
  panel.append(power);
+ if(trainingId){
+  const lesson=document.createElement('strong');
+  lesson.textContent='Обучение '+(state.forgeStep+1)+'/3: '+RECIPES[trainingId].name;
+  panel.append(lesson);
+ }
  for(const [id,recipe] of Object.entries(RECIPES)){
+  if(trainingId&&id!==trainingId)continue;
+  if(!trainingId&&(onlineStory!==Object.hasOwn(FORGE_RECIPES,id))&&!(state.items?.[id]>0))continue;
   const line=document.createElement('div');line.style.cssText='border-top:1px solid #766443;padding:6px 0';
   const label=document.createElement('div');
   label.textContent=recipe.name+' · '+recipe.category+' · '+Object.entries(recipe.materials).map(([m,n])=>ITEMS[m].name+' '+n).join(', ');
-  const modifier=recipe.attack?'Атака +'+recipe.attack:'Защита +'+recipe.defense;
+  const modifier=recipe.attack?'Атака +'+recipe.attack:recipe.maxHp?'Макс. HP +'+recipe.maxHp:'Защита +'+recipe.defense+(recipe.magicDefense?' · Маг. защита +'+recipe.magicDefense:'');
   label.textContent+=' · '+modifier;
   line.append(label);
   const make=document.createElement('button');make.textContent='Создать';make.dataset.craft=id;make.onclick=()=>{
+   const previous={inventory:state.inventory,items:state.items,equipment:state.equipment,forgeStep:state.forgeStep};
+   state.inventory={...state.inventory};state.items={...state.items};
    const result=craft(state,id);
-   document.getElementById('status').textContent=result.ok?'Создано: '+recipe.name:'Не хватает материалов';
-   renderCrafting();save();
+   if(!result.ok){Object.assign(state,previous);document.getElementById('status').textContent='Не хватает материалов';return;}
+   if(trainingId){equip(state,id,profile.heroClass);state.forgeStep++;}
+   if(!(trainingId&&state.forgeStep===3?completeQuest(forge,false):save())){
+    Object.assign(state,previous);return;
+   }
+   if(trainingId&&state.forgeStep===3){panel.hidden=true;return;}
+   refreshInventoryIfOpen();document.getElementById('status').textContent='Создано: '+recipe.name;
+   renderCrafting();
   };line.append(make);
-  if((state.items?.[id]||0)>0){
+  if(!trainingId&&(state.items?.[id]||0)>0){
    const wear=document.createElement('button'), worn=state.equipment?.[recipe.slot]===id;
    wear.dataset.wear=id;wear.textContent=worn?'Снять':'Надеть';
    wear.disabled=!worn&&!!recipe.heroClass&&recipe.heroClass!==profile.heroClass;
    if(wear.disabled)wear.title='Предмет для другого класса';
    wear.onclick=()=>{
-    const previous=state.equipment;
+    const previous={equipment:state.equipment,hp:state.hp};
     const result=worn?unequip(state,recipe.slot):equip(state,id,profile.heroClass);
     if(!result.ok)return;
-    if(!save()){state.equipment=previous;return;}
+    state.hp=Math.min(state.hp,maxHealth(state));
+    if(!save()){Object.assign(state,previous);return;}
     document.getElementById('status').textContent=(worn?'Снято: ':'Надето: ')+recipe.name;
     renderCrafting();
    };
@@ -365,14 +395,14 @@ const title=selectedTitle(state);
 document.getElementById('identity').textContent=(title?'«'+title+'» ':'')+profile.nickname+' · '+profile.heroClass;
 const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+(onlineStory
  ?(needsArden()?'Посмотреть умения у Ардена':quest.objective)+(quest.mob?' '+Math.min(progress,quest.goal)+'/'+quest.goal:'')
- :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Продолжение: у кузнеца (ещё не перенесено)':'📜 Начальная цепочка завершена';
+ :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава I завершена · следующая глава ещё не перенесена':'📜 Начальная цепочка завершена';
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
-function takeMobDamage(amount,now){
- state.hp=Math.max(0,state.hp-receiveDamage(amount,equipmentStats(state,profile.heroClass).defense));
+function takeMobDamage(amount,now,magic=false){
+ state.hp=Math.max(0,state.hp-receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense));
  damageFlash=now+220;
  if(state.hp>0)return false;
- state.hp=100;rootedUntil=stunnedUntil=0;
+ state.hp=maxHealth(state);rootedUntil=stunnedUntil=0;
  if(crypt)leaveCrypt('Герой пал. Награда за склеп не получена.');
  else{state.x=480;state.y=340;target=selectedMob=null;save();document.getElementById('status').textContent='Герой пал и возродился на поляне';}
  return true;
@@ -398,14 +428,14 @@ for(const mob of mobs){
  }
  if(ranged){
   const shot=stepLeprechaunShot(mob,state,now,chase);
-  if(shot&&takeMobDamage(shot,now))break;
+  if(shot&&takeMobDamage(shot,now,true))break;
  }
  if(mob.type==='spirit'){
   const spell=stepSpiritRoots(mob,state,now,chase);
   if(spell?.casting)continue;
   if(spell?.damage){
    rootedUntil=spell.rootUntil;
-   if(takeMobDamage(spell.damage,now))break;
+   if(takeMobDamage(spell.damage,now,true))break;
   }
  }
  if(mob.type==='golem'||mob.type==='bear'){
@@ -430,7 +460,7 @@ for(const mob of mobs){
  }
 }
 if(now-lastSave>10000){save();lastSave=now;}
-render();renderSkills(now);if(!document.getElementById('inventoryPanel').hidden)renderInventory();requestAnimationFrame(frame);
+render();renderSkills(now);requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
@@ -439,7 +469,7 @@ addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const cam=camera();const wx=crypt?clamp((x-(canvas.width-960*scale)/2)/scale,35,925):worldX((x-(canvas.width-960*scale)/2)/scale+cam.x),wy=crypt?clamp((y-(canvas.height-680*scale)/2)/scale,35,645):worldY((y-(canvas.height-680*scale)/2)/scale+cam.y);
  if(!crypt){
  const cityNpc=onlineCityNpcs.find(v=>Math.hypot(v.x-wx,v.y-wy)<38);
- if(cityNpc){target=null;if(cityNpc.role==='craft'){document.getElementById('craftPanel').hidden=false;renderCrafting();document.getElementById('status').textContent=cityNpc.name;}else if(cityNpc.role==='warehouse'){document.getElementById('inventoryPanel').hidden=false;renderInventory();document.getElementById('status').textContent=cityNpc.name;}else openNpc(cityNpc);return;}
+ if(cityNpc){target=null;if(cityNpc.role==='craft'){openNpc(forge);}else if(cityNpc.role==='warehouse'){document.getElementById('inventoryPanel').hidden=false;renderInventory();document.getElementById('status').textContent=cityNpc.name;}else openNpc(onlineStory?npc:cityNpc);return;}
  const villager=villagers.find(v=>Math.hypot(v.x-wx,v.y-wy)<50);if(villager){openNpc(villager);target=null;return;}
  if(Math.hypot(npc.x-wx,npc.y-wy)<52){openNpc(npc);target=null;return;}
  if(Math.hypot(merchant.x-wx,merchant.y-wy)<52){(quests[state.quest]?.npc===merchant.name?openNpc(merchant):openMerchant());target=null;return;}
@@ -455,6 +485,7 @@ const dialogueScenes={
 };
 function openNpc(person=npc,stage=0){
  const q=quests[state.quest],owner=q?.npc===person.name;
+ if(person===forge&&(!owner||forgeActive())){openForge();return;}
  const button=document.getElementById('npcContinue');
  const progress=q?.item?Math.min(state.inventory[q.item]||0,q.goal):Math.min(state.questKills,q?.goal||0);
  const teaching=needsArden()&&person.role==='mentor';
@@ -469,9 +500,13 @@ function openNpc(person=npc,stage=0){
   document.getElementById('npcText').textContent='Изучи первую боевую книгу своего класса.';
   button.hidden=false;button.textContent='Умения';
   button.onclick=showTraining;
+ }else if(owner&&q.forge){
+  document.getElementById('npcText').textContent=q.objective;
+  button.hidden=false;button.textContent='К кузнице';
+  button.onclick=startForge;
  }else if(onlineStory){
   const objective=needsArden()?'Посмотреть умения у Ардена':q?.objective;
-  document.getElementById('npcText').textContent=objective??'Следующее задание у кузнеца ещё не перенесено.';
+  document.getElementById('npcText').textContent=objective??'Следующая глава ещё не перенесена.';
   button.hidden=!owner||needsArden()||!!q?.mob;button.textContent='Завершить задание';
   button.onclick=()=>completeQuest(person);
  }else{
@@ -492,7 +527,7 @@ function openMerchant(){
  button.hidden=false;button.textContent='Купить · '+item.price+' золота';
  button.onclick=()=>{
   if(state.gold<item.price){document.getElementById('npcText').textContent='Недостаточно золота: нужно '+item.price+'.';return;}
-  state.gold-=item.price;addItem(state.inventory,item.id,1);save();
+  state.gold-=item.price;addItem(state.inventory,item.id,1);save();refreshInventoryIfOpen();
   document.getElementById('npcText').textContent='Куплено: '+item.name+'. Золото: '+state.gold+'. Зелье находится в рюкзаке.';
  };
  document.getElementById('npcPanel').hidden=false;
@@ -501,7 +536,7 @@ function openMerchant(){
 document.getElementById('npcPortrait').onclick=()=>{if(document.getElementById('npcName').textContent===merchant.name&&quests[state.quest]?.npc!==merchant.name){const button=document.getElementById('npcContinue');button.dataset.merchantIndex=(Number(button.dataset.merchantIndex||0)+1)%merchant.wares.length;openMerchant();}};
 document.getElementById('npcClose').onclick=()=>document.getElementById('npcPanel').hidden=true;
 function completeQuest(person,showDialogue=true){
- const q=quests[state.quest];if(!q||q.npc!==person.name||needsArden())return false;
+ const q=quests[state.quest];if(!q||q.npc!==person.name||needsArden()||(q.forge&&state.forgeStep!==3))return false;
  const progress=q.item?(state.inventory[q.item]||0):state.questKills;
  if(progress<q.goal){if(showDialogue)document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+progress+'/'+q.goal+')';return false;}
  const previous={inventory:state.inventory,quest:state.quest,questKills:state.questKills,gold:state.gold,xp:state.xp,hp:state.hp,level:state.level};
@@ -511,6 +546,7 @@ function completeQuest(person,showDialogue=true){
  catch{Object.assign(state,previous);document.getElementById('status').textContent='Нет места для награды.';return false;}
  state.gold+=q.rewardGold;state.xp+=q.rewardXp;levelUp();state.quest++;state.questKills=0;
  if(!save()){Object.assign(state,previous);return false;}
+ refreshInventoryIfOpen();
  document.getElementById('status').textContent='Награда: '+q.rewardGold+' золота · '+q.rewardXp+' опыта';
  if(showDialogue){
   if(onlineStory)document.getElementById('npcPanel').hidden=true;else openNpc(person);
@@ -521,7 +557,7 @@ function completeQuest(person,showDialogue=true){
 }
 document.getElementById('questButton').onclick=()=>{
  const q=quests[state.quest];
- const person=needsArden()?villagers.find(p=>p.role==='mentor'):[npc,merchant,...villagers].find(p=>p.name===q?.npc);
+ const person=needsArden()?villagers.find(p=>p.role==='mentor'):[npc,merchant,forge,...villagers].find(p=>p.name===q?.npc);
  openNpc(person||npc);
 };
 const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getElementById('mapDestinations');

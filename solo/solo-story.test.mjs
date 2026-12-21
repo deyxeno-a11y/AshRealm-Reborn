@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PROLOGUE,ARDEN_TUTORIAL,storyTrack,countPrologueDefeat} from './solo-story.js';
+import {FORGE_MATERIALS,FORGE_RECIPES,nextForgeRecipe,craft,equip,maxHealth} from './solo-crafting.js';
 import {ITEMS} from './solo-inventory.js';
 const source=await readFile(new URL('./solo-world.js',import.meta.url),'utf8');
 const html=await readFile(new URL('./world.html',import.meta.url),'utf8');
@@ -29,11 +30,11 @@ assert.match(source,/button\.onclick=\(\)=>openNpc\(person,stage\+1\)/);
 assert.match(source,/q\.npc!==person\.name/);
 console.log('Solo storyline catalog and portrait dialogue checks passed: '+quests.length+' quests');
 
-assert.deepEqual(PROLOGUE.map(q=>q.title),['Пробуждение','Печать без имени','Первые припасы','Следы за стенами','Пепельный след','Голос из леса']);
-assert.deepEqual(PROLOGUE.map(q=>[q.rewardGold,q.rewardXp]),[[40,40],[60,60],[300,80],[60,100],[150,150],[100,160]]);
+assert.deepEqual(PROLOGUE.map(q=>q.title),['Пробуждение','Печать без имени','Первые припасы','Следы за стенами','Пепельный след','Голос из леса','Свидетель кузницы','Архив исчезнувших','Долг перед живыми']);
+assert.deepEqual(PROLOGUE.map(q=>[q.rewardGold,q.rewardXp]),[[40,40],[60,60],[300,80],[60,100],[150,150],[100,160],[100,180],[100,200],[150,510]]);
 assert.deepEqual(PROLOGUE[2].items,{recovery:50,'return-scroll':5});
 assert.ok(Object.keys(PROLOGUE[2].items).every(id=>ITEMS[id]));
-assert.ok(PROLOGUE.every(q=>q.lines.length===2&&q.objective));
+assert.ok(PROLOGUE.every(q=>q.lines.length>=2&&q.objective));
 assert.match(ARDEN_TUTORIAL[1],/бесплатно/);
 assert.equal(storyTrack({quest:0}),'online');
 assert.equal(storyTrack({quest:18}),'legacy');
@@ -44,4 +45,19 @@ assert.equal(wolfHunt.questKills,0);
 for(let i=1;i<=10;i++){
  assert.equal(countPrologueDefeat(wolfHunt,'wolf'),i===10);
  assert.equal(wolfHunt.questKills,i);
+}
+
+assert.equal(PROLOGUE[6].forge,true);
+assert.deepEqual(FORGE_MATERIALS,{wood:20,steel:50,leather:20,cloth:10});
+for(const heroClass of ['mage','warrior','archer','necromancer']){
+ const hero={inventory:{...FORGE_MATERIALS}};
+ for(const [step,slot] of ['weapon','armor','ring'].entries()){
+  const id=nextForgeRecipe(heroClass,step);
+  assert.equal(FORGE_RECIPES[id].slot,slot);
+  assert.equal(craft(hero,id).ok,true);
+  assert.equal(equip(hero,id,heroClass).ok,true);
+ }
+ assert.deepEqual(hero.inventory,{});
+ assert.equal(maxHealth(hero),108);
+ assert.equal(nextForgeRecipe(heroClass,3),null);
 }

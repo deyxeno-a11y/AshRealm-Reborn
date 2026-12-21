@@ -47,7 +47,7 @@ try{
  await worldLink.click();
  await page.waitForTimeout(600);
  if(!await page.locator('#world').isVisible())throw Error('World canvas missing');
- if(!await page.locator('#skillButtons button').count())throw Error('Class skills missing');
+ await page.locator('#skillButtons button').first().waitFor().catch(error=>{console.error(errors);throw error;});
  // Unlimited farm radius must survive JSON serialization and a full page reload.
  await page.locator('#radius').click(); // 30m -> 40m
  await page.locator('#radius').click(); // 40m -> infinity
@@ -337,7 +337,52 @@ console.log('Browser smoke: reloading offline');
  if(progress.quest!==5||progress.questKills!==0||progress.bestiary.wolf!==1)throw Error('Tenth wolf must advance the quest exactly once');
  await dialogue('Голос из леса','Элиана','Ты вернулся');
  await nextLine.click();
- await questTrack.getByText(/у кузнеца/).waitFor();
+ await questTrack.getByText(/Свидетель кузницы/).waitFor();
+ // Move the disposable character outside Ashgard before testing a return scroll.
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+  api.saveCharacter(id,{...saved,x:-300,y:720,autoFarm:true});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await questTrack.getByText(/Свидетель кузницы/).waitFor();
+ await page.locator('#inventoryToggle').click();
+ await page.locator('#inventoryPanel > div').filter({hasText:'Свиток возвращения'}).getByRole('button',{name:'Использовать'}).click();
+ await page.locator('#inventoryToggle').click();
+ progress=await readStory();
+ if(progress.x!==480||progress.y!==499||progress.autoFarm||progress.inventory['return-scroll']!==4)
+  throw Error('Return scroll did not consume one charge or stop auto-farm in town');
+ const beforeForge=progress;
+ await dialogue('Свидетель кузницы','Крафтер · Мастер кузницы','Я выковал её не для человека');
+ await nextLine.click();
+ await nextLine.click();
+ await page.getByText(/Обучение 1\/3: Посох путника/).waitFor();
+ progress=await readStory();
+ for(const [id,count] of Object.entries({steel:50,wood:20,leather:20,cloth:10})){
+  if(progress.inventory[id]!==(beforeForge.inventory[id]||0)+count)throw Error('Incorrect forge material reward: '+id);
+ }
+ if(progress.quest!==6||progress.gold!==beforeForge.gold)throw Error('Craft lesson must finish before paying out');
+ await page.locator('[data-craft="traveler-weapon"]').click();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await questTrack.getByText(/Свидетель кузницы/).waitFor();
+ await page.locator('#questButton').click();
+ await page.getByText(/Обучение 2\/3: Броня путника/).waitFor();
+ progress=await readStory();
+ if(progress.inventory.steel!==30||progress.equipment.weapon!=='traveler-weapon')
+  throw Error('Forge step did not resume or material reward was duplicated');
+ await page.locator('[data-craft="traveler-armor"]').click();
+ await page.locator('[data-craft="traveler-ring"]').click();
+ await questTrack.getByText(/Архив исчезнувших/).waitFor();
+ progress=await readStory();
+ if(progress.quest!==7||progress.gold!==beforeForge.gold+100||progress.equipment.armor!=='traveler-armor'||progress.equipment.ring!=='traveler-ring'||progress.inventory.steel)
+  throw Error('Forge reward or automatic equipment not saved');
+ await dialogue('Архив исчезнувших','Наставник Арден','Кузнец отправил тебя ко мне');
+ await nextLine.click();
+ await nextLine.click();
+ await nextLine.click();
+ await dialogue('Долг перед живыми','Элиана','Арден показал тебе запись');
+ await nextLine.click();
+ await questTrack.getByText(/Глава I завершена/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
