@@ -50,7 +50,7 @@ async function run(){
    if(!mob||!Number.isFinite(Number(mob.hp))||!Number.isFinite(Number(mob.damage))||!Number.isFinite(Number(count))||Number(count)<1||!Number.isFinite(Number(spot))||Number(spot)<0||Number(spot)>30){x.errors.push('Неверная конфигурация боя: '+q.title+' [kind='+kind+', spot='+spot+', count='+count+', mob='+!!mob+', доступно='+Object.keys(monsters).slice(0,12).join(',')+']');continue}
    for(let i=0;i<Math.floor(Number(count));i++){
     if(x.cancel){x.status='stopped';break}
-    let foe=mob.hp,turns=0,enemyNextHit=simTime+1.8;
+    let foe=mob.hp,turns=0,enemyNextHit=simTime+1.8,retries=0;
     while(foe>0&&turns++<120){
      if(x.cancel){x.status='stopped';break}
      const skill=skills.find(k=>k.learned&&simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost);
@@ -71,13 +71,21 @@ async function run(){
       }
      }
      hp=Math.min(player.hp,hp+dt*(Number(player.vit)||7)*.2);
-     if(hp<=0){x.deaths++;hp=player.hp;mp=player.mp;x.seconds+=18;simTime+=18}
+     if(hp<=0){
+      x.deaths++;retries++;x.events.push('☠ '+kind+': смерть, попытка '+retries);
+      hp=player.hp;mp=player.mp;x.seconds+=18;simTime+=18;
+      // A death invalidates the current attempt: reset monster HP and its attack timer.
+      // Stop after repeated defeats instead of claiming an impossible quest clear.
+      if(retries>=5){x.errors.push('Блокирующий бой: '+q.title+' ('+kind+'), 5 смертей');x.status='blocked';break}
+      foe=mob.hp;enemyNextHit=simTime+1.8;
+     }
      if((hp<player.hp*.6||mp<player.mp*.3)&&potions>0){potions--;x.potionsUsed++;const restoreHp=Math.min(player.hp-hp,50+5*(Math.max(1,player.level)-1));const restoreMp=Math.min(player.mp-mp,30+3*(Math.max(1,player.level)-1));hp+=restoreHp;mp+=restoreMp;x.heals++;x.manaRecovered+=restoreMp;x.seconds+=1;simTime+=1}
     }
-    if(foe>0){x.errors.push('Слишком долгий бой: '+kind);break}
+    if(foe>0){if(x.status!=='blocked')x.errors.push('Слишком долгий бой: '+kind);x.status='blocked';break}
     x.kills++;
    }
    x.events.push('⚔ '+q.title+': '+count+' × '+kind);
+   if(x.status==='blocked')break;
   }else{x.seconds+=7;x.events.push('◆ '+q.title+' (диалог, условный переход)')}
   const reward=economy.rewards[x.quests];if(!reward){x.errors.push('Нет награды для задания '+(x.quests+1));break}
   if(x.quests===2){potions+=50;x.freePotions+=50;x.events.push('🎁 Бакалейщик: получено 50 бесплатных зелий восстановления')}
@@ -91,7 +99,7 @@ async function run(){
   display();await wait(25);
  }
  for(const [klass,wallet] of Object.entries(wallets)){x.events.push('💰 '+klass+': '+wallet.learned.length+'/7 зелёных, остаток '+wallet.gold+' золота');if(x.quests>=30&&wallet.learned.length!==7)x.errors.push(klass+': не куплены все зелёные умения к заданию 30')}
- x.events.push('🧪 Бесплатных зелий: '+x.freePotions+', использовано: '+x.potionsUsed+', осталось: '+potions);if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'completed';
+ x.events.push('🧪 Бесплатных зелий: '+x.freePotions+', использовано: '+x.potionsUsed+', осталось: '+potions);if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'simulated-complete';
  x.finished=new Date().toISOString();display();
  window.dispatchEvent(new CustomEvent('ashrealm:story-test-complete',{detail:x}));
  return x;
