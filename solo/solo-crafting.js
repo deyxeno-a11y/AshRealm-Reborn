@@ -7,13 +7,19 @@ export const FORGE_RECIPES=Object.freeze({
  'traveler-weapon-archer':weapon('Лук путника','archer'),
  'traveler-weapon-necromancer':weapon('Костяной посох путника','necromancer'),
  'traveler-armor':{name:'Броня путника',slot:'armor',category:'armor',materials:{steel:20,leather:20,cloth:10},defense:6,magicDefense:4,power:10},
- 'traveler-ring':{name:'Кольцо путника',slot:'ring',category:'jewelry',materials:{steel:10},maxHp:8,maxMp:5,power:3}
+ 'traveler-ring':{name:'Кольцо путника',slot:'ring',category:'jewelry',materials:{steel:10},maxHp:8,maxMp:5,power:3},
+ 'traveler-helmet':{name:'Шлем путника',slot:'helmet',category:'armor',materials:{steel:10,leather:10},defense:3,magicDefense:2,power:5},
+ 'traveler-pants':{name:'Штаны путника',slot:'pants',category:'armor',materials:{cloth:20,leather:10},defense:4,magicDefense:2,power:6},
+ 'traveler-boots':{name:'Сапоги путника',slot:'boots',category:'armor',materials:{leather:20,cloth:10},defense:2,magicDefense:1,power:3},
+ 'traveler-belt':{name:'Пояс путника',slot:'belt',category:'armor',materials:{leather:10,steel:10},maxHp:10,power:3},
+ 'traveler-neck':{name:'Ожерелье путника',slot:'neck',category:'jewelry',materials:{steel:20},magicDefense:3,maxMp:10,power:4},
+ 'traveler-ear':{name:'Серьга путника',slot:'ear',category:'jewelry',materials:{steel:10},magicDefense:2,maxMp:5,power:3}
 });
 export function nextForgeRecipe(heroClass,step){
  return [(heroClass==='mage'?'traveler-weapon':'traveler-weapon-'+heroClass),'traveler-armor','traveler-ring'][step]??null;
 }
 export function maxHealth(state){
- return Math.round((100+(FORGE_RECIPES[state.equipment?.ring]?.maxHp||0))*(state.warriorFortitudeLearned||state.necromancerSpiritFortressLearned?1.1:1));
+ return Math.round((100+equipmentResourceBonuses(state).maxHp)*(state.warriorFortitudeLearned||state.necromancerSpiritFortressLearned?1.1:1));
 }
 
 export const RECIPES=Object.freeze({
@@ -27,6 +33,16 @@ export const RECIPES=Object.freeze({
  travelerBow:{name:'Лук путника',slot:'weapon',category:'weapon',heroClass:'archer',materials:{wood:30,cloth:10},power:5,attack:5},
  travelerScepter:{name:'Жезл путника',slot:'weapon',category:'weapon',heroClass:'necromancer',materials:{wood:20,cloth:10},power:5,attack:5}
 });
+export function equipmentResourceBonuses(state){
+ const bonus={maxHp:0,maxMp:0};
+ for(const [slot,id] of Object.entries(state.equipment||{})){
+  if(!Object.hasOwn(RECIPES,id))continue;
+  const item=RECIPES[id];
+  if(item.slot!==slot||!(state.items?.[id]>0))continue;
+  bonus.maxHp+=item.maxHp||0;bonus.maxMp+=item.maxMp||0;
+ }
+ return bonus;
+}
 export function craft(state,id){
  const recipe=RECIPES[id];
  if(!Object.hasOwn(RECIPES,id))return {ok:false,reason:'unknown-recipe'};

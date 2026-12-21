@@ -602,6 +602,28 @@ console.log('Browser smoke: reloading offline');
  for(const item of ['leather','steel','cloth','wood']){
   if(progress.inventory[item]!==30+(beforeRiftReward.inventory[item]||0))throw Error('Incorrect Rift boss material reward: '+item);
  }
+ console.log('Browser smoke: crafting the original traveler belt and necklace offline');
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage,id=api.activeProfile().id,saved=api.loadCharacter(id).state;
+  api.saveCharacter(id,{...saved,x:480,y:499,inventory:{...saved.inventory,steel:40,leather:20},autoFarm:false});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ const gaugeMax=async id=>Number((await page.locator(id).textContent()).split('/').at(-1));
+ await page.waitForFunction(()=>document.getElementById('mpText').textContent.includes('/'));
+ const initialHP=await gaugeMax('#hpText'),initialMP=await gaugeMax('#mpText');
+ await page.locator('#craftToggle').click();
+ await page.locator('[data-craft="traveler-belt"]').click();
+ await page.locator('[data-wear="traveler-belt"]').click();
+ await page.locator('[data-craft="traveler-neck"]').click();
+ await page.locator('[data-wear="traveler-neck"]').click();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(expected=>document.getElementById('mpText').textContent.endsWith('/ '+expected),initialMP+10);
+ if(await gaugeMax('#hpText')!==initialHP+10)throw Error('Traveler belt did not restore its saved health capacity');
+ const withTraveler=await readStory();
+ if(withTraveler.equipment.belt!=='traveler-belt'||withTraveler.equipment.neck!=='traveler-neck'||
+    withTraveler.inventory.steel!==10||withTraveler.inventory.leather!==10)
+  throw Error('Traveler gear did not preserve the original costs and equipped slots');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PROLOGUE,CHAPTER_TWO,CHAPTER_THREE,STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
-import {FORGE_MATERIALS,FORGE_RECIPES,nextForgeRecipe,craft,equip,maxHealth} from './solo-crafting.js';
+import {FORGE_MATERIALS,FORGE_RECIPES,nextForgeRecipe,craft,equip,unequip,maxHealth,equipmentResourceBonuses,equipmentStats} from './solo-crafting.js';
 import {SANCTUARY_SEALS,SANCTUARY_AFTERMATH,awakenSeal,beginGuardian,guardianAction,sealsAwake,sanctuaryUnlocked} from './solo-sanctuary.js';
 import {ITEMS} from './solo-inventory.js';
 const source=await readFile(new URL('./solo-world.js',import.meta.url),'utf8');
@@ -114,3 +114,18 @@ assert.deepEqual([victory.result,victory.hp,victory.player],['victory',0,17]);
 assert.equal(guardianAction(victory,'attack'),victory);
 sanctuary.sanctuaryGuardian=true;
 assert.equal(beginGuardian(sanctuary),null);
+
+const fullTraveler={items:{},inventory:{steel:70,leather:50,cloth:40}};
+const missingTraveler=['helmet','pants','boots','belt','neck','ear'];
+for(const slot of missingTraveler){
+ const id='traveler-'+slot;
+ assert.ok(FORGE_RECIPES[id],id);
+ assert.equal(craft(fullTraveler,id).ok,true,id);
+ assert.equal(equip(fullTraveler,id,'mage').ok,true,id);
+}
+assert.deepEqual(equipmentResourceBonuses(fullTraveler),{maxHp:10,maxMp:15});
+assert.equal(maxHealth(fullTraveler),110);
+assert.equal(equipmentStats(fullTraveler,'mage').defense,9);
+assert.equal(equipmentStats(fullTraveler,'mage',true).defense,10);
+assert.equal(unequip(fullTraveler,'belt').ok,true);
+assert.equal(maxHealth(fullTraveler),100);

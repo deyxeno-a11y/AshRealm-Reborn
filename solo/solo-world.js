@@ -21,7 +21,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
-import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive,HEROIC_MAGE_SKILLS,castHeroicMageSkill,phoenixVeilActive,applyMageProtection} from './solo-mage-buffs.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,mageMaxMana,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive,HEROIC_MAGE_SKILLS,castHeroicMageSkill,phoenixVeilActive,applyMageProtection} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -495,6 +495,13 @@ function updateRecoveryBadge(){
  const stock=String(state.inventory.recovery||0);
  if(recoveryCount.textContent!==stock)recoveryCount.textContent=stock;
 }
+function reconcileEquippedResources(){
+ state.hp=Math.min(state.hp,maxHealth(state));
+ if(profile.heroClass==='mage'&&Number.isFinite(state.mp)){
+  state.maxMp=mageMaxMana(state);
+  state.mp=Math.min(state.mp,state.maxMp);
+ }
+}
 function renderInventory(){
  const panel=document.getElementById('inventoryPanel');
  panel.replaceChildren();
@@ -544,10 +551,10 @@ function renderInventory(){
    button.disabled=!worn&&!!recipe.heroClass&&recipe.heroClass!==profile.heroClass;
    if(button.disabled)button.title='Предмет другого класса';
    button.onclick=()=>{
-    const previous={equipment:state.equipment,hp:state.hp};
+    const previous={equipment:state.equipment,hp:state.hp,mp:state.mp,maxMp:state.maxMp};
     const result=worn?unequip(state,recipe.slot):equip(state,id,profile.heroClass);
     if(!result.ok)return;
-    state.hp=Math.min(state.hp,maxHealth(state));
+    reconcileEquippedResources();
     if(!save()){Object.assign(state,previous);return;}
     renderInventory();
     if(!document.getElementById('equipmentPanel').hidden)renderEquipment();
@@ -574,17 +581,17 @@ function renderCrafting(){
   const line=document.createElement('div');line.style.cssText='border-top:1px solid #766443;padding:6px 0';
   const label=document.createElement('div');
   label.textContent=recipe.name+' · '+recipe.category+' · '+Object.entries(recipe.materials).map(([m,n])=>ITEMS[m].name+' '+n).join(', ');
-  const modifier=recipe.attack?'Атака +'+recipe.attack:recipe.maxHp?'Макс. HP +'+recipe.maxHp:'Защита +'+recipe.defense+(recipe.magicDefense?' · Маг. защита +'+recipe.magicDefense:'');
-  label.textContent+=' · '+modifier;
+  const stats=[['attack','Атака'],['defense','Защита'],['magicDefense','Маг. защита'],['maxHp','Макс. HP'],['maxMp','Макс. MP']];
+  label.textContent+=stats.filter(([key])=>recipe[key]).map(([key,name])=>' · '+name+' +'+recipe[key]).join('');
   const art=equipmentIcon(id);
   if(art){const icon=document.createElement('img');icon.src=art;icon.alt='';icon.className='solo-item-icon';icon.loading='lazy';line.classList.add('solo-craft-item');line.append(icon);}
   line.append(label);
   const make=document.createElement('button');make.textContent='Создать';make.dataset.craft=id;make.onclick=()=>{
-   const previous={inventory:state.inventory,items:state.items,equipment:state.equipment,forgeStep:state.forgeStep};
+   const previous={inventory:state.inventory,items:state.items,equipment:state.equipment,forgeStep:state.forgeStep,hp:state.hp,mp:state.mp,maxMp:state.maxMp};
    state.inventory={...state.inventory};state.items={...state.items};
    const result=craft(state,id);
    if(!result.ok){Object.assign(state,previous);document.getElementById('status').textContent='Не хватает материалов';return;}
-   if(trainingId){equip(state,id,profile.heroClass);state.forgeStep++;}
+   if(trainingId){equip(state,id,profile.heroClass);reconcileEquippedResources();state.forgeStep++;}
    if(!(trainingId&&state.forgeStep===3?completeQuest(forge,false):save())){
     Object.assign(state,previous);return;
    }
@@ -598,10 +605,10 @@ function renderCrafting(){
    wear.disabled=!worn&&!!recipe.heroClass&&recipe.heroClass!==profile.heroClass;
    if(wear.disabled)wear.title='Предмет для другого класса';
    wear.onclick=()=>{
-    const previous={equipment:state.equipment,hp:state.hp};
+    const previous={equipment:state.equipment,hp:state.hp,mp:state.mp,maxMp:state.maxMp};
     const result=worn?unequip(state,recipe.slot):equip(state,id,profile.heroClass);
     if(!result.ok)return;
-    state.hp=Math.min(state.hp,maxHealth(state));
+    reconcileEquippedResources();
     if(!save()){Object.assign(state,previous);return;}
     document.getElementById('status').textContent=(worn?'Снято: ':'Надето: ')+recipe.name;
     renderCrafting();if(!document.getElementById('equipmentPanel').hidden)renderEquipment();
@@ -644,7 +651,7 @@ function renderEquipment(){
   previewCtx.restore();
  }
  const grid=document.createElement('div');grid.className='solo-equipment-grid';layout.append(grid);
- for(const [slot,label] of [['weapon','Оружие'],['armor','Броня'],['boots','Сапоги'],['gloves','Перчатки'],['ring','Кольцо']]){
+ for(const [slot,label] of [['weapon','Оружие'],['helmet','Шлем'],['armor','Броня'],['pants','Штаны'],['boots','Сапоги'],['belt','Пояс'],['ring','Кольцо'],['neck','Ожерелье'],['ear','Серьга'],...(!onlineStory||state.equipment?.gloves?[['gloves','Перчатки']]:[])]){
   const cell=document.createElement('div');cell.className='solo-equipment-slot';
   const id=state.equipment?.[slot],recipe=id&&RECIPES[id];
   if(recipe){const src=equipmentIcon(id);if(src){const icon=document.createElement('img');icon.className='solo-item-icon';icon.src=src;icon.alt='';cell.append(icon);}}
@@ -652,9 +659,9 @@ function renderEquipment(){
   const name=document.createElement('strong');name.textContent=label;info.append(name);
   const value=document.createElement('span');value.textContent=recipe?.name||'Пусто';info.append(value);
   if(recipe){const remove=document.createElement('button');remove.type='button';remove.textContent='Снять';remove.onclick=()=>{
-   const previous={equipment:state.equipment,hp:state.hp};
+   const previous={equipment:state.equipment,hp:state.hp,mp:state.mp,maxMp:state.maxMp};
    if(!unequip(state,slot).ok)return;
-   state.hp=Math.min(state.hp,maxHealth(state));
+   reconcileEquippedResources();
    if(!save()){Object.assign(state,previous);return;}
    renderEquipment();if(!document.getElementById('craftPanel').hidden)renderCrafting();
   };info.append(remove);}
