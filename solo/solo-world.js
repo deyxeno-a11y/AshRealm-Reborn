@@ -75,10 +75,21 @@ function render(){
 const w=canvas.width,h=canvas.height,scale=Math.min(w/960,h/680);
 ctx.fillStyle='#243b31';ctx.fillRect(0,0,w,h);
 ctx.save();ctx.translate((w-960*scale)/2,(h-680*scale)/2);ctx.scale(scale,scale);
-ctx.fillStyle='#3a5140';ctx.fillRect(0,0,960,680);
-ctx.fillStyle='#6e6851';ctx.beginPath();ctx.ellipse(480,340,155,115,0,0,Math.PI*2);ctx.fill();
-ctx.strokeStyle='#c4a36c';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
-for(const m of mobs){if(m.hp<=0)continue;ctx.fillStyle=({wolf:'#6c6255',woodling:'#49784b',scrapper:'#777f8a',weaver:'#a58a66'})[m.type];ctx.beginPath();ctx.ellipse(m.x,m.y,23,15,0,0,7);ctx.fill();ctx.fillStyle='#dfb88b';ctx.font='13px sans-serif';ctx.fillText(({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x-22,m.y-25);ctx.fillStyle='#a32e31';ctx.fillRect(m.x-20,m.y-20,40*m.hp/m.max,4);}
+ctx.fillStyle='#344a3b';ctx.fillRect(0,0,960,680);
+const t=performance.now()/1000;
+for(let i=0;i<55;i++){const x=42+(i*193%878),y=36+(i*127%600);ctx.fillStyle=i%3?'#405942':'#486048';ctx.beginPath();ctx.ellipse(x,y,7+(i%4)*3,3+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();}
+ctx.fillStyle='#514b3b';ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#827455';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.stroke();
+for(let i=0;i<12;i++){const a=i*Math.PI/6,x=480+140*Math.cos(a),y=340+101*Math.sin(a);ctx.fillStyle='#b79b68';ctx.fillRect(x-3,y-3,6,6);}
+for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-480,y-340)<190)continue;ctx.fillStyle='#222f27';ctx.beginPath();ctx.ellipse(x,y+14,26,10,0,0,7);ctx.fill();ctx.fillStyle='#4b5b3d';ctx.beginPath();ctx.arc(x,y-5,20+i%8,0,7);ctx.fill();ctx.fillStyle='#617047';ctx.beginPath();ctx.arc(x-7,y-13,11+i%4,0,7);ctx.fill();}
+ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
+for(const m of mobs){if(m.hp<=0)continue;const bob=Math.sin(t*2+m.x)*2;ctx.save();ctx.translate(m.x,m.y+bob);ctx.fillStyle='#1b2924aa';ctx.beginPath();ctx.ellipse(0,10,25,8,0,0,7);ctx.fill();
+if(m.type==='wolf'){ctx.fillStyle='#776d61';ctx.beginPath();ctx.ellipse(0,-1,21,12,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(23,-21);ctx.lineTo(25,-7);ctx.fill();ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(9,-23);ctx.lineTo(14,-8);ctx.fill();ctx.fillStyle='#a99b85';ctx.beginPath();ctx.ellipse(19,0,11,7,0,0,7);ctx.fill();ctx.fillStyle='#e3a658';ctx.fillRect(23,-4,3,3);ctx.strokeStyle='#776d61';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-27,-11);ctx.stroke();ctx.strokeStyle='#554b43';ctx.lineWidth=4;for(const x of [-12,11]){ctx.beginPath();ctx.moveTo(x,6);ctx.lineTo(x-2,17);ctx.stroke();}}
+else if(m.type==='woodling'){ctx.fillStyle='#624d34';ctx.fillRect(-10,-14,20,28);ctx.fillStyle='#497c46';for(const [x,y,r] of [[-10,-17,13],[9,-19,15],[0,-29,15]]){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}ctx.fillStyle='#e9c66e';ctx.fillRect(-6,-10,4,4);ctx.fillRect(5,-10,4,4);}
+else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30);ctx.fillStyle='#a4aab0';ctx.fillRect(-12,-23,24,12);ctx.fillStyle='#d9ad60';ctx.fillRect(-8,-12,5,4);ctx.fillRect(4,-12,5,4);ctx.strokeStyle='#a4aab0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-23,10);ctx.moveTo(14,0);ctx.lineTo(23,10);ctx.stroke();}
+else{ctx.fillStyle='#a18b65';ctx.beginPath();ctx.ellipse(0,-3,19,18,0,0,7);ctx.fill();ctx.strokeStyle='#e2c8a1';ctx.lineWidth=2;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(Math.cos(j*6.28/7)*18,Math.sin(j*6.28/7)*17-3);ctx.stroke();}ctx.fillStyle='#2a2825';ctx.beginPath();ctx.arc(0,-4,5,0,7);ctx.fill();}
+ctx.restore();ctx.fillStyle='#ead3a7';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x,m.y-31);ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-27,44,5);ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-27,44*m.hp/m.max,5);}
+ctx.textAlign='start';
 ctx.save();ctx.translate(state.x,state.y);ctx.scale(.72,.72);
 const seconds=performance.now()/1000,casting=performance.now()-attackAnimation<650,phase=Math.min(1,(performance.now()-attackAnimation)/650);
 try{
