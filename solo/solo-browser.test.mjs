@@ -154,6 +154,21 @@ try{
  await page.getByText(/«Новобранец» SmokeHero/).waitFor();
  await page.locator('#achOpen').click();
  if(await page.locator('#achTitle').inputValue()!=='first')throw Error('Title did not survive offline reload');
+ // Validate the entire entry -> world -> reload loop while disconnected.
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ if(!await page.getByText('SmokeHero').count())throw Error('Offline character selection lost the saved hero');
+ const offlineEntry=page.locator('a[href="./world.html"]');
+ if(!await offlineEntry.isVisible())throw Error('Offline world entry missing after returning to selection');
+ await offlineEntry.click();
+ await page.locator('#world').waitFor({state:'visible'});
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#world').waitFor({state:'visible'});
+ const finalState=await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id).state;
+ });
+ if(finalState.skillRanks?.bolt!==2||finalState.newcomer?.claimed!==1||finalState.equipment?.weapon!=='travelerStaff')
+  throw Error('Offline entry-to-world cycle lost progression');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
