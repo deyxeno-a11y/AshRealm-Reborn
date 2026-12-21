@@ -35,6 +35,51 @@ function drawValleyMob(m,now){
  else if(def.shape==='moth'){const flap=.7+.3*Math.sin(t*7);ctx.save();ctx.scale(flap,1);poly([[-4,-29],[-33,-48],[-28,-14],[-6,-19]],'#843b4b');poly([[4,-29],[33,-48],[28,-14],[6,-19]],'#843b4b');ctx.restore();poly([[-5,-42],[5,-42],[8,-16],[0,-8],[-8,-16]],def.tone);glow(0,-34,3,'#f5a0a1')}
  else if(def.shape==='void'){poly([[-17,-9],[-21,-35],[-10,-50],[9,-51],[21,-33],[16,-7],[4,-15],[-4,-15]],'#29252f');ctx.strokeStyle='#6f6382';ctx.lineWidth=5;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*14,-31);ctx.lineTo(side*25,-10);ctx.stroke()}glow(0,-31,9,'#8763c1');glow(-5,-47,2,'#d9a4fa');glow(5,-47,2,'#d9a4fa')}
  else {for(const side of [-1,1]){ctx.fillStyle='#302d31';ctx.fillRect(side*10-5,-12,11,23)}poly([[-22,-17],[-24,-45],[-11,-56],[11,-56],[24,-45],[22,-17]],def.tone);poly([[-12,-56],[-9,-68],[8,-68],[13,-56]],'#373237');ctx.strokeStyle='#d7794c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-4,-47);ctx.lineTo(3,-35);ctx.lineTo(-2,-24);ctx.stroke();glow(0,-43,3,'#f59b58')}
+ // Distinct anatomy and secondary motion: no shared recolored humanoid sprites.
+ const wave=Math.sin(t*3),pulse=.5+.5*Math.sin(t*4);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ if(def.shape==='scavenger'){
+   // Broken back plates, spined tail, cracked ember hide and clawed paws.
+   ctx.strokeStyle='#55423e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-16,-14);ctx.quadraticCurveTo(-38,-29+wave*4,-42,-15+wave*5);ctx.stroke();
+   for(let i=0;i<5;i++){const xx=-15+i*7;poly([[xx,-23],[xx+3,-32-(i%2)*4],[xx+8,-22]],'#b6a193')}
+   ctx.strokeStyle='#e58b55';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-13,-14);ctx.lineTo(-6,-20);ctx.lineTo(3,-12);ctx.lineTo(12,-17);ctx.stroke();
+   for(const px of [-15,15])for(let k=0;k<3;k++){ctx.strokeStyle='#c5b5a1';ctx.beginPath();ctx.moveTo(px+k*2-2,6);ctx.lineTo(px+k*2-4,12);ctx.stroke()}
+ }else if(def.shape==='root'){
+   // Asymmetric branch crown and grasping roots; spores pulse through the bark.
+   for(let i=0;i<5;i++){const a=i*1.2;ctx.strokeStyle=i%2?'#554739':'#8b7458';ctx.lineWidth=2+i%2;ctx.beginPath();ctx.moveTo(-9+i*4,-33);ctx.quadraticCurveTo(Math.sin(a)*18,-53,Math.cos(a)*28,-53-Math.sin(a)*10);ctx.stroke()}
+   for(let i=0;i<6;i++)glow(Math.sin(i*2.4)*10,-18-Math.cos(i*1.7)*12,1.1+pulse*.4,'#b99463');
+ }else if(def.shape==='hunter'){
+   // Tattered floating mantle, hooked fingers and drifting mist ribbons.
+   poly([[-12,-38],[-26,-20+wave*3],[-16,-23],[-20,-8],[-4,-20],[14,-15],[22,-29+wave*2],[11,-38]],'#494b55');
+   for(const side of [-1,1]){ctx.strokeStyle='#b0b6b9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(side*12,-30);ctx.lineTo(side*25,-14+wave*2);ctx.lineTo(side*28,-7);ctx.stroke()}
+   ctx.strokeStyle='#a5adb45a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-12);ctx.bezierCurveTo(-30,-5+wave*5,-17,5,2,4);ctx.stroke();
+ }else if(def.shape==='flower'){
+   // Serrated outer petals, poison sac and independently swaying tendrils.
+   for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.08;ctx.save();ctx.translate(Math.cos(a)*19,-37+Math.sin(a)*19);ctx.rotate(a+Math.PI/2);poly([[-4,5],[0,-8-pulse*3],[4,5]],'#4c343e');ctx.restore()}
+   for(const side of [-1,1]){ctx.strokeStyle='#5d6648';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-14);ctx.quadraticCurveTo(side*23,-24,side*(29+wave*3),-6);ctx.stroke()}
+   for(let i=0;i<5;i++)glow(Math.sin(i*2.3+t*.5)*22,-37+Math.cos(i*3.1+t*.3)*20,1.2,'#bda0a6');
+ }else if(def.shape==='bone'){
+   // Open rib cage, fractured skull, mismatched curved bone scythes.
+   for(let i=0;i<4;i++){ctx.strokeStyle='#d0c3ae';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-38+i*4);ctx.quadraticCurveTo((i%2?1:-1)*15,-42+i*5,(i%2?1:-1)*13,-31+i*5);ctx.stroke()}
+   for(const side of [-1,1]){poly([[side*23,-23],[side*35,-40],[side*30,-20],[side*23,-15]],'#c8b8a4')}
+   ctx.fillStyle='#343039';ctx.fillRect(-3,-44,6,4);ctx.strokeStyle='#6b6158';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-53);ctx.lineTo(-2,-48);ctx.lineTo(1,-55);ctx.stroke();
+ }else if(def.shape==='moth'){
+   // Layered torn wings with eyespots and vibrating antennae.
+   const flap=.7+.3*Math.sin(t*7);ctx.save();ctx.scale(flap,1);
+   for(const side of [-1,1]){poly([[side*7,-20],[side*30,-12],[side*24,0],[side*6,-10]],'#603541');glow(side*20,-32,4,'#e79b8d');ctx.strokeStyle='#c57a76';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(side*5,-29);ctx.lineTo(side*28,-40);ctx.moveTo(side*7,-24);ctx.lineTo(side*27,-19);ctx.stroke()}ctx.restore();
+   for(const side of [-1,1]){ctx.strokeStyle='#c79a91';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(side*3,-40);ctx.quadraticCurveTo(side*14,-55,side*18,-50+wave*2);ctx.stroke()}
+ }else if(def.shape==='void'){
+   // Floating disconnected claws and a hollow rib-cage around the vortex.
+   for(const side of [-1,1]){poly([[side*21,-16+wave*3],[side*31,-21],[side*35,-9],[side*26,-4]],'#4c425c');for(let i=0;i<3;i++){ctx.strokeStyle='#a08cbb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(side*(28+i*3),-9);ctx.lineTo(side*(31+i*4),-2);ctx.stroke()}}
+   ctx.strokeStyle='#b198d1';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-31,11+pulse*2,t*.7,t*.7+Math.PI*1.4);ctx.stroke();
+   for(let i=0;i<4;i++)glow(Math.sin(t+i*2)*19,-30+Math.cos(t+i*2)*18,1.5,'#9c80c7');
+ }else{
+   // Massive rune-carved basalt shoulders, asymmetric horns, lava seams.
+   for(const side of [-1,1]){poly([[side*17,-46],[side*30,-58],[side*36,-39],[side*22,-29]],'#39383b');poly([[side*6,-65],[side*17,-82],[side*19,-65]],'#474044')}
+   ctx.strokeStyle='#d4784b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-40);ctx.lineTo(-9,-34);ctx.lineTo(-13,-23);ctx.moveTo(14,-48);ctx.lineTo(7,-38);ctx.lineTo(12,-24);ctx.stroke();
+   for(const side of [-1,1]){ctx.fillStyle='#514947';ctx.fillRect(side*20-8,-10,15,19);ctx.fillStyle='#302b2c';ctx.fillRect(side*20-8,7,17,6)}
+   glow(-5,-59,2,'#f3a26a');glow(5,-59,2,'#f3a26a');
+ }
  ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#121017';ctx.strokeText(def.name+' · '+def.level+' ур.',0,-78);ctx.fillStyle='#f0d5b5';ctx.fillText(def.name+' · '+def.level+' ур.',0,-78);ctx.restore();
 }
 const fixedObstacles=[{x:700,y:300,rx:110,ry:175},{x:485,y:535,rx:100,ry:94},{x:935,y:610,rx:95,ry:115}];
