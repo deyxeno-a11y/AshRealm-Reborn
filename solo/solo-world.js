@@ -80,7 +80,7 @@ function attack(now,skillIndex=-1){
    if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
    while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
  }
- if(result.killed.length&&syncAchievements(state,Date.now()))save();
+ if(result.killed.length){syncAchievements(state,Date.now());save();}
  return result;
 }
 function levelUp(){
