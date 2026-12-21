@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'story-test-runner.js'
+      - 'index.html'
       - 'tests/**'
       - '.github/workflows/story-test-syntax.yml'
   workflow_dispatch:
@@ -20,3 +21,5 @@ jobs:
         run: node --check tests/story-audit.cjs
       - name: Run story simulator smoke tests
         run: node tests/story-smoke.cjs
+      - name: Validate real game story and monster definitions
+        run: node tests/story-source-contract.cjs
