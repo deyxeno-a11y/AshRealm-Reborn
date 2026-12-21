@@ -13,6 +13,11 @@ const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
+state.quest=Number.isInteger(state.quest)?state.quest:0;
+const npc={x:490,y:405,name:'Элира',portrait:'👩‍🦰'};
+const quests=[{title:'Первый разговор',text:'Добро пожаловать в Пепельную долину. Я Элира. Поговори со мной, чтобы начать путь.',goal:0,rewardGold:10,rewardXp:20},{title:'Охота на волков',text:'Лес стал опасен. Победи трёх волков и возвращайся ко мне.',goal:3,rewardGold:30,rewardXp:80},{title:'Защита опушки',text:'Теперь одолей ещё пять существ на опушке. Твой путь только начинается.',goal:5,rewardGold:60,rewardXp:150}];
+state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
+
 const mobs=[{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
 mobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;});
 const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius??300,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
@@ -28,7 +33,7 @@ function attack(now,skillIndex=-1){
  projectiles.push({x:state.x,y:state.y-25,tx:result.target.x,ty:result.target.y,at:now,kind:profile.heroClass,skill:skillIndex});
  if(projectiles.length>18)projectiles.shift();
  if(effects.length>24)effects.splice(0,effects.length-24);
- for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;
+ for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;if(state.quest===1&&mob.type==='wolf')state.questKills++;else if(state.quest===2)state.questKills++;
    state.kills++;state.gold+=5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
    if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
@@ -96,7 +101,7 @@ else if(m.type==='woodling'){ctx.fillStyle='#624d34';ctx.fillRect(-10,-14,20,28)
 else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30);ctx.fillStyle='#a4aab0';ctx.fillRect(-12,-23,24,12);ctx.fillStyle='#d9ad60';ctx.fillRect(-8,-12,5,4);ctx.fillRect(4,-12,5,4);ctx.strokeStyle='#a4aab0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-23,10);ctx.moveTo(14,0);ctx.lineTo(23,10);ctx.stroke();}
 else{ctx.fillStyle='#a18b65';ctx.beginPath();ctx.ellipse(0,-3,19,18,0,0,7);ctx.fill();ctx.strokeStyle='#e2c8a1';ctx.lineWidth=2;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(Math.cos(j*6.28/7)*18,Math.sin(j*6.28/7)*17-3);ctx.stroke();}ctx.fillStyle='#2a2825';ctx.beginPath();ctx.arc(0,-4,5,0,7);ctx.fill();}
 ctx.restore();ctx.fillStyle='#ead3a7';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x,m.y-31);ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-27,44,5);ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-27,44*m.hp/m.max,5);}
-ctx.textAlign='start';
+ctx.save();ctx.translate(npc.x,npc.y);ctx.fillStyle='#33283e';ctx.beginPath();ctx.ellipse(0,-12,15,24,0,0,7);ctx.fill();ctx.fillStyle='#e5b68e';ctx.beginPath();ctx.arc(0,-38,11,0,7);ctx.fill();ctx.fillStyle='#a96c43';ctx.beginPath();ctx.arc(0,-42,12,Math.PI,6.28);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 14px sans-serif';ctx.fillText('Элира · NPC',npc.x,npc.y-60);ctx.textAlign='start';
 for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i],age=performance.now()-p.at,duration=p.kind==='warrior'?180:420;if(age>duration){projectiles.splice(i,1);continue;}const progress=age/duration,x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.save();ctx.globalAlpha=1-progress*.35;ctx.strokeStyle=({mage:'#ff9c45',necromancer:'#9b69e0',archer:'#e9d3a1',warrior:'#e6e4c5'})[p.kind];ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=p.kind==='warrior'?5:3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.moveTo(x-(p.tx-p.x)*.045,y-(p.ty-p.y)*.045);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.arc(x,y,p.skill>=0?7:4,0,7);ctx.fill();ctx.restore();}
 for(let i=effects.length-1;i>=0;i--){const e=effects[i],age=performance.now()-e.at;if(age>700){effects.splice(i,1);continue;}ctx.globalAlpha=1-age/700;ctx.fillStyle='#ffcb78';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('−'+e.damage,e.x,e.y-34-age*.05);ctx.strokeStyle='#f8ad52';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,10+age*.07,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.textAlign='start';
 if(damageFlash>performance.now()){ctx.strokeStyle='#df5252';ctx.lineWidth=7;ctx.strokeRect(28,28,904,624);}
@@ -142,9 +147,14 @@ addEventListener('resize',resize);resize();
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const wx=clamp((x-(canvas.width-960*scale)/2)/scale,35,925),wy=clamp((y-(canvas.height-680*scale)/2)/scale,35,645);
+ if(Math.hypot(npc.x-wx,npc.y-wy)<52){openNpc();target=null;return;}
  const tapped=mobs.find(m=>m.hp>0&&Math.hypot(m.x-wx,m.y-wy)<38);
  if(tapped){selectedMob=tapped;target=null;document.getElementById('status').textContent='Цель: '+({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[tapped.type];}
  else{target={x:wx,y:wy};selectedMob=null;}});
+function openNpc(){const q=quests[state.quest];document.getElementById('npcName').textContent=npc.name;document.getElementById('npcPortrait').textContent=npc.portrait;document.getElementById('npcText').textContent=q?q.text+' ('+Math.min(state.questKills,q.goal)+'/'+q.goal+')':'Ты хорошо потрудился. Новые поручения появятся позже.';document.getElementById('npcContinue').hidden=!q;document.getElementById('npcPanel').hidden=false;}
+document.getElementById('npcClose').onclick=()=>document.getElementById('npcPanel').hidden=true;
+document.getElementById('npcContinue').onclick=()=>{const q=quests[state.quest];if(!q)return;if(state.questKills<q.goal){document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+state.questKills+'/'+q.goal+')';return;}state.gold+=q.rewardGold;state.xp+=q.rewardXp;while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}state.quest++;state.questKills=0;save();openNpc();};
+document.getElementById('questButton').onclick=openNpc;
 document.getElementById('attack').onclick=()=>attack(performance.now());
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
