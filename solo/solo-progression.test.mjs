@@ -21,6 +21,23 @@ for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'
  const fallback=performAttack({heroClass:'mage',skillIndex:0,mobs:[near,far],preferredTarget:far,hero:{x:0,y:0},now:10000,cooldowns:{}});
  assert.equal(fallback.target,near);
 }
+// Auto-combat fallback: when a skill is cooling down, basic attacks must
+// remain usable independently and respect the class's attack range.
+for(const heroClass of Object.keys(SKILLS)){
+ const hero={x:0,y:0,hp:100};
+ const target={x:Math.min(80,SKILLS[heroClass][0].range),y:0,hp:200,max:200};
+ const cooldowns={};
+ const skill=performAttack({heroClass,skillIndex:0,mobs:[target],preferredTarget:target,hero,now:10000,cooldowns});
+ assert.equal(skill.ok,true,heroClass+' first skill');
+ const blocked=performAttack({heroClass,skillIndex:0,mobs:[target],preferredTarget:target,hero,now:10001,cooldowns});
+ assert.equal(blocked.reason,'cooldown',heroClass+' skill cooldown');
+ const basic=performAttack({heroClass,mobs:[target],preferredTarget:target,hero,now:10001,cooldowns});
+ assert.equal(basic.ok,true,heroClass+' basic attack during skill cooldown');
+ assert.equal(basic.target,target);
+ assert.equal(performAttack({heroClass,mobs:[target],preferredTarget:target,hero,now:10002,cooldowns}).reason,'cooldown');
+ const distant={x:999,y:0,hp:100};
+ assert.equal(performAttack({heroClass,mobs:[distant],hero,now:20000,cooldowns:{}}).reason,'out-of-range');
+}
 for(const [heroClass,weapon] of [['mage','travelerStaff'],['warrior','travelerSword'],['archer','travelerBow'],['necromancer','travelerScepter']]){
  const state={inventory:{leather:100,wood:100,steel:100,cloth:100},items:{},equipment:{}};
  assert.equal(craft(state,weapon).ok,true);
