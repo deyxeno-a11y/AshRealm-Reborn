@@ -1,5 +1,5 @@
 // Original AshRealm archer silhouette, bow and draw animation, isolated for Reborn.
-export function drawLegacyArcher(ctx,seconds,casting=false,dir=1,moving=false,skill=0,phase=.4){
+export function drawLegacyArcher(ctx,seconds,casting=false,dir=1,moving=false,skill=0,phase=.4,buffPhase=null){
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,R=n=>Math.random()*n;
 const aim=dir>=0?0:pi,portrait=false,cityPose={moving,stride:time*9};
 const action=casting?{i:skill,start:time-Math.max(0,Math.min(1,phase)),duration:1}:null;
@@ -26,7 +26,7 @@ function arrow(x,y,a,col,len=34){
 function ranger(){
  const p=action?Math.min(1,(time-action.start)/action.duration):0;
  const drawPower=Math.sin(Math.PI*.5*Math.min(1,p/.65))*(p>.72?Math.max(0,(1-p)/.28):1),recoil=Math.max(0,1-(time-lastRelease)*8.5);
- const facing=Math.cos(aim)<0?-1:1,angle=action&&action.i===1?-1.12*Math.min(1,p*5,(1-p)*6):Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
+ const b=Number.isFinite(buffPhase)?Math.max(0,Math.min(1,buffPhase)):0,raise=b>0&&b<1?Math.sin(Math.PI*b)**2:0;const facing=Math.cos(aim)<0?-1:1,angle=raise>0?-1.2*raise:action&&action.i===1?-1.12*Math.min(1,p*5,(1-p)*6):Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
  const col=action?(colors[action.i]||'#ffd27c'):lastColor;
  const wind=4*Math.sin(time*4)+recoil*5,bob=1.4*Math.sin(time*3)-drawPower;
  const brass='#dea760',trim='#ffe1a0',shade='#080d17';
@@ -65,8 +65,8 @@ function ranger(){
  poly([-9,6,3,3,14,3,10,10,1,16,-13,10],'#125156');
  line([-11,8,2,11,12,6],'#41a494',2);end();end();
  // Bow, articulated arms and moving nock in the aiming plane
- at(0,0,angle);
- const grip=26+5*drawPower-4*recoil,nock=grip-10-25*drawPower+3*recoil;
+ at(0,-4*raise,angle);
+ const grip=26+5*drawPower-4*recoil+5*raise,nock=grip-10-25*drawPower+3*recoil;
  const elbow=nock-14,ey=11+4*drawPower;
  function arm(x,y,u,v,w,z){
  line([x,y,u,v,w,z],shade,10);line([x,y,u,v],'#22666b',7);
