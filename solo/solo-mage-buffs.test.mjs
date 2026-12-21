@@ -74,4 +74,17 @@ for(const def of [...Object.values(BLUE_MAGE_BUFFS),BATTLE_HEAL]){
   assert.equal(blueMageBuffActive(hero,def,now+def.durationMs+1),false);
  }
 }
+for(const [name,level,price,flag] of [
+ ['Воля архимага',35,20000,'archmageWillLearned'],
+ ['Владычество пламени III',42,50000,'flameDominion3Learned'],
+ ['Пепельный резонанс',44,58000,'ashResonanceLearned']
+]){
+ const hero={level:level-1,gold:price};
+ assert.equal(buyMagePassive(hero,name).reason,'level');
+ hero.level=level;
+ assert.equal(buyMagePassive(hero,name).ok,true);
+ assert.equal(hero.gold,0);
+ assert.equal(hero[flag],true);
+ assert.equal(buyMagePassive(hero,name).reason,'already-learned');
+}
 console.log('Solo mage buff regression tests passed');
