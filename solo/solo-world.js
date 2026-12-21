@@ -36,6 +36,7 @@ const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:499,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
 if(profile.heroClass==='mage')ensureMageMana(state);
+if(profile.heroClass==='archer')ensureArcherMana(state);
 const destinations=[{name:'Эшгард',x:480,y:499,price:0},{name:'Северная опушка',x:475,y:255,price:20},{name:'Западный лес',x:300,y:410,price:20},{name:'Восточная тропа',x:680,y:420,price:20}];
 const CITY_SCALE=960/1672,CITY_TOP=(680-941*CITY_SCALE)/2;
 const cityPoint=(x,y)=>({x:Math.round(x*CITY_SCALE),y:Math.round(CITY_TOP+y*CITY_SCALE)});
@@ -1209,10 +1210,11 @@ function renderTraining(message=''){
    const archerPassive=profile.heroClass==='archer'?ARCHER_PASSIVES[skill.name]:null;
    const hunterMark=profile.heroClass==='archer'&&skill.name==='Метка охотника';
    const windStep=profile.heroClass==='archer'&&skill.name==='Поступь ветра';
+   const concentration=profile.heroClass==='archer'&&skill.name==='Концентрация';
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1242,6 +1244,19 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(concentration){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=ARCHER_CONCENTRATION.id;
+    action.textContent=state.archerConcentrationLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ARCHER_CONCENTRATION.price+' золота';
+    action.disabled=!!state.archerConcentrationLearned||state.gold<ARCHER_CONCENTRATION.price;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=buyArcherConcentration(state);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining('Концентрация изучена · максимум MP '+result.maxMp);
     };
     info.append(action);
    }
