@@ -36,3 +36,21 @@ export function buyEtherSource(state){
  ensureMageMana(state);
  return {ok:true,maxMp:state.maxMp};
 }
+
+export const ETHER_STEP={id:'ether-step',price:750,cooldownMs:60000,durationMs:60000,speedMultiplier:1.10};
+export function buyEtherStep(state){
+ if(state.etherStepLearned)return {ok:false,reason:'already-learned'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<ETHER_STEP.price)return {ok:false,reason:'gold'};
+ state.gold-=ETHER_STEP.price;state.etherStepLearned=true;
+ return {ok:true};
+}
+export function castEtherStep(state,now=Date.now()){
+ if(!state.etherStepLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.etherStepCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ state.etherStepUntil=now+ETHER_STEP.durationMs;
+ state.etherStepCooldownUntil=now+ETHER_STEP.cooldownMs;
+ return {ok:true,until:state.etherStepUntil};
+}
+export function etherStepActive(state,now=Date.now()){
+ return !!state.etherStepLearned&&now<(state.etherStepUntil||0);
+}
