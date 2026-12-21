@@ -1,4 +1,4 @@
-import {archerAttackMultiplier,hunterMarkActive,HUNTER_MARK,windStepActive,WIND_STEP,archerManaCost} from './solo-archer-skills.js';
+import {archerAttackMultiplier,hunterMarkActive,HUNTER_MARK,windStepActive,WIND_STEP,archerManaCost,archerAdvancedBuffActive,ARCHER_ADVANCED_BUFFS} from './solo-archer-skills.js';
 import {warriorAttackMultiplier} from './solo-warrior-skills.js';
 import {flameSealActive,FLAME_SEAL,etherStepActive,ETHER_STEP,BLUE_MAGE_BUFFS,blueMageBuffActive} from './solo-mage-buffs.js';
 // Self-contained combat rules for AshRealm Solo; no network dependencies.
@@ -50,7 +50,7 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
   (hero.etherCoreLearned?1.10:1)*
   (hero.flameDominion3Learned?1.22:1)*
   (hero.flameMasterLearned&&def.area?1.15:1):1;
- const critChance=heroClass==='mage'&&blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Магическое превосходство'])?.10:0;
+ const critChance=heroClass==='mage'&&blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Магическое превосходство'])?.10:heroClass==='archer'&&archerAdvancedBuffActive(hero,'Соколиный глаз')?ARCHER_ADVANCED_BUFFS['Соколиный глаз'].critBonus:0;
  const damagePerHit=Math.round((def.damage+attackBonus)*mageMultiplier*(heroClass==='warrior'?warriorAttackMultiplier(hero,!!def.area):heroClass==='archer'?archerAttackMultiplier(hero,!!def.area)*(hero.archerWindDominion3Learned?1.22:1)*(hunterMarkActive(hero)?HUNTER_MARK.damageMultiplier:1):1)*(critChance&&Math.random()<critChance?1.5:1));
  const killed=[],hits=[];
  for(const mob of victims){
@@ -67,7 +67,7 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
  const castSpeed=heroClass==='mage'?
   (etherStepActive(hero)?ETHER_STEP.speedMultiplier:1)*
   (blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Резонанс эфира'])?1+BLUE_MAGE_BUFFS['Резонанс эфира'].castSpeedBonus:1):1;
- const attackSpeed=heroClass==='archer'&&windStepActive(hero)?WIND_STEP.speedMultiplier:1;
+ const attackSpeed=heroClass==='archer'?(windStepActive(hero)?WIND_STEP.speedMultiplier:1)*(archerAdvancedBuffActive(hero,'Попутный ветер')?ARCHER_ADVANCED_BUFFS['Попутный ветер'].attackSpeedMultiplier:1):1;
  cooldowns[id]=now+Math.round(def.cooldown/castSpeed/attackSpeed);
  if(def.heal)hero.hp=Math.min(maxHp,(hero.hp||0)+def.heal);
  return {ok:true,id,target,victims,hits,killed,cooldown:def.cooldown};
