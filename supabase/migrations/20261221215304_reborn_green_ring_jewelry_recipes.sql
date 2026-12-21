@@ -1,0 +1,1 @@
+update reborn_internal.craft_recipes set materials='{"silver":20,"gemstone":10}'::jsonb where item_id in ('green-ring-ember','green-ring-ether','green-ring-hunter','green-ring-warden','green-ring-sage');
