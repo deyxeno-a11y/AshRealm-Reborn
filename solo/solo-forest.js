@@ -195,7 +195,7 @@ export const FOREST=Object.freeze([
  }
 ].map(Object.freeze));
 const byKind=new Map(FOREST.map(def=>[def.kind,def]));
-export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit','golem','spider','bear','leprechaun']);
+export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit','golem','spider','bear','leprechaun','thorn','bog']);
 export function forestDefinition(kind){return byKind.get(kind);}
 export function isPortedForest(kind){return SOLO_FOREST_PORTED.includes(kind);}
 export function forestLoot(kind,roll=Math.random){
@@ -252,6 +252,18 @@ export function soloBearAndLeprechaunSpawns(){
    const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
    return {type:def.kind,x:35+(centerX+Math.cos(a)*r-3344)*890/(10032-3344),
     y:35+(1050+Math.sin(a)*r)*610/3000};
+  });
+ });
+}
+
+// First four online slots per camp, projected onto the current Solo map.
+export function soloThornAndBogSpawns(){
+ return [['thorn',3764,3.2],['bog',5436,3.6]].flatMap(([kind,centerX,phase])=>{
+  const def=forestDefinition(kind);
+  return Array.from({length:4},(_,i)=>{
+   const a=i*2.399963+phase,r=35+Math.sqrt((i+.5)/def.count)*205;
+   return {type:def.kind,x:35+(centerX+Math.cos(a)*r-3344)*890/(10032-3344),
+    y:35+(1840+Math.sin(a)*r)*610/3000};
   });
  });
 }

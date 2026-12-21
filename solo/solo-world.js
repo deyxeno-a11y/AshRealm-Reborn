@@ -1,9 +1,10 @@
+import {drawHuntEnemy,stepLateMelee,LATE_MELEE} from './solo-late-forest.js';
 import {drawBear,drawLeprechaun,stepLeprechaunShot} from './solo-bear-leprechaun.js';
 import {drawSpider} from './solo-spider-model.js';
 import {drawGolem,stepGolemSlam} from './solo-golem.js';
 import {drawSpirit,stepSpiritRoots} from './solo-spirit.js';
 import {drawBandit} from './solo-bandit-model.js';
-import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns,soloSpiderSpawns,soloBearAndLeprechaunSpawns} from './solo-forest.js';
+import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns,soloSpiderSpawns,soloBearAndLeprechaunSpawns,soloThornAndBogSpawns} from './solo-forest.js';
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
@@ -33,7 +34,7 @@ state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
 const bestiaryTypes={woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'}};
 
-const forestMobs=[{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns(),...soloSpiderSpawns(),...soloBearAndLeprechaunSpawns()];
+const forestMobs=[{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns(),...soloSpiderSpawns(),...soloBearAndLeprechaunSpawns(),...soloThornAndBogSpawns()];
 forestMobs.forEach((m,i)=>{
  if(isPortedForest(m.type)){
   const def=forestDefinition(m.type);
@@ -272,9 +273,9 @@ for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-48
  }
 }
 ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
-for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
- const model={...m,maxHp:m.max,preview:true,walking:true};
- if(m.type==='bear')drawBear(ctx,model,t);else if(m.type==='leprechaun')drawLeprechaun(ctx,model,t);else if(m.type==='spider')drawSpider(ctx,model,t);else if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
+for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(['bandit','spirit','golem','spider','bear','leprechaun','thorn','bog'].includes(m.type)){
+ const model={...m,kind:m.type,maxHp:m.max,preview:true,walking:true};
+ if(m.type==='thorn'||m.type==='bog')drawHuntEnemy(ctx,model,t);else if(m.type==='bear')drawBear(ctx,model,t);else if(m.type==='leprechaun')drawLeprechaun(ctx,model,t);else if(m.type==='spider')drawSpider(ctx,model,t);else if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
  ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillStyle='#ead3a7';
  ctx.fillText(m.name,m.x,m.y-79);
  ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-74,44,5);
@@ -339,8 +340,12 @@ const inTown=!crypt&&Math.hypot((state.x-480)/158,(state.y-340)/118)<1;
 for(const mob of mobs){
  if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
- const ranged=mob.type==='leprechaun';
- const chase=!!crypt||!inTown&&(ranged||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
+ const ranged=mob.type==='leprechaun',lateMelee=mob.type==='thorn'||mob.type==='bog';
+ const chase=!!crypt||!inTown&&(ranged||lateMelee||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
+ if(lateMelee){
+  const hit=stepLateMelee(mob,state,now,chase);
+  if(hit&&takeMobDamage(hit,now))break;
+ }
  if(ranged){
   const shot=stepLeprechaunShot(mob,state,now,chase);
   if(shot&&takeMobDamage(shot,now))break;
@@ -362,11 +367,14 @@ for(const mob of mobs){
   }
  }
  let vx=0,vy=0;
- if(chase&&distance>(ranged?210:37)){vx=(state.x-mob.x)/distance*48;vy=(state.y-mob.y)/distance*48;}
+ if(chase&&distance>(ranged?210:lateMelee?LATE_MELEE.stop:37)&&!(lateMelee&&mob.biteAt&&now-mob.biteAt<850)){
+  const speed=lateMelee?LATE_MELEE.chaseSpeed:48;
+  vx=(state.x-mob.x)/distance*speed;vy=(state.y-mob.y)/distance*speed;
+ }
  else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
- if(['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
+ if(lateMelee||['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
  mob.x=clamp(mob.x+vx*dt,38,922);mob.y=clamp(mob.y+vy*dt,38,642);
- if(chase&&!ranged&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
+ if(chase&&!ranged&&!lateMelee&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
   lastMobAttack=now;if(['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type))mob.biteAt=now;
   if(takeMobDamage(mob.damage||5,now))break;
  }

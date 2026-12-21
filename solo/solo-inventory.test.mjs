@@ -62,4 +62,12 @@ const bandits=soloBanditSpawns();
 assert.equal(new Set(bandits.map(b=>b.x+':'+b.y)).size,4);
 assert.ok(bandits.every(({x,y,type})=>type==='bandit'&&x>=35&&x<=925&&y>=35&&y<=645));
 
+assert.equal(isPortedForest('thorn'),true);
+assert.equal(isPortedForest('bog'),true);
+assert.equal(forestDefinition('thorn').hp,650);
+assert.equal(forestDefinition('bog').hp,730);
+assert.deepEqual(grantLoot({},'thorn',()=>.1199),{id:'wood',count:10});
+assert.deepEqual(grantLoot({},'bog',()=>.1299),{id:'leather',count:10});
+assert.equal(grantLoot({},'thorn',()=>.12),null);
+assert.equal(grantLoot({},'bog',()=>.13),null);
 console.log('Solo inventory tests passed');

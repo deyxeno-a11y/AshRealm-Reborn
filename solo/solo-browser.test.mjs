@@ -241,6 +241,8 @@ try{
  await page.locator('#bestiaryButton').click();
  await page.getByText(/Бурый медведь.*Медвежий овраг.*Кожа ×10 \(12%\).*Побед: 0/).waitFor();
  await page.getByText(/Лесной лепрекон.*Золотая поляна.*Ткань ×10 \(12%\).*Побед: 0/).waitFor();
+ await page.getByText(/Колючий древень.*Терновый лес.*Дерево ×10 \(12%\).*Побед:/).waitFor();
+ await page.getByText(/Болотный ползун.*Туманная топь.*Кожа ×10 \(13%\).*Побед:/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

@@ -202,4 +202,17 @@ assert.equal(caster.shot,null);
 const woodlandBear={type:'bear',x:0,y:0,hp:500};
 assert.deepEqual(stepGolemSlam(woodlandBear,{x:60,y:0},1000,true),{casting:true});
 assert.deepEqual(stepGolemSlam(woodlandBear,{x:60,y:0},1800,true,()=>0),{damage:25,stunUntil:3300});
+const {stepLateMelee}=await import('./solo-late-forest.js');
+for(const damage of [18,19]){
+ const enemy={x:0,y:0,hp:650,damage};
+ assert.equal(stepLateMelee(enemy,{x:51,y:0},1000,true),0);
+ assert.equal(enemy.biteAt,undefined);
+ assert.equal(stepLateMelee(enemy,{x:50,y:0},1000,true),0);
+ assert.equal(enemy.biteAt,1000);
+ assert.equal(stepLateMelee(enemy,{x:75,y:0},1407,true),0);
+ assert.equal(stepLateMelee(enemy,{x:75,y:0},1408,true),damage);
+ assert.equal(stepLateMelee(enemy,{x:50,y:0},1409,true),0);
+ assert.equal(stepLateMelee(enemy,{x:50,y:0},2800,true),0);
+ assert.equal(stepLateMelee(enemy,{x:76,y:0},3208,true),0);
+}
 console.log('Solo progression tests passed');
