@@ -13,6 +13,7 @@ import {RIFT_WAVES,stepRift,riftHit,riftReward,riftId,riftAlive,drawRiftGround,d
 import {SANCTUARY_GATE,SANCTUARY_SEALS,SANCTUARY_LOCKED,SANCTUARY_AFTERMATH,SEAL_DISTANCE,sanctuaryUnlocked,sealsAwake,awakenSeal,beginGuardian,guardianAction,drawSanctuarySeals} from './solo-sanctuary.js';
 import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
+import {inventoryIcon} from './solo-item-icons.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -393,7 +394,9 @@ function renderInventory(){
  const items=document.createElement('div');items.className='solo-inventory-items';panel.append(items);
  for(const [id,count] of entries){
   const line=document.createElement('div');
-  line.textContent=ITEMS[id].name+' ×'+count;
+  const art=inventoryIcon(id);
+  if(art){const icon=document.createElement('img');icon.className='solo-item-icon';icon.src=art;icon.alt='';icon.loading='lazy';line.append(icon);}
+  const label=document.createElement('span');label.className='solo-item-label';label.textContent=ITEMS[id].name+' ×'+count;line.append(label);
   if(id==='return-scroll'){
    const use=document.createElement('button');use.textContent='Использовать';
    use.onclick=()=>{
