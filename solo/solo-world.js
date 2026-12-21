@@ -975,6 +975,7 @@ if((profile.heroClass==='mage'||profile.heroClass==='archer'||profile.heroClass=
 if(profile.heroClass==='necromancer'&&!inTown()){
  state.necroMaxHp=maxHealth(state);
  const summonHits=tickNecroSummons(state,mobs,Date.now());
+ if(summonHits.hits.length)save();
  for(const {mob,damage} of summonHits.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});mob.aggroUntil=now+6500;}
  if(summonHits.killed.length){
   if(crypt)creditCryptDefeats(state,crypt,summonHits.killed,Date.now());
