@@ -70,6 +70,9 @@ jobs:
           mkdir -p dist/solo
           cp solo/index.html solo/world.html solo/*.js solo/*.svg solo/*.webmanifest dist/solo/
           cp legacy-mage.js reborn-warrior.js reborn-archer.js reborn-necromancer.js dist/
+          # Pages root must resolve to Solo, not a missing /index.html.
+          printf '%s\n' '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/solo/index.html"><title>AshRealm Solo</title></head><body><a href="/solo/index.html">Открыть AshRealm Solo</a></body></html>' > dist/index.html
+          test -f dist/index.html
           test -f dist/solo/sw.js
           test -f dist/solo/solo-world.js
           test -f dist/legacy-mage.js
