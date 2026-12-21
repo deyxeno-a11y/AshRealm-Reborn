@@ -23,7 +23,7 @@ import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
 import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,mageMaxMana,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive,HEROIC_MAGE_SKILLS,castHeroicMageSkill,phoenixVeilActive,applyMageProtection} from './solo-mage-buffs.js';
-import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
+import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage,tickBleeding} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
 import {drawLegacyArcher} from '../reborn-archer.js';
@@ -940,6 +940,13 @@ if((profile.heroClass==='mage'||profile.heroClass==='archer')&&Number.isFinite(s
   state.mp=Math.min(state.maxMp,state.mp+Math.floor(elapsed*regen));
   lastManaRegen=wall;
  }
+}
+const bleed=tickBleeding(mobs,Date.now());
+for(const {mob,damage} of bleed.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});}
+if(bleed.killed.length){
+ if(crypt){creditCryptDefeats(state,crypt,bleed.killed,Date.now());}
+ else{for(const victim of bleed.killed){state.kills=(state.kills||0)+1;}}
+ save();
 }
 updateRift(now);
 if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open){keys.clear();render();paintMinimap(now);updateQuickScroll();updateRecoveryBadge();renderSkills(now);requestAnimationFrame(frame);return;}
