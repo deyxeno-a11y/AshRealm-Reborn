@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 if(window.rebornStoryTest)return;
-const stats={wolf:[85,9,1],bandit:[135,14,3],spirit:[170,17,5],golem:[290,23,9],spider:[150,15,4],bear:[260,22,8],leprechaun:[120,13,3]};
+// Monster values are supplied by the game itself.
 let current=null,panel=null;
 const rand=()=>Math.random();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -10,7 +10,7 @@ const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage'
 function view(){
  if(panel)return panel;
  panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui';
- panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · симуляция сюжетки</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Изолированная модель боёв, не реальное управление персонажем. Сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
+ panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · симуляция сюжетки</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Реальные HP, MP, атака, защита героя и характеристики монстров. Упрощённые формулы боя; сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
  document.body.appendChild(panel);
  panel.querySelector('#rstClose').onclick=()=>{panel.remove();panel=null};
  panel.querySelector('#rstStart').onclick=run;
@@ -24,31 +24,31 @@ async function run(){
  view();current=fresh();const x=current;
  const snapshot=window.rebornTestQuestData?.();
  if(!snapshot?.quests?.length){x.errors.push('Игровые данные заданий недоступны');x.status='error';display();return x}
- let hp=320,mp=180;
+ const balance=window.rebornTestBalanceData?.();if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[m.kind,m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
   if(!q.title||!q.objective){x.errors.push('Неполное задание #'+q.stage);continue}
   if(q.combat){
    const {kind,count,spot}=q.combat;
-   const mob=stats[kind];
+   const mob=monsters[kind];
    if(!mob||!Number.isInteger(count)||count<1||!Number.isInteger(spot)||spot<1||spot>16){x.errors.push('Неверная конфигурация боя: '+q.title);continue}
    for(let i=0;i<count;i++){
     if(x.cancel)break;
-    let foe=mob[0],turns=0;
+    let foe=mob.hp,turns=0;
     while(foe>0&&turns++<30){
-     const dmg=Math.round((48+rand()*22)*(1+Math.min(x.level-10,25)*.035));
+     const dmg=Math.max(1,Math.round(player.magic*(.9+rand()*.2)));
      foe-=dmg;x.damageDealt+=dmg;x.seconds+=2.1;mp=Math.max(0,mp-8);
-     if(foe>0){const taken=Math.max(1,Math.round(mob[1]*(.8+rand()*.4)));hp-=taken;x.damageTaken+=taken}
-     if(hp<=0){x.deaths++;hp=320;mp=180;x.seconds+=18}
-     if(hp<110){hp=Math.min(320,hp+145);x.heals++;x.seconds+=2}
+     if(foe>0){const taken=Math.max(1,Math.round(mob.damage*(.8+rand()*.4)*100/(100+player.pdef)));hp-=taken;x.damageTaken+=taken}
+     if(hp<=0){x.deaths++;hp=player.hp;mp=player.mp;x.seconds+=18}
+     if(hp<player.hp*.35){hp=Math.min(player.hp,hp+Math.round(player.hp*.45));x.heals++;x.seconds+=2}
     }
     if(foe>0){x.errors.push('Слишком долгий бой: '+kind);break}
     x.kills++;
    }
    x.events.push('⚔ '+q.title+': '+count+' × '+kind);
   }else{x.seconds+=7;x.events.push('◆ '+q.title+' (диалог, условный переход)')}
-  x.quests++;x.level=10+Math.floor(x.quests/5);
+  x.quests++;
   display();await wait(25);
  }
  if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'completed';
