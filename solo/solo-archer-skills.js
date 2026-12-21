@@ -32,3 +32,21 @@ export function castHunterMark(state,now=Date.now()){
 export function hunterMarkActive(state,now=Date.now()){
  return !!state.archerHunterMarkLearned&&now<(state.archerHunterMarkUntil||0);
 }
+
+export const WIND_STEP=Object.freeze({id:'archer-wind-step',flag:'archerWindStep',level:1,price:750,cooldownMs:60000,durationMs:60000,speedMultiplier:1.10});
+export function buyWindStep(state){
+ if(state.archerWindStepLearned)return {ok:false,reason:'already-learned'};
+ if((state.level||1)<WIND_STEP.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<WIND_STEP.price)return {ok:false,reason:'gold'};
+ state.gold-=WIND_STEP.price;state.archerWindStepLearned=true;return {ok:true};
+}
+export function castWindStep(state,now=Date.now()){
+ if(!state.archerWindStepLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.archerWindStepCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ state.archerWindStepUntil=now+WIND_STEP.durationMs;
+ state.archerWindStepCooldownUntil=now+WIND_STEP.cooldownMs;
+ return {ok:true,until:state.archerWindStepUntil};
+}
+export function windStepActive(state,now=Date.now()){
+ return !!state.archerWindStepLearned&&now<(state.archerWindStepUntil||0);
+}
