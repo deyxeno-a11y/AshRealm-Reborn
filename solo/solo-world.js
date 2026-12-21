@@ -19,7 +19,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
-import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive,HEROIC_MAGE_SKILLS,castHeroicMageSkill,phoenixVeilActive} from './solo-mage-buffs.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive,HEROIC_MAGE_SKILLS,castHeroicMageSkill,phoenixVeilActive,applyMageProtection} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -830,13 +830,7 @@ document.getElementById('stats').textContent='Ур. '+state.level+' · Побе�
 function takeMobDamage(amount,now,magic=false){
  if(!crypt&&inTown())return false;
  const incoming=receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense);
- const barrier=profile.heroClass==='mage'&&runeBarrierActive(state)?1-RUNE_BARRIER.damageReduction:1;
- const phoenix=profile.heroClass==='mage'&&phoenixVeilActive(state)?0.9:1;
- let actual=Math.max(1,Math.round(incoming*barrier*phoenix));
- if(profile.heroClass==='mage'&&phoenixVeilActive(state)){
-  const absorbed=Math.min(actual,Math.max(0,Math.ceil(maxHealth(state)*.3)-(state.phoenixVeilAbsorbed||0)));
-  state.phoenixVeilAbsorbed=(state.phoenixVeilAbsorbed||0)+absorbed;actual-=absorbed;
- }
+ const actual=profile.heroClass==='mage'?applyMageProtection(state,incoming,maxHealth(state),Date.now()):incoming;
  state.hp=Math.max(0,state.hp-actual);
  damageFlash=now+220;
  if(state.hp>0)return false;
