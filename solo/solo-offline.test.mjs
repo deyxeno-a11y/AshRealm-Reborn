@@ -51,3 +51,14 @@ assert.match(sw,/cache\.put\(request,response\.clone\(\)\)/);
 assert.match(sw,/cache\.match\(request,\{ignoreSearch:true\}\)/);
 assert.doesNotMatch(sw,/supabase\.co|\/rest\/v1/);
 console.log('Solo PWA asset and isolation checks passed ('+assets.length+' assets)');
+
+const {forestTileBounds,insideForestTerrain}=await import('./solo-terrain.js');
+const tileBounds=Array.from({length:8},(_,k)=>forestTileBounds(k));
+for(let k=0;k<tileBounds.length;k++){
+ const {x,y,w,h}=tileBounds[k];
+ assert.ok(insideForestTerrain(x+w/2,y+h/2));
+ if(k%4!==3)assert.equal(x+w,tileBounds[k+1].x);
+ if(k<4)assert.equal(y+h,tileBounds[k+4].y);
+}
+assert.equal(forestTileBounds(8),null);
+assert.equal(insideForestTerrain(-1301,0),false);

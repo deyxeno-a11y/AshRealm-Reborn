@@ -24,6 +24,17 @@ try{
  const context=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const remote=[];
  context.on('request',request=>{if(!request.url().startsWith(base+'/'))remote.push(request.url());});
+ await context.addInitScript(()=>{
+  window.soloPaintedTerrain={forest:false,sanctuary:false};
+  const draw=CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
+   if(this.canvas.id==='world'&&source instanceof HTMLCanvasElement){
+    if(source.width===1254&&source.height===1125)window.soloPaintedTerrain.forest=true;
+    if(source.width===1320&&source.height===1300)window.soloPaintedTerrain.sanctuary=true;
+   }
+   return draw.call(this,source,...args);
+  };
+ });
  const page=await context.newPage();
  page.setDefaultTimeout(12000);
  console.log('Browser smoke: opening Solo');
@@ -363,7 +374,7 @@ console.log('Browser smoke: reloading offline');
  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
  await questTrack.getByText(/Свидетель кузницы/).waitFor();
  await page.locator('#inventoryToggle').click();
- await page.locator('#inventoryPanel > div').filter({hasText:'Свиток возвращения'}).getByRole('button',{name:'Использовать'}).click();
+ await page.locator('#inventoryPanel .solo-inventory-item').filter({hasText:'Свиток возвращения'}).getByRole('button',{name:'Использовать'}).click();
  await page.locator('#inventoryToggle').click();
  progress=await readStory();
  if(progress.x!==480||progress.y!==499||progress.autoFarm||progress.inventory['return-scroll']!==4)
@@ -415,6 +426,7 @@ console.log('Browser smoke: reloading offline');
  await page.getByRole('button',{name:'К лагерю',exact:true}).click();
  const atCamp=await readStory();
  if(!atCamp.huntTravelLearned||!atCamp.autoFarm||atCamp.gold!==goldBeforeHunt||atCamp.y>=0)throw Error('Story travel must be free and start auto-farm at the bandit camp');
+ await page.waitForFunction(()=>window.soloPaintedTerrain.forest);
  await questTrack.getByText(/Подложная запись/).waitFor({timeout:18000});
  progress=await readStory();
  if(progress.quest!==11||progress.questKills!==0||progress.bestiary.bandit<1||progress.gold<goldBeforeHunt+365)throw Error('Bandit quest did not grant its online reward');
@@ -462,6 +474,7 @@ console.log('Browser smoke: reloading offline');
  for(const [index,seal] of [[2044,1219,'Память'],[2324,1238,'Отречение'],[2200,1408,'Имя']].entries()){
   await seedSanctuary(seal[0],seal[1]);
   await page.getByRole('heading',{name:'Печать: '+seal[2]}).waitFor();
+  await page.waitForFunction(()=>window.soloPaintedTerrain.sanctuary);
   if(index===0){
    await page.locator('[data-sanctuary="close"]').click();
    if((await readStory()).sanctuarySeals)throw Error('Closing a seal dialogue granted progress');

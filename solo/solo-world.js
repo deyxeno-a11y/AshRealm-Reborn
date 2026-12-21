@@ -1,3 +1,4 @@
+import { drawForestTerrain, insideForestTerrain } from './solo-terrain.js';
 import {drawHuntEnemy,stepLateMelee,LATE_MELEE} from './solo-late-forest.js';
 import {drawBear,drawLeprechaun,stepLeprechaunShot} from './solo-bear-leprechaun.js';
 import {drawSpider} from './solo-spider-model.js';
@@ -697,6 +698,8 @@ ctx.fillStyle=crypt?'#2c2535':'#344a3b';ctx.fillRect(crypt?0:cam.x,crypt?0:cam.y
 const t=performance.now()/1000;
 if(!crypt){
 for(let tx=Math.floor(cam.x/960)-1;tx<=Math.floor((cam.x+960)/960)+1;tx++)for(let ty=Math.floor(cam.y/680)-1;ty<=Math.floor((cam.y+680)/680)+1;ty++)for(let i=0;i<55;i++){const x=tx*960+42+(i*193%878),y=ty*680+36+(i*127%600);ctx.fillStyle=i%3?'#405942':'#486048';ctx.beginPath();ctx.ellipse(x,y,7+(i%4)*3,3+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();}
+// Keep save coordinates and city layering unchanged; replace the forest art beneath them.
+if(!inTown())drawForestTerrain(ctx,{x:cam.x,y:cam.y,w:960,h:680},SANCTUARY_GATE);
 // The starting city uses the exact online Ashgard background; retain the
 // existing procedural plaza only as a fallback while the image loads.
 if(ashgardBackground.complete&&ashgardBackground.naturalWidth){ctx.drawImage(ashgardBackground,0,0,1672,941,0,0,960,680);}else{
@@ -704,7 +707,7 @@ ctx.fillStyle='#514b3b';ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*
 ctx.strokeStyle='#827455';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.stroke();
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=480+140*Math.cos(a),y=340+101*Math.sin(a);ctx.fillStyle='#b79b68';ctx.fillRect(x-3,y-3,6,6);}
 }
-for(let tx=Math.floor(cam.x/960)-1;tx<=Math.floor((cam.x+960)/960)+1;tx++)for(let ty=Math.floor(cam.y/680)-1;ty<=Math.floor((cam.y+680)/680)+1;ty++)for(let i=0;i<24;i++){const x=tx*960+42+(i*137%874),y=ty*680+45+(i*239%580);if(x>=0&&x<=960&&y>=0&&y<=680)continue;ctx.fillStyle='#222f27';ctx.beginPath();ctx.ellipse(x,y+14,26,10,0,0,7);ctx.fill();ctx.fillStyle='#4b5b3d';ctx.beginPath();ctx.arc(x,y-5,20+i%8,0,7);ctx.fill();ctx.fillStyle='#617047';ctx.beginPath();ctx.arc(x-7,y-13,11+i%4,0,7);ctx.fill();}
+for(let tx=Math.floor(cam.x/960)-1;tx<=Math.floor((cam.x+960)/960)+1;tx++)for(let ty=Math.floor(cam.y/680)-1;ty<=Math.floor((cam.y+680)/680)+1;ty++)for(let i=0;i<24;i++){const x=tx*960+42+(i*137%874),y=ty*680+45+(i*239%580);if((x>=0&&x<=960&&y>=0&&y<=680)||insideForestTerrain(x,y))continue;ctx.fillStyle='#222f27';ctx.beginPath();ctx.ellipse(x,y+14,26,10,0,0,7);ctx.fill();ctx.fillStyle='#4b5b3d';ctx.beginPath();ctx.arc(x,y-5,20+i%8,0,7);ctx.fill();ctx.fillStyle='#617047';ctx.beginPath();ctx.arc(x-7,y-13,11+i%4,0,7);ctx.fill();}
 }else{
  ctx.strokeStyle='#4e3b59';ctx.lineWidth=2;
  for(let x=45;x<940;x+=55){ctx.beginPath();ctx.moveTo(x,35);ctx.lineTo(x,645);ctx.stroke();}
