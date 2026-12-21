@@ -6,7 +6,7 @@ if(window.rebornStoryTest)return;
 let current=null,panel=null,autoStartScheduled=false;
 const rand=()=>Math.random();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:10,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,skillsCast:{},purchases:[],wallets:{},freePotions:0,potionsUsed:0,potionsBought:0,manaSpent:0,manaRecovered:0,seconds:0,errors:[],events:[],stage:0});
+const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:1,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,skillsCast:{},purchases:[],wallets:{},freePotions:0,potionsUsed:0,potionsBought:0,manaSpent:0,manaRecovered:0,seconds:0,errors:[],events:[],stage:0});
 function view(){
  if(panel)return panel;
  panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui;pointer-events:auto;touch-action:pan-y';
@@ -39,7 +39,7 @@ async function run(){
  let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const economy=window.rebornTestEconomyData?.();if(!economy?.rewards?.length||!economy.classes?.mage){x.errors.push('Данные цен и сюжетных наград недоступны');x.status='error';display();return x}
  const greenIds={mage:[0,1,2,3,4,5,6],necromancer:[0,1,2,3,4,5,6],warrior:[0,2,4,5,6,7,8],archer:[0,2,4,5,6,7,8]};
  const wallets=Object.fromEntries(Object.entries(greenIds).map(([klass,ids])=>[klass,{gold:0,learned:[],pending:ids.slice(),totalCost:ids.reduce((sum,i)=>sum+(economy.classes[klass]?.[i]?.price||0),0)}]));x.wallets=wallets;
- const player={...balance.hero,class:'mage',level:10};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='stationary-auto-combat-1.8s-attack-interval-no-kiting-approximate';x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
+ const player={...balance.hero,class:'mage',level:Math.max(1,Number(balance.hero.level)||1)};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='stationary-auto-combat-1.8s-attack-interval-no-kiting-approximate';x.limitations=['Hero stats are a snapshot of the current character, not a fresh level-1 character','Damage and skill effects are approximated','Noncombat quest transitions are not executed'];x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
@@ -99,7 +99,7 @@ async function run(){
   display();await wait(25);
  }
  for(const [klass,wallet] of Object.entries(wallets)){x.events.push('💰 '+klass+': '+wallet.learned.length+'/7 зелёных, остаток '+wallet.gold+' золота');if(x.quests>=30&&wallet.learned.length!==7)x.errors.push(klass+': не куплены все зелёные умения к заданию 30')}
- x.events.push('🧪 Бесплатных зелий: '+x.freePotions+', использовано: '+x.potionsUsed+', осталось: '+potions);if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'simulated-complete';
+ x.events.push('🧪 Бесплатных зелий: '+x.freePotions+', использовано: '+x.potionsUsed+', осталось: '+potions);x.events.push('⚠ Симуляция использует характеристики текущего персонажа уровня '+x.level+'; не является прохождением с нуля');if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'simulated-complete';
  x.finished=new Date().toISOString();display();
  window.dispatchEvent(new CustomEvent('ashrealm:story-test-complete',{detail:x}));
  return x;
