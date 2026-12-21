@@ -61,7 +61,7 @@ try{
  if(migrated.quest!==16||migrated.gold!==50||migrated.level!==10||migrated.inventory.leather!==30)
   throw Error('Quest migration changed unrelated saved progress');
  console.log('Browser smoke: waiting for offline cache');
- await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v8'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
+ await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v9'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
  console.log('Browser smoke: reloading offline');
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
@@ -121,6 +121,26 @@ try{
  await page.locator('#dungeonOpen').click();
  await page.getByText(/Страж возродится через/).waitFor();
  if(!await page.locator('#dungeonEnter').isDisabled())throw Error('Could re-enter before lockout ended');
+ await page.locator('#dungeonClose').click();
+ await page.locator('#auto').click(); // Prevent unrelated forest rewards during this assertion.
+ await page.locator('#newcomerOpen').click();
+ await page.getByRole('heading',{name:'30 дней новичка'}).waitFor();
+ if(await page.locator('#newcomerGrid article').count()!==30)throw Error('Missing newcomer rewards');
+ const beforeClaim=await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id).state;
+ });
+ await page.locator('#newcomerClaim').click();
+ const afterClaim=await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id).state;
+ });
+ if(afterClaim.gold!==beforeClaim.gold+100||afterClaim.xp!==beforeClaim.xp+80||afterClaim.newcomer?.claimed!==1)
+  throw Error('Newcomer reward does not match online day one');
+ if(!await page.locator('#newcomerClaim').isDisabled())throw Error('Can claim daily reward twice');
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#newcomerOpen').click();
+ if(!await page.locator('#newcomerClaim').isDisabled())throw Error('Daily reward lock did not persist offline');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

@@ -1,3 +1,4 @@
+import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
@@ -69,7 +70,7 @@ const dungeonPanel=document.getElementById('dungeonPanel');
 const dungeonButton=document.getElementById('dungeonOpen');
 const dungeonEnter=document.getElementById('dungeonEnter');
 function setCryptControls(active){
- for(const id of ['mapButton','questButton'])document.getElementById(id).disabled=active;
+ for(const id of ['mapButton','questButton','newcomerOpen'])document.getElementById(id).disabled=active;
  dungeonButton.textContent=active?'Покинуть склеп':'Подземелья';
 }
 function leaveCrypt(notice){
@@ -103,6 +104,38 @@ dungeonEnter.onclick=()=>{
  effects.length=projectiles.length=0;
  setCryptControls(true);
  document.getElementById('status').textContent='Склеп Пепла · уничтожь часовых';
+};
+
+const newcomerPanel=document.getElementById('newcomerPanel');
+const newcomerMessage=document.getElementById('newcomerMessage');
+const newcomerGrid=document.getElementById('newcomerGrid');
+const newcomerOpen=document.getElementById('newcomerOpen');
+const newcomerClaim=document.getElementById('newcomerClaim');
+function renderNewcomer(message=''){
+ const {claimed,reward,ready}=newcomerStatus(state,Date.now());
+ newcomerMessage.textContent=message||(!reward?'Все 30 наград получены.':ready
+  ?'Доступна награда за день '+reward.day
+  :'Сегодня награда уже получена. Следующая откроется после 05:00 по Киеву.');
+ newcomerClaim.disabled=!ready;
+ newcomerGrid.replaceChildren();
+ for(const {day,gold,xp} of NEWCOMER_REWARDS){
+  const card=document.createElement('article');
+  card.className=day<=claimed?'done':day===claimed+1?'next':'';
+  const title=document.createElement('strong');title.textContent='День '+day;
+  const detail=document.createElement('span');detail.textContent=gold+' золота · '+xp+' опыта';
+  card.append(title,detail);if(day<=claimed)card.append('✓ Получено');
+  newcomerGrid.append(card);
+ }
+}
+newcomerOpen.onclick=()=>{renderNewcomer();if(!newcomerPanel.open)newcomerPanel.showModal();};
+document.getElementById('newcomerClose').onclick=()=>newcomerPanel.close();
+newcomerClaim.onclick=()=>{
+ const snapshot={gold:state.gold,xp:state.xp,hp:state.hp,level:state.level,newcomer:state.newcomer};
+ const reward=claimNewcomer(state,Date.now());
+ if(!reward){renderNewcomer();return;}
+ levelUp();
+ if(!save()){Object.assign(state,snapshot);renderNewcomer('Не удалось сохранить. Награда ещё доступна.');return;}
+ renderNewcomer('Получено: '+reward.gold+' золота · '+reward.xp+' опыта');
 };
 
 function renderInventory(){
@@ -224,7 +257,7 @@ document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+stat
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
-if(trainingPanel.open||dungeonPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
@@ -248,7 +281,7 @@ render();renderSkills(now);if(!document.getElementById('inventoryPanel').hidden)
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
+addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const wx=clamp((x-(canvas.width-960*scale)/2)/scale,35,925),wy=clamp((y-(canvas.height-680*scale)/2)/scale,35,645);
  if(!crypt){

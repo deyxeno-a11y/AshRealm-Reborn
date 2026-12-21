@@ -99,4 +99,32 @@ const restored=JSON.parse(JSON.stringify(hero));
 assert.deepEqual(cryptAccess(restored,now),{ok:false,reason:'cooldown',remaining:20*60*1000});
 assert.equal(beginCrypt(restored,now+CRYPT.cooldown-1),null);
 assert.notEqual(beginCrypt(restored,now+CRYPT.cooldown),null);
+const {NEWCOMER_REWARDS,newcomerDay,newcomerStatus,claimNewcomer}=await load('./solo-newcomer.js');
+assert.equal(NEWCOMER_REWARDS.length,30);
+assert.deepEqual(NEWCOMER_REWARDS[0],{day:1,gold:100,xp:80});
+assert.deepEqual(NEWCOMER_REWARDS[6],{day:7,gold:550,xp:290});
+assert.deepEqual(NEWCOMER_REWARDS[29],{day:30,gold:2025,xp:2595});
+for(const [before,after,previous,current] of [
+ ['2026-12-21T02:59:59Z','2026-12-21T03:00:00Z','2026-12-20','2026-12-21'],
+ ['2026-07-21T01:59:59Z','2026-07-21T02:00:00Z','2026-07-20','2026-07-21']
+]){
+ assert.equal(newcomerDay(Date.parse(before)),previous);
+ assert.equal(newcomerDay(Date.parse(after)),current);
+}
+let newcomer={gold:35,xp:25};
+const firstDay=Date.parse('2026-12-21T12:00:00Z');
+assert.equal(claimNewcomer(newcomer,firstDay).day,1);
+assert.equal(claimNewcomer(newcomer,firstDay),null);
+assert.deepEqual([newcomer.gold,newcomer.xp],[135,105]);
+newcomer=JSON.parse(JSON.stringify(newcomer));
+assert.equal(newcomerStatus(newcomer,firstDay).ready,false);
+assert.equal(newcomerStatus({gold:0,xp:0},firstDay).ready,true);
+for(let day=2;day<=30;day++){
+ const current=firstDay+(day+3)*86400000; // Missed dates do not skip a reward.
+ assert.equal(claimNewcomer(newcomer,current).day,day);
+ assert.equal(claimNewcomer(newcomer,current),null);
+}
+assert.equal(claimNewcomer(newcomer,firstDay+99*86400000),null);
+assert.equal(newcomer.gold,35+NEWCOMER_REWARDS.reduce((a,r)=>a+r.gold,0));
+assert.equal(newcomer.xp,25+NEWCOMER_REWARDS.reduce((a,r)=>a+r.xp,0));
 console.log('Solo progression tests passed');
