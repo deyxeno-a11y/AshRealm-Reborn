@@ -1007,16 +1007,19 @@ for(const mob of mobs){
  if(mob.hp<=0){if(!crypt&&!mob.rift&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
  const late=LATE_FOREST.includes(mob.type),ranged=mob.type==='leprechaun'||(late&&forestDefinition(mob.type).ranged),lateMelee=late&&!ranged;
+ const disabled=mob.stunnedUntil>Date.now();
+ const silenced=mob.silencedUntil>Date.now();
+ if(disabled)continue;
  const chase=!(mob.rootedUntil>Date.now())&&(!!crypt||!safeZone&&(ranged||lateMelee||mob.type==='ashboss'||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220));
  if(lateMelee){
   const hit=stepLateMelee(mob,state,now,chase);
   if(hit&&takeMobDamage(hit,now,false,mob))break;
  }
- if(ranged){
+ if(ranged&&!silenced){
   const shot=stepLeprechaunShot(mob,state,now,chase);
   if(shot&&takeMobDamage(shot,now,true,mob))break;
  }
- if(mob.type==='spirit'&&!mob.rift){
+ if(mob.type==='spirit'&&!mob.rift&&!silenced){
   const spell=stepSpiritRoots(mob,state,now,chase);
   if(spell?.casting)continue;
   if(spell?.damage){
@@ -1024,7 +1027,7 @@ for(const mob of mobs){
    if(takeMobDamage(spell.damage,now,true,mob))break;
   }
  }
- if(!mob.rift&&(mob.type==='golem'||mob.type==='bear')){
+ if(!mob.rift&&!silenced&&(mob.type==='golem'||mob.type==='bear')){
   const slam=stepGolemSlam(mob,state,now,chase);
   if(slam?.casting)continue;
   if(slam?.damage){
