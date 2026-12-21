@@ -1146,8 +1146,34 @@ function renderTraining(message=''){
     action.disabled=!learned?((state.level||1)<heroic.level||state.gold<heroic.price):heroic.pvpOnly||remaining>0||state.mp<Math.ceil(heroic.mana*(state.archmageWillLearned?.9:1));
     action.onclick=()=>{
      const snapshot={...state};
+     if(learned&&['ash-storm','obsidian-crystal','magic-absorption'].includes(heroic.id)&&(!selectedMob||selectedMob.hp<=0)){renderTraining('Выберите живую цель.');return;}
      const result=!learned?buyBlueMageSkill(state,heroic):castHeroicMageSkill(state,heroic);
      if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(learned&&heroic.id==='phoenix-veil')state.phoenixVeilAbsorbed=0;
+     if(learned&&heroic.id==='ash-storm'){
+      const targets=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-selectedMob.x,m.y-selectedMob.y)<=170).slice(0,5);
+      for(const mob of targets){
+       const damage=Math.max(1,Math.round((SKILLS.mage[0].damage+equipmentStats(state,'mage').attack)*2));
+       mob.hp=Math.max(0,mob.hp-damage);mob.hitAt=performance.now();
+       if(mob.hp===0)mob.respawn=performance.now()+(mob.respawnMs??5000);
+       mob.burningUntil=Date.now()+3000;
+       mob.burningDamage=Math.max(1,Math.round(damage*.09));
+       mob.burningNext=Date.now()+1000;
+       effects.push({x:mob.x,y:mob.y,at:performance.now(),damage});
+      }
+     }
+     if(learned&&heroic.id==='obsidian-crystal'){
+      const damage=Math.max(1,Math.round((SKILLS.mage[0].damage+equipmentStats(state,'mage').attack)*1.8));
+      selectedMob.hp=Math.max(0,selectedMob.hp-damage);
+      selectedMob.hitAt=performance.now();
+      if(selectedMob.hp===0)selectedMob.respawn=performance.now()+(selectedMob.respawnMs??5000);
+      else selectedMob.rootedUntil=Date.now()+3000;
+      effects.push({x:selectedMob.x,y:selectedMob.y,at:performance.now(),damage});
+     }
+     if(learned&&heroic.id==='magic-absorption'){
+      selectedMob.buffs=[];
+      selectedMob.rootCast=null;selectedMob.slam=null;
+     }
      if(learned&&heroic.id==='flame-rebirth'){
       for(const id of ['bolt','vortex','ash-storm','obsidian-crystal']){
        const deadline=cooldowns[id]||0;
