@@ -1,3 +1,4 @@
+import {flameSealActive,FLAME_SEAL} from './solo-mage-buffs.js';
 // Self-contained combat rules for AshRealm Solo; no network dependencies.
 export const SKILLS = Object.freeze({
  mage:[{id:'bolt',name:'Пепельная стрела',damage:25,range:240,cooldown:2200},{id:'vortex',name:'Огненный вихрь',damage:38,range:155,cooldown:6500}],
@@ -40,7 +41,7 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
  const target=preferredTarget&&mobs.includes(preferredTarget)&&preferredTarget.hp>0&&Math.hypot(preferredTarget.x-hero.x,preferredTarget.y-hero.y)<=def.range?preferredTarget:nearestMob(mobs,hero.x,hero.y,def.range);
  if(!target)return {ok:false,reason:'out-of-range'};
  const victims=def.area?mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<85):[target];
- const damagePerHit=def.damage+attackBonus;
+ const damagePerHit=Math.round((def.damage+attackBonus)*(heroClass==='mage'&&flameSealActive(hero)?FLAME_SEAL.damageMultiplier:1));
  const killed=[],hits=[];
  for(const mob of victims){const damage=Math.min(mob.hp,damagePerHit);hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-damagePerHit);if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}}
  cooldowns[id]=now+def.cooldown;
