@@ -2,20 +2,20 @@
 if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),W=1400,H=850,hero={x:700,y:680},keys=new Set(),models={};let kind='mage',target=null,face=1,last=performance.now(),sx=1,sy=1,offx=0,offy=0,region='valley',transitionUntil=0;
 for(const [k,file,fn] of [['mage','legacy-mage.js','drawLegacyMage'],['warrior','reborn-warrior.js','drawLegacyWarrior'],['archer','reborn-archer.js','drawLegacyArcher'],['necromancer','reborn-necromancer.js','drawNecromancerModel']])import('./'+file).then(m=>models[k]=m[fn]).catch(console.warn);
 document.querySelector('#classPick').onchange=e=>kind=e.target.value;
-const spots=[{x:335,y:310,r:145,name:'Осколочные пустоши',mob:'Панцирник · Ловчий · Звонарь · Цветок',level:20},{x:1020,y:295,r:150,name:'Застывший разлом',mob:'Звонарь · Цветок · Скиталец · Мотылёк · Пожиратель',level:23},{x:720,y:505,r:120,name:'Сердце долины',mob:'Скиталец · Мотылёк · Пожиратель · Опустошитель',level:25}];
+const spots=[{x:335,y:310,r:145,name:'Осколочные пустоши',mob:'Панцирник · Ловчий · Звонарь · Цветок',level:21},{x:1020,y:295,r:150,name:'Застывший разлом',mob:'Звонарь · Цветок · Скиталец · Мотылёк · Пожиратель',level:23},{x:720,y:505,r:120,name:'Сердце долины',mob:'Скиталец · Мотылёк · Пожиратель · Опустошитель',level:25}];
 const rand=(n)=>{let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)};
 const stones=Array.from({length:175},(_,i)=>({x:55+rand(i+1)*1290,y:60+rand(i+400)*720,r:3+rand(i+900)*15}));
 const cracks=Array.from({length:21},(_,i)=>({x:rand(i+300)*W,y:rand(i+700)*H,a:rand(i+800)*6.28,len:40+rand(i+1000)*95}));
 // Eight native valley silhouettes. Mixed populations are deterministic across reloads.
 const valleySpecies=[
-{name:'Пепельный панцирник',level:20,shape:'shell',tone:'#81716b'},
-{name:'Корневой ловчий',level:20,shape:'roottrap',tone:'#706052'},
-{name:'Сумеречный звонарь',level:21,shape:'bell',tone:'#6ba6a2'},
-{name:'Осквернённый цветок',level:22,shape:'flower',tone:'#795369'},
-{name:'Костяной скиталец',level:23,shape:'bone',tone:'#b0a79a'},
-{name:'Багровый мотылёк',level:23,shape:'moth',tone:'#a55254'},
-{name:'Пустотный пожиратель',level:24,shape:'void',tone:'#5d536f'},
-{name:'Древний опустошитель',level:25,shape:'devastator',tone:'#5c5350'}
+{name:'Пепельный панцирник',level:21,shape:'shell',tone:'#81716b'},
+{name:'Корневой ловчий',level:22,shape:'roottrap',tone:'#706052'},
+{name:'Сумеречный звонарь',level:23,shape:'bell',tone:'#6ba6a2'},
+{name:'Осквернённый цветок',level:24,shape:'flower',tone:'#795369'},
+{name:'Костяной скиталец',level:25,shape:'bone',tone:'#b0a79a'},
+{name:'Багровый мотылёк',level:26,shape:'moth',tone:'#a55254'},
+{name:'Пустотный пожиратель',level:27,shape:'void',tone:'#5d536f'},
+{name:'Древний опустошитель',level:28,shape:'devastator',tone:'#5c5350'}
 ];
 // Each species has a native farming area; border species overlap neighboring spots.
 const spotMix=[
@@ -273,7 +273,7 @@ function drawCrimsonMoth(m,now){
  if(burst&&attackIndex===1){const p=(cycle-3.8)/.85;ctx.globalAlpha=1-p;
    ctx.strokeStyle='#f4a6b2';ctx.lineWidth=3*(1-p);ctx.beginPath();ctx.ellipse(0,-34,13+p*48,9+p*34,0,0,Math.PI*2);ctx.stroke();
    for(let i=0;i<26;i++){const a=i*2.399+p*.5,r=10+p*(35+i%5*8);ctx.fillStyle=i%3?'#d87988':'#f5b7a5';ctx.beginPath();ctx.arc(Math.cos(a)*r,-34+Math.sin(a)*r*.7,1.5+i%3,0,7);ctx.fill()}ctx.globalAlpha=1}
- ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#160e16';ctx.strokeText('Багровый мотылёк · 23 ур.',0,-86);ctx.fillStyle='#f2d7c2';ctx.fillText('Багровый мотылёк · 23 ур.',0,-86);
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#160e16';ctx.strokeText('Багровый мотылёк · 26 ур.',0,-86);ctx.fillStyle='#f2d7c2';ctx.fillText('Багровый мотылёк · 26 ур.',0,-86);
  ctx.restore();
 }
 // Compact bone prowler: a feral quadruped made of uneven ribs and hooked skeletal limbs.
@@ -324,7 +324,7 @@ function drawBoneWanderer(m,now){
    for(let i=0;i<16;i++){const angle=i*2.399,dist=8+impact*(25+i%5*8);ctx.fillStyle=i%2?'#d7b58d':'#fff0d2';ctx.beginPath();ctx.arc(45+Math.cos(angle)*dist,1+Math.sin(angle)*dist*.4,1.5+i%3,0,Math.PI*2);ctx.fill()}
    ctx.restore();
  }
- ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#171019';ctx.strokeText('Костяной скиталец · 23 ур.',0,-87);ctx.fillStyle='#f0ddc5';ctx.fillText('Костяной скиталец · 23 ур.',0,-87);
+ ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#171019';ctx.strokeText('Костяной скиталец · 25 ур.',0,-87);ctx.fillStyle='#f0ddc5';ctx.fillText('Костяной скиталец · 25 ур.',0,-87);
  ctx.restore();
 }
 // Compact void devourer: floating fractured carapace around an animated abyssal maw.
@@ -380,7 +380,7 @@ function drawVoidDevourer(m,now){
    }
    ctx.restore();
  }
- ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#120d1a';ctx.strokeText('Пустотный пожиратель · 24 ур.',0,-91);ctx.fillStyle='#e4d6f3';ctx.fillText('Пустотный пожиратель · 24 ур.',0,-91);
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#120d1a';ctx.strokeText('Пустотный пожиратель · 27 ур.',0,-91);ctx.fillStyle='#e4d6f3';ctx.fillText('Пустотный пожиратель · 27 ур.',0,-91);
  ctx.restore();
 }
 // Ancient Devastator: compact mossy stone-backed beast with a heavy hammer tail.
@@ -429,7 +429,7 @@ function drawAncientDevastator(m,now){
  if(impact>0){ctx.save();ctx.globalAlpha=impact*.6;ctx.fillStyle='#d6b78a';ctx.beginPath();ctx.ellipse(tailX,8,26+impact*22,6+impact*7,0,0,7);ctx.fill();ctx.restore()}
  if(wave>=0){ctx.save();ctx.globalAlpha=1-wave;ctx.strokeStyle='#e0c79d';ctx.lineWidth=5*(1-wave);ctx.beginPath();ctx.ellipse(-64,6,12+wave*90,5+wave*27,0,0,7);ctx.stroke();
  for(let i=0;i<18;i++){const a=i*2.399,r=wave*(22+i%5*11);ctx.fillStyle=i%2?'#c6b597':'#82796a';ctx.beginPath();ctx.arc(-64+Math.cos(a)*r,3+Math.sin(a)*r*.45,2+i%3,0,7);ctx.fill()}ctx.restore()}
- ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#181412';ctx.strokeText('Древний опустошитель · 25 ур.',0,-86);ctx.fillStyle='#f1dfc6';ctx.fillText('Древний опустошитель · 25 ур.',0,-86);
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#181412';ctx.strokeText('Древний опустошитель · 28 ур.',0,-86);ctx.fillStyle='#f1dfc6';ctx.fillText('Древний опустошитель · 28 ур.',0,-86);
  ctx.restore();
 }
 // Mist hunter: a compact long-legged predator, with a flowing fog mane and lunging jaws.
@@ -469,7 +469,7 @@ function drawDuskBell(m,now){
   line([[px,-13+release*17],[px+Math.sin(i)*5,py]],i%2?'#b7f7e5':'#75d2dc',2.6*(1-release*.5));
   ctx.fillStyle='#e5fff3';ctx.beginPath();ctx.arc(px+Math.sin(i)*5,py,2.3,0,Math.PI*2);ctx.fill();
  }ctx.strokeStyle='#a6f6e2';ctx.lineWidth=3*(1-release);ctx.beginPath();ctx.ellipse(0,12,18+release*62,5+release*15,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
- ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#101b22';ctx.strokeText('Сумеречный звонарь · 21 ур.',0,-89);ctx.fillStyle='#d9f2e6';ctx.fillText('Сумеречный звонарь · 21 ур.',0,-89);
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#101b22';ctx.strokeText('Сумеречный звонарь · 23 ур.',0,-89);ctx.fillStyle='#d9f2e6';ctx.fillText('Сумеречный звонарь · 23 ур.',0,-89);
  ctx.restore();
 }
 // Ash carapace beetle: six-legged low crawler, armored shell and glowing furnace vents.
@@ -536,7 +536,7 @@ function drawAshCarapace(m,now){
  if(sparks>=0){ctx.save();ctx.globalAlpha=1-sparks;
  for(let i=0;i<20;i++){const a=i*2.399,r=sparks*(25+i%5*11);ctx.fillStyle=i%3?'#db9c6a':'#ffe0a5';ctx.beginPath();ctx.arc(-15+Math.cos(a)*r,-22+Math.sin(a)*r*.55,1.5+i%3,0,7);ctx.fill()}
  ctx.strokeStyle='#e5ae77';ctx.lineWidth=4*(1-sparks);ctx.beginPath();ctx.ellipse(0,3,18+sparks*65,5+sparks*18,0,0,7);ctx.stroke();ctx.restore()}
- ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#161210';ctx.strokeText('Пепельный панцирник · 20 ур.',0,-82);ctx.fillStyle='#f3dfc6';ctx.fillText('Пепельный панцирник · 20 ур.',0,-82);
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#161210';ctx.strokeText('Пепельный панцирник · 21 ур.',0,-82);ctx.fillStyle='#f3dfc6';ctx.fillText('Пепельный панцирник · 21 ур.',0,-82);
  ctx.restore();
 }
 // Root trapper: stationary ambush organism, a rooted bulb with three snapping vine arms.
@@ -597,7 +597,7 @@ function drawRootTrapper(m,now){
  }
  if(warning){ctx.save();ctx.globalAlpha=warning*.65;ctx.strokeStyle='#d4e9a0';ctx.lineWidth=2+warning*2;ctx.beginPath();ctx.ellipse(0,-25,24+warning*15,20+warning*12,0,0,7);ctx.stroke();ctx.restore()}
  if(pollen>=0){ctx.save();ctx.globalAlpha=1-pollen;for(let i=0;i<17;i++){const a=i*2.399,r=pollen*(18+i%5*10);ctx.fillStyle=i%2?'#e7e0a1':'#a6c879';ctx.beginPath();ctx.arc(Math.cos(a)*r,-26+Math.sin(a)*r*.7,2+i%3,0,7);ctx.fill()}ctx.restore()}
- ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#161711';ctx.strokeText('Корневой ловчий · 20 ур.',0,-83);ctx.fillStyle='#eee6c8';ctx.fillText('Корневой ловчий · 20 ур.',0,-83);
+ ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#161711';ctx.strokeText('Корневой ловчий · 22 ур.',0,-83);ctx.fillStyle='#eee6c8';ctx.fillText('Корневой ловчий · 22 ур.',0,-83);
  ctx.restore();
 }
 function drawValleyMob(m,now){
