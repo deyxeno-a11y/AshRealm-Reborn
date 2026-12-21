@@ -1,6 +1,6 @@
 import {RECIPES,craft,equip,equipmentPower} from './solo-crafting.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
-import {SKILLS,BASIC,nearestMob,performAttack} from './solo-combat.js';
+import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
 import {drawLegacyArcher} from '../reborn-archer.js';
@@ -28,13 +28,13 @@ mobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;})
 const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius??300,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;}}
+function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 function attack(now,skillIndex=-1){
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,hero:state,now,cooldowns});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
- for(const victim of result.victims){victim.aggroUntil=now+6500;effects.push({x:victim.x,y:victim.y,at:now,damage:(skillIndex<0?BASIC[profile.heroClass]:SKILLS[profile.heroClass][skillIndex]).damage});}
+ for(const {mob:victim,damage} of result.hits){victim.aggroUntil=now+6500;effects.push({x:victim.x,y:victim.y,at:now,damage});}
  projectiles.push({x:state.x,y:state.y-25,tx:result.target.x,ty:result.target.y,at:now,kind:profile.heroClass,skill:skillIndex});
  if(projectiles.length>18)projectiles.shift();
  if(effects.length>24)effects.splice(0,effects.length-24);
@@ -130,6 +130,7 @@ document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+stat
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
+if(trainingPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
@@ -153,7 +154,7 @@ render();renderSkills(now);if(!document.getElementById('inventoryPanel').hidden)
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
+addEventListener('keydown',e=>{if(trainingPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const wx=clamp((x-(canvas.width-960*scale)/2)/scale,35,925),wy=clamp((y-(canvas.height-680*scale)/2)/scale,35,645);
  const villager=villagers.find(v=>Math.hypot(v.x-wx,v.y-wy)<50);if(villager){openNpc(villager);target=null;return;}
@@ -214,6 +215,44 @@ const bestiaryPanel=document.getElementById('bestiaryPanel');
 document.getElementById('bestiaryButton').onclick=()=>{const entries=document.getElementById('bestiaryEntries');entries.replaceChildren();for(const [id,entry] of Object.entries(bestiaryTypes)){const row=document.createElement('div');row.style.cssText='padding:9px 0;border-bottom:1px solid #6b5942';const kills=state.bestiary[id]||0;row.textContent=entry.name+' · Убито: '+kills+' · Добыча: '+entry.drop;entries.append(row);}bestiaryPanel.hidden=false;};
 document.getElementById('bestiaryClose').onclick=()=>bestiaryPanel.hidden=true;
 document.getElementById('attack').onclick=()=>attack(performance.now());
+const trainingPanel=document.getElementById('trainingPanel');
+const trainingList=document.getElementById('trainingList');
+const trainingMessage=document.getElementById('trainingMessage');
+function renderTraining(message=''){
+ trainingList.replaceChildren();
+ trainingMessage.textContent=message||'Золото: '+state.gold;
+ for(const def of SKILLS[profile.heroClass]){
+  const rank=skillRank(state,def.id), current=skillStats(def,rank), cost=skillUpgradeCost(rank);
+  const row=document.createElement('section'), title=document.createElement('h3');
+  title.textContent=def.name+' · Ранг '+rank;
+  const detail=document.createElement('p');
+  const next=cost===null?null:skillStats(def,rank+1);
+  detail.textContent='Урон: '+current.damage+(next?' → '+next.damage:'')+
+   (current.heal?' · Лечение: '+current.heal+(next?' → '+next.heal:''):'')+
+   ' · КД '+(current.cooldown/1000).toLocaleString('ru-RU')+' с';
+  const buy=document.createElement('button');
+  buy.type='button';buy.dataset.train=def.id;
+  buy.textContent=cost===null?'Максимальный ранг':'Улучшить за '+cost+' золота';
+  buy.disabled=cost===null||state.gold<cost;
+  buy.onclick=()=>{
+   const previousGold=state.gold, previousRanks=state.skillRanks;
+   const result=upgradeSkill(state,profile.heroClass,def.id);
+   if(!result.ok){renderTraining('Недостаточно золота или ранг уже максимальный.');return;}
+   if(!save()){
+    state.gold=previousGold;state.skillRanks=previousRanks;
+    renderTraining('Не удалось сохранить. Золото не списано.');return;
+   }
+   renderTraining(def.name+' · ранг '+result.rank+' · осталось '+state.gold+' золота');
+   trainingList.querySelector('[data-train="'+def.id+'"]:not(:disabled)')?.focus();
+  };
+  row.append(title,detail,buy);trainingList.append(row);
+ }
+}
+document.getElementById('trainingOpen').onclick=()=>{
+ document.getElementById('npcPanel').hidden=true;renderTraining();
+ if(!trainingPanel.open)trainingPanel.showModal();
+};
+document.getElementById('trainingClose').onclick=()=>trainingPanel.close();
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
  const button=document.createElement('button');button.type='button';button.dataset.skill=index;button.textContent=skill.name;

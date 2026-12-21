@@ -7,7 +7,7 @@ async function load(name){
 }
 const {grantLoot}=await load('./solo-inventory.js');
 const {craft,equip,equipmentPower,RECIPES}=await load('./solo-crafting.js');
-const {performAttack}=await load('./solo-combat.js');
+const {performAttack,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await load('./solo-combat.js');
 for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'],['scrapper','steel'],['weaver','cloth']]){
  const bag={};assert.equal(grantLoot(bag,type).id,id);assert.equal(bag[id],10);
 }
@@ -25,5 +25,36 @@ for(const [heroClass,weapon] of [['mage','travelerStaff'],['warrior','travelerSw
  const hit=performAttack({heroClass,skillIndex:0,mobs:[mob],hero:{x:0,y:0,hp:50},now:10000,cooldowns});
  assert.equal(hit.ok,true);assert.equal(hit.killed.length,1);
  assert.equal(performAttack({heroClass,skillIndex:0,mobs:[{x:0,y:0,hp:50}],hero:{x:0,y:0},now:10001,cooldowns}).reason,'cooldown');
+}
+for(const [heroClass,skills] of Object.entries(SKILLS)){
+ for(const [skillIndex,def] of skills.entries()){
+  const hero={x:0,y:0,hp:50,gold:10000}, startGold=hero.gold;
+  const target=()=>({x:10,y:0,hp:1000});
+  const base=performAttack({heroClass,skillIndex,mobs:[target()],hero,now:0,cooldowns:{}});
+  assert.equal(base.hits[0].damage,def.damage);
+  assert.equal(skillRank(hero,def.id),1);
+  assert.equal(upgradeSkill(hero,heroClass,'not-a-skill').ok,false);
+  assert.equal(hero.gold,startGold);
+  const poor={gold:0};
+  assert.equal(upgradeSkill(poor,heroClass,def.id).reason,'gold');
+  assert.deepEqual(poor,{gold:0});
+  let spend=0;
+  for(let rank=1;rank<10;rank++){
+   spend+=skillUpgradeCost(rank);
+   assert.equal(upgradeSkill(hero,heroClass,def.id).rank,rank+1);
+  }
+  assert.equal(hero.gold,startGold-spend);
+  assert.equal(upgradeSkill(hero,heroClass,def.id).reason,'max-rank');
+  assert.equal(hero.gold,startGold-spend);
+  hero.hp=50;
+  const reloaded=JSON.parse(JSON.stringify(hero)), mob=target(), mob2=target();
+  const trained=performAttack({heroClass,skillIndex,mobs:[mob,mob2],hero:reloaded,now:0,cooldowns:{}});
+  assert.equal(trained.hits[0].damage,Math.round(def.damage*1.63));
+  assert.equal(trained.hits.length,def.area?2:1);
+  assert.equal(trained.cooldown,base.cooldown);
+  if(def.heal)assert.equal(reloaded.hp,50+Math.round(def.heal*1.63));
+  assert.equal(performAttack({heroClass,mobs:[target()],hero:reloaded,now:0,cooldowns:{}}).hits[0].damage,
+   performAttack({heroClass,mobs:[target()],hero:{x:0,y:0},now:0,cooldowns:{}}).hits[0].damage);
+ }
 }
 console.log('Solo progression tests passed');

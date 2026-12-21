@@ -6,20 +6,43 @@ export const SKILLS = Object.freeze({
  necromancer:[{id:'curse',name:'Тёмный сгусток',damage:24,range:220,cooldown:2300},{id:'drain',name:'Похищение жизни',damage:19,range:185,cooldown:6500,heal:12}]
 });
 export const BASIC = Object.freeze({mage:{damage:12,range:210,cooldown:900},warrior:{damage:15,range:90,cooldown:800},archer:{damage:13,range:250,cooldown:850},necromancer:{damage:12,range:205,cooldown:950}});
+export const MAX_SKILL_RANK=10;
+export function skillRank(hero,id){
+ const rank=hero.skillRanks?.[id];
+ return Number.isInteger(rank)?Math.min(MAX_SKILL_RANK,Math.max(1,rank)):1;
+}
+export function skillStats(def,rank){
+ const multiplier=1+(rank-1)*.07;
+ return {...def,damage:Math.round(def.damage*multiplier),heal:def.heal?Math.round(def.heal*multiplier):0};
+}
+export function skillUpgradeCost(rank){
+ return rank>=MAX_SKILL_RANK?null:25*rank;
+}
+export function upgradeSkill(hero,heroClass,id){
+ const def=SKILLS[heroClass]?.find(skill=>skill.id===id);
+ if(!def)return {ok:false,reason:'unknown-skill'};
+ const rank=skillRank(hero,id),cost=skillUpgradeCost(rank);
+ if(cost===null)return {ok:false,reason:'max-rank'};
+ if(!Number.isSafeInteger(hero.gold)||hero.gold<cost)return {ok:false,reason:'gold'};
+ hero.gold-=cost;
+ hero.skillRanks={...hero.skillRanks,[id]:rank+1};
+ return {ok:true,rank:rank+1,cost};
+}
 export function nearestMob(mobs,x,y,range=Infinity){
  return mobs.filter(m=>m.hp>0&&Math.hypot(m.x-x,m.y-y)<=range).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;
 }
 export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns}){
- const def=skillIndex<0?BASIC[heroClass]:SKILLS[heroClass]?.[skillIndex];
- if(!def)return {ok:false,reason:'unknown-skill'};
- const id=skillIndex<0?'basic':def.id;
+ const base=skillIndex<0?BASIC[heroClass]:SKILLS[heroClass]?.[skillIndex];
+ if(!base)return {ok:false,reason:'unknown-skill'};
+ const id=skillIndex<0?'basic':base.id;
+ const def=skillIndex<0?base:skillStats(base,skillRank(hero,id));
  if(now<(cooldowns[id]||0))return {ok:false,reason:'cooldown'};
  const target=nearestMob(mobs,hero.x,hero.y,def.range);
  if(!target)return {ok:false,reason:'out-of-range'};
  const victims=def.area?mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<85):[target];
- const killed=[];
- for(const mob of victims){mob.hp=Math.max(0,mob.hp-def.damage);if(mob.hp===0){mob.respawn=now+5000;killed.push(mob);}}
+ const killed=[],hits=[];
+ for(const mob of victims){const damage=Math.min(mob.hp,def.damage);hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-def.damage);if(mob.hp===0){mob.respawn=now+5000;killed.push(mob);}}
  cooldowns[id]=now+def.cooldown;
  if(def.heal)hero.hp=Math.min(100,(hero.hp||0)+def.heal);
- return {ok:true,id,target,victims,killed,cooldown:def.cooldown};
+ return {ok:true,id,target,victims,hits,killed,cooldown:def.cooldown};
 }
