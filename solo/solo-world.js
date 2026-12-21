@@ -903,6 +903,7 @@ document.getElementById('stats').textContent='Ур. '+state.level+' · Побе�
 }
 function takeMobDamage(amount,now,magic=false){
  if(!crypt&&inTown())return false;
+ if(profile.heroClass==='archer'&&!magic&&archerDodgesBasicAttack(state))return false;
  const incoming=receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense);
  const actual=profile.heroClass==='mage'?applyMageProtection(state,incoming,maxHealth(state),Date.now()):incoming;
  state.hp=Math.max(0,state.hp-actual);
@@ -1212,10 +1213,11 @@ function renderTraining(message=''){
    const windStep=profile.heroClass==='archer'&&skill.name==='Поступь ветра';
    const concentration=profile.heroClass==='archer'&&skill.name==='Концентрация';
    const secondWind=profile.heroClass==='archer'&&skill.name==='Второе дыхание';
+   const survivalInstinct=profile.heroClass==='archer'&&skill.name==='Инстинкт выживания';
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||survivalInstinct||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1245,6 +1247,20 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(survivalInstinct){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=SURVIVAL_INSTINCT.id;
+    const learned=!!state.archerSurvivalInstinctLearned,remaining=Math.max(0,(state.archerSurvivalInstinctCooldownUntil||0)-Date.now());
+    action.textContent=!learned?'Изучить за '+SURVIVAL_INSTINCT.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?state.gold<SURVIVAL_INSTINCT.price:remaining>0;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=learned?castSurvivalInstinct(state):buySurvivalInstinct(state);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(learned?'Инстинкт выживания активирован.':'Инстинкт выживания изучен.');
     };
     info.append(action);
    }
