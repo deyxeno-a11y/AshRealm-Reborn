@@ -1,0 +1,1 @@
+insert into reborn_internal.craft_recipes(item_id,materials,critical_chance) values ('traveler-gloves','{"leather":10,"cloth":10}',0.30),('mercenary-mail','{"steel":20,"leather":10}',0.30),('wanderer-robe','{"cloth":20,"leather":10}',0.30) on conflict(item_id) do nothing;
