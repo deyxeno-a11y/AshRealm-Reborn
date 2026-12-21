@@ -1,4 +1,4 @@
-name: Sync original AshRealm assets to Solo
+name: Sync original AshRealm content to Solo
 on:
   push:
     branches: [main]
@@ -79,6 +79,9 @@ jobs:
           done
           node solo-repo/solo/solo-offline.test.mjs
           node solo-repo/solo/solo-storage.test.js
+          node solo-repo/solo/solo-inventory.test.mjs
+          node solo-repo/solo/solo-progression.test.mjs
+          node solo-repo/solo/solo-story.test.mjs
       - name: Create safe sync pull request
         if: env.changed == 'true'
         env:
@@ -90,8 +93,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B automation/sync-original-assets
-          git commit -m "sync(solo): update original game assets from main"
-          git push --force-with-lease origin HEAD:automation/sync-original-assets
+          git commit -m "sync(solo): update original sources and assets from main"
+          git push origin HEAD:automation/sync-original-assets --force-with-lease
           gh pr create --base offline-solo --head automation/sync-original-assets \
             --title "Sync original AshRealm sources and assets into Solo" \
             --body "Automated source-and-asset snapshot from main. These source files are staged for Solo integration, not executed or imported automatically. No Solo gameplay, authentication or Supabase is overwritten." \
