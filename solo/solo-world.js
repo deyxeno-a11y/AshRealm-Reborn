@@ -162,17 +162,31 @@ canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,
  const tapped=mobs.find(m=>m.hp>0&&Math.hypot(m.x-wx,m.y-wy)<38);
  if(tapped){selectedMob=tapped;target=null;document.getElementById('status').textContent='Цель: '+({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[tapped.type];}
  else{target={x:wx,y:wy};selectedMob=null;}});
-function openNpc(person=npc){
+const dialogueScenes={
+ 'Элира':['Пепельная долина помнит тех, кто помогал ей в трудные времена.','Не торопись покидать город: здесь можно пополнить припасы и подготовиться к охоте.'],
+ 'Алхимик Мирен':['Каждый материал имеет своё назначение. Даже простая кожа пригодится мастеру.','Собирай добычу в лесу, а затем возвращайся ко мне.'],
+ 'Страж Рован':['За стенами города нет безопасных дорог. Следи за запасом здоровья.','У ворот я всегда узнаю новости о существах, замеченных в лесу.'],
+ 'Наставник Арден':['Сила героя — не только в уровне, но и в правильном применении умений.','Проверь экипировку и настрой автофарм перед долгой охотой.']
+};
+function openNpc(person=npc,stage=0){
  const q=quests[state.quest],owner=q?.npc===person.name;
  const button=document.getElementById('npcContinue');
+ const progress=q?.item?Math.min(state.inventory[q.item]||0,q.goal):Math.min(state.questKills,q?.goal||0);
+ const lines=dialogueScenes[person.name]||['Приветствую тебя, путник.'];
  document.getElementById('npcName').textContent=person.name;
  document.getElementById('npcPortrait').textContent=person.portrait;
- const progress=q?.item?Math.min(state.inventory[q.item]||0,q.goal):Math.min(state.questKills,q?.goal||0);
- const greetings={'Алхимик Мирен':'В моей мастерской готовят настои и собирают редкие материалы.','Страж Рован':'Я охраняю дорогу к городу. За воротами опасно.','Наставник Арден':'Развивай умения, следи за здоровьем и не забывай о снаряжении.','Элира':'Рада видеть тебя снова, путник.'};
- document.getElementById('npcText').textContent=owner?q.title+' — '+q.text+' ('+progress+'/'+q.goal+')':(greetings[person.name]||'Приветствую тебя.')+(q?'\nТекущее поручение: '+q.title+'. Обратись к '+q.npc+'.':'');
- button.hidden=!owner;button.textContent='Завершить задание';button.onclick=()=>completeQuest(person);
+ if(stage<lines.length){
+  document.getElementById('npcText').textContent=lines[stage];
+  button.hidden=false;button.textContent='Далее';
+  button.onclick=()=>openNpc(person,stage+1);
+ }else{
+  document.getElementById('npcText').textContent=owner?q.title+' — '+q.text+' ('+progress+'/'+q.goal+')':(q?'Текущее поручение: '+q.title+'. Обратись к '+q.npc+'.':'Ты помог жителям Пепельной долины. Возвращайся, когда появятся новые задания.');
+  button.hidden=!owner;button.textContent='Завершить задание';
+  button.onclick=()=>completeQuest(person);
+ }
  document.getElementById('npcPanel').hidden=false;
 }
+
 function openMerchant(){
  document.getElementById('npcName').textContent=merchant.name;
  document.getElementById('npcPortrait').textContent=merchant.portrait;
