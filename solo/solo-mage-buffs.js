@@ -93,7 +93,10 @@ export function castRuneBarrier(state,now=Date.now()){
 export function runeBarrierActive(state,now=Date.now()){return !!state.runeBarrierLearned&&now<(state.runeBarrierUntil||0);}
 export const MAGE_PASSIVES=Object.freeze({
  'Ядро эфира':{id:'ether-core',flag:'etherCoreLearned',price:5000,level:20,bonus:.10},
- 'Повелитель пламени':{id:'flame-master',flag:'flameMasterLearned',price:6500,level:22,bonus:.15}
+ 'Повелитель пламени':{id:'flame-master',flag:'flameMasterLearned',price:6500,level:22,bonus:.15},
+ 'Воля архимага':{id:'archmage-will',flag:'archmageWillLearned',price:20000,level:35,bonus:.10},
+ 'Владычество пламени III':{id:'flame-dominion-3',flag:'flameDominion3Learned',price:50000,level:42,bonus:.22},
+ 'Пепельный резонанс':{id:'ash-resonance',flag:'ashResonanceLearned',price:58000,level:44,bonus:.35,chance:.15}
 });
 export function buyMagePassive(state,name){
  const def=MAGE_PASSIVES[name];if(!def)return {ok:false,reason:'unknown-skill'};
