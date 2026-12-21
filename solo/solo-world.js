@@ -1,3 +1,7 @@
+import {drawLegacyMage} from '../legacy-mage.js';
+import {drawLegacyWarrior} from '../reborn-warrior.js';
+import {drawLegacyArcher} from '../reborn-archer.js';
+import {drawNecromancerModel} from '../reborn-necromancer.js';
 'use strict';
 (()=>{
 const api=window.AshRealmSoloStorage, profile=api.activeProfile();
@@ -6,13 +10,13 @@ const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
 const mobs=[{x:190,y:200,hp:35,max:35},{x:750,y:250,hp:35,max:35},{x:260,y:570,hp:35,max:35},{x:720,y:550,hp:35,max:35}];
-const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0;
+const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}
 function attack(now){
 if(now-lastAttack<650)return;let mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];
 if(!mob||Math.hypot(mob.x-state.x,mob.y-state.y)>95)return;
-lastAttack=now;mob.hp-=profile.heroClass==='warrior'?17:20;
+lastAttack=now;attackAnimation=now;mob.hp-=profile.heroClass==='warrior'?17:20;
 if(mob.hp<=0){state.kills++;state.gold+=5;state.xp+=25;if(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}mob.respawn=now+5000;}
 }
 function render(){
@@ -23,7 +27,17 @@ ctx.fillStyle='#3a5140';ctx.fillRect(0,0,960,680);
 ctx.fillStyle='#6e6851';ctx.beginPath();ctx.ellipse(480,340,155,115,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle='#c4a36c';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
 for(const m of mobs){if(m.hp<=0)continue;ctx.fillStyle='#6c6255';ctx.beginPath();ctx.ellipse(m.x,m.y,23,15,0,0,7);ctx.fill();ctx.fillStyle='#dfb88b';ctx.font='13px sans-serif';ctx.fillText('Волк',m.x-17,m.y-25);ctx.fillStyle='#a32e31';ctx.fillRect(m.x-20,m.y-20,40*m.hp/m.max,4);}
-ctx.fillStyle=({mage:'#b54b47',warrior:'#c2a36d',archer:'#4c9d67',necromancer:'#74a76a'})[profile.heroClass];ctx.beginPath();ctx.arc(state.x,state.y,19,0,7);ctx.fill();ctx.strokeStyle='#e9d3a3';ctx.stroke();ctx.restore();
+ctx.save();ctx.translate(state.x,state.y);ctx.scale(.72,.72);
+const seconds=performance.now()/1000,casting=performance.now()-attackAnimation<650,phase=Math.min(1,(performance.now()-attackAnimation)/650);
+try{
+ switch(profile.heroClass){
+ case 'mage':drawLegacyMage(ctx,seconds,casting,facing,null,null,null,{moving,stride:seconds*9});break;
+ case 'warrior':drawLegacyWarrior(ctx,seconds,casting,facing,moving,1,phase);break;
+ case 'archer':drawLegacyArcher(ctx,seconds,casting,facing,moving,0,phase);break;
+ case 'necromancer':drawNecromancerModel(ctx,{time:seconds,cast:casting?phase:0,castProgress:phase,skill:-1,cityPose:{moving,stride:seconds*9}});break;
+ }
+}catch(err){ctx.fillStyle='#e2c28b';ctx.fillRect(-12,-35,24,45);if(!window.soloRigError){window.soloRigError=err;console.error('Solo rig:',err);}}
+ctx.restore();ctx.restore();
 document.getElementById('identity').textContent=profile.nickname+' · '+profile.heroClass;
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Волки '+state.kills;
 }
@@ -33,7 +47,7 @@ let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
 if(auto&&!dx&&!dy){const mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];if(mob){dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<75)dx=dy=0;attack(now);}}
-const len=Math.hypot(dx,dy);if(len){state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
+const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
 for(const mob of mobs)if(mob.hp<=0&&now>=mob.respawn)mob.hp=mob.max;
 if(now-lastSave>10000){save();lastSave=now;}
 render();requestAnimationFrame(frame);
