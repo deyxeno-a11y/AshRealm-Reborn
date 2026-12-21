@@ -34,6 +34,9 @@ const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=st
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
+// Mobile browsers may suspend a background tab without firing the regular autosave timer.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
+window.addEventListener('pagehide',save);
 function attack(now,skillIndex=-1){
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,preferredTarget:selectedMob,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
