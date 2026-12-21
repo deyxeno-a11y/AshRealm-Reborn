@@ -21,6 +21,21 @@ for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'
  const fallback=performAttack({heroClass:'mage',skillIndex:0,mobs:[near,far],preferredTarget:far,hero:{x:0,y:0},now:10000,cooldowns:{}});
  assert.equal(fallback.target,near);
 }
+// A defeated target cannot absorb further attacks: auto-combat must select
+// another living mob, and return out-of-range when no living target remains.
+for(const heroClass of Object.keys(SKILLS)){
+ const hero={x:0,y:0,hp:100};
+ const defeated={x:15,y:0,hp:1,max:1};
+ const next={x:25,y:0,hp:100,max:100};
+ const cooldowns={};
+ const first=performAttack({heroClass,mobs:[defeated,next],preferredTarget:defeated,hero,now:10000,cooldowns});
+ assert.equal(first.ok,true);
+ assert.deepEqual(first.killed,[defeated]);
+ const second=performAttack({heroClass,mobs:[defeated,next],preferredTarget:defeated,hero,now:12000,cooldowns});
+ assert.equal(second.ok,true,heroClass+' switches after kill');
+ assert.equal(second.target,next);
+ assert.equal(performAttack({heroClass,mobs:[defeated],preferredTarget:defeated,hero,now:14000,cooldowns:{}}).reason,'out-of-range');
+}
 // Auto-combat fallback: when a skill is cooling down, basic attacks must
 // remain usable independently and respect the class's attack range.
 for(const heroClass of Object.keys(SKILLS)){
