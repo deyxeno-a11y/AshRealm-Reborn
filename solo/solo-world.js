@@ -14,6 +14,7 @@ const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
 const mobs=[{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
+mobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;});
 const cooldowns={};const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -22,7 +23,7 @@ function attack(now,skillIndex=-1){
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs,hero:state,now,cooldowns});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
- for(const victim of result.victims){effects.push({x:victim.x,y:victim.y,at:now,damage:(skillIndex<0?BASIC[profile.heroClass]:SKILLS[profile.heroClass][skillIndex]).damage});}
+ for(const victim of result.victims){victim.aggroUntil=now+6500;effects.push({x:victim.x,y:victim.y,at:now,damage:(skillIndex<0?BASIC[profile.heroClass]:SKILLS[profile.heroClass][skillIndex]).damage});}
  projectiles.push({x:state.x,y:state.y-25,tx:result.target.x,ty:result.target.y,at:now,kind:profile.heroClass,skill:skillIndex});
  if(projectiles.length>18)projectiles.shift();
  if(effects.length>24)effects.splice(0,effects.length-24);
@@ -120,7 +121,13 @@ if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy
 if(auto&&!dx&&!dy){const mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];if(mob){dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
 for(const mob of mobs){
- if(mob.hp<=0){if(now>=mob.respawn)mob.hp=mob.max;continue;}
+ if(mob.hp<=0){if(now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;}continue;}
+ const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
+ const chase=mob.type==='wolf'&&(distance<115||mob.aggroUntil>now)&&distance<220;
+ let vx=0,vy=0;
+ if(chase&&distance>37){vx=(state.x-mob.x)/distance*48;vy=(state.y-mob.y)/distance*48;}
+ else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
+ mob.x=clamp(mob.x+vx*dt,38,922);mob.y=clamp(mob.y+vy*dt,38,642);
  if(mob.type==='wolf'&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
   lastMobAttack=now;state.hp=Math.max(0,state.hp-5);damageFlash=now+220;
   if(state.hp===0){state.hp=100;state.x=480;state.y=340;target=null;document.getElementById('status').textContent='Герой пал и возродился на поляне';save();}
