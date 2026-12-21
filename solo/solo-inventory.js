@@ -1,0 +1,31 @@
+// Local-only inventory and loot, independent from online state.
+export const ITEMS=Object.freeze({
+ leather:{name:'Кожа',type:'material'},
+ steel:{name:'Сталь',type:'material'},
+ cloth:{name:'Ткань',type:'material'},
+ wood:{name:'Дерево',type:'material'}
+});
+export function normalizeInventory(value){
+ const out={};
+ if(!value||typeof value!=='object'||Array.isArray(value))return out;
+ for(const [id,count] of Object.entries(value)){
+  if(ITEMS[id]&&Number.isSafeInteger(count)&&count>0)out[id]=count;
+ }
+ return out;
+}
+export function addItem(inventory,id,count){
+ if(!ITEMS[id]||!Number.isSafeInteger(count)||count<=0)throw Error('Invalid loot');
+ const current=inventory[id]||0;
+ if(!Number.isSafeInteger(current)||current<0||!Number.isSafeInteger(current+count))throw Error('Inventory overflow');
+ inventory[id]=current+count;
+ return inventory[id];
+}
+export function rewardForMob(type){
+ if(type==='wolf'||type==='boar')return {id:'leather',count:10};
+ return null;
+}
+export function grantLoot(inventory,type){
+ const loot=rewardForMob(type);
+ if(loot)addItem(inventory,loot.id,loot.count);
+ return loot;
+}
