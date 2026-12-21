@@ -19,7 +19,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
-import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite} from './solo-mage-buffs.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -804,7 +804,8 @@ document.getElementById('stats').textContent='Ур. '+state.level+' · Побе�
 }
 function takeMobDamage(amount,now,magic=false){
  if(!crypt&&inTown())return false;
- state.hp=Math.max(0,state.hp-receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense));
+ const incoming=receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense);
+ state.hp=Math.max(0,state.hp-(profile.heroClass==='mage'&&runeBarrierActive(state)?Math.max(1,Math.round(incoming*(1-RUNE_BARRIER.damageReduction))):incoming));
  damageFlash=now+220;
  if(state.hp>0)return false;
  state.hp=maxHealth(state);rootedUntil=stunnedUntil=0;
@@ -1079,8 +1080,10 @@ function renderTraining(message=''){
    const ether=profile.heroClass==='mage'&&skill.name==='Источник эфира';
    const step=profile.heroClass==='mage'&&skill.name==='Поступь эфира';
    const rite=profile.heroClass==='mage'&&skill.name==='Жертвенный обряд';
+   const barrier=profile.heroClass==='mage'&&skill.name==='Рунный барьер';
+   const passive=profile.heroClass==='mage'?MAGE_PASSIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1092,6 +1095,32 @@ function renderTraining(message=''){
      renderTraining('Источник эфира изучен · максимум MP '+result.maxMp);
     };
     info.append(action);
+   }
+   if(passive){
+    const action=document.createElement('button');action.type='button';action.dataset.mageSkill=passive.id;
+    action.textContent=state[passive.flag]?'Изучено':(state.level||1)<passive.level?'Требуется уровень '+passive.level:'Изучить за '+passive.price+' золота';
+    action.disabled=!!state[passive.flag]||(state.level||1)<passive.level||state.gold<passive.price;
+    action.onclick=()=>{
+     const previousGold=state.gold,previousLearned=state[passive.flag];
+     const result=buyMagePassive(state,skill.name);if(!result.ok)return;
+     if(!save()){state.gold=previousGold;state[passive.flag]=previousLearned;renderTraining('Не удалось сохранить умение.');return;}
+     renderTraining(skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(barrier){
+    const action=document.createElement('button');action.type='button';action.dataset.mageSkill='rune-barrier';
+    const now=Date.now(),remaining=Math.max(0,(state.runeBarrierCooldownUntil||0)-now);
+    action.textContent=!state.runeBarrierLearned?'Изучить за '+RUNE_BARRIER.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить барьер';
+    action.disabled=!state.runeBarrierLearned?state.gold<RUNE_BARRIER.price:remaining>0;
+    action.onclick=()=>{
+     const previous={gold:state.gold,runeBarrierLearned:state.runeBarrierLearned,runeBarrierUntil:state.runeBarrierUntil,runeBarrierCooldownUntil:state.runeBarrierCooldownUntil};
+     const result=state.runeBarrierLearned?castRuneBarrier(state):buyRuneBarrier(state);if(!result.ok)return;
+     if(!save()){Object.assign(state,previous);renderTraining('Не удалось сохранить умение.');return;}
+     renderTraining(result.until?'Рунный барьер активен на 30 секунд.':'Рунный барьер изучен.');
+    };
+    info.append(action);
+    const active=document.createElement('p');active.textContent=runeBarrierActive(state,now)?'Барьер активен: '+Math.ceil((state.runeBarrierUntil-now)/1000)+' с':'−10% получаемого урона на 30 секунд';info.append(active);
    }
    if(rite){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='sacrificial-rite';
