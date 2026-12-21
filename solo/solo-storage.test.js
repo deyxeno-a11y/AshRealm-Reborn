@@ -35,4 +35,14 @@ const recovered=solo.createProfile('RecoveredMage','mage');
 assert.equal(solo.listProfiles().length,1);
 assert.equal(solo.listProfiles()[0].id,recovered.id);
 memory.set(profilesKey,savedProfiles);
+// A damaged save for one character must not affect another character.
+const mageSaveKey='ashrealm.solo.v1.save.'+mage.id;
+const validMageSave=memory.get(mageSaveKey);
+for(const broken of ['{not-json','null','[]','{"version":1,"state":[]}','{"version":1,"state":null}']){
+ memory.set(mageSaveKey,broken);
+ assert.equal(solo.loadCharacter(mage.id),null);
+ assert.equal(solo.loadCharacter(warrior.id).state.level,2);
+}
+memory.set(mageSaveKey,validMageSave);
+assert.equal(solo.loadCharacter(mage.id).state.level,8);
 console.log('AshRealm Solo storage tests passed');
