@@ -79,3 +79,19 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
 export function receiveDamage(base,defense){
  return Math.max(1,base-defense);
 }
+
+export function tickBleeding(mobs,now=Date.now()){
+ const killed=[],hits=[];
+ for(const mob of mobs){
+  if(!(mob.hp>0)||!(mob.bleedNextAt>0))continue;
+  const end=mob.bleedUntil||0;
+  while(mob.hp>0&&mob.bleedNextAt<=now&&mob.bleedNextAt<=end){
+   const damage=Math.min(mob.hp,mob.bleedDamage||0);
+   mob.hp=Math.max(0,mob.hp-damage);hits.push({mob,damage});
+   mob.bleedNextAt+=1000;
+   if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}
+  }
+  if(mob.bleedNextAt>end)mob.bleedNextAt=0;
+ }
+ return {hits,killed};
+}
