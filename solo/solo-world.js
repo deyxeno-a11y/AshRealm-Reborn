@@ -13,10 +13,10 @@ const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
-const mobs=[{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35}];
+const mobs=[{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
 const cooldowns={};const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function save(){api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}
+function save(){try{api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;}}
 function attack(now,skillIndex=-1){
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs,hero:state,now,cooldowns});
  if(!result.ok)return result;
@@ -78,7 +78,7 @@ ctx.save();ctx.translate((w-960*scale)/2,(h-680*scale)/2);ctx.scale(scale,scale)
 ctx.fillStyle='#3a5140';ctx.fillRect(0,0,960,680);
 ctx.fillStyle='#6e6851';ctx.beginPath();ctx.ellipse(480,340,155,115,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle='#c4a36c';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
-for(const m of mobs){if(m.hp<=0)continue;ctx.fillStyle='#6c6255';ctx.beginPath();ctx.ellipse(m.x,m.y,23,15,0,0,7);ctx.fill();ctx.fillStyle='#dfb88b';ctx.font='13px sans-serif';ctx.fillText('Волк',m.x-17,m.y-25);ctx.fillStyle='#a32e31';ctx.fillRect(m.x-20,m.y-20,40*m.hp/m.max,4);}
+for(const m of mobs){if(m.hp<=0)continue;ctx.fillStyle=({wolf:'#6c6255',woodling:'#49784b',scrapper:'#777f8a',weaver:'#a58a66'})[m.type];ctx.beginPath();ctx.ellipse(m.x,m.y,23,15,0,0,7);ctx.fill();ctx.fillStyle='#dfb88b';ctx.font='13px sans-serif';ctx.fillText(({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x-22,m.y-25);ctx.fillStyle='#a32e31';ctx.fillRect(m.x-20,m.y-20,40*m.hp/m.max,4);}
 ctx.save();ctx.translate(state.x,state.y);ctx.scale(.72,.72);
 const seconds=performance.now()/1000,casting=performance.now()-attackAnimation<650,phase=Math.min(1,(performance.now()-attackAnimation)/650);
 try{
@@ -91,7 +91,7 @@ try{
 }catch(err){ctx.fillStyle='#e2c28b';ctx.fillRect(-12,-35,24,45);if(!window.soloRigError){window.soloRigError=err;console.error('Solo rig:',err);}}
 ctx.restore();ctx.restore();
 document.getElementById('identity').textContent=profile.nickname+' · '+profile.heroClass;
-document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Волки '+state.kills+' · БМ '+equipmentPower(state);
+document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
