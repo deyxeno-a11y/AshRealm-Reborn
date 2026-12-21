@@ -417,7 +417,7 @@ function renderSkills(now){
 }
 
 function render(){
-const w=canvas.width,h=canvas.height,scale=Math.min(w/960,h/680);
+const w=canvas.width,h=canvas.height,scale=!crypt&&inTown()?Math.max(w/960,h/680):Math.min(w/960,h/680);
 ctx.fillStyle=crypt?'#151220':'#243b31';ctx.fillRect(0,0,w,h);
 ctx.save();ctx.translate((w-960*scale)/2,(h-680*scale)/2);ctx.scale(scale,scale);
 const cam=camera();
@@ -428,7 +428,7 @@ if(!crypt){
 for(let tx=Math.floor(cam.x/960)-1;tx<=Math.floor((cam.x+960)/960)+1;tx++)for(let ty=Math.floor(cam.y/680)-1;ty<=Math.floor((cam.y+680)/680)+1;ty++)for(let i=0;i<55;i++){const x=tx*960+42+(i*193%878),y=ty*680+36+(i*127%600);ctx.fillStyle=i%3?'#405942':'#486048';ctx.beginPath();ctx.ellipse(x,y,7+(i%4)*3,3+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();}
 // The starting city uses the exact online Ashgard background; retain the
 // existing procedural plaza only as a fallback while the image loads.
-if(ashgardBackground.complete&&ashgardBackground.naturalWidth){ctx.drawImage(ashgardBackground,0,CITY_TOP,960,941*CITY_SCALE);}else{
+if(ashgardBackground.complete&&ashgardBackground.naturalWidth){ctx.drawImage(ashgardBackground,0,0,1672,941,0,0,960,680);}else{
 ctx.fillStyle='#514b3b';ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle='#827455';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.stroke();
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=480+140*Math.cos(a),y=340+101*Math.sin(a);ctx.fillStyle='#b79b68';ctx.fillRect(x-3,y-3,6,6);}
