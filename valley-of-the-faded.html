@@ -1,8 +1,8 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Долина Угасших — AshRealm Reborn</title><style>*{box-sizing:border-box}body{margin:0;background:#0b0d12;color:#f2dcc0;font:15px Georgia;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header{position:fixed;z-index:5;top:8px;left:8px;padding:6px 9px;background:#101018e8;border:1px solid #9c6048;border-radius:8px;pointer-events:none}small{color:#d6b5a5}select{position:fixed;z-index:5;left:8px;top:58px;background:#1d1920;color:#f2dcc0;padding:7px;border:1px solid #9c6048;border-radius:6px}a{position:fixed;z-index:5;right:8px;top:8px;color:#f2dcc0;background:#101018e8;padding:10px;border:1px solid #9c6048;border-radius:8px;text-decoration:none}@media(max-width:700px){header{font:12px Georgia;max-width:65vw}header small{font-size:10px}select{top:53px;font-size:12px;padding:5px}a{font-size:12px;padding:7px}}body.embedded a{display:none}body.embedded header{top:5px}</style><canvas id="game"></canvas><header><b>Долина Угасших</b> · ранний доступ<br><small>20–25 ур. · 8 видов · 3 смешанных спота</small></header><select id="classPick"><option value="mage">Маг</option><option value="warrior">Воин</option><option value="archer">Лучник</option><option value="necromancer">Некромант</option></select><a href="./">В игру</a><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Долина Угасших — AshRealm Reborn</title><style>*{box-sizing:border-box}body{margin:0;background:#0b0d12;color:#f2dcc0;font:15px Georgia;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header{position:fixed;z-index:5;top:8px;left:8px;padding:6px 9px;background:#101018e8;border:1px solid #9c6048;border-radius:8px;pointer-events:none}small{color:#d6b5a5}select{position:fixed;z-index:5;left:8px;top:58px;background:#1d1920;color:#f2dcc0;padding:7px;border:1px solid #9c6048;border-radius:6px}a{position:fixed;z-index:5;right:8px;top:8px;color:#f2dcc0;background:#101018e8;padding:10px;border:1px solid #9c6048;border-radius:8px;text-decoration:none}@media(max-width:700px){header{font:12px Georgia;max-width:65vw}header small{font-size:10px}select{top:53px;font-size:12px;padding:5px}a{font-size:12px;padding:7px}}body.embedded a{display:none}body.embedded header{top:5px}</style><canvas id="game"></canvas><header><b>Долина Угасших</b> · ранний доступ<br><small>20–22 ур. · 4 переработанных вида · 3 спота</small></header><select id="classPick"><option value="mage">Маг</option><option value="warrior">Воин</option><option value="archer">Лучник</option><option value="necromancer">Некромант</option></select><a href="./">В игру</a><script>
 if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),W=1400,H=850,hero={x:700,y:680},keys=new Set(),models={};let kind='mage',target=null,face=1,last=performance.now(),sx=1,sy=1,offx=0,offy=0,region='valley',transitionUntil=0;
 for(const [k,file,fn] of [['mage','legacy-mage.js','drawLegacyMage'],['warrior','reborn-warrior.js','drawLegacyWarrior'],['archer','reborn-archer.js','drawLegacyArcher'],['necromancer','reborn-necromancer.js','drawNecromancerModel']])import('./'+file).then(m=>models[k]=m[fn]).catch(console.warn);
 document.querySelector('#classPick').onchange=e=>kind=e.target.value;
-const spots=[{x:335,y:310,r:145,name:'Осколочные пустоши',mob:'4 вида существ',level:20},{x:1020,y:295,r:150,name:'Застывший разлом',mob:'5 видов существ',level:23},{x:720,y:505,r:120,name:'Сердце долины',mob:'4 вида существ',level:25}];
+const spots=[{x:335,y:310,r:145,name:'Осколочные пустоши',mob:'4 новых вида',level:20},{x:1020,y:295,r:150,name:'Застывший разлом',mob:'4 новых вида',level:23},{x:720,y:505,r:120,name:'Сердце долины',mob:'4 вида существ',level:25}];
 const rand=(n)=>{let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)};
 const stones=Array.from({length:175},(_,i)=>({x:55+rand(i+1)*1290,y:60+rand(i+400)*720,r:3+rand(i+900)*15}));
 const cracks=Array.from({length:21},(_,i)=>({x:rand(i+300)*W,y:rand(i+700)*H,a:rand(i+800)*6.28,len:40+rand(i+1000)*95}));
@@ -18,8 +18,10 @@ const valleySpecies=[
 {name:'Древний опустошитель',level:25,shape:'devastator',tone:'#5c5350'}
 ];
 const spotMix=[[0,1,2,3],[2,3,4,5,6],[4,5,6,7]];
-const mobs=spots.flatMap((s,j)=>Array.from({length:12},(_,i)=>{
- const species=spotMix[j][(i*3+Math.floor(i/spotMix[j].length))%spotMix[j].length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/12)*s.r*.72;
+// Only approved/reworked species appear on the map; others remain hidden until redesigned.
+const activeValleySpecies=[0,1,2,3];
+const mobs=spots.flatMap((s,j)=>Array.from({length:8},(_,i)=>{
+ const species=activeValleySpecies[(i+j*2)%activeValleySpecies.length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/8)*s.r*.72;
  return {spot:j,species,x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,phase:i*2+j*5};
 }));
 // Bespoke articulated silhouettes for the first two valley beasts.
@@ -87,7 +89,63 @@ function drawValleyBeast(m,now){
  ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#141017';ctx.strokeText(def.name+' · '+def.level+' ур.',0,root?-112:-88);ctx.fillStyle='#f1d7b7';ctx.fillText(def.name+' · '+def.level+' ур.',0,root?-112:-88);
  ctx.restore();
 }
+// Hand-built silhouettes for the mist predator and corrupted carnivorous bloom.
+function drawValleyHunterFlower(m,now){
+ const flower=m.species===3,def=valleySpecies[m.species],t=now/1000+m.phase;
+ const x=m.x+Math.sin(t*(flower?.35:1.05))*(flower?2:12),y=m.y+Math.cos(t*.7)*(flower?1:5),stride=Math.sin(t*4.1),sway=Math.sin(t*.9);
+ ctx.save();ctx.translate(x,y);ctx.scale(flower?1.18:1.08,flower?1.18:1.08);
+ const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
+ const stroke=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke()};
+ const glow=(x,y,r,c)=>{ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0};
+ ctx.fillStyle='#08090c99';ctx.beginPath();ctx.ellipse(0,9,flower?33:37,7,0,0,7);ctx.fill();
+ if(!flower){
+  // A low, long-limbed spectral beast, not a cloaked human.
+  ctx.fillStyle='#8d9aa021';ctx.beginPath();ctx.ellipse(-8,-25,47+Math.sin(t)*3,30,0,0,7);ctx.fill();
+  for(const [side,front] of [[-1,0],[1,0],[-1,1],[1,1]]){
+   const px=front?20:-27,dx=side*(front?12:8);
+   stroke([[px,-23],[px+dx,-3+stride*side*5],[px+dx+side*5,11]],front?'#767d81':'#51585e',front?6:5);
+   for(let k=0;k<3;k++)stroke([[px+dx+side*5,11],[px+dx+side*(8+k*4),16]],'#b0b9ba',1.5);
+  }
+  const body=ctx.createLinearGradient(0,-55,0,-8);body.addColorStop(0,'#a3b0b1');body.addColorStop(.55,'#565d67');body.addColorStop(1,'#2b303b');
+  poly([[-49,-21],[-41,-40],[-19,-53],[4,-47],[23,-43],[36,-25],[19,-13],[-23,-11]],body);
+  for(let i=0;i<6;i++)poly([[-30+i*9,-42],[-26+i*9,-54-(i%2)*5],[-20+i*9,-43]],'#a4a9a8');
+  // Bone mask with pointed snout, backward ears and no humanoid facial features.
+  poly([[18,-44],[32,-60],[47,-55],[56,-42],[72,-34],[68,-27],[50,-27],[32,-25]],'#8d9698');
+  poly([[28,-57],[25,-76],[39,-61]],'#545b64');poly([[44,-56],[55,-74],[55,-49]],'#4c515b');
+  poly([[53,-32],[71,-34],[78,-30],[68,-25],[52,-27]],'#c4c9c5');
+  poly([[50,-27],[69,-24],[61,-18],[48,-22]],'#343840');
+  for(let i=0;i<4;i++)poly([[54+i*4,-25],[56+i*4,-19],[58+i*4,-25]],'#e1d8c6');
+  glow(49,-45,3,'#cce3df');glow(49,-45,1,'#293a42');
+  // Dissolving spectral tail and mist ribbons.
+  stroke([[-45,-28],[-65,-41+sway*4],[-80,-32+sway*8]],'#69777d',7);
+  for(let i=0;i<4;i++){const py=-18+i*7;stroke([[-35,py],[-55-i*5,py+Math.sin(t+i)*6],[-75-i*3,py-8]],'#9caeb244',2)}
+ }else{
+  // Stationary predatory plant: branching roots, thick trunk and hinged petal jaws.
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;stroke([[0,4],[Math.cos(a)*19,10+Math.sin(a)*5],[Math.cos(a)*34,14+Math.sin(a)*6]],i%2?'#65543f':'#3e4734',5)}
+  stroke([[0,4],[-7,-24],[2,-51]],'#45513c',15);
+  stroke([[2,-7],[12,-30],[2,-51]],'#8b7257',4);
+  for(const side of [-1,1]){
+   stroke([[side*6,-20],[side*28,-30+sway*4],[side*39,-18+sway*7]],'#465d42',6);
+   poly([[side*23,-27],[side*45,-39],[side*39,-17]],'#526345');
+   for(let i=0;i<3;i++)stroke([[side*39,-18],[side*(45+i*4),-12+i*4]],'#c2a780',2);
+  }
+  // Five heavy, serrated fleshy petals framing a genuinely toothed maw.
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5+t*.04,px=Math.cos(a)*23,py=-59+Math.sin(a)*23;
+   ctx.save();ctx.translate(px,py);ctx.rotate(a+Math.PI/2);
+   poly([[-12,9],[-15,-3],[-5,-19],[0,-25],[9,-17],[15,-2],[12,9]],i%2?'#805363':'#aa6670');
+   poly([[-4,-15],[0,-23],[4,-15]],'#c59b8e');ctx.restore();
+  }
+  ctx.fillStyle='#261c28';ctx.beginPath();ctx.ellipse(0,-59,19,23+sway*3,0,0,7);ctx.fill();
+  ctx.strokeStyle='#d6b5a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-59,19,23+sway*3,0,0,7);ctx.stroke();
+  for(let i=0;i<7;i++){const px=-15+i*5;poly([[px,-76],[px+2,-65],[px+4,-77]],'#e2d1ae');poly([[px,-43],[px+2,-54],[px+4,-43]],'#e2d1ae')}
+  glow(0,-60,6,'#c87b9d');
+  for(let i=0;i<5;i++)glow(Math.sin(t*.4+i*2)*34,-58+Math.cos(t*.3+i*2)*25,1.3,'#d7a3ba');
+ }
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#151017';ctx.strokeText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);ctx.fillStyle='#f0d5b5';ctx.fillText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);
+ ctx.restore();
+}
 function drawValleyMob(m,now){
+ if(m.species===2||m.species===3)return drawValleyHunterFlower(m,now);
  if(m.species===0||m.species===1)return drawValleyBeast(m,now);
  const def=valleySpecies[m.species],t=now/1000+m.phase;
  // Per-species movement: stalk, root-sway, glide, flower-breathe, limp, flutter, phase, lumber.
