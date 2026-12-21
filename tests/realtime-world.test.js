@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  const window={rebornCharacterId:'hero',rebornWorldLocal:{zone:'forest',x:100,y:100,dir:1,moving:false},rebornLiveUpdates:{refresh(){configRefresh++}},addEventListener(){}};
  const document={hidden:false,body:{classList:{contains:()=>playing}},addEventListener(){},getElementById:()=>({hidden:true})};
  const localStorage={getItem:()=>JSON.stringify({token:'test'})};
- const fetch=async(url,opts)=>{calls.push({url,body:JSON.parse(opts.body)});return {ok:true,json:async()=>({ok:true,players:[{id:'other',x:11,y:21}]})}};
+ const fetch=async(url,opts)=>{assert.equal(opts.headers['Content-Profile'],'public');assert.equal(opts.headers['Accept-Profile'],'public');calls.push({url,body:JSON.parse(opts.body)});return {ok:true,json:async()=>({ok:true,players:[{id:'other',x:11,y:21}]})}};
  vm.runInNewContext(fs.readFileSync(process.argv[2]||'world-sync.js','utf8'),{window,document,localStorage,WebSocket:Socket,navigator:{onLine:true},fetch,AbortSignal,performance:{now:()=>0},requestAnimationFrame(){},setInterval:fn=>timers.push(fn),setTimeout,console,Date:{now:()=>now}});
  const tick=timers[0];await tick();assert.equal(calls.length,1);assert.ok(calls[0].url.endsWith('reborn_world_sync'));
  const socket=sockets[0];socket.open();assert.equal(socket.sent.length,2);
