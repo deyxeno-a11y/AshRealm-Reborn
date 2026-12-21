@@ -166,6 +166,23 @@
 #sanctuaryBody:after{content:'';display:block;clear:both}
 #npcRewards{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0;padding:7px 0;border-top:1px solid #786644;color:#e6c990;font-size:12px}
 #npcRewards[hidden]{display:none}#npcRewards span{display:inline-flex;gap:5px;align-items:center}#npcRewards img{width:22px;height:22px}
+#trainingPanel{width:min(650px,96vw);max-height:88dvh;background:linear-gradient(155deg,#202a36,#101924 68%);border:1px solid #b99b66;box-shadow:0 18px 70px #000b;color:#f0dfb7}
+#trainingPanel h2{font:700 24px Georgia,serif;color:#ffe3a5;letter-spacing:.03em}
+#soloSkillTabs{display:flex;gap:5px;overflow-x:auto;padding:5px 0 12px;position:sticky;top:-16px;background:#18222e;z-index:1}
+#soloSkillTabs button{flex:1;min-width:85px;padding:9px 5px;border-color:#695e49;background:#1c2c3b}
+#soloSkillTabs button[aria-selected=true]{background:#675035;border-color:#e2b875;color:#fff3d4}
+#soloSkillSummary{color:#c8b68c;font-size:12px;margin:0 0 10px}
+#trainingList .solo-original-skill-section{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+#trainingList .solo-original-skill-section>h3,#trainingList .solo-original-skill-section>p{grid-column:1/-1}
+#trainingList .solo-original-skill-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px;background:linear-gradient(145deg,#263443,#172431);border:1px solid #665942;border-radius:10px;min-width:0}
+#trainingList .solo-original-skill-row img{width:52px;height:52px;object-fit:contain;background:#0b1722;border:1px solid #7b684b;border-radius:9px}
+#trainingList .solo-original-skill-row strong{display:block;font-size:14px;color:#ffe3a7;margin:1px 0 5px}
+#trainingList .solo-original-skill-row p{font-size:12px;line-height:1.4;color:#c9c7bf}
+#trainingList .solo-original-skill-row small{display:block;font-size:11px;color:#a8bcbd;margin:6px 0}
+#trainingList .solo-original-skill-row button{width:100%;margin-top:6px;background:#4a3b2c;border-color:#c79d59}
+#trainingList .solo-original-skill-row button:disabled{background:#26323a;color:#8d9397}
+#trainingList .solo-original-skill-row[data-skill-hidden=true]{display:none}
+@media(max-width:480px){#trainingPanel{padding:11px;width:96vw}#trainingList .solo-original-skill-section{grid-template-columns:1fr}#soloSkillTabs button{font-size:11px;min-width:75px}}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <button id="miniMapButton" type="button" aria-label="Открыть карту мира"><canvas width="156" height="88" aria-hidden="true"></canvas><span>Эшгард</span></button>
@@ -197,7 +214,14 @@
  </div>
 </dialog>
 <dialog id="trainingPanel" aria-labelledby="trainingTitle">
- <h2 id="trainingTitle">Ранги умений</h2>
+ <h2 id="trainingTitle">Умения персонажа</h2>
+ <div id="soloSkillTabs" role="tablist" aria-label="Категории умений">
+  <button type="button" data-skill-tab="all" aria-selected="true">Все</button>
+  <button type="button" data-skill-tab="active" aria-selected="false">Активные</button>
+  <button type="button" data-skill-tab="buff" aria-selected="false">Усиления</button>
+  <button type="button" data-skill-tab="passive" aria-selected="false">Пассивные</button>
+ </div>
+ <p id="soloSkillSummary" aria-live="polite"></p>
  <p id="trainingMessage" role="status"></p>
  <div id="trainingList"></div>
  <button id="trainingClose" type="button">Закрыть</button>
