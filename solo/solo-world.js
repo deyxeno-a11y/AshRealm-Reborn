@@ -956,14 +956,18 @@ function paintMinimap(now){
  updateMinimap(now,{hero:state,city:inTown(),background:ashgardBackground,gate:SANCTUARY_GATE,
   npcs:miniMapNpcs,mobs,rift:state.riftRun,dungeon:crypt});
 }
-let lastManaRegen=Date.now();
+let lastManaRegen=Date.now(),manaRegenCarry=0;
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
 if((profile.heroClass==='mage'||profile.heroClass==='archer'||profile.heroClass==='necromancer')&&Number.isFinite(state.mp)&&Number.isFinite(state.maxMp)){
  const wall=Date.now(),elapsed=Math.min(30,Math.max(0,(wall-lastManaRegen)/1000));
  if(elapsed>=1){
   const regen=profile.heroClass==='archer'?archerManaRegenMultiplier(state,wall):profile.heroClass==='necromancer'?necroManaRegenMultiplier(state):blueMageBuffActive(state,BLUE_MAGE_BUFFS['Поток маны'],wall)?1.25:1;
-  state.mp=Math.min(state.maxMp,state.mp+Math.floor(elapsed*regen));
+  const restored=elapsed*regen+manaRegenCarry;
+  const whole=Math.floor(restored);
+  manaRegenCarry=restored-whole;
+  state.mp=Math.min(state.maxMp,state.mp+whole);
+  if(state.mp===state.maxMp)manaRegenCarry=0;
   lastManaRegen=wall;
  }
 }
