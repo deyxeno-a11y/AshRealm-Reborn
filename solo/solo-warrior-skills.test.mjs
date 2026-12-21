@@ -46,3 +46,7 @@ for(const [name,def] of Object.entries(WARRIOR_ACTIVES)){
  assert.equal(mobs.filter(m=>m.hp===1).length,5-def.targets,name);
 }
 console.log('Solo warrior target limits, range and kill rewards regression passed');
+
+const necro={necromancerSpiritFortressLearned:true};
+assert.equal(maxHealth(necro),110,'necromancer original spirit fortress grants 10% HP');
+assert.equal(maxHealth({}),100,'base HP unchanged');
