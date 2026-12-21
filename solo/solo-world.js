@@ -1,3 +1,4 @@
+import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
@@ -23,12 +24,13 @@ state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
 const bestiaryTypes={wolf:{name:'Волк',drop:'Кожа ×10'},boar:{name:'Кабан',drop:'Кожа ×10'},woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'},leprechaun:{name:'Лепрекон',drop:'Золото'}};
 
-const mobs=[{type:'leprechaun',x:845,y:560,hp:95,max:95,minLevel:8},{type:'leprechaun',x:875,y:610,hp:95,max:95,minLevel:8},{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
-mobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;});
+const forestMobs=[{type:'leprechaun',x:845,y:560,hp:95,max:95,minLevel:8},{type:'leprechaun',x:875,y:610,hp:95,max:95,minLevel:8},{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
+forestMobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;});
+let mobs=forestMobs, crypt=null, returnPoint=null;
 const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius??300,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
+function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 function attack(now,skillIndex=-1){
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
@@ -38,6 +40,19 @@ function attack(now,skillIndex=-1){
  projectiles.push({x:state.x,y:state.y-25,tx:result.target.x,ty:result.target.y,at:now,kind:profile.heroClass,skill:skillIndex});
  if(projectiles.length>18)projectiles.shift();
  if(effects.length>24)effects.splice(0,effects.length-24);
+ if(crypt){
+  if(result.killed.includes(selectedMob))selectedMob=null;
+  const outcome=creditCryptDefeats(state,crypt,result.killed,Date.now());
+  if(outcome==='wave'){
+   mobs=cryptWave(crypt);
+   document.getElementById('status').textContent='Часовые повержены. Страж алтаря пробудился.';
+  }else if(outcome==='complete'){
+   levelUp();save();
+   document.getElementById('dungeonOpen').textContent='Выйти из склепа';
+   document.getElementById('status').textContent='Победа! +'+CRYPT.gold+' золота · +'+CRYPT.xp+' XP';
+  }
+  return result;
+ }
  for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
    state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=mob.type==='leprechaun'?20:5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
@@ -46,6 +61,49 @@ function attack(now,skillIndex=-1){
  }
  return result;
 }
+function levelUp(){
+ while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
+}
+const dungeonPanel=document.getElementById('dungeonPanel');
+const dungeonButton=document.getElementById('dungeonOpen');
+const dungeonEnter=document.getElementById('dungeonEnter');
+function setCryptControls(active){
+ for(const id of ['mapButton','questButton'])document.getElementById(id).disabled=active;
+ dungeonButton.textContent=active?'Покинуть склеп':'Подземелья';
+}
+function leaveCrypt(notice){
+ crypt=null;mobs=forestMobs;target=selectedMob=null;
+ Object.assign(state,returnPoint);returnPoint=null;
+ effects.length=projectiles.length=0;
+ setCryptControls(false);save();
+ document.getElementById('status').textContent=notice;
+}
+dungeonButton.onclick=()=>{
+ if(crypt){
+  leaveCrypt(crypt.complete?'Награда сохранена. Ты вернулся из Склепа Пепла.':'Ты покинул Склеп Пепла. Незавершённый бой не засчитан.');
+  return;
+ }
+ const access=cryptAccess(state,Date.now());
+ document.getElementById('dungeonInfo').textContent=access.ok
+  ?'Одолей пепельных часовых, затем Стража алтаря. Награда: 100 золота и 120 опыта.'
+  :access.reason==='level'?'Откроется на 10-м уровне.':'Страж возродится через '+Math.ceil(access.remaining/60000)+' мин.';
+ dungeonEnter.disabled=!access.ok;
+ if(!dungeonPanel.open)dungeonPanel.showModal();
+};
+document.getElementById('dungeonClose').onclick=()=>dungeonPanel.close();
+dungeonEnter.onclick=()=>{
+ const run=beginCrypt(state,Date.now());
+ if(!run)return;
+ dungeonPanel.close();
+ for(const id of ['npcPanel','inventoryPanel','craftPanel','mapPanel','bestiaryPanel'])document.getElementById(id).hidden=true;
+ returnPoint={x:state.x,y:state.y};
+ state.x=480;state.y=480;crypt=run;mobs=cryptWave(run);
+ target=selectedMob=null;lastMobAttack=performance.now();
+ effects.length=projectiles.length=0;
+ setCryptControls(true);
+ document.getElementById('status').textContent='Склеп Пепла · уничтожь часовых';
+};
+
 function renderInventory(){
  const panel=document.getElementById('inventoryPanel');
  panel.replaceChildren();
@@ -105,25 +163,46 @@ function renderSkills(now){
 
 function render(){
 const w=canvas.width,h=canvas.height,scale=Math.min(w/960,h/680);
-ctx.fillStyle='#243b31';ctx.fillRect(0,0,w,h);
+ctx.fillStyle=crypt?'#151220':'#243b31';ctx.fillRect(0,0,w,h);
 ctx.save();ctx.translate((w-960*scale)/2,(h-680*scale)/2);ctx.scale(scale,scale);
-ctx.fillStyle='#344a3b';ctx.fillRect(0,0,960,680);
+ctx.fillStyle=crypt?'#2c2535':'#344a3b';ctx.fillRect(0,0,960,680);
 const t=performance.now()/1000;
+if(!crypt){
 for(let i=0;i<55;i++){const x=42+(i*193%878),y=36+(i*127%600);ctx.fillStyle=i%3?'#405942':'#486048';ctx.beginPath();ctx.ellipse(x,y,7+(i%4)*3,3+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();}
 ctx.fillStyle='#514b3b';ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle='#827455';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.stroke();
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=480+140*Math.cos(a),y=340+101*Math.sin(a);ctx.fillStyle='#b79b68';ctx.fillRect(x-3,y-3,6,6);}
 for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-480,y-340)<190)continue;ctx.fillStyle='#222f27';ctx.beginPath();ctx.ellipse(x,y+14,26,10,0,0,7);ctx.fill();ctx.fillStyle='#4b5b3d';ctx.beginPath();ctx.arc(x,y-5,20+i%8,0,7);ctx.fill();ctx.fillStyle='#617047';ctx.beginPath();ctx.arc(x-7,y-13,11+i%4,0,7);ctx.fill();}
+}else{
+ ctx.strokeStyle='#4e3b59';ctx.lineWidth=2;
+ for(let x=45;x<940;x+=55){ctx.beginPath();ctx.moveTo(x,35);ctx.lineTo(x,645);ctx.stroke();}
+ for(let y=45;y<650;y+=55){ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(925,y);ctx.stroke();}
+ ctx.strokeStyle='#ba775b';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(480,190,113,67,0,0,7);ctx.stroke();
+ for(const x of [100,860])for(const y of [120,325,540]){
+  ctx.fillStyle='#171420';ctx.fillRect(x-20,y-52,40,65);
+  ctx.fillStyle='#7d5e69';ctx.fillRect(x-23,y-52,46,7);
+  ctx.fillStyle='#e39759';ctx.beginPath();ctx.arc(x,y-62,5+Math.sin(t*6+y)*2,0,7);ctx.fill();
+ }
+}
 ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
 for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}const bob=Math.sin(t*2+m.x)*2;ctx.save();ctx.translate(m.x,m.y+bob);ctx.fillStyle='#1b2924aa';ctx.beginPath();ctx.ellipse(0,10,25,8,0,0,7);ctx.fill();
-if(m.type==='wolf'){ctx.fillStyle='#776d61';ctx.beginPath();ctx.ellipse(0,-1,21,12,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(23,-21);ctx.lineTo(25,-7);ctx.fill();ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(9,-23);ctx.lineTo(14,-8);ctx.fill();ctx.fillStyle='#a99b85';ctx.beginPath();ctx.ellipse(19,0,11,7,0,0,7);ctx.fill();ctx.fillStyle='#e3a658';ctx.fillRect(23,-4,3,3);ctx.strokeStyle='#776d61';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-27,-11);ctx.stroke();ctx.strokeStyle='#554b43';ctx.lineWidth=4;for(const x of [-12,11]){ctx.beginPath();ctx.moveTo(x,6);ctx.lineTo(x-2,17);ctx.stroke();}}
+if(crypt){
+ ctx.scale(m.boss?1.35:1,m.boss?1.35:1);
+ ctx.fillStyle=m.boss?'#521e30':'#3b3547';
+ ctx.beginPath();ctx.moveTo(0,-41);ctx.lineTo(-29,16);ctx.lineTo(25,17);ctx.closePath();ctx.fill();
+ ctx.fillStyle=m.boss?'#af9177':'#756e87';ctx.fillRect(-16,-31,32,36);
+ ctx.fillStyle='#211a27';ctx.fillRect(-12,-47,24,17);
+ ctx.fillStyle='#ffaa69';ctx.fillRect(-8,-40,5,3);ctx.fillRect(3,-40,5,3);
+ ctx.strokeStyle=m.boss?'#f3ac72':'#b0a1ab';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(16,7);ctx.lineTo(33,-34);ctx.stroke();
+}
+else if(m.type==='wolf'){ctx.fillStyle='#776d61';ctx.beginPath();ctx.ellipse(0,-1,21,12,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(23,-21);ctx.lineTo(25,-7);ctx.fill();ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(9,-23);ctx.lineTo(14,-8);ctx.fill();ctx.fillStyle='#a99b85';ctx.beginPath();ctx.ellipse(19,0,11,7,0,0,7);ctx.fill();ctx.fillStyle='#e3a658';ctx.fillRect(23,-4,3,3);ctx.strokeStyle='#776d61';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-27,-11);ctx.stroke();ctx.strokeStyle='#554b43';ctx.lineWidth=4;for(const x of [-12,11]){ctx.beginPath();ctx.moveTo(x,6);ctx.lineTo(x-2,17);ctx.stroke();}}
 else if(m.type==='leprechaun'){ctx.fillStyle='#38633b';ctx.beginPath();ctx.ellipse(0,-12,15,22,0,0,7);ctx.fill();ctx.fillStyle='#e5b994';ctx.beginPath();ctx.arc(0,-35,11,0,7);ctx.fill();ctx.fillStyle='#274a2c';ctx.fillRect(-15,-49,30,8);ctx.fillRect(-9,-66,18,18);ctx.fillStyle='#d3b44b';ctx.fillRect(-4,-51,8,4);ctx.fillStyle='#6c492d';ctx.fillRect(-12,5,9,5);ctx.fillRect(4,5,9,5);}
 else if(m.type==='boar'){ctx.fillStyle='#6e4b38';ctx.beginPath();ctx.ellipse(0,-5,24,15,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(18,-4,12,10,0,0,7);ctx.fill();ctx.fillStyle='#b98b70';ctx.beginPath();ctx.ellipse(28,0,7,5,0,0,7);ctx.fill();ctx.fillStyle='#fff0c5';ctx.beginPath();ctx.moveTo(17,1);ctx.lineTo(24,8);ctx.lineTo(22,-3);ctx.fill();ctx.fillStyle='#2c1a15';ctx.fillRect(21,-9,3,3);}
 else if(m.type==='woodling'){ctx.fillStyle='#624d34';ctx.fillRect(-10,-14,20,28);ctx.fillStyle='#497c46';for(const [x,y,r] of [[-10,-17,13],[9,-19,15],[0,-29,15]]){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}ctx.fillStyle='#e9c66e';ctx.fillRect(-6,-10,4,4);ctx.fillRect(5,-10,4,4);}
 else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30);ctx.fillStyle='#a4aab0';ctx.fillRect(-12,-23,24,12);ctx.fillStyle='#d9ad60';ctx.fillRect(-8,-12,5,4);ctx.fillRect(4,-12,5,4);ctx.strokeStyle='#a4aab0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-23,10);ctx.moveTo(14,0);ctx.lineTo(23,10);ctx.stroke();}
 else{ctx.fillStyle='#a18b65';ctx.beginPath();ctx.ellipse(0,-3,19,18,0,0,7);ctx.fill();ctx.strokeStyle='#e2c8a1';ctx.lineWidth=2;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(Math.cos(j*6.28/7)*18,Math.sin(j*6.28/7)*17-3);ctx.stroke();}ctx.fillStyle='#2a2825';ctx.beginPath();ctx.arc(0,-4,5,0,7);ctx.fill();}
-ctx.restore();ctx.fillStyle='#ead3a7';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(({wolf:'Волк',leprechaun:'Лепрекон',boar:'Кабан',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x,m.y-31);ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-27,44,5);ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-27,44*m.hp/m.max,5);}
-ctx.save();ctx.translate(merchant.x,merchant.y);ctx.fillStyle='#475a3c';ctx.fillRect(-14,-37,28,37);ctx.fillStyle='#e6ba91';ctx.beginPath();ctx.arc(0,-45,12,0,7);ctx.fill();ctx.fillStyle='#a78559';ctx.fillRect(-14,-59,28,7);ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 13px sans-serif';ctx.fillText('Торен · Торговец',merchant.x,merchant.y-67);for(const v of villagers){ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle=v.role==='guard'?'#657583':v.role==='alchemy'?'#6e557b':'#8a6c42';ctx.fillRect(-13,-34,26,35);ctx.fillStyle='#e2b78d';ctx.beginPath();ctx.arc(0,-42,10,0,7);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 12px sans-serif';ctx.fillText(v.name,v.x,v.y-62);}ctx.save();ctx.translate(npc.x,npc.y);ctx.fillStyle='#33283e';ctx.beginPath();ctx.ellipse(0,-12,15,24,0,0,7);ctx.fill();ctx.fillStyle='#e5b68e';ctx.beginPath();ctx.arc(0,-38,11,0,7);ctx.fill();ctx.fillStyle='#a96c43';ctx.beginPath();ctx.arc(0,-42,12,Math.PI,6.28);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 14px sans-serif';ctx.fillText('Элира · NPC',npc.x,npc.y-60);ctx.textAlign='start';
+ctx.restore();ctx.fillStyle='#ead3a7';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(m.name||({wolf:'Волк',leprechaun:'Лепрекон',boar:'Кабан',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x,m.y-31);ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-27,44,5);ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-27,44*m.hp/m.max,5);}
+if(!crypt){ctx.save();ctx.translate(merchant.x,merchant.y);ctx.fillStyle='#475a3c';ctx.fillRect(-14,-37,28,37);ctx.fillStyle='#e6ba91';ctx.beginPath();ctx.arc(0,-45,12,0,7);ctx.fill();ctx.fillStyle='#a78559';ctx.fillRect(-14,-59,28,7);ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 13px sans-serif';ctx.fillText('Торен · Торговец',merchant.x,merchant.y-67);for(const v of villagers){ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle=v.role==='guard'?'#657583':v.role==='alchemy'?'#6e557b':'#8a6c42';ctx.fillRect(-13,-34,26,35);ctx.fillStyle='#e2b78d';ctx.beginPath();ctx.arc(0,-42,10,0,7);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 12px sans-serif';ctx.fillText(v.name,v.x,v.y-62);}ctx.save();ctx.translate(npc.x,npc.y);ctx.fillStyle='#33283e';ctx.beginPath();ctx.ellipse(0,-12,15,24,0,0,7);ctx.fill();ctx.fillStyle='#e5b68e';ctx.beginPath();ctx.arc(0,-38,11,0,7);ctx.fill();ctx.fillStyle='#a96c43';ctx.beginPath();ctx.arc(0,-42,12,Math.PI,6.28);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 14px sans-serif';ctx.fillText('Элира · NPC',npc.x,npc.y-60);ctx.textAlign='start';}
 for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i],age=performance.now()-p.at,duration=p.kind==='warrior'?180:420;if(age>duration){projectiles.splice(i,1);continue;}const progress=age/duration,x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.save();ctx.globalAlpha=1-progress*.35;ctx.strokeStyle=({mage:'#ff9c45',necromancer:'#9b69e0',archer:'#e9d3a1',warrior:'#e6e4c5'})[p.kind];ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=p.kind==='warrior'?5:3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.moveTo(x-(p.tx-p.x)*.045,y-(p.ty-p.y)*.045);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.arc(x,y,p.skill>=0?7:4,0,7);ctx.fill();ctx.restore();}
 for(let i=effects.length-1;i>=0;i--){const e=effects[i],age=performance.now()-e.at;if(age>700){effects.splice(i,1);continue;}ctx.globalAlpha=1-age/700;ctx.fillStyle='#ffcb78';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('−'+e.damage,e.x,e.y-34-age*.05);ctx.strokeStyle='#f8ad52';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,10+age*.07,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.textAlign='start';
 if(damageFlash>performance.now()){ctx.strokeStyle='#df5252';ctx.lineWidth=7;ctx.strokeRect(28,28,904,624);}
@@ -139,28 +218,28 @@ try{
 }catch(err){ctx.fillStyle='#e2c28b';ctx.fillRect(-12,-35,24,45);if(!window.soloRigError){window.soloRigError=err;console.error('Solo rig:',err);}}
 ctx.restore();ctx.restore();
 document.getElementById('identity').textContent=profile.nickname+' · '+profile.heroClass;
-const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc;}else tracker.textContent='📜 Начальная цепочка завершена';
+const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc;}else tracker.textContent='📜 Начальная цепочка завершена';
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
-if(trainingPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
 if(auto&&!dx&&!dy){const candidates=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-state.x,m.y-state.y)<=farmRadius).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y));const mob=selectedMob&&candidates.includes(selectedMob)?selectedMob:candidates[0];if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
 for(const mob of mobs){
- if(mob.hp<=0){if(now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;}continue;}
+ if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
- const chase=mob.type==='wolf'&&(distance<115||mob.aggroUntil>now)&&distance<220;
+ const chase=!!crypt||mob.type==='wolf'&&(distance<115||mob.aggroUntil>now)&&distance<220;
  let vx=0,vy=0;
  if(chase&&distance>37){vx=(state.x-mob.x)/distance*48;vy=(state.y-mob.y)/distance*48;}
  else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
  mob.x=clamp(mob.x+vx*dt,38,922);mob.y=clamp(mob.y+vy*dt,38,642);
- if(mob.type==='wolf'&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
-  lastMobAttack=now;state.hp=Math.max(0,state.hp-receiveDamage(5,equipmentStats(state,profile.heroClass).defense));damageFlash=now+220;
-  if(state.hp===0){state.hp=100;state.x=480;state.y=340;target=null;document.getElementById('status').textContent='Герой пал и возродился на поляне';save();}
+ if((crypt||mob.type==='wolf')&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
+  lastMobAttack=now;state.hp=Math.max(0,state.hp-receiveDamage(mob.damage||5,equipmentStats(state,profile.heroClass).defense));damageFlash=now+220;
+  if(state.hp===0){state.hp=100;if(crypt){leaveCrypt('Герой пал. Награда за склеп не получена.');break;}state.x=480;state.y=340;target=null;document.getElementById('status').textContent='Герой пал и возродился на поляне';save();}
  }
 }
 if(now-lastSave>10000){save();lastSave=now;}
@@ -168,14 +247,16 @@ render();renderSkills(now);if(!document.getElementById('inventoryPanel').hidden)
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{if(trainingPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
+addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const wx=clamp((x-(canvas.width-960*scale)/2)/scale,35,925),wy=clamp((y-(canvas.height-680*scale)/2)/scale,35,645);
+ if(!crypt){
  const villager=villagers.find(v=>Math.hypot(v.x-wx,v.y-wy)<50);if(villager){openNpc(villager);target=null;return;}
  if(Math.hypot(npc.x-wx,npc.y-wy)<52){openNpc(npc);target=null;return;}
  if(Math.hypot(merchant.x-wx,merchant.y-wy)<52){openMerchant();target=null;return;}
+ }
  const tapped=mobs.find(m=>m.hp>0&&Math.hypot(m.x-wx,m.y-wy)<38);
- if(tapped){selectedMob=tapped;target=null;document.getElementById('status').textContent='Цель: '+({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[tapped.type];}
+ if(tapped){selectedMob=tapped;target=null;document.getElementById('status').textContent='Цель: '+(tapped.name||({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[tapped.type]||tapped.type);}
  else{target={x:wx,y:wy};selectedMob=null;}});
 const dialogueScenes={
  'Элира':['Пепельная долина помнит тех, кто помогал ей в трудные времена.','Не торопись покидать город: здесь можно пополнить припасы и подготовиться к охоте.'],

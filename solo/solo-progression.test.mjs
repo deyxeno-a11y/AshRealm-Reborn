@@ -74,4 +74,29 @@ for(const [heroClass,skills] of Object.entries(SKILLS)){
    performAttack({heroClass,mobs:[target()],hero:{x:0,y:0},now:0,cooldowns:{}}).hits[0].damage);
  }
 }
+const {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats}=await load('./solo-dungeon.js');
+const now=123456, hero={level:9,gold:15,xp:5};
+assert.equal(beginCrypt(hero,now),null);
+hero.level=10;
+const aborted=beginCrypt(hero,now);
+assert.equal(creditCryptDefeats(hero,aborted,[{...cryptWave(aborted)[0],hp:0}],now),'none');
+assert.equal(hero.gold,15);
+assert.equal(cryptAccess(hero,now).ok,true);
+const run=beginCrypt(hero,now);
+assert.equal(creditCryptDefeats(hero,run,[{id:'ash-guard',hp:0}],now),'none');
+const [watcher,ally]=cryptWave(run);
+assert.equal(creditCryptDefeats(hero,run,[{...watcher,hp:0},{...watcher,hp:0}],now),'none');
+assert.equal(creditCryptDefeats(hero,run,[{...ally,hp:0}],now),'wave');
+assert.equal(hero.gold,15);
+const [boss]=cryptWave(run);
+assert.equal(boss.boss,true);
+assert.equal(creditCryptDefeats(hero,run,[boss],now),'none');
+assert.equal(creditCryptDefeats(hero,run,[{...boss,hp:0}],now),'complete');
+assert.equal(creditCryptDefeats(hero,run,[{...boss,hp:0}],now),'none');
+assert.equal(hero.gold,15+CRYPT.gold);
+assert.equal(hero.xp,5+CRYPT.xp);
+const restored=JSON.parse(JSON.stringify(hero));
+assert.deepEqual(cryptAccess(restored,now),{ok:false,reason:'cooldown',remaining:20*60*1000});
+assert.equal(beginCrypt(restored,now+CRYPT.cooldown-1),null);
+assert.notEqual(beginCrypt(restored,now+CRYPT.cooldown),null);
 console.log('Solo progression tests passed');
