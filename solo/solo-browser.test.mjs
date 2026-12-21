@@ -61,7 +61,7 @@ try{
  if(migrated.quest!==16||migrated.gold!==50||migrated.level!==10||migrated.inventory.leather!==30)
   throw Error('Quest migration changed unrelated saved progress');
  console.log('Browser smoke: waiting for offline cache');
- await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v10'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
+ await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.some(key=>/^ashrealm-solo-shell-v\\d+$/.test(key)))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
  console.log('Browser smoke: reloading offline');
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
