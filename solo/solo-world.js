@@ -14,6 +14,7 @@ const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
 state.quest=Number.isInteger(state.quest)?state.quest:0;
+const destinations=[{name:'Город Пепла',x:480,y:340,price:0},{name:'Северная опушка',x:475,y:255,price:20},{name:'Западный лес',x:300,y:410,price:20},{name:'Восточная тропа',x:680,y:420,price:20}];
 const npc={x:490,y:405,name:'Элира',portrait:'👩‍🦰'};
 const merchant={x:595,y:390,name:'Бакалейщик Торен',portrait:'🧔',wares:[{id:'potion_small',name:'Зелье здоровья (+40 HP)',price:15,heal:40},{id:'potion_large',name:'Большое зелье здоровья (+80 HP)',price:28,heal:80}]};
 const quests=[{title:'Первый разговор',text:'Добро пожаловать в Пепельную долину. Я Элира. Поговори со мной, чтобы начать путь.',goal:0,rewardGold:10,rewardXp:20},{title:'Охота на волков',text:'Лес стал опасен. Победи трёх волков и возвращайся ко мне.',goal:3,rewardGold:30,rewardXp:80},{title:'Защита опушки',text:'Теперь одолей ещё пять существ на опушке. Твой путь только начинается.',goal:5,rewardGold:60,rewardXp:150}];
@@ -175,6 +176,9 @@ document.getElementById('npcPortrait').onclick=()=>{if(document.getElementById('
 document.getElementById('npcClose').onclick=()=>document.getElementById('npcPanel').hidden=true;
 function completeQuest(){const q=quests[state.quest];if(!q)return;if(state.questKills<q.goal){document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+state.questKills+'/'+q.goal+')';return;}state.gold+=q.rewardGold;state.xp+=q.rewardXp;while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}state.quest++;state.questKills=0;save();openNpc();}
 document.getElementById('questButton').onclick=openNpc;
+const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getElementById('mapDestinations');
+document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildren();for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}mapPanel.hidden=false;};
+document.getElementById('mapClose').onclick=()=>mapPanel.hidden=true;
 document.getElementById('attack').onclick=()=>attack(performance.now());
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
