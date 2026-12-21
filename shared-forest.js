@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const url='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_shared_forest',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
-const states=new Map();const seenOaths=new Set(),seenImpacts=new Set();let oathPollUntil=0;let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,lastRefresh=0;
+const states=new Map();const pendingHits=new Map();const seenOaths=new Set(),seenImpacts=new Set();let oathPollUntil=0;let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,lastRefresh=0;
 const counts={wolf:32,boar:28,bandit:26,spirit:24,golem:22,spider:24,bear:22,leprechaun:22,thorn:18,bog:18,crypt:16,cinder:16,crystal:16,wraith:16,knight:14,sentinel:14};
 const zoneOk=()=>['forest','sanctuary'].includes(window.rebornWorldLocal?.zone);
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
@@ -12,11 +12,11 @@ function managed(e){if(!e||e.ash||e.liveSummon||disabledKinds.has(e.kind))return
 function setState(row){
  if(!row||typeof row.id!=='string'||!Number.isFinite(row.hp)||!Number.isFinite(row.generation)||!Number.isFinite(row.revision))return;
  const prev=states.get(row.id);
- if(prev&&row.revision<prev.revision)return;
+ if(prev&&(row.generation<prev.generation||(row.generation===prev.generation&&row.revision<prev.revision)))return;
  if(prev&&row.generation===prev.generation&&Number.isFinite(row.motionAt)&&Number.isFinite(prev.motionAt)&&row.motionAt<prev.motionAt)return;
  // Hit responses carry HP, not the latest motion snapshot. Retain shadow only within the same living generation.
  if(prev&&row.hp>0&&prev.generation===row.generation&&!Number.isFinite(row.motionAt)&&prev.shadow)row={...row,shadow:prev.shadow};
- states.set(row.id,row);window.rebornApplySharedMob?.(row);
+ states.set(row.id,row);if(!pendingHits.has(row.id))window.rebornApplySharedMob?.(row);
 }
 async function rpc(c,action,extra={},retry=false){
  const calculated=action==='damage', snapshot=action==='snapshot', endpoint=snapshot?url.replace('reborn_shared_forest','reborn_forest_motion_snapshot'):calculated?url+'_damage':url;
@@ -61,21 +61,21 @@ function hit(e,d,proof){
  if(!canHit(e)||!Number.isFinite(d)||d<=0)return false;
  const c=context(),row=states.get(e.id),id=e.id,damage=Math.min(10000000,Math.max(1,Math.round(d))),hitId=window.rebornForestRewards.newId();
  const x=e.x,y=e.y;
- // Predict the immediate hit for existing class procs and animations. The next
- // server revision always wins and no rewards depend on predicted death.
- e.hp=Math.max(0,e.hp-damage);if(!e.hp)e.deathAt=performance.now();
+ // Never predict HP locally: a rejected/stale server hit otherwise looks like instant healing.
+ pendingHits.set(id,(pendingHits.get(id)||0)+1);
  const calculated=proof&&Number.isFinite(proof.raw)&&Number.isFinite(proof.power);
  rpc(c,calculated?'damage':'hit',{p_mob_id:id,p_generation:row.generation,p_hit_id:hitId,...(calculated?{p_hit:proof}:{p_damage:damage})},true).then(data=>{
   if(calculated&&same(c))window.rebornServerDamageStatus=data.calculatedDamage===damage?'matched':'corrected';
   if(!same(c))return;
-  setState(data.mob);
+  if(data.mob)setState(data.mob);
+  if(!data.accepted){window.rebornSharedCombatStatus=data.error||data.reason||'hit_not_accepted';refresh()}
   if(data.accepted&&calculated)window.rebornCombatText?.(data.miss?'miss':proof.critical?'critical':'damage',data.miss?0:(data.calculatedDamage??damage),e.x,e.y);
   if(data.accepted&&data.killed){
    window.rebornSharedMobKilled?.({id,kind:e.kind,hp:0,x,y,deathAt:performance.now()},data.reward);
    window.rebornForestRewards.receive?.(c.id,data.reward?.receipt);
   }
   applyOath(c,data.ascension);
- }).catch(err=>{if(same(c)){window.rebornSharedCombatStatus=err.message;const latest=states.get(id);if(latest)window.rebornApplySharedMob?.(latest);refresh()}})
+ }).catch(err=>{if(same(c)){window.rebornSharedCombatStatus=err.message;refresh()}}).finally(()=>{pendingHits.set(id,Math.max(0,(pendingHits.get(id)||1)-1));if(!pendingHits.get(id)){pendingHits.delete(id);const latest=states.get(id);if(latest&&same(c))window.rebornApplySharedMob?.(latest)}})
  return true;
 }
 function shadowRows(){if(!ready||!zoneOk()||context()?.id!==owner)return [];return [...states.values()].filter(r=>visibleIds.has(r.id)&&r.hp>0&&r.shadow&&Number.isFinite(r.shadow.x)&&Number.isFinite(r.shadow.y)).map(r=>({id:r.id,kind:r.kind,generation:r.generation,...r.shadow}));}
