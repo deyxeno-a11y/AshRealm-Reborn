@@ -13,7 +13,15 @@
       "name": "Шлем Хранителя Эфира",
       "stats": {
         "Защита": 2
-      }
+      },
+      "recipe": {
+        "cloth": 30,
+        "leather": 10
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
     },
     {
       "id": "ether-guardian-armor",
@@ -21,7 +29,15 @@
       "name": "Мантия Хранителя Эфира",
       "stats": {
         "Защита": 4
-      }
+      },
+      "recipe": {
+        "cloth": 50,
+        "leather": 20
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
     },
     {
       "id": "ether-guardian-pants",
@@ -29,7 +45,15 @@
       "name": "Штаны Хранителя Эфира",
       "stats": {
         "Защита": 3
-      }
+      },
+      "recipe": {
+        "cloth": 40,
+        "leather": 10
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
     },
     {
       "id": "ether-guardian-boots",
@@ -37,7 +61,15 @@
       "name": "Сапоги Хранителя Эфира",
       "stats": {
         "Защита": 2
-      }
+      },
+      "recipe": {
+        "cloth": 20,
+        "leather": 30
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
     }
   ],
   "bonuses": [
