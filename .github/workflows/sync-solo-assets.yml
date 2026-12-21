@@ -88,23 +88,29 @@ jobs:
           node solo-repo/solo/solo-inventory.test.mjs
           node solo-repo/solo/solo-progression.test.mjs
           node solo-repo/solo/solo-story.test.mjs
-      - name: Create safe sync pull request
+      - name: Fast-forward Solo with validated original updates
         if: env.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           cd solo-repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B automation/sync-original-assets
-          git commit -m "sync(solo): update original sources and assets from main"
-          git push origin HEAD:automation/sync-original-assets --force-with-lease
-          if gh pr list --base offline-solo --head automation/sync-original-assets --state open --json number --jq "length" | grep -qx 0; then
-            gh pr create --base offline-solo --head automation/sync-original-assets \
-              --title "Sync original AshRealm sources and assets into Solo" \
-              --body "Automated source-and-asset snapshot from main. Sources are staged, not executed automatically. No Solo authentication, saves, or Supabase is overwritten."
-          else
-            echo "Existing Solo sync PR updated with latest original sources."
-          fi
+          git commit -m "sync(solo): update original shared game sources and assets"
+          # Dot may commit concurrently. Rebase only the isolated sync commit
+          # on top of the latest Solo branch, never force-push or rewrite Dot history.
+          for attempt in 1 2 3; do
+            git fetch origin offline-solo
+            if ! git rebase origin/offline-solo; then
+              git rebase --abort
+              echo "::error::Sync conflicts with Dot's work; refusing to overwrite Solo."
+              exit 1
+            fi
+            if git push origin HEAD:offline-solo; then
+              echo "Original game content synchronized to Solo."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Solo changed during all sync attempts; retry workflow."
+          exit 1
