@@ -31,9 +31,7 @@ function view(){
  }
  return panel;
 }
-function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · Умений '+x.purchases.length+' · Зелий '+x.potionsUsed+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('
-')+(x.errors.length?'
-Ошибки: '+x.errors.join('; '):'')}
+function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · Умений '+x.purchases.length+' · Зелий '+x.potionsUsed+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
 async function run(){
  if(current?.status==='running')return;
  view();rngState=0x5eed2026;current=fresh();const x=current;x.seed='0x5eed2026';
