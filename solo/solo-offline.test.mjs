@@ -5,8 +5,6 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const dir=dirname(fileURLToPath(import.meta.url));
 const sw=await readFile(resolve(dir,'sw.js'),'utf8');
-const assetsBlock=sw.match(/const ASSETS\s*=\s*\[([\s\S]*?)\];/);
-assert.ok(assetsBlock,'Missing PWA precache list');
 const manifest=sw.match(/const ASSETS=\[([\s\S]*?)\];/);
 assert.ok(manifest,'Service worker precache manifest missing');
 const entries=[...manifest[1].matchAll(/['"]((?:\.\.\/|\.\/)[^'"]+)['"]/g)].map(m=>m[1]);
@@ -26,6 +24,16 @@ for(const asset of assets.filter(x=>x.endsWith('.js')&&x!=='./sw.js')){
 }
 const index=await readFile(resolve(dir,'index.html'),'utf8');
 const world=await readFile(resolve(dir,'world.html'),'utf8');
+// Local script tags must also be in the offline shell (not just ES module imports).
+for(const [pageName,html] of [['index.html',index],['world.html',world]]){
+ for(const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)){
+  const script=match[1].split('?')[0];
+  if(!script.startsWith('.'))continue;
+  const absolute=resolve(dir,script);
+  if(!assets.some(asset=>resolve(dir,asset)===absolute))
+   throw Error('Uncached script in '+pageName+': '+script);
+ }
+}
 assert.match(index,/manifest\.webmanifest/);
 assert.match(world,/manifest\.webmanifest/);
 assert.match(index,/serviceWorker\.register\('\.\/sw\.js'/);
