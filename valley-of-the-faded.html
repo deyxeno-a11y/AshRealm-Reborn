@@ -1,0 +1,99 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Долина Угасших — AshRealm Reborn</title><style>*{box-sizing:border-box}body{margin:0;background:#0b0d12;color:#f2dcc0;font:15px Georgia;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header{position:fixed;z-index:5;top:8px;left:8px;padding:6px 9px;background:#101018e8;border:1px solid #9c6048;border-radius:8px;pointer-events:none}small{color:#d6b5a5}select{position:fixed;z-index:5;left:8px;top:58px;background:#1d1920;color:#f2dcc0;padding:7px;border:1px solid #9c6048;border-radius:6px}a{position:fixed;z-index:5;right:8px;top:8px;color:#f2dcc0;background:#101018e8;padding:10px;border:1px solid #9c6048;border-radius:8px;text-decoration:none}@media(max-width:700px){header{font:12px Georgia;max-width:65vw}header small{font-size:10px}select{top:53px;font-size:12px;padding:5px}a{font-size:12px;padding:7px}}body.embedded a{display:none}body.embedded header{top:5px}</style><canvas id="game"></canvas><header><b>Долина Угасших</b> · ранний доступ<br><small>20–25 ур. · WASD / касание · 3 спота</small></header><select id="classPick"><option value="mage">Маг</option><option value="warrior">Воин</option><option value="archer">Лучник</option><option value="necromancer">Некромант</option></select><a href="./">В игру</a><script>
+if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),W=1400,H=850,hero={x:700,y:680},keys=new Set(),models={};let kind='mage',target=null,face=1,last=performance.now(),sx=1,sy=1,offx=0,offy=0,region='valley',transitionUntil=0;
+for(const [k,file,fn] of [['mage','legacy-mage.js','drawLegacyMage'],['warrior','reborn-warrior.js','drawLegacyWarrior'],['archer','reborn-archer.js','drawLegacyArcher'],['necromancer','reborn-necromancer.js','drawNecromancerModel']])import('./'+file).then(m=>models[k]=m[fn]).catch(console.warn);
+document.querySelector('#classPick').onchange=e=>kind=e.target.value;
+const spots=[{x:335,y:310,r:145,name:'Осколочные пустоши',mob:'Пепельный скиталец',level:20},{x:1020,y:295,r:150,name:'Застывший разлом',mob:'Каменный пожиратель',level:23},{x:720,y:505,r:120,name:'Сердце долины',mob:'Угасший страж',level:25}];
+const rand=(n)=>{let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)};
+const stones=Array.from({length:175},(_,i)=>({x:55+rand(i+1)*1290,y:60+rand(i+400)*720,r:3+rand(i+900)*15}));
+const cracks=Array.from({length:21},(_,i)=>({x:rand(i+300)*W,y:rand(i+700)*H,a:rand(i+800)*6.28,len:40+rand(i+1000)*95}));
+const mobs=spots.flatMap((s,j)=>Array.from({length:7},(_,i)=>({spot:j,x:s.x+Math.cos(i*2.4)*s.r*.55,y:s.y+Math.sin(i*2.4)*s.r*.55,phase:i*2+j*5})));
+const fixedObstacles=[{x:700,y:300,rx:110,ry:175},{x:485,y:535,rx:100,ry:94},{x:935,y:610,rx:95,ry:115}];
+function obstacles(){return region==='valley'?fixedObstacles.concat(scenery.filter(p=>p.kind===0||p.kind===1||p.kind===2).map(p=>({x:p.x,y:p.y+5*p.z,rx:p.kind===0?9*p.z:p.kind===1?15*p.z:13*p.z,ry:p.kind===0?7*p.z:11*p.z}))):[]}
+function pass(x,y){if(x<(region==='ridge'?35:48)||x>(region==='valley'?W-18:W-48)||y<55||y>H-55)return false;
+for(const o of obstacles()){if(((x-o.x)/(o.rx+10))**2+((y-o.y)/(o.ry+7))**2<1)return false}return true}
+function stepAround(dx,dy,dt){const speed=180*dt,angle=Math.atan2(dy,dx),oldX=hero.x,oldY=hero.y;
+const tryMove=a=>{const vx=Math.cos(a)*speed,vy=Math.sin(a)*speed;
+if(pass(hero.x+vx,hero.y+vy)){hero.x+=vx;hero.y+=vy;return true}
+let moved=false;if(pass(hero.x+vx,hero.y)){hero.x+=vx;moved=true}if(pass(hero.x,hero.y+vy)){hero.y+=vy;moved=true}return moved};
+if(tryMove(angle))return true;
+for(const turn of [.28,-.28,.55,-.55,.9,-.9,1.25,-1.25,1.57,-1.57]){if(tryMove(angle+turn))return true}
+hero.x=oldX;hero.y=oldY;return false}
+
+// Coarse A* navigation grid for tap-to-move; keeps decorative terrain non-blocking.
+const NAV=35,NX=Math.ceil(W/NAV),NY=Math.ceil(H/NAV);let navPath=[],navDestination=null,navRegion='';
+function visibleSegment(a,b){const dist=Math.hypot(b.x-a.x,b.y-a.y);for(let i=1,n=Math.ceil(dist/12);i<=n;i++){const t=i/n;if(!pass(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false}return true}
+function findPath(start,end){const key=(x,y)=>y*NX+x,point=id=>({x:(id%NX+.5)*NAV,y:(Math.floor(id/NX)+.5)*NAV});
+const sx=Math.max(0,Math.min(NX-1,Math.floor(start.x/NAV))),sy=Math.max(0,Math.min(NY-1,Math.floor(start.y/NAV)));
+let goal={x:end.x,y:end.y};if(!pass(goal.x,goal.y)){let best=Infinity;for(let radius=1;radius<=7;radius++)for(let y=-radius;y<=radius;y++)for(let x=-radius;x<=radius;x++){const p={x:end.x+x*NAV,y:end.y+y*NAV},d=x*x+y*y;if(d<best&&pass(p.x,p.y)){best=d;goal=p}}}
+if(visibleSegment(start,goal))return [goal];
+const gx=Math.max(0,Math.min(NX-1,Math.floor(goal.x/NAV))),gy=Math.max(0,Math.min(NY-1,Math.floor(goal.y/NAV))),finish=key(gx,gy);
+const begin=key(sx,sy),open=[begin],seen=new Set(),g=new Map([[begin,0]]),from=new Map(),heur=id=>Math.hypot(id%NX-gx,Math.floor(id/NX)-gy),score=new Map([[begin,heur(begin)]]);
+let best=begin,bestH=heur(begin),iterations=0;
+while(open.length&&iterations++<NX*NY){open.sort((a,b)=>(score.get(b)||Infinity)-(score.get(a)||Infinity));const cur=open.pop();if(seen.has(cur))continue;seen.add(cur);
+const h=heur(cur);if(h<bestH){best=cur;bestH=h}if(cur===finish){best=cur;break}
+const cx=cur%NX,cy=Math.floor(cur/NX);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=NX||y>=NY)continue;const next=key(x,y),p=point(next),fromP=cur===begin?start:point(cur);
+if(seen.has(next)||!pass(p.x,p.y)||!visibleSegment(fromP,p))continue;
+const cost=g.get(cur)+Math.hypot(dx,dy);if(cost<(g.get(next)??Infinity)){from.set(next,cur);g.set(next,cost);score.set(next,cost+heur(next));open.push(next)}}}
+const path=[];let cur=best;while(cur!==begin&&from.has(cur)){path.unshift(point(cur));cur=from.get(cur)}
+if(best===finish&&pass(goal.x,goal.y))path.push(goal);
+const simplified=[];let anchor=start;for(let i=0;i<path.length;){let j=path.length-1;while(j>i&&!visibleSegment(anchor,path[j]))j--;simplified.push(path[j]);anchor=path[j];i=j+1}
+return simplified}
+function navigateTo(point){navDestination=point;navRegion=region;navPath=findPath(hero,point);target=navPath.shift()||null}
+addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys.add(e.code);target=null;navPath=[];navDestination=null;e.preventDefault()}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+canvas.addEventListener('pointerdown',e=>{const x=(e.clientX-offx)/sx,y=(e.clientY-offy)/sy;navigateTo({x,y})});
+
+// Rich environmental scenery: layered basalt, ruined pillars, lava pools, ash, dead trees.
+const scenery=Array.from({length:95},(_,i)=>({x:40+rand(i+2100)*1320,y:65+rand(i+2400)*720,z:.55+rand(i+2700)*1.4,kind:i%5}));
+const embers=Array.from({length:95},(_,i)=>({x:rand(i+3100)*W,y:rand(i+3300)*H,v:5+rand(i+3500)*18,r:1+rand(i+3700)*2}));
+function environment(t){
+  // Stratified distant mountain ridges and atmospheric haze
+  for(let layer=0;layer<3;layer++){ctx.beginPath();ctx.moveTo(0,0);for(let x=0;x<=W+20;x+=20){const y=95+layer*65+Math.sin(x*.009+layer)*42+Math.sin(x*.026+layer*2)*18;ctx.lineTo(x,y)}ctx.lineTo(W,0);ctx.closePath();ctx.fillStyle=['#171921','#22212a','#2c252b'][layer];ctx.fill()}
+  for(const p of scenery){const x=p.x,y=p.y,z=p.z;ctx.save();ctx.translate(x,y);
+    if(p.kind===0){ // twisted leafless tree
+      ctx.strokeStyle='#121218';ctx.lineCap='round';ctx.lineWidth=8*z;ctx.beginPath();ctx.moveTo(0,12*z);ctx.lineTo(-3*z,-25*z);ctx.lineTo(9*z,-58*z);ctx.stroke();
+      ctx.lineWidth=3*z;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(1*z,-32*z);ctx.lineTo(side*22*z,-48*z);ctx.lineTo(side*30*z,-65*z);ctx.stroke()}
+    }else if(p.kind===1){ // fractured obsidian cluster
+      ctx.fillStyle='#11151b';for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo((k-1)*12*z,8*z);ctx.lineTo((k-1)*13*z-7*z,-(18+k*10)*z);ctx.lineTo((k-1)*13*z+8*z,-(25+k*8)*z);ctx.lineTo((k-1)*10*z+13*z,9*z);ctx.fill()}
+      ctx.strokeStyle='#665052';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5*z,-10*z);ctx.lineTo(2*z,-28*z);ctx.stroke();
+    }else if(p.kind===2){ // broken ancient column
+      ctx.fillStyle='#343039';ctx.fillRect(-11*z,-28*z,22*z,34*z);ctx.fillStyle='#4d4244';ctx.fillRect(-15*z,-30*z,29*z,6*z);ctx.fillStyle='#17161e';ctx.fillRect(-15*z,3*z,30*z,6*z);
+      ctx.strokeStyle='#d66b4380';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-26*z);ctx.lineTo(4*z,-13*z);ctx.lineTo(-2*z,0);ctx.stroke();
+    }else if(p.kind===3){ // sulfur vent
+      const gr=ctx.createRadialGradient(0,0,1,0,0,23*z);gr.addColorStop(0,'#e46b4288');gr.addColorStop(1,'#e46b4200');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,23*z,0,7);ctx.fill();ctx.fillStyle='#16151b';ctx.beginPath();ctx.ellipse(0,5*z,12*z,5*z,0,0,7);ctx.fill();
+    }else{ctx.fillStyle='#514044';ctx.beginPath();ctx.ellipse(0,0,15*z,6*z,.2,0,7);ctx.fill()}
+    ctx.restore()}
+  // A broken ring altar around the central farming spot
+  ctx.save();ctx.translate(720,505);ctx.strokeStyle='#b9614677';ctx.lineWidth=7;ctx.setLineDash([45,20,12,30]);ctx.beginPath();ctx.ellipse(0,0,112,67,-.1,0,7);ctx.stroke();ctx.setLineDash([]);for(let i=0;i<8;i++){let a=i*Math.PI/4;ctx.save();ctx.translate(Math.cos(a)*108,Math.sin(a)*66);ctx.rotate(a);ctx.fillStyle='#4b3a3d';ctx.fillRect(-9,-15,18,30);ctx.restore()}ctx.restore();
+  for(const p of embers){const y=(p.y-t*p.v*.025+H*5)%H;ctx.fillStyle='rgba(255,135,78,'+(.15+.5*(.5+.5*Math.sin(t*.002+p.x)))+')';ctx.beginPath();ctx.arc(p.x+Math.sin(t*.0005+p.y)*12,y,p.r,0,7);ctx.fill()}
+}
+
+function switchRegion(next,now){region=next;hero.x=next==='ridge'?88:W-90;hero.y=445;target=null;navPath=[];navDestination=null;keys.clear();transitionUntil=now+650;document.querySelector('header b').textContent=next==='ridge'?'Пепельный перевал':'Долина Угасших';}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}// Camera follows the character at native gameplay scale instead of fitting the whole world.
+const scale=Math.max(.75,Math.min(1.4,Math.min(w/650,h/440)));sx=sy=scale;
+const viewW=w/scale,viewH=h/scale;
+const camX=Math.max(0,Math.min(W-viewW,hero.x-viewW/2));
+const camY=Math.max(0,Math.min(H-viewH,hero.y-viewH/2));
+offx=-camX*scale;offy=-camY*scale;let dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));if(target){dx=target.x-hero.x;dy=target.y-hero.y;if(Math.hypot(dx,dy)<9){target=navPath.shift()||null;dx=dy=0}}let n=Math.hypot(dx,dy);if(n){if(Math.abs(dx)>0.01)face=dx<0?-1:1;if(!stepAround(dx/n,dy/n,dt)&&navDestination){navigateTo(navDestination)}}
+if(region==='valley'&&hero.x>W-65&&hero.y>355&&hero.y<545)switchRegion('ridge',now);
+else if(region==='ridge'&&hero.x<65&&hero.y>355&&hero.y<545)switchRegion('valley',now);
+ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#080a10';ctx.fillRect(0,0,w,h);ctx.translate(offx,offy);ctx.scale(scale,scale);
+const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#27222b');bg.addColorStop(.5,'#3a292b');bg.addColorStop(1,'#201c25');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+environment(now);
+if(region==='ridge'){
+const haze=ctx.createLinearGradient(0,0,W,H);haze.addColorStop(0,'#344655a0');haze.addColorStop(1,'#101b2dbb');ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
+for(let i=0;i<22;i++){const x=110+rand(i+4200)*1180,y=120+rand(i+4300)*600,r=15+rand(i+4400)*35;ctx.fillStyle='#26323c';ctx.beginPath();ctx.moveTo(x-r,y+r/2);ctx.lineTo(x-r*.5,y-r);ctx.lineTo(x+r*.4,y-r*1.4);ctx.lineTo(x+r,y+r/2);ctx.closePath();ctx.fill();ctx.strokeStyle='#69717a';ctx.lineWidth=2;ctx.stroke()}
+ctx.fillStyle='#d9e8ed';ctx.font='bold 28px Georgia';ctx.textAlign='center';ctx.fillText('Пепельный перевал · соседняя территория',700,120);ctx.textAlign='start';
+}
+for(const s of (region==='valley'?spots:[])){const glow=ctx.createRadialGradient(s.x,s.y,15,s.x,s.y,s.r*1.55);glow.addColorStop(0,'#a9442829');glow.addColorStop(1,'#a9442800');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(s.x,s.y,s.r*1.55,0,7);ctx.fill()}
+for(const p of cracks){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.strokeStyle='#d65c34';ctx.shadowColor='#f56b32';ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-p.len/2,0);ctx.lineTo(-p.len/5,-8);ctx.lineTo(p.len/7,8);ctx.lineTo(p.len/2,0);ctx.stroke();ctx.restore()}
+for(const p of stones){ctx.fillStyle='#171820';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.48,rand(p.x)*3,0,7);ctx.fill();ctx.strokeStyle='#655151';ctx.lineWidth=1;ctx.stroke()}
+for(const [x,y,rx,ry] of [[700,300,95,160],[485,535,85,80],[935,610,80,100]]){ctx.fillStyle='#17171e';ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.3,0,7);ctx.fill();ctx.strokeStyle='#705044';ctx.lineWidth=5;ctx.stroke()}
+for(const s of (region==='valley'?spots:[])){ctx.save();ctx.textAlign='center';ctx.font='bold 23px Georgia';ctx.lineWidth=5;ctx.strokeStyle='#181018';ctx.fillStyle='#f5c99c';ctx.strokeText(s.name,s.x,s.y-s.r*.75);ctx.fillText(s.name,s.x,s.y-s.r*.75);ctx.font='16px Georgia';ctx.fillStyle='#e7b4a4';ctx.fillText(s.mob+' · ур. '+s.level,s.x,s.y-s.r*.75+24);ctx.restore()}
+for(const m of (region==='valley'?mobs:[])){const s=spots[m.spot],x=m.x+Math.sin(now/1200+m.phase)*12,y=m.y+Math.cos(now/1500+m.phase)*9;ctx.fillStyle='#0b0b12aa';ctx.beginPath();ctx.ellipse(x,y+10,17,6,0,0,7);ctx.fill();ctx.fillStyle=m.spot===0?'#a89b8c':m.spot===1?'#817b88':'#ad6e5b';ctx.beginPath();ctx.moveTo(x,y-20);ctx.lineTo(x+13,y+5);ctx.lineTo(x,y+8);ctx.lineTo(x-13,y+5);ctx.closePath();ctx.fill();ctx.fillStyle='#ff7b42';ctx.fillRect(x-5,y-7,3,2);ctx.fillRect(x+3,y-7,3,2)}
+// Physical walk-through exit, with a visible gate and a reversible spawn.
+const exitX=region==='valley'?W-30:30;ctx.save();ctx.strokeStyle='#e8b77c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(exitX,352);ctx.lineTo(exitX,542);ctx.stroke();ctx.shadowColor='#f6a65b';ctx.shadowBlur=18;ctx.strokeStyle='#ffdca5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(exitX,370);ctx.lineTo(exitX,524);ctx.stroke();ctx.shadowBlur=0;ctx.textAlign='center';ctx.fillStyle='#fff0d1';ctx.font='bold 20px Georgia';ctx.fillText(region==='valley'?'→ Пепельный перевал':'Долина Угасших ←',region==='valley'?W-155:160,335);ctx.restore();
+if(now<transitionUntil){ctx.fillStyle='rgba(0,0,0,'+(0.55*(transitionUntil-now)/650)+')';ctx.fillRect(0,0,W,H)}
+ctx.strokeStyle='#f2b16e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(hero.x,hero.y,17,7,0,0,7);ctx.stroke();
+if(models[kind]){ctx.save();ctx.translate(hero.x,hero.y-24);ctx.scale(.85,.85);try{if(kind==='necromancer'){ctx.scale(face,1);models[kind](ctx,{time:now/1000,cast:0,skill:-1,cityPose:{moving:!!n,stride:now/100}})}else if(kind==='mage')models[kind](ctx,now/1000,false,face,null,null,null,{skill:-1,elapsed:Infinity,moving:!!n});else models[kind](ctx,now/1000,false,face,!!n,0,0,null)}catch(e){console.warn(e)}ctx.restore()}else{ctx.fillStyle='#f5d6a3';ctx.beginPath();ctx.arc(hero.x,hero.y-14,10,0,7);ctx.fill()}
+ctx.fillStyle='#f6d4a6';ctx.font='15px Georgia';if(!document.body.classList.contains('embedded')){ctx.fillText('Пеший переход · боевые награды пока недоступны',25,H-25)}requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script></html>
