@@ -195,10 +195,21 @@ export const FOREST=Object.freeze([
  }
 ].map(Object.freeze));
 const byKind=new Map(FOREST.map(def=>[def.kind,def]));
-export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar']);
+export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit']);
 export function forestDefinition(kind){return byKind.get(kind);}
 export function isPortedForest(kind){return SOLO_FOREST_PORTED.includes(kind);}
 export function forestLoot(kind,roll=Math.random){
  const def=forestDefinition(kind);
  return def&&roll()<def.chance?{id:def.drop,count:10}:null;
+}
+
+// Initial four slots of the online spawn spiral, projected from the larger forest
+// onto the existing compact Solo map. The catalogue retains the online count.
+export function soloBanditSpawns(){
+ const def=forestDefinition('bandit');
+ return Array.from({length:4},(_,i)=>{
+  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
+  return {type:def.kind,x:35+(7108+Math.cos(a)*r-3344)*890/(10032-3344),
+   y:35+(340+Math.sin(a)*r)*610/3000};
+ });
 }

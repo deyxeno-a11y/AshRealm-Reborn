@@ -5,7 +5,9 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const dir=dirname(fileURLToPath(import.meta.url));
 const sw=await readFile(resolve(dir,'sw.js'),'utf8');
-const entries=[...sw.matchAll(/['"]((?:\.\.\/|\.\/)[^'"]+)['"]/g)].map(m=>m[1]).filter(x=>!x.includes('ashrealm'));
+const assetsBlock=sw.match(/const ASSETS\s*=\s*\[([\s\S]*?)\];/);
+assert.ok(assetsBlock,'Missing PWA precache list');
+const entries=[...assetsBlock[1].matchAll(/['"]((?:\.\.\/|\.\/)[^'"]+)['"]/g)].map(m=>m[1]).filter(x=>!x.includes('ashrealm'));
 const assets=[...new Set(entries.filter(x=>/\.(?:html|js|webmanifest|svg)$/.test(x)||x==='./'))];
 for(const asset of assets){const path=resolve(dir,asset);if(asset!=='./')await access(path);}
 assert.equal(assets.length,entries.filter(x=>/\.(?:html|js|webmanifest|svg)$/.test(x)||x==='./').length,'Duplicate precache URLs break Cache.addAll');

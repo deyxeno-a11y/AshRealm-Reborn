@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {ITEMS,normalizeInventory,addItem,rewardForMob,grantLoot} from './solo-inventory.js';
-import {FOREST,forestDefinition,forestLoot,isPortedForest} from './solo-forest.js';
+import {FOREST,forestDefinition,forestLoot,isPortedForest,soloBanditSpawns} from './solo-forest.js';
 const bag=normalizeInventory({leather:5,unknown:99,steel:-2});
 assert.deepEqual(bag,{leather:5});
 assert.equal(addItem(bag,'leather',10),15);
@@ -31,4 +31,13 @@ for(const [,kind,level,count,drop,chance] of rows){
  assert.equal(forestLoot(kind,()=>+chance),null);
 }
 assert.equal(isPortedForest('leprechaun'),false);
+assert.equal(isPortedForest('bandit'),true);
+assert.equal(forestDefinition('bandit').hp,220);
+assert.equal(forestDefinition('bandit').damage,7);
+assert.deepEqual(grantLoot({},'bandit',()=>.0599),{id:'cloth',count:10});
+assert.equal(grantLoot({},'bandit',()=>.06),null);
+const bandits=soloBanditSpawns();
+assert.equal(new Set(bandits.map(b=>b.x+':'+b.y)).size,4);
+assert.ok(bandits.every(({x,y,type})=>type==='bandit'&&x>=35&&x<=925&&y>=35&&y<=645));
+
 console.log('Solo inventory tests passed');

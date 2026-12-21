@@ -173,7 +173,27 @@ try{
  await page.locator('#bestiaryButton').click();
  await page.getByText(/Лесной волк.*Волчья чаща.*Кожа ×10 \(6%\)/).waitFor();
  await page.getByText(/Лесной кабан.*Кабанья низина.*Кожа ×10 \(8%\)/).waitFor();
- await page.getByText(/Лесной разбойник.*ещё не перенесена/).waitFor();
+ await page.getByText(/Лесной разбойник.*Лагерь разбойников.*Ткань ×10 \(6%\).*Побед: 0/).waitFor();
+ // Place the disposable test hero at the projected original bandit camp.
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.locator('a[href="./world.html"]').waitFor();
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, profile=api.activeProfile();
+  const saved=api.loadCharacter(profile.id).state;
+  api.saveCharacter(profile.id,{...saved,x:540,y:112,autoFarm:false});
+ });
+ await page.addInitScript(()=>{Math.random=()=>0;});
+ await page.locator('a[href="./world.html"]').click();
+ await page.locator('#auto').click();
+ await page.waitForFunction(()=>{
+  const api=window.AshRealmSoloStorage,profile=api.activeProfile();
+  const saved=api.loadCharacter(profile.id)?.state;
+  return saved?.bestiary?.bandit>=1&&saved.inventory?.cloth>=10;
+ },null,{timeout:35000});
+ await page.locator('#auto').click();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#bestiaryButton').click();
+ await page.getByText(/Лесной разбойник.*Побед: [1-9]/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
