@@ -50,3 +50,25 @@ export function castWindStep(state,now=Date.now()){
 export function windStepActive(state,now=Date.now()){
  return !!state.archerWindStepLearned&&now<(state.archerWindStepUntil||0);
 }
+
+export const ARCHER_CONCENTRATION=Object.freeze({id:'archer-concentration',flag:'archerConcentrationLearned',level:1,price:500,manaMultiplier:1.15,baseMana:100});
+export function archerMaxMana(state){
+ return Math.round(ARCHER_CONCENTRATION.baseMana*(state.archerConcentrationLearned?ARCHER_CONCENTRATION.manaMultiplier:1));
+}
+export function ensureArcherMana(state){
+ const oldMax=Number.isFinite(state.maxMp)&&state.maxMp>0?state.maxMp:ARCHER_CONCENTRATION.baseMana;
+ const oldMp=Number.isFinite(state.mp)?Math.max(0,Math.min(oldMax,state.mp)):oldMax;
+ const next=archerMaxMana(state);
+ state.maxMp=next;
+ state.mp=Math.min(next,oldMp+Math.max(0,next-oldMax));
+ return state.mp;
+}
+export function buyArcherConcentration(state){
+ if(state.archerConcentrationLearned)return {ok:false,reason:'already-learned'};
+ if((state.level||1)<ARCHER_CONCENTRATION.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<ARCHER_CONCENTRATION.price)return {ok:false,reason:'gold'};
+ ensureArcherMana(state);
+ state.gold-=ARCHER_CONCENTRATION.price;state.archerConcentrationLearned=true;
+ ensureArcherMana(state);
+ return {ok:true,maxMp:state.maxMp};
+}
