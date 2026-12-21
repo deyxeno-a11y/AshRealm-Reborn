@@ -6,11 +6,11 @@ if(window.rebornStoryTest)return;
 let current=null,panel=null,autoStartScheduled=false;
 const rand=()=>Math.random();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:10,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,seconds:0,errors:[],events:[],stage:0});
+const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:10,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,skillsCast:{},manaSpent:0,manaRecovered:0,seconds:0,errors:[],events:[],stage:0});
 function view(){
  if(panel)return panel;
  panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui;pointer-events:auto;touch-action:pan-y';
- panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · симуляция сюжетки</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Реальные HP, MP, атака, защита героя и характеристики монстров. Упрощённые формулы боя; сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
+ panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · симуляция сюжетки</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Характеристики героя и монстров из игры, изученные умения, MP и перезарядки. Бой приблизительный; сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
  document.body.appendChild(panel);
  // Stop game handlers in bubble phase; preserve target button click handlers.
  for(const type of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click']){
@@ -30,13 +30,13 @@ function view(){
  }
  return panel;
 }
-function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
+function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
 async function run(){
  if(current?.status==='running')return;
  view();current=fresh();const x=current;
  const snapshot=window.rebornTestQuestData?.();
  if(!snapshot?.quests?.length){x.errors.push('Игровые данные заданий недоступны');x.status='error';display();return x}
- let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
+ let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='live-game-stats-and-skill-config-approximate-combat';x.skillSnapshot=window.rebornTestMageSkills?.()||[];x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.learned&&k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
@@ -50,11 +50,16 @@ async function run(){
     let foe=mob.hp,turns=0;
     while(foe>0&&turns++<30){
      if(x.cancel){x.status='stopped';break}
-     const dmg=Math.max(1,Math.round(player.magic*(.9+rand()*.2)));
-     foe-=dmg;x.damageDealt+=dmg;x.seconds+=2.1;mp=Math.max(0,mp-8);
+     const skill=skills.find(k=>simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost);
+     const factor=skill?Math.max(1,Number((skill.description.match(/(\\d+)%/)||[])[1]||100)/100):1;
+     const dmg=Math.max(1,Math.round(player.magic*factor*(.9+rand()*.2)));
+     if(skill){mp-=skill.mpCost;x.manaSpent+=skill.mpCost;nextCast[skill.id]=simTime+Math.max(1,skill.cooldown);x.skillsCast[skill.name]=(x.skillsCast[skill.name]||0)+1}
+     foe-=dmg;x.damageDealt+=dmg;
+     const dt=2.1;simTime+=dt;x.seconds+=dt;
+     const regen=Math.min(player.mp-mp,dt*7);mp+=regen;x.manaRecovered+=regen;
      if(foe>0){const taken=Math.max(1,Math.round(mob.damage*(.8+rand()*.4)*100/(100+player.pdef)));hp-=taken;x.damageTaken+=taken}
-     if(hp<=0){x.deaths++;hp=player.hp;mp=player.mp;x.seconds+=18}
-     if(hp<player.hp*.35){hp=Math.min(player.hp,hp+Math.round(player.hp*.45));x.heals++;x.seconds+=2}
+     if(hp<=0){x.deaths++;hp=player.hp;mp=player.mp;x.seconds+=18;simTime+=18}
+     if(hp<player.hp*.35){hp=Math.min(player.hp,hp+Math.round(player.hp*.45));x.heals++;x.seconds+=2;simTime+=2}
     }
     if(foe>0){x.errors.push('Слишком долгий бой: '+kind);break}
     x.kills++;
