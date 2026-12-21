@@ -458,7 +458,7 @@ function drawSanctuarySeals(now){
   }
   ctx.restore();
 }
-function updateWorldZone(){const z=hero.x>=VALLEY_X?'valley':bastionModule?.inBastion(hero.x,hero.y)?'bastion':hero.x<BW?'city':hero.x<BW*2?'road':hero.x>=BW*5&&hero.y>=TILE_H?'sanctuary':'forest';if(currentZone!==z){currentZone=z;const name=z==='valley'?'Долина Угасших':z==='bastion'?'Кристальный бастион':z==='city'?'Эшгард':z==='road'?'Дорога из Эшгарда':z==='sanctuary'?'Затонувшее святилище':'Лесная опушка',kind=z==='valley'?'Охотничья зона · 20–25 ур.':z==='bastion'||z==='city'?'Мирная зона':z==='road'?'Пограничная зона':z==='sanctuary'?'Древние руины':'Охотничья зона';document.querySelector('#status').textContent=name;const sub=document.querySelector('.rh-location small');if(sub)sub.textContent=kind;window.rebornZoneBanner?.(name,kind)}} const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function updateWorldZone(){const z=hero.x>=VALLEY_X?'valley':bastionModule?.inBastion(hero.x,hero.y)?'bastion':hero.x<BW?'city':hero.x<BW*2?'road':hero.x>=BW*5&&hero.y>=TILE_H?'sanctuary':'forest';if(currentZone!==z){currentZone=z;const name=z==='valley'?'Долина Угасших':z==='bastion'?'Кристальный бастион':z==='city'?'Эшгард':z==='road'?'Дорога из Эшгарда':z==='sanctuary'?'Затонувшее святилище':'Лесная опушка',kind=z==='valley'?'Охотничья зона · 21–28 ур.':z==='bastion'||z==='city'?'Мирная зона':z==='road'?'Пограничная зона':z==='sanctuary'?'Древние руины':'Охотничья зона';document.querySelector('#status').textContent=name;const sub=document.querySelector('.rh-location small');if(sub)sub.textContent=kind;window.rebornZoneBanner?.(name,kind)}} const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const grocer={x:1190,y:475},warehouse={x:610,y:490},crafter={x:900,y:475};function drawCrafter(t){ctx.save();ctx.translate(crafter.x,crafter.y-45+Math.sin(t*2)*2);ctx.fillStyle='#15232aef';ctx.strokeStyle='#d7b477';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-18,24,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#b7b9b4';ctx.beginPath();ctx.moveTo(-18,-27);ctx.lineTo(18,-27);ctx.lineTo(10,-17);ctx.lineTo(5,-17);ctx.lineTo(5,-9);ctx.lineTo(13,-6);ctx.lineTo(-13,-6);ctx.lineTo(-5,-9);ctx.lineTo(-5,-17);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#111c25e8';ctx.beginPath();ctx.roundRect(-47,10,94,23,6);ctx.fill();ctx.stroke();ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillStyle='#f4d8a0';ctx.fillText('Крафтер',0,26);if(questNpcKind(questStage())==='crafter'){ctx.font='bold 25px Georgia';ctx.fillText('!',0,-48+Math.sin(t*3)*3)}ctx.restore()}function drawWarehouse(t){ctx.save();ctx.translate(warehouse.x,warehouse.y-45+Math.sin(t*2)*2);ctx.shadowColor='#e6bd70';ctx.shadowBlur=12;ctx.fillStyle='#15232aef';ctx.strokeStyle='#d7b477';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,-18,24,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#936238';ctx.beginPath();ctx.roundRect(-15,-30,30,24,4);ctx.fill();ctx.stroke();ctx.fillStyle='#d0a064';ctx.fillRect(-15,-23,30,5);ctx.strokeRect(-15,-30,30,24);ctx.fillStyle='#f4d8a0';ctx.fillRect(-3,-23,6,9);ctx.fillStyle='#111c25e8';ctx.beginPath();ctx.roundRect(-42,10,84,23,6);ctx.fill();ctx.stroke();ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillStyle='#f4d8a0';ctx.fillText('Склад',0,26);ctx.restore()}const eliana={x:835,y:570},mentor={x:1030,y:590};const questKey=()=> 'reborn.story.wipe20261221.'+window.rebornCharacterId;function questStage(){return Number(localStorage.getItem(questKey())||0)}const chapterTwo=[{"title":"Чужие имена","npc":"eliana","objective":"Поговорить с Элианой","gold":150,"xp":110,"lines":["В ночь моего возвращения исчезли семь человек. Среди них был писарь, которому доверяли городские книги.","На окраине появились разбойники с украденными списками жителей. Найди пять разбойников. Если они несут записи о пропавших, Арден сможет их прочитать."]},{"title":"Украденные записи","kind":"bandit","spot":2,"count":5,"objective":"Одолеть 5 лесных разбойников","npc":"fight","speaker":"eliana","gold":340,"xp":190,"lines":["Отправляйся в Лагерь разбойников на Лесной опушке. После победы над пятью отправляйся к Ардену с найденными записями."]},{"title":"Подложная запись","npc":"mentor","objective":"Отнести записи Ардену","gold":140,"xp":130,"lines":["Это почерк писаря, но даты невозможны. Его последние записи сделаны спустя недели после исчезновения.","В каждой записи упоминаются древесные духи. Возможно, они помнят то, что человек забыл. Одолей четырёх духов и собери отголоски их памяти."]},{"title":"Память корней","kind":"spirit","spot":3,"count":4,"objective":"Одолеть 4 древесных духов","npc":"fight","speaker":"mentor","gold":280,"xp":230,"lines":["Духи леса хранят след исчезнувшего писаря. Собери их отголоски и отнеси кузнецу: он должен узнать знак из каменных записей."]},{"title":"Ключ без замка","npc":"crafter","objective":"Показать отголоски крафтеру","gold":160,"xp":150,"lines":["Я узнаю этот отпечаток. Когда-то я изготовил не один ключ, а два. Один остался в Эшгарде, другой спрятали в лесу.","Каменные големы охраняют старые обломки. Победи четырёх големов. В их рунах должен остаться узор второго ключа."]},{"title":"Каменная печать","kind":"golem","spot":4,"count":4,"objective":"Одолеть 4 каменных големов","npc":"fight","speaker":"crafter","gold":420,"xp":260,"lines":["Добудь отпечаток руны големов. Затем возвращайся к Элиане: пора узнать, кто распорядился спрятать второй ключ."]},{"title":"Голос из камня","npc":"eliana","objective":"Показать печать Элиане","gold":180,"xp":180,"lines":["Этот узор принадлежал смотрителю врат. Он исчез ещё до открытия разлома, а ключ остался здесь.","В лесу теперь сплетаются не только нити пауков. В их паутине застревают голоса исчезнувших. Уничтожь четырёх лесных пауков и освободи эти голоса."]},{"title":"Нити забвения","kind":"spider","spot":5,"count":4,"objective":"Одолеть 4 ядовитых лесных пауков","npc":"fight","speaker":"eliana","gold":360,"xp":300,"lines":["Освободи застрявшие в паутине отголоски. Арден попробует восстановить голос того, кто оставил предупреждение."]},{"title":"Слово свидетеля","npc":"mentor","objective":"Поговорить с Арденом","gold":200,"xp":200,"lines":["Я слышу его. Писарь не исчез случайно: он пытался добраться до места, где лес меняется каждую ночь.","На пути лежит заброшенная тропа, которую заняли медведи. Одолей четырёх медведей и отыщи след его пути."]},{"title":"Забытая тропа","kind":"bear","spot":6,"count":4,"objective":"Одолеть 4 бурых медведей","npc":"fight","speaker":"mentor","gold":500,"xp":330,"lines":["Очисти охотничью тропу от медведей. На её камнях остались знаки писаря. Сообщи Элиане о находке."]},{"title":"Цена имени","npc":"eliana","objective":"Сообщить о знаках Элиане","gold":220,"xp":220,"lines":["Писарь дошёл до границы старой рощи. Там лепреконы торгуют вещами, которые люди потеряли — иногда именами и воспоминаниями.","Победи четырёх лесных лепреконов. Среди их трофеев должна быть последняя страница городского реестра."]},{"title":"Последняя страница","kind":"leprechaun","spot":7,"count":4,"objective":"Одолеть 4 лесных лепреконов","npc":"fight","speaker":"eliana","gold":460,"xp":390,"lines":["Верни страницу у лесных лепреконов и доставь её Элиане. Она сможет сопоставить имена с печатью на твоей руке."]},{"title":"Тот, кого не было","npc":"eliana","objective":"Передать страницу Элиане","gold":300,"xp":350,"lines":["Семь имён. Шесть зачёркнуты. Седьмое — твоё. Но запись сделана двадцать лет назад, задолго до твоего появления.","Значит, ты не просто вернулся из разлома. Кто-то заранее вписал тебя в летопись и оставил дверь открытой.","На обороте страницы — знак затонувшего святилища. Мы выяснили, где искать ответ. Пока не доверяй никому, кто называет тебя избранным."]}];const chapterThree=[{"title":"Тень седьмого имени","npc":"mentor","objective":"Показать Ардену последнюю страницу","gold":270,"xp":680,"lines":["Арден долго смотрит на страницу, затем закрывает городскую книгу. «Двадцать лет назад это имя было вписано не чернилами, а пеплом».","«Я помню этот знак. Его носили хранители затонувшего святилища. Чтобы найти дорогу, нам нужны три свидетельства: память леса, каменная руна и голос пропавшего».","«Начнём с лесных духов. Они помнят имена, даже когда люди забывают»."]},{"title":"Память до рождения","npc":"fight","speaker":"mentor","kind":"spirit","spot":3,"count":8,"objective":"Одолеть 8 древесных духов","gold":480,"xp":760,"lines":["В отголосках духов звучит одно и то же: «Седьмой вошёл прежде первого». Верни эту память Ардену."]},{"title":"Шёпот реестра","npc":"mentor","objective":"Передать отголоски Ардену","gold":300,"xp":700,"lines":["«Седьмой вошёл прежде первого»... Значит, запись описывает не рождение, а проход через врата.","«Внизу страницы есть след каменной печати. Кузнец сумеет отличить настоящий от подделки»."]},{"title":"Оттиск второго ключа","npc":"crafter","objective":"Попросить крафтера изучить печать","gold":310,"xp":720,"lines":["«Этот металл не ржавеет. Его закаляли не огнём, а водой из святилища».","«Големы на дальнем участке леса несут ту же руну. Собери следы семи стражей, чтобы восстановить оттиск»."]},{"title":"Стражи старой дороги","npc":"fight","speaker":"crafter","kind":"golem","spot":4,"count":7,"objective":"Одолеть 7 каменных големов","gold":560,"xp":900,"lines":["Руны големов складываются в половину карты. Вторую половину должен хранить тот, кто вывел писаря из города."]},{"title":"Неполная карта","npc":"eliana","objective":"Показать Элиане восстановленную руну","gold":350,"xp":780,"lines":["«На карте отмечена роща за забытой тропой. Но писарь не мог пройти туда один».","«На последней странице есть пометка о медвежьих следах. Проверь тропу: возможно, там осталось его послание»."]},{"title":"След, который не исчез","npc":"fight","speaker":"eliana","kind":"bear","spot":6,"count":7,"objective":"Одолеть 7 бурых медведей","gold":650,"xp":1050,"lines":["Под старым камнем найдено послание писаря: «Не открывайте врата именем живого». Отнеси предупреждение Ардену."]},{"title":"Запретное имя","npc":"mentor","objective":"Передать предупреждение Ардену","gold":350,"xp":840,"lines":["«Теперь ясно: печать использует имя как ключ. Кто-то пытался открыть врата твоим именем задолго до твоего возвращения».","«Но здесь не хватает последнего слова. Лепреконы собирают чужие имена и, возможно, знают его».","«Ты уже почти готов к следующему рубежу. К двадцатому уровню тебе следует освоить необходимые зелёные умения своего пути — выбирай их сам, по мере накопления золота. Впереди новая земля, и старых приёмов будет недостаточно»."]},{"title":"Торговцы воспоминаниями","npc":"fight","speaker":"mentor","kind":"leprechaun","spot":7,"count":10,"objective":"Одолеть 10 лесных лепреконов","gold":720,"xp":1150,"lines":["Среди добычи найдена табличка с единственным словом: «Отречение». Верни её Элиане."]},{"title":"Клятва без свидетеля","npc":"eliana","objective":"Поговорить с Элианой о табличке","gold":550,"xp":1000,"lines":["«Отречение»... Значит, врата можно не только открыть, но и запечатать, отказавшись от имени, которым они зовут тебя.","«Пока мы не знаем цену этой клятвы. Я не отправлю тебя в святилище вслепую».","«Арден изучит печать, а кузнец подготовит защиту. Ты же должен стать сильнее. Дальше начинается путь к затонувшему святилищу».","«За пределами затонувшего святилища лежит Кристальный бастион — город хранителей врат. На двадцатом уровне ты будешь готов отправиться туда. Найди там наставников и узнай, кто пытался открыть врата твоим именем»."]}];const chapterQuest=n=>n<9?null:n<9+chapterTwo.length?chapterTwo[n-9]:chapterThree[n-9-chapterTwo.length];const questNpcKind=n=>chapterQuest(n)?.npc|| (n===2?'grocer':n===6?'crafter':n===7?'mentor':n===4?'fight':'eliana');const questCombat=n=>n===4?{kind:'wolf',spot:1,count:10}:chapterQuest(n)?.npc==='fight'?chapterQuest(n):null;window.rebornQuestSpot=()=>questCombat(questStage())?.spot??-1;const questTitles=['Пробуждение','Печать без имени','Первые припасы','Следы за стенами','Пепельный след','Голос из леса','Свидетель кузницы','Архив исчезнувших','Долг перед живыми',...chapterTwo.map(q=>q.title),...chapterThree.map(q=>q.title)];const questObjectives=['Поговорить с Элианой','Вернуться к Элиане за поручением','Поговорить с бакалейщиком','Вернуться к Элиане','Убить 10 волков в Лесной опушке','Вернуться к Элиане','Поговорить с крафтером','Поговорить с Арденом','Вернуться к Элиане',...chapterTwo.map(q=>q.objective),...chapterThree.map(q=>q.objective)];const wolfQuestKey=()=>questKey()+'.wolves';function wolfQuestCount(){return Math.min(10,Number(localStorage.getItem(wolfQuestKey())||0))}function questCountKey(stage){return stage===4?wolfQuestKey():questKey()+'.kills.'+stage}function questCount(stage){const q=questCombat(stage);return q?Math.min(q.count,Math.max(0,Number(localStorage.getItem(questCountKey(stage)))||0)):0}function questProgress(stage){const q=questCombat(stage);return q?questCount(stage)+'/'+q.count:''}function questKill(e){const stage=questStage(),q=questCombat(stage);if(!q||!e||e.ash||e.kind!==q.kind)return;const count=Math.min(q.count,questCount(stage)+1);localStorage.setItem(questCountKey(stage),String(count));if(count>=q.count){questAdvance(stage+1)}else updateQuestHud()}window.rebornNecroSkills=[["Призыв скелетов","Призывает 2 скелетов-воинов, после изучения скелетов-лучников — 3. Существа постоянны до гибели.","Активное",1,100,10,12],["Приказ: уничтожить","Все живые призывы наносят усиленный удар по выбранной цели (45% их обычного урона дополнительно).","Активное",1,200,7,8],["Проклятие слабости","+10% урона нежити по цели на 15 сек.","Активное",1,750,12,8],["Крепость духа","+10% максимального HP.","Пассивное",1,500,0,0],["Переливание жизни","Восстанавливает 8% максимального HP хозяина и 15% HP каждого призыва.","Активное",1,1000,15,12],["Могильные оковы","Обездвиживает обычную цель на 2 секунды.","Активное",1,1500,20,10],["Воля хозяина","+10% урона нежити на 5 минут.","Усиление",1,2000,60,16],["Призыв скелетов-лучников","Призывает 2 скелетов-лучников и открывает третьего скелета-воина.","Активное",20,5000,10,16],["Господство над нежитью","+10% атаки призванных существ.","Пассивное",22,6500,0,0],["Приказ: резня","Приказ армии атаковать до 3 целей в радиусе 12 м. Дополнительный урон распределён между призывами.","Активное",24,8000,10,14],["Проклятие истощения","−10% урона противника на 15 сек.","Активное",26,10000,18,12],["Неутомимая нежить","+15% скорости атаки призванных существ.","Пассивное",28,12000,0,0],["Жатва душ","Убийство нежитью восстанавливает 3% HP некроманта и 5% HP живых призывов.","Пассивное",30,14000,0,0],["Единство душ","+10 п.п. сопротивления оглушению хозяина и нежити.","Пассивное",32,16000,0,0],["Тёмный источник","+25% восстановления MP.","Пассивное",35,20000,0,0],["Призыв костяного голема","Призывает голема, принимающего удары вместо хозяина. Не заменяет скелетов.","Активное",36,26000,10,20],["Приказ: истребление","Усиленный массовый приказ армии по 5 целям в радиусе 17 м. Заменяет Резню.","Активное",37,30000,12,22],["Проклятие обречённости","+20% урона нежити по цели на 15 сек. Заменяет Проклятие слабости.","Активное",38,34000,12,12],["Вечная служба","Сокращает оставшиеся откаты боевых приказов на 50%.","Активное",39,38000,45,18],["Ужас преисподней","Оглушает до 3 обычных целей на 2 секунды.","Активное",40,42000,25,18],["Владыка мёртвых III","+22% атаки нежити. Заменяет Господство над нежитью.","Пассивное",42,50000,0,0],["Призыв призраков","Призывает 2 призраков, атакующих магией издалека.","Активное",43,55000,10,20],["Легион смерти","+20% урона нежити и +15% скорости её атак на 20 секунд.","Усиление",45,65000,60,24]];const necroPool=window.rebornNecroSkills.map((_,i)=>i),necroReplace={2:17,9:16,8:20},necroPrereq={7:[0],8:[0],9:[1],10:[2],11:[0],12:[4],13:[3],14:[6],15:[7],16:[9],17:[2],18:[9],19:[5],20:[8],21:[15],22:[6,21]},necroReady=i=>(necroPrereq[i]||[]).every(j=>window.rebornSkillLearned(j)),necroReplaced=i=>necroReplace[i]!==undefined&&window.rebornSkillLearned(necroReplace[i]),necroActive=i=>!!window.rebornNecroSkills[i]&&window.rebornNecroSkills[i][2]!=='Пассивное'&&!necroReplaced(i),necroTier=i=>i>=15?'heroic':i>=7?'rare':'green',necroTierColor=i=>i>=15?'#f27773':i>=7?'#62b8ff':'#80d69a',necroOrders=[1,9,16],necroAutoOrder=[0,7,15,21,4,6,22,17,2,10,19,5,18,16,9,1];
 window.rebornWarriorSkills=[["Вихрь клинков","120% физического урона по 3 целям вокруг воина, радиус 9 м.","Активное",1,200,8,12],["Раскол земли","Старое умение воина: удар по цели.","Старое умение",1,200,10,15],["Сокрушительный удар","150% физического урона одной цели в ближнем бою.","Активное",1,100,5,6],["Аватар войны","Старое умение воина.","Старое умение",1,0,45,25],["Закалка","+10% максимального HP.","Пассивное",1,500,0,0],["Рывок","Сближение с целью на дистанции 6,5–20 м; 100% физического урона и оглушение обычной цели на 1 сек.","Активное",1,750,12,8],["Открытая рана","110% физического урона; кровотечение 12% физической атаки каждую секунду в течение 3 сек.","Активное",1,1000,12,8],["Жажда крови","5% вампиризма на 30 сек. Не более 5% максимального HP за атаку; кровотечение не лечит.","Усиление",1,1500,60,12],["Боевая ярость","+10% физического урона на 5 минут.","Усиление",1,2000,60,16],["Мастерство меча","+10% физической атаки.","Пассивное",20,5000,0,0],["Сила титана","+15% урона массовых умений.","Пассивное",22,6500,0,0],["Ошеломляющий удар","Оглушает обычную цель на 2 секунды.","Активное",24,8000,30,20],["Кровавый азарт","+10 п.п. критического шанса на 60 сек.","Усиление",26,10000,60,20],["Берсерк","+15% скорости атаки на 60 сек.","Усиление",28,12000,60,20],["Второе дыхание","Мгновенно восстанавливает 8% максимального HP.","Активное",30,14000,15,10],["Обострённые рефлексы","+10 п.п. сопротивления оглушению.","Пассивное",32,16000,0,0],["Закалённый дух","−10% расхода MP умений.","Пассивное",35,20000,0,0],["Танец смерти","200% физического урона по 5 целям вокруг воина в радиусе 12 м; кровотечение 18% физической атаки каждую секунду 3 сек.","Активное",36,26000,10,21],["Разрушитель защиты","Снимает положительные эффекты цели и прерывает подготовку заклинания.","Активное",37,30000,30,20],["Сила колосса","12% шанс оглушения обычной цели на 1 сек. при попадании атакой; не чаще раза в 8 сек.","Пассивное",38,34000,0,0],["Неудержимость","Сокращает оставшуюся перезарядку атакующих умений на 50%.","Активное",39,38000,45,24],["Раскол брони","180% физического урона и обездвиживание обычной цели на 2 сек.","Активное",40,42000,18,24],["Владычество стали III","+22% физической атаки; +8% пробивания защиты защищённых противников.","Пассивное",42,50000,0,0],["Отголосок удара","15% шанс дополнительного удара на 35% физической атаки.","Пассивное",44,58000,0,0],["Кровавая ярость","12% вампиризма на 30 сек. Не более 5% максимального HP за атаку; кровотечение не лечит.","Усиление",45,65000,60,28]];const warriorGreen=[2,0,4,5,6,7,8],warriorRare=[9,10,11,12,13,14,15,16],warriorHeroic=[17,18,19,20,21,22,23,24],warriorPool=[...warriorGreen,...warriorRare,...warriorHeroic],warriorPassive=[4,9,10,15,16,19,22,23],warriorReplace={0:17,7:24,9:22,11:19},warriorPrereq={17:[0,10],19:[11],22:[9],24:[7]},warriorAttacks=[2,0,1,3,5,6,17,21],warriorTier=i=>warriorHeroic.includes(i)?'heroic':warriorRare.includes(i)?'rare':warriorGreen.includes(i)?'green':'legacy',warriorTierColor=i=>({heroic:'#f27773',rare:'#62b8ff',green:'#80d69a',legacy:'#b8b8b8'})[warriorTier(i)],warriorReplaced=i=>warriorReplace[i]!==undefined&&window.rebornSkillLearned(warriorReplace[i]),warriorReady=i=>(warriorPrereq[i]||[]).every(j=>window.rebornSkillLearned(j)),warriorActive=i=>!warriorPassive.includes(i)&&!warriorReplaced(i),warriorOrder=()=>[...warriorPool,...[1,3].filter(i=>window.rebornSkillLearned?.(i))],warriorActiveOrder=()=>warriorOrder().filter(i=>!warriorPassive.includes(i)),warriorHotkeys=[2,0,5,6,7,8,11],warriorKey=i=>{const source=Object.keys(warriorReplace).find(j=>warriorReplace[j]===i),pos=warriorHotkeys.indexOf(source===undefined?i:Number(source));return pos>=0?String(pos+1):''},warriorKeySkill=pos=>{const j=warriorHotkeys[pos];return warriorReplaced(j)?warriorReplace[j]:j},warriorCost=i=>Math.ceil((window.rebornWarriorSkills[i]?.[6]??0)*(window.rebornSkillLearned(16)?.9:1));window.rebornArcherSkills=[["Веер стрел","105% физического урона по 3 целям перед лучником. Сектор 70°, дальность 30 м.","Активное",1,200,5,8],["Дождь стрел","Обрушивает стрелы на группу врагов.","Старое умение",1,200,12,15],["Стрела ветра","150% физического урона одной цели, дальность 33 м.","Активное",1,100,5,8],["Шквал стрел","Высвобождает стремительную серию стрел.","Старое умение",1,0,35,25],["Концентрация","+15% к максимальной мане.","Пассивное",1,500,0,0],["Поступь ветра","+10% скорости атаки и передвижения на 60 сек.","Усиление",1,750,60,12],["Второе дыхание","Тратит 5% максимального HP и восстанавливает 10% максимального MP.","Активное",1,1000,20,0],["Инстинкт выживания","+10 п.п. уклонения от обычных атак на 30 сек.","Усиление",1,1500,60,15],["Метка охотника","+10% физического урона на 5 минут.","Усиление",1,2000,60,20],["Мастерство лука","+10% физической атаки.","Пассивное",20,5000,0,0],["Владыка ветра","+15% урона массовых умений.","Пассивное",22,6500,0,0],["Подавляющая стрела","Накладывает немоту на цель на 3 сек.","Активное",24,8000,30,25],["Соколиный глаз","+10 п.п. шанса критического удара на 60 сек.","Усиление",26,10000,60,25],["Попутный ветер","+15% скорости атаки на 60 сек.","Усиление",28,12000,60,25],["Дыхание жизни","Восстанавливает 8% максимального HP.","Активное",30,14000,15,12],["Ясность разума","+25% восстановления MP на 60 сек.","Усиление",32,16000,60,20],["Мастер концентрации","−10% расхода MP умений.","Пассивное",35,20000,0,0],["Ураган стрел","200% физического урона по 5 целям в секторе 100°, дальность 33 м; кровотечение 18% физической атаки каждую секунду в течение 3 сек.","Активное",36,26000,10,26],["Рассеивающая стрела","Снимает положительные эффекты цели и прерывает подготовку заклинания.","Активное",37,30000,30,25],["Безмолвный ветер","12% шанс наложить немоту на 2 сек. при попадании атакой.","Пассивное",38,34000,0,0],["Скорость бури","Сокращает оставшуюся перезарядку атакующих умений на 50%.","Активное",39,38000,45,30],["Сковывающая стрела","180% физического урона; обездвиживает обычную цель на 3 сек.","Активное",40,42000,18,30],["Владычество ветра III","+22% физической атаки; +8% пробивания защиты защищённых противников.","Пассивное",42,50000,0,0],["Эхо ветра","15% шанс дополнительного попадания на 35% физической атаки.","Пассивное",44,58000,0,0],["Покров урагана","На 30 сек. поглощает урон до 30% максимального HP и даёт +10 п.п. уклонения от обычных атак.","Усиление",45,65000,60,35]];const archerGreen=[2,0,4,5,6,7,8],archerRare=[9,10,11,12,13,14,15,16],archerHeroic=[17,18,19,20,21,22,23,24],archerPool=[...archerGreen,...archerRare,...archerHeroic],archerPassive=[4,9,10,16,19,22,23],archerPrereq={17:[0,10],19:[11],22:[9],24:[7]},archerReplace={0:17,7:24,9:22,11:19},archerAttacks=[2,0,1,3,17,21],archerTier=i=>archerHeroic.includes(i)?'heroic':archerRare.includes(i)?'rare':archerGreen.includes(i)?'green':'legacy',archerTierColor=i=>({heroic:'#f27773',rare:'#62b8ff',green:'#80d69a',legacy:'#b8b8b8'})[archerTier(i)],archerOrder=()=>[...archerPool,...[1,3].filter(i=>window.rebornSkillLearned?.(i))],archerReplaced=i=>archerReplace[i]!==undefined&&window.rebornSkillLearned(archerReplace[i]),archerReady=i=>(archerPrereq[i]||[]).every(j=>window.rebornSkillLearned(j)),archerActive=i=>!archerPassive.includes(i)&&!archerReplaced(i),archerActiveOrder=()=>archerOrder().filter(i=>!archerPassive.includes(i)),archerHotkeys=[2,0,5,6,7,8,11],archerKey=i=>{const source=Object.keys(archerReplace).find(j=>archerReplace[j]===i);const pos=archerHotkeys.indexOf(source===undefined?i:Number(source));return pos>=0?String(pos+1):''},archerKeySkill=pos=>{const j=archerHotkeys[pos];return archerReplaced(j)?archerReplace[j]:j},archerCost=i=>Math.ceil((window.rebornArcherSkills[i]?.[6]??0)*(window.rebornSkillLearned(16)?.9:1));window.rebornMageSkills=[["Пепельная стрела","150% магического урона одной цели","Активное",1,100,5,8],["Огненный вихрь","120% магического урона по 3 целям","Активное",1,200,8,15],["Источник эфира","+15% максимальной маны","Пассивное",1,500,0,0],["Поступь эфира","+10% скорости движения и каста на 60 сек.","Усиление",1,750,60,12],["Жертвенный обряд","5% HP в обмен на 10% MP","Активное",1,1000,20,0],["Рунный барьер","−10% получаемого урона на 30 сек.","Усиление",1,1500,60,15],["Печать пламени","+10% магического урона на 5 минут","Усиление",1,2000,60,20]].concat([["Ядро эфира","+10% магической атаки","Пассивное",20,5000,0,0],["Повелитель пламени","+15% урона массовых заклинаний","Пассивное",22,6500,0,0],["Печать безмолвия","Безмолвие цели на 3 сек. (PvP)","PvP",24,8000,30,25],["Магическое превосходство","+10 п.п. магического крита на 60 сек.","Усиление",26,10000,60,25],["Резонанс эфира","+15% скорости каста на 60 сек.","Усиление",28,12000,60,25],["Боевое лечение","Восстанавливает 8% максимального HP","Активное",30,14000,15,12],["Поток маны","+25% регенерации MP на 60 сек.","Усиление",32,16000,60,20],["Воля архимага","−10% расхода MP","Пассивное",35,20000,0,0]], [["Пепельный шторм","200% магического урона по 5 целям в радиусе 170; горение: 18% магической атаки каждую секунду в течение 3 сек.","Активное",36,26000,10,26],["Поглощение магии","Снимает положительные эффекты цели и прерывает подготовку заклинания.","Активное",37,30000,30,25],["Пепельное безмолвие","12% шанс наложить немоту на 2 сек. при попадании магической атакой.","Пассивное",38,34000,0,0],["Перерождение пламени","Сокращает оставшуюся перезарядку атакующих заклинаний на 50%.","Активное",39,38000,45,30],["Обсидиановый кристалл","180% магического урона; обездвиживает обычную цель на 3 сек.","Активное",40,42000,18,30],["Владычество пламени III","+22% магической атаки; +8% пробивания защиты защищённых целей.","Пассивное",42,50000,0,0],["Пепельный резонанс","15% шанс дополнительного взрыва на 35% магической атаки при попадании.","Пассивное",44,58000,0,0],["Покров феникса","На 30 сек. поглощает входящий урон до 30% максимального HP; −10% получаемого урона.","Усиление",45,65000,60,35]]);const magePrereq={15:[1,8],17:[9],20:[7],22:[5]};const mageReplace={1:15,5:22,7:20,9:17};const magePassive=[2,7,8,14,17,20,21];const mageAttack=[0,1,15,19];window.rebornMagePrereq=i=>magePrereq[i]||[];window.rebornMageReplaced=i=>mageReplace[i]!==undefined&&window.rebornSkillLearned(mageReplace[i]);window.rebornMagePassive=i=>magePassive.includes(i);window.rebornMageActive=i=>!magePassive.includes(i)&&!window.rebornMageReplaced(i);window.rebornMageReady=i=>window.rebornMagePrereq(i).every(j=>window.rebornSkillLearned(j));window.rebornSkillAuto=i=>localStorage.getItem(questKey()+'.autoSkill.'+window.rebornClass+'.'+i)!=='off';window.rebornSetSkillAuto=(i,on)=>localStorage.setItem(questKey()+'.autoSkill.'+window.rebornClass+'.'+i,on?'on':'off');const skillWalletKey=()=>questKey()+'.wallet';function skillWallet(){try{return JSON.parse(localStorage.getItem(skillWalletKey())||'{"gold":0,"learned":{},"funded":false}')}catch{return {gold:0,learned:{},funded:false}}}function saveSkillWallet(w){localStorage.setItem(skillWalletKey(),JSON.stringify(w));window.rebornRefreshLearned?.()}const starterRecipe={wood:20,steel:50,leather:20,cloth:10};function starterSkill(){return ['archer','warrior'].includes(window.rebornClass)?2:0}function starterFree(i){return questStage()===3&&!localStorage.getItem(questKey()+'.mentorVisited')&&i===starterSkill()}function craftTraining(){return questStage()===6&&localStorage.getItem(questKey()+'.craftTraining')==='1'}function craftNext(){return travelerDefs.find(i=>i.slot===['weapon','armor','ring'][Number(localStorage.getItem(questKey()+'.craftStep')||0)]&&(!i.requiredClass||i.requiredClass===window.rebornClass))}function fundStarterSkills(){const w=skillWallet();if(questStage()>=3&&!w.funded){w.gold+=300;w.funded=true;saveSkillWallet(w)}}window.rebornGold=()=>skillWallet().gold;window.rebornClanSpendGold=amount=>{const n=Math.floor(Number(amount));if(!Number.isFinite(n)||n<=0||!window.rebornCharacterId)return false;const w=skillWallet();if(w.gold<n)return false;w.gold-=n;saveSkillWallet(w);return true};window.rebornSkillLearned=i=>!!skillWallet().learned?.[(window.rebornClass==='mage'?'mage-v2':window.rebornClass||'mage')+':'+i];window.rebornBuySkill=i=>{if(window.rebornClass==='necromancer'){const def=window.rebornNecroSkills[i],w=skillWallet(),key='necromancer:'+i;if(!def||w.learned[key]||w.gold<(starterFree(i)?0:def[4])||Number(document.getElementById('rhLevel').textContent)<def[3]||!necroReady(i))return false;w.gold-=starterFree(i)?0:def[4];w.learned[key]=true;for(const [old,next] of Object.entries(necroReplace))if(next===i)window.rebornSetSkillAuto(i,window.rebornSkillAuto(Number(old)));saveSkillWallet(w);window.refreshRebornStats?.();return true}const mage=window.rebornClass==='mage',archer=window.rebornClass==='archer',warrior=window.rebornClass==='warrior',def=mage?window.rebornMageSkills[i]:archer?window.rebornArcherSkills[i]:warrior?window.rebornWarriorSkills[i]:null;if(mage||archer||warrior?(!def||Number(document.getElementById('rhLevel').textContent)<def[3]||archer&&!archerPool.includes(i)||warrior&&!warriorPool.includes(i)):![0,1].includes(i))return false;const w=skillWallet(),key=(mage?'mage-v2':window.rebornClass||'mage')+':'+i,price=starterFree(i)?0:mage||archer||warrior?def[4]:[100,200][i];if(w.learned[key]||w.gold<price||mage&&!window.rebornMageReady(i)||archer&&!archerReady(i)||warrior&&!warriorReady(i))return false;w.gold-=price;w.learned[key]=true;if(mage){for(const [old,next] of Object.entries(mageReplace))if(next===i){window.rebornSetSkillAuto(i,window.rebornSkillAuto(Number(old)));window.rebornSkillMigration?.(Number(old),i)}}if(archer){for(const [old,next] of Object.entries(archerReplace))if(next===i){window.rebornSetSkillAuto(i,window.rebornSkillAuto(Number(old)));window.rebornArcherSkillMigration?.(Number(old),i)}}if(warrior){for(const [old,next] of Object.entries(warriorReplace))if(next===i){window.rebornSetSkillAuto(i,window.rebornSkillAuto(Number(old)));window.rebornWarriorSkillMigration?.(Number(old),i)}}saveSkillWallet(w);window.refreshRebornStats?.();if(mage&&i===2)window.rebornMageLearnFX?.();return true};function starterReady(){return ['archer','warrior'].includes(window.rebornClass)?[0,1,2].filter(i=>window.rebornSkillLearned(i)).length>=2:window.rebornSkillLearned(0)&&window.rebornSkillLearned(1)}const questRewards=[[40,40],[60,60],[300,80],[60,100],[150,150],[100,160],[100,180],[100,200],[150,510],...chapterTwo.map((q,i)=>[q.gold+([0,1,2,3,4,5,6,7,8,9,10,11,12].includes(i)?125:0),q.xp]),...chapterThree.map(q=>[q.gold,q.xp])].map(([gold,xp],i)=>({gold,xp,items:i===2?'Зелье восстановления ×50 · Свиток возвращения ×5':i===6?'Кожа ×20, сталь ×50, ткань ×10, дерево ×20':''}));/* Story content hot reload: refreshes only chapter data, never game state. */
 let rebornStoryVersion='';
@@ -656,8 +656,539 @@ function drawHuntEnemy(e,t,c=ctx,now=performance.now()){
  if(def.ranged&&e.shot&&age>=100&&age<=460&&!dead){const u=Math.min(1,(age-100)/308),x=e.x+(e.shot.x-e.x)*u,y=e.y-35+(e.shot.y-e.y+17)*u;c.save();const g=c.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,accent);g.addColorStop(1,accent+'00');c.fillStyle=g;c.fillRect(x-14,y-14,28,28);c.fillStyle=accent;c.beginPath();c.arc(x,y,4,0,7);c.fill();c.restore()}
  if(!dead&&!e.preview){const w=78,yy=e.y-(type==='knight'||type==='sentinel'?78:70);c.save();c.fillStyle='#161b1c';c.fillRect(e.x-w/2,yy,w,4);c.fillStyle='#c85a55';c.fillRect(e.x-w/2,yy,w*Math.max(0,e.hp/e.maxHp),4);c.font='11px Georgia';c.textAlign='center';c.fillStyle='#ead7b0';c.shadowColor='#121914';c.shadowBlur=3;c.fillText(e.name+' · '+e.level+' ур.',e.x,yy-6);c.restore()}
 }
-function drawEnemy(e,t){if(!e.ash){const model=e.catalogModel||huntSpotDefs.find(d=>d.kind===e.kind)?.model;if(model&&model!==e.kind){const known=['wolf','boar','bandit','spirit','golem','spider','bear','leprechaun','thorn','bog','crypt','cinder','crystal','wraith','knight','sentinel'];return drawEnemy({...e,kind:known.includes(model)?model:'wolf',catalogModel:null},t)}}if(!e.ash&&huntNewDefs[e.kind])return drawHuntEnemy(e,t);if(e.ash&&e.role==='wave'&&['spirit','golem','bandit'].includes(e.kind))return drawAshGuard(e,t);if(e.ash&&e.kind==='leprechaun')return drawAshCaster(e,t);if(e.ash&&e.kind==='wolf'&&e.role==='wave')return drawAshHound(e,t);if(e.kind==='ashboss'||e.kind==='ashcat')return drawAshSpecial(e,t);if(e.kind==='leprechaun')return drawLeprechaun(e,t);if(e.kind==='bear')return drawBear(e,t);if(e.kind==='spider')return drawSpider(e,t);if(e.kind==='golem')return drawGolem(e,t);if(e.kind==='spirit')return drawSpirit(e,t);if(e.kind==='bandit')return drawBandit(e,t);if(e.kind==='boar')return drawBoar(e,t);ctx.save();ctx.translate(e.x,e.y);ctx.scale((e.dir||1)*.68,.68);const now=performance.now(),hit=Math.max(0,1-(now-(e.hitAt||-9999))/280),dead=e.hp<=0,fall=dead?Math.min(1,(now-(e.deathAt||now))/650):0;const phase=t*2.8+(e.homeX||0)*.03,run=e.moving?1:0,gait=t*(e.walking?5:13)+(e.homeX||0)*.03;const bite=e.biteAt?Math.min(1,(now-e.biteAt)/850):1,lunge=bite<.22?-Math.sin(bite/.22*Math.PI)*.35:bite<.48?(bite-.22)/.26:Math.max(0,1-(bite-.48)/.52),jaw=bite<.48?Math.sin(Math.PI*bite/.48):0;const breath=Math.sin(phase)*1.8+run*Math.sin(gait*2)*4;ctx.globalAlpha=dead?Math.max(0,1-Math.max(0,fall-.65)/.35):1;ctx.fillStyle='#101b1680';ctx.beginPath();ctx.ellipse(0,2,53,13,0,0,7);ctx.fill();ctx.translate(-hit*9+lunge*42,-Math.max(0,lunge)*17);if(dead){ctx.translate(0,-12*fall);ctx.rotate(-fall*1.25);ctx.scale(1,1-.25*fall);}function poly(points,fill){ctx.fillStyle=fill;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}function leg(x,far,front){const a=Math.sin(phase+(front?1:3)+(far?1.5:0))*.8+hit*(front?3:-3);ctx.save();ctx.translate(x,-30);ctx.rotate(a*.035+run*Math.sin(gait+(front?0:Math.PI)+(far?Math.PI:0))*.65);poly([[ -8,-7],[8,-7],[6,11],[front?2:-9,22],[front?8:-3,30],[-7,30],[-10,19],[-5,8]],far?'#42433d':'#77776b');poly([[-7,25],[8,25],[11,30],[-8,30]],'#393a35');ctx.restore()}leg(-27,true,false);leg(23,true,true);ctx.save();ctx.translate(0,breath+hit*5);ctx.rotate(-hit*.09+run*Math.sin(gait)*.055-lunge*.18);const fur=ctx.createLinearGradient(0,-63,0,-17);fur.addColorStop(0,'#4a4c46');fur.addColorStop(.38,'#77786c');fur.addColorStop(.8,'#9b9682');fur.addColorStop(1,'#53534b');poly([[-43,-42],[-32,-57],[-12,-59],[10,-55],[29,-63],[43,-53],[39,-32],[22,-22],[-7,-25],[-31,-21],[-43,-32]],fur);ctx.save();ctx.translate(-39,-43);ctx.rotate(Math.sin(phase*.85)*.17+hit*.3);poly([[0,-5],[-17,-4],[-30,7],[-46,12],[-39,18],[-22,17],[-8,9],[4,5]],'#55574d');poly([[-39,10],[-46,12],[-39,18],[-29,17]],'#393d38');ctx.restore();ctx.save();ctx.translate(25,-50);ctx.rotate(Math.sin(phase*.65)*.045-hit*.18-lunge*.16);ctx.translate(-25,50);poly([[18,-52],[29,-72],[44,-77],[52,-65],[65,-59],[70,-50],[59,-45],[44,-47],[35,-35],[22,-35]],'#77786a');poly([[30,-70],[28,-91],[41,-78],[44,-74]],'#4c4d44');poly([[43,-75],[49,-93],[56,-72]],'#626457');poly([[33,-75],[32,-85],[39,-77]],'#a18b7c');poly([[48,-76],[50,-86],[54,-74]],'#a18b7c');poly([[44,-64],[53,-62],[63,-55],[69,-51],[60,-48],[49,-51]],'#aaa18b');poly([[65,-57],[72,-54],[71,-49],[65,-49]],'#262a28');ctx.save();ctx.translate(48,-49);ctx.rotate(jaw*.95);ctx.translate(-48,49);poly([[48,-49],[65,-48],[62,-42],[53,-43]],'#34332d');poly([[58,-48],[60,-48],[58,-44]],'#e6dfc9');ctx.restore();ctx.fillStyle='#d8ad58';ctx.beginPath();ctx.ellipse(49,-65,3,2,0,0,7);ctx.fill();ctx.fillStyle='#1e211d';ctx.fillRect(49,-66,1.5,2.5);ctx.restore();for(let j=0;j<55;j++){const x=-35+(j*17%65),y=-52+(j*13%22);ctx.strokeStyle=j%3?'#c0b8a133':'#292e2a55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+3);ctx.stroke()}ctx.restore();leg(-30,false,false);leg(28,false,true);ctx.restore();ctx.save();ctx.textAlign='center';ctx.font='bold 12px Georgia';ctx.fillStyle='#e7d8b6';ctx.shadowColor='#000';ctx.shadowBlur=4;if(!dead&&!e.preview)ctx.fillText(e.name+' · '+e.level+' ур.',e.x,e.y-106);ctx.restore()}const huntSpotDefs=[["boar","Лесной кабан","Кабаны",2,160,28,5,"leather",0.08],["wolf","Лесной волк","Волки",1,100,32,5,"leather",0.06],["bandit","Лесной разбойник","Разбойники",3,220,26,7,"cloth",0.06],["spirit","Древесный дух","Духи",4,280,24,9,"wood",0.06],["golem","Каменный голем","Големы",5,320,22,10,"steel",0.06],["spider","Ядовитый лесной паук","Пауки",6,360,24,11,"leather",0.1],["bear","Бурый медведь","Медведи",7,420,22,13,"leather",0.12],["leprechaun","Лесной лепрекон","Лепреконы",8,480,22,14,"cloth",0.12],["thorn","Колючий древень","Древни",9,650,18,18,"wood",0.12,false,"Колючие ветви · ближний бой"],["bog","Болотный ползун","Ползуны",10,730,18,19,"leather",0.13,false,"Клыки · ближний бой"],["crypt","Костяной страж","Костяные стражи",12,850,16,21,"steel",0.12,false,"Костяной клинок · ближний бой"],["cinder","Пепельный сектант","Сектанты",14,930,16,22,"cloth",0.14,true,"Тёмный снаряд · дальний бой"],["crystal","Кристальный полоз","Кристальные полозы",15,1000,16,24,"steel",0.13,false,"Кристальные когти · ближний бой"],["wraith","Сумеречный призрак","Призраки",16,1070,16,25,"cloth",0.15,true,"Сгусток эфира · дальний бой"],["knight","Проклятый рыцарь","Рыцари",18,1200,14,27,"steel",0.15,false,"Тяжёлый клинок · ближний бой"],["sentinel","Хранитель древних рун","Хранители",20,1350,14,29,"wood",0.16,false,"Рунический удар · ближний бой"]].map(([kind,name,label,level,hp,count,damage,drop,chance,ranged=false,style=''])=>({kind,name,label,level,hp,count,damage,drop,chance,ranged,style}));const huntStoryLevels=[4,1,8,11,13,15,16,17,18,19,20,21,22,23,24,25];huntSpotDefs.forEach((d,i)=>{d.level=huntStoryLevels[i]});const huntTerritories=["Кабанья низина","Волчья чаща","Лагерь разбойников","Роща шепчущих корней","Каменные руины","Паучье ущелье","Медвежий овраг","Золотая поляна","Терновый лес","Туманная топь","Забытый некрополь","Пепельное святилище","Кристальные пещеры","Сумеречная долина","Проклятые владения","Долина древних рун"];const valleyMonsterDefs=[{kind:'valley-wanderer',name:'Пепельный скиталец',level:20,hp:1450,damage:33,drop:'cloth',chance:.16,count:12,model:'knight',spot:'Осколочные пустоши',x:VALLEY_X+400,y:650},{kind:'valley-devourer',name:'Каменный пожиратель',level:23,hp:1950,damage:38,drop:'steel',chance:.17,count:10,model:'golem',spot:'Застывший разлом',x:VALLEY_X+1150,y:1100},{kind:'valley-guardian',name:'Угасший страж',level:25,hp:2550,damage:44,drop:'steel',chance:.19,count:8,model:'sentinel',spot:'Сердце долины',x:VALLEY_X+800,y:2200}];const huntNewDefs=Object.fromEntries(huntSpotDefs.slice(8).map(d=>[d.kind,d]));window.rebornTestMonsterData=()=>huntSpotDefs.map(({kind,name,level,hp,count,damage,ranged})=>({kind,name,level,hp,count,damage,ranged:!!ranged}));function huntIsRanged(e){if(!e.ash&&typeof e.catalogRanged==='boolean')return e.catalogRanged;return e.kind==='leprechaun'||(!e.ash&&huntNewDefs[e.kind]?.ranged===true)}function huntMagic(e){return !e.ash&&typeof e.catalogMagic==='boolean'?e.catalogMagic:huntIsRanged(e)||e.kind==='spirit'}
-const firstWolf={kind:'wolf',x:BW*2+610,y:420,name:'Лесной волк',level:1,hp:100,maxHp:100,effects:[],dir:-1};const wolfSpot=forestSpots[1];for(let j=0;j<32;j++){const a=j*2.399963,r=35+Math.sqrt((j+.5)/32)*245;const x=wolfSpot.x+Math.cos(a)*r,y=wolfSpot.y+Math.sin(a)*r;enemies.push({...firstWolf,id:'wolf-'+j,x,y,homeX:x,homeY:y,dir:j%2?1:-1})}const boarSpot=forestSpots[0];for(let j=0;j<28;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/28)*225,x=boarSpot.x+Math.cos(a)*rad,y=boarSpot.y+Math.sin(a)*rad;enemies.push({id:'boar-'+j,kind:'boar',name:'Лесной кабан',level:2,hp:160,maxHp:160,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const banditSpot=forestSpots[2];for(let j=0;j<26;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/26)*225,x=banditSpot.x+Math.cos(a)*rad,y=banditSpot.y+Math.sin(a)*rad;enemies.push({id:'bandit-'+j,kind:'bandit',name:'Лесной разбойник',level:3,hp:220,maxHp:220,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const spiritSpot=forestSpots[3];for(let j=0;j<24;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/24)*225,x=spiritSpot.x+Math.cos(a)*rad,y=spiritSpot.y+Math.sin(a)*rad;enemies.push({id:'spirit-'+j,kind:'spirit',name:'Древесный дух',level:4,hp:280,maxHp:280,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const golemSpot=forestSpots[4];for(let j=0;j<22;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/22)*225,x=golemSpot.x+Math.cos(a)*rad,y=golemSpot.y+Math.sin(a)*rad;enemies.push({id:'golem-'+j,kind:'golem',name:'Каменный голем',level:5,hp:320,maxHp:320,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const spiderSpot=forestSpots[5];for(let j=0;j<24;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/24)*225,x=spiderSpot.x+Math.cos(a)*rad,y=spiderSpot.y+Math.sin(a)*rad;enemies.push({id:'spider-'+j,kind:'spider',name:'Ядовитый лесной паук',level:6,hp:360,maxHp:360,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const bearSpot=forestSpots[6];for(let j=0;j<22;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/22)*225,x=bearSpot.x+Math.cos(a)*rad,y=bearSpot.y+Math.sin(a)*rad;enemies.push({id:'bear-'+j,kind:'bear',name:'Бурый медведь',level:7,hp:420,maxHp:420,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const leprechaunSpot=forestSpots[7];for(let j=0;j<22;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/22)*225,x=leprechaunSpot.x+Math.cos(a)*rad,y=leprechaunSpot.y+Math.sin(a)*rad;enemies.push({id:'leprechaun-'+j,kind:'leprechaun',name:'Лесной лепрекон',level:8,hp:480,maxHp:480,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}for(let i=8;i<huntSpotDefs.length;i++){const d=huntSpotDefs[i],p=forestSpots[i];for(let j=0;j<d.count;j++){const a=j*2.399963+i*.4,rad=35+Math.sqrt((j+.5)/d.count)*205,x=p.x+Math.cos(a)*rad,y=p.y+Math.sin(a)*rad;enemies.push({id:d.kind+'-'+j,kind:d.kind,name:d.name,level:d.level,hp:d.hp,maxHp:d.hp,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y,spot:i,respawnDelay:18000})}}for(const d of valleyMonsterDefs){for(let j=0;j<d.count;j++){const a=j*2.399963,rad=40+Math.sqrt((j+.5)/d.count)*165,x=d.x+Math.cos(a)*rad,y=d.y+Math.sin(a)*rad;enemies.push({id:d.kind+'-'+j,kind:d.kind,catalogModel:d.model,name:d.name,level:d.level,hp:d.hp,maxHp:d.hp,damage:d.damage,drop:d.drop,dropChance:d.chance,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y,respawnDelay:18000,spotName:d.spot})}}
+// Shared approved valley Canvas silhouettes, integrated into the live world renderer.
+function drawValleyHunterFlower(m,now){
+ const flower=m.species===3,def=valleySpecies[m.species],t=now/1000+m.phase;
+ const attackPhase=(t*.9+m.phase*.13)%4.8;
+ const ease=v=>v*v*(3-2*v);
+ const windup=flower&&attackPhase>=2.35&&attackPhase<3.2?ease((attackPhase-2.35)/.85):0;
+ const strike=flower&&attackPhase>=3.2&&attackPhase<3.48?Math.sin((attackPhase-3.2)/.28*Math.PI):0;
+ const recoil=flower&&attackPhase>=3.48&&attackPhase<4.1?Math.sin((attackPhase-3.48)/.62*Math.PI)*.4:0;
+ const x=m.x+Math.sin(t*(flower?.35:1.05))*(flower?2:12)+(flower?strike*16-recoil*7:0);
+ const y=m.y+Math.cos(t*.7)*(flower?1:5)+(flower?-windup*10+strike*13+recoil*5:0);
+ const stride=Math.sin(t*4.1),sway=Math.sin(t*.9);
+ ctx.save();ctx.translate(x,y);ctx.scale(flower?1.18:1.08,flower?1.18:1.08);
+ const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
+ const stroke=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke()};
+ const glow=(x,y,r,c)=>{ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0};
+ ctx.fillStyle='#08090c99';ctx.beginPath();ctx.ellipse(0,9,flower?33:37,7,0,0,7);ctx.fill();
+ if(!flower){
+  // A low, long-limbed spectral beast, not a cloaked human.
+  ctx.fillStyle='#8d9aa021';ctx.beginPath();ctx.ellipse(-8,-25,47+Math.sin(t)*3,30,0,0,7);ctx.fill();
+  for(const [side,front] of [[-1,0],[1,0],[-1,1],[1,1]]){
+   const px=front?20:-27,dx=side*(front?12:8);
+   stroke([[px,-23],[px+dx,-3+stride*side*5],[px+dx+side*5,11]],front?'#767d81':'#51585e',front?6:5);
+   for(let k=0;k<3;k++)stroke([[px+dx+side*5,11],[px+dx+side*(8+k*4),16]],'#b0b9ba',1.5);
+  }
+  const body=ctx.createLinearGradient(0,-55,0,-8);body.addColorStop(0,'#a3b0b1');body.addColorStop(.55,'#565d67');body.addColorStop(1,'#2b303b');
+  poly([[-49,-21],[-41,-40],[-19,-53],[4,-47],[23,-43],[36,-25],[19,-13],[-23,-11]],body);
+  for(let i=0;i<6;i++)poly([[-30+i*9,-42],[-26+i*9,-54-(i%2)*5],[-20+i*9,-43]],'#a4a9a8');
+  // Bone mask with pointed snout, backward ears and no humanoid facial features.
+  poly([[18,-44],[32,-60],[47,-55],[56,-42],[72,-34],[68,-27],[50,-27],[32,-25]],'#8d9698');
+  poly([[28,-57],[25,-76],[39,-61]],'#545b64');poly([[44,-56],[55,-74],[55,-49]],'#4c515b');
+  poly([[53,-32],[71,-34],[78,-30],[68,-25],[52,-27]],'#c4c9c5');
+  poly([[50,-27],[69,-24],[61,-18],[48,-22]],'#343840');
+  for(let i=0;i<4;i++)poly([[54+i*4,-25],[56+i*4,-19],[58+i*4,-25]],'#e1d8c6');
+  glow(49,-45,3,'#cce3df');glow(49,-45,1,'#293a42');
+  // Dissolving spectral tail and mist ribbons.
+  stroke([[-45,-28],[-65,-41+sway*4],[-80,-32+sway*8]],'#69777d',7);
+  for(let i=0;i<4;i++){const py=-18+i*7;stroke([[-35,py],[-55-i*5,py+Math.sin(t+i)*6],[-75-i*3,py-8]],'#9caeb244',2)}
+ }else{
+  // Stationary predatory plant: branching roots, thick trunk and hinged petal jaws.
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;stroke([[0,4],[Math.cos(a)*19,10+Math.sin(a)*5],[Math.cos(a)*34,14+Math.sin(a)*6]],i%2?'#65543f':'#3e4734',5)}
+  stroke([[0,4],[-7,-24],[2,-51]],'#45513c',15);
+  stroke([[2,-7],[12,-30],[2,-51]],'#8b7257',4);
+  for(const side of [-1,1]){
+   stroke([[side*6,-20],[side*28,-30+sway*4],[side*39,-18+sway*7]],'#465d42',6);
+   poly([[side*23,-27],[side*45,-39],[side*39,-17]],'#526345');
+   for(let i=0;i<3;i++)stroke([[side*39,-18],[side*(45+i*4),-12+i*4]],'#c2a780',2);
+  }
+  // Attack wind-up: flexible stalk and leaf arms visibly pull against the bite.
+  if(windup||strike||recoil){
+    ctx.strokeStyle='rgba(195,228,105,'+(.15+windup*.25+strike*.55)+')';
+    ctx.lineWidth=3+strike*4;ctx.beginPath();ctx.arc(0,-59,30+windup*6+strike*15,0,Math.PI*2);ctx.stroke();
+  }
+  // Five heavy, serrated fleshy petals framing a genuinely toothed maw.
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5+t*.04,px=Math.cos(a)*23,py=-59+Math.sin(a)*23;
+   ctx.save();ctx.translate(px,py);ctx.rotate(a+Math.PI/2);
+   poly([[-12,9],[-15,-3],[-5,-19],[0,-25],[9,-17],[15,-2],[12,9]],i%2?'#805363':'#aa6670');
+   poly([[-4,-15],[0,-23],[4,-15]],'#c59b8e');ctx.restore();
+  }
+  // Living jaw: slow inhale, brief snap and an independently moving inner throat.
+  // Four-phase bite: rest -> slow gape -> sudden snap -> short recovery.
+  const cycle=(t*.9+m.phase*.13)%4.8;
+  const smooth=v=>v*v*(3-2*v);
+  const openness=cycle<1.2?.15:cycle<3.2?.15+.85*smooth((cycle-1.2)/2):cycle<3.48?1-.94*smooth((cycle-3.2)/.28):.06+.09*smooth(Math.min(1,(cycle-3.48)/1.32));
+  const mouthH=5+openness*30,mouthW=12+openness*10;
+  const hingeY=-59;
+  // Jaw rim is segmented into upper and lower hinged lips.
+  ctx.fillStyle='#261c28';ctx.beginPath();ctx.ellipse(0,hingeY,mouthW,mouthH,0,0,Math.PI*2);ctx.fill();
+  const throat=ctx.createRadialGradient(0,hingeY,1,0,hingeY,24);
+  throat.addColorStop(0,'#d87d9c');throat.addColorStop(.32,'#80374f');throat.addColorStop(1,'#1b1420');
+  ctx.fillStyle=throat;ctx.beginPath();ctx.ellipse(0,hingeY,mouthW*.74,Math.max(2,mouthH-4),0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#d6b5a4';ctx.lineWidth=2.8;ctx.beginPath();ctx.ellipse(0,hingeY,mouthW,mouthH,0,0,Math.PI*2);ctx.stroke();
+  // Teeth follow the lips rather than floating in fixed positions.
+  for(let i=0;i<7;i++){
+    const px=(i-3)*(mouthW*.265),depth=(i%2?8:11)*Math.min(1,openness*1.6);
+    const edge=mouthH*Math.sqrt(Math.max(0,1-(px/mouthW)**2));
+    poly([[px-2,hingeY-edge+1],[px,hingeY-edge+depth],[px+2,hingeY-edge+1]],'#e9d9bc');
+    poly([[px-2,hingeY+edge-1],[px,hingeY+edge-depth],[px+2,hingeY+edge-1]],'#e9d9bc');
+  }
+  // A muscular tongue curls forward at maximum gape.
+  if(openness>.55){
+    ctx.strokeStyle='#d47894';ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(-2,hingeY+mouthH*.42);ctx.quadraticCurveTo(7+Math.sin(t*4)*3,hingeY+3,1,hingeY-5*openness);ctx.stroke();
+  }
+  // Closing jaw jolts the entire flower for a single sharp frame.
+  if(cycle>=3.2&&cycle<3.48){ctx.strokeStyle='rgba(221,143,164,'+(1-(cycle-3.2)/.28)*.55+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,hingeY,mouthW+5,mouthH+6,0,0,Math.PI*2);ctx.stroke();}
+  // Veins and edge spines on the petals; the pollen drifts instead of blinking in place.
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5+t*.04,px=Math.cos(a)*23,py=-59+Math.sin(a)*23;
+   ctx.strokeStyle='#d79b9b99';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(px*.55,-59+(py+59)*.55);ctx.lineTo(px*1.12,-59+(py+59)*1.12);ctx.stroke();
+   ctx.fillStyle='#c9ad91';ctx.beginPath();ctx.arc(px*1.35,-59+(py+59)*1.35,2,0,7);ctx.fill();
+  }
+  ctx.strokeStyle='#a16b7c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-45);ctx.quadraticCurveTo(-2,-35+Math.sin(t*2)*3,4,-43);ctx.stroke();
+  glow(0,-60,6,'#c87b9d');
+  for(let i=0;i<7;i++){const phase=t*.45+i*2.399,dist=18+(t*7+i*11)%30;
+   ctx.globalAlpha=.2+.45*(1-(dist-18)/30);glow(Math.cos(phase)*dist,-59+Math.sin(phase)*dist*.6-(t*8+i*13)%24,1+(i%3)*.35,'#d7a3ba');ctx.globalAlpha=1;
+  }
+  // Bite impact: directional poisonous saliva spray, luminous fragments and impact flash.
+  if(attackPhase>=3.3&&attackPhase<3.95){
+    const age=(attackPhase-3.3)/.65;
+    ctx.save();ctx.globalAlpha=Math.max(0,1-age);
+    for(let i=0;i<15;i++){
+      const angle=-Math.PI/2+(i-7)*.17,dist=10+age*(35+(i*13%24));
+      const px=Math.cos(angle)*dist+strike*7,py=-59+Math.sin(angle)*dist;
+      ctx.fillStyle=i%3===0?'#e0e98a':i%3===1?'#80d975':'#b9ef9c';
+      ctx.beginPath();ctx.arc(px,py,1.5+(i%4)*.65,0,Math.PI*2);ctx.fill();
+    }
+    ctx.strokeStyle='#c9ef8d';ctx.lineWidth=2.5*(1-age);ctx.beginPath();ctx.ellipse(0,-59,20+age*37,12+age*27,0,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+  // Fleshy tendrils react with a delayed wave, separate from the main stalk.
+  for(const side of [-1,1]){ctx.strokeStyle='#725f52';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(side*9,-21);ctx.bezierCurveTo(side*22,-9,side*(27+Math.sin(t*1.3+side)*6),-27,side*34,-15);ctx.stroke()}
+ }
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#151017';ctx.strokeText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);ctx.fillStyle='#f0d5b5';ctx.fillText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);
+ ctx.restore();
+}
+// Approved crimson moth: independently animated wings, antennae, legs and spore attack.
+function drawCrimsonMoth(m,now){
+ const t=now/1000+m.phase,beat=Math.sin(t*8),hover=Math.sin(t*2.5)*5;
+ // Alternating two attack performances: diving slash and crimson spore eruption.
+ const cycle=(t*.75+m.phase*.1)%5.2,attackIndex=Math.floor((t*.75+m.phase*.1)/5.2)%2;
+ const charging=cycle>2.9&&cycle<3.8,burst=cycle>=3.8&&cycle<4.65;
+ const dive=attackIndex===0&&burst?Math.sin(Math.PI*Math.min(1,(cycle-3.8)/.85)):0;
+ const x=m.x+Math.sin(t*.65)*10+dive*24,y=m.y+Math.cos(t*.4)*5+hover+dive*22-(charging?Math.sin((cycle-2.9)/.9*Math.PI)*9:0);
+ const wingFlex=Math.sin(t*(charging?13:8))*.18+(charging?.13:0),wingLag=Math.sin(t*8-1.1)*.13-dive*.22;
+ ctx.save();ctx.translate(x,y);ctx.scale(1.2,1.2);
+ const path=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=1.7;ctx.strokeStyle=stroke;ctx.stroke()}};
+ const line=(pts,color,width)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke()};
+ ctx.fillStyle='#09070d88';ctx.beginPath();ctx.ellipse(0,16-hover*.3,26,5,0,0,7);ctx.fill();
+ // Four separate wings with mirrored pivots; lower pair lags behind upper pair.
+ for(const side of [-1,1]){
+   ctx.save();ctx.scale(side,1);ctx.rotate(side*0);
+   const wing=wingFlex+Math.sin(t*8+side*.25)*.16;
+   ctx.translate(side*0,-35);ctx.rotate(-wing);ctx.translate(0,35);
+   path([[3,-35],[22,-62],[52,-63],[65,-47],[57,-29],[28,-21],[6,-27]],'#9b4459','#3b2839');
+   ctx.save();ctx.translate(5,-18);ctx.rotate(wingLag);ctx.translate(-5,18);
+   path([[8,-25],[32,-23],[50,-6],[41,11],[20,5],[5,-13]],'#713a50','#3b2839');
+   ctx.restore();
+   path([[12,-33],[27,-51],[48,-52],[55,-44],[43,-33],[23,-28]],'#c66a77');
+   path([[14,-16],[32,-15],[40,-5],[30,0]],'#a84f65');
+   for(const [cx,cy,r] of [[43,-44,8],[32,-7,6]]){
+     ctx.fillStyle='#e6b1a0';ctx.beginPath();ctx.ellipse(cx,cy,r,r*.8,0,0,7);ctx.fill();
+     ctx.fillStyle='#452d42';ctx.beginPath();ctx.arc(cx,cy,r*.55,0,7);ctx.fill();
+   }
+   for(const [a,b,c,d] of [[7,-30,49,-49],[8,-25,34,-5],[16,-35,38,-31]])line([[a,b],[c,d]],'#ed9c9c88',1.4);
+   ctx.restore();
+ }
+ // Fuzzy thorax and segmented abdomen.
+ path([[-12,-40],[-9,-52],[0,-57],[10,-51],[12,-39],[8,-24],[-9,-24]],'#7b414f','#352b38');
+ path([[-9,-29],[9,-29],[11,-10],[4,7],[-4,9],[-11,-10]],'#a85a66','#3c2d3d');
+ for(let i=0;i<5;i++)line([[-8+i*.5,-21+i*6],[8-i*.5,-21+i*6]],'#d98a8a88',1.6);
+ for(const side of [-1,1]){
+   for(let i=0;i<3;i++)line([[side*8,-27+i*7],[side*(18+i*3),-17+i*8+Math.sin(t*4+i)*3],[side*(25+i*4),-11+i*8]],'#473443',2);
+   line([[side*4,-48],[side*(11+Math.sin(t*3+side)*4),-65],[side*19,-69+Math.sin(t*2)*3]],'#d8a09a',2);
+ }
+ ctx.shadowColor='#f3a7a5';ctx.shadowBlur=9;ctx.fillStyle='#ffb6a9';for(const side of [-1,1]){ctx.beginPath();ctx.arc(side*5,-47,2.6,0,7);ctx.fill()}ctx.shadowBlur=0;
+ // Fine wing scales drift down during flight, following a deterministic trail.
+ for(let i=0;i<9;i++){
+   const age=(t*.32+i*.137)%1,side=i%2?-1:1;
+   ctx.globalAlpha=(1-age)*.48;ctx.fillStyle=i%3?'#e7a5a0':'#f2d2b4';
+   ctx.beginPath();ctx.ellipse(side*(16+age*31)+Math.sin(t+i)*5,-28+age*48,1.1+age,2.1+age,age,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ // A thin halo flashes at the end of each wingbeat, without obscuring the silhouette.
+ ctx.strokeStyle='rgba(231,129,153,'+(.12+.12*Math.max(0,beat))+')';ctx.lineWidth=1;
+ ctx.beginPath();ctx.ellipse(0,-28,60+Math.abs(beat)*4,40,0,0,Math.PI*2);ctx.stroke();
+ // Anticipation: two sharp wing beats and a glowing target cue.
+ if(charging){const p=(cycle-2.9)/.9;ctx.globalAlpha=.3+p*.45;ctx.strokeStyle=attackIndex===0?'#f3d2bd':'#e58ca6';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-36,-35);ctx.quadraticCurveTo(0,-53-p*14,36,-35);ctx.stroke();ctx.globalAlpha=1;}
+ // Attack visuals are demonstration only; no damage or server hit event is dispatched.
+
+ if(charging){const p=(cycle-2.9)/.9;ctx.strokeStyle='rgba(238,126,148,'+(.25+p*.65)+')';ctx.lineWidth=2+p*3;ctx.beginPath();ctx.arc(0,-33,10+p*17,0,7);ctx.stroke()}
+ if(burst&&attackIndex===0){
+   const p=(cycle-3.8)/.85;
+   ctx.globalAlpha=(1-p)*.85;ctx.strokeStyle='#ffd6ce';ctx.lineWidth=5*(1-p);
+   for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*-14,-24);ctx.quadraticCurveTo(side*55,-60-p*12,side*80,-3+p*16);ctx.stroke()}
+   for(let i=0;i<12;i++){const angle=i*2.399,dist=p*(24+i*4);ctx.fillStyle=i%2?'#ffcab8':'#c54d6b';ctx.beginPath();ctx.arc(Math.cos(angle)*dist,-29+Math.sin(angle)*dist,1.4+i%3,0,7);ctx.fill()}
+   ctx.globalAlpha=1;
+ }
+ if(burst&&attackIndex===1){const p=(cycle-3.8)/.85;ctx.globalAlpha=1-p;
+   ctx.strokeStyle='#f4a6b2';ctx.lineWidth=3*(1-p);ctx.beginPath();ctx.ellipse(0,-34,13+p*48,9+p*34,0,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<26;i++){const a=i*2.399+p*.5,r=10+p*(35+i%5*8);ctx.fillStyle=i%3?'#d87988':'#f5b7a5';ctx.beginPath();ctx.arc(Math.cos(a)*r,-34+Math.sin(a)*r*.7,1.5+i%3,0,7);ctx.fill()}ctx.globalAlpha=1}
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#160e16';ctx.strokeText('Багровый мотылёк · 26 ур.',0,-86);ctx.fillStyle='#f2d7c2';ctx.fillText('Багровый мотылёк · 26 ур.',0,-86);
+ ctx.restore();
+}
+// Compact bone prowler: a feral quadruped made of uneven ribs and hooked skeletal limbs.
+function drawBoneWanderer(m,now){
+ const t=now/1000+m.phase,step=Math.sin(t*3.5),cycle=(t*.65+m.phase*.12)%5.2;
+ // Attack sequence: coil -> lunging scythe -> bone shockwave -> recovery.
+ const ease=v=>v*v*(3-2*v);
+ const windup=cycle>2.8&&cycle<3.65?ease((cycle-2.8)/.85):0;
+ const slash=cycle>=3.65&&cycle<4.12?Math.sin((cycle-3.65)/.47*Math.PI):0;
+ const impact=cycle>=3.88&&cycle<4.6?(cycle-3.88)/.72:-1;
+ const recoil=cycle>=4.12&&cycle<4.8?Math.sin((cycle-4.12)/.68*Math.PI):0;
+ const x=m.x+Math.sin(t*.7)*5+slash*17-recoil*5,y=m.y+Math.cos(t*.8)*2-windup*8+slash*8+recoil*3;
+ ctx.save();ctx.translate(x,y);ctx.scale(.66,.66);
+ const line=(p,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke()};
+ const poly=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
+ ctx.fillStyle='#0c0a1099';ctx.beginPath();ctx.ellipse(0,8,37,7,0,0,Math.PI*2);ctx.fill();
+ // Four distinct jointed legs, moving in opposing pairs.
+ for(const [px,side,front] of [[-25,-1,false],[22,1,false],[-18,1,true],[27,-1,true]]){
+  const swing=step*side*6;
+  line([[px,-25],[px+side*6,-8+swing],[px+side*11,7]],front?'#c0b5a3':'#847b71',5);
+  line([[px+side*11,7],[px+side*17,11]],'#e1cdb2',2);
+  for(let k=0;k<3;k++)line([[px+side*17,11],[px+side*(20+k*3),14]],'#cbb9a2',1.4);
+ }
+ // Exposed backbone and asymmetrical rib cage.
+ line([[-42,-36],[-27,-46],[-7,-51],[14,-47],[33,-37]],'#ddd0b9',7);
+ for(let i=0;i<7;i++){
+  const px=-30+i*9,py=-45-Math.sin(i*.6)*4;
+  line([[px,py],[px-6,-28],[px+1,-16]],i%2?'#a99e8d':'#d3c3a9',3);
+  line([[px,py],[px+8,-29],[px+4,-18]],'#8c8278',2.4);
+ }
+ poly([[-42,-32],[-37,-48],[-26,-53],[-20,-38]],'#b5aa99');
+ // Elongated animal skull with jaw hinge, fangs and a glowing empty eye socket.
+ poly([[21,-46],[35,-57],[49,-50],[57,-39],[73,-34],[68,-26],[46,-26],[30,-30]],'#c8bdab');
+ poly([[37,-54],[38,-70],[48,-53]],'#a99d8d');
+ poly([[51,-48],[61,-64],[60,-41]],'#8b8075');
+ poly([[51,-29],[71,-28],[66,-19],[47,-23]],'#8c7c72');
+ for(let k=0;k<4;k++)poly([[52+k*4,-27],[54+k*4,-21],[56+k*4,-27]],'#e7dac3');
+ ctx.shadowBlur=8;ctx.shadowColor='#e78e64';ctx.fillStyle='#f5a47a';ctx.beginPath();ctx.arc(48,-43,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // A crooked scythe-like forelimb rises for the strike.
+ line([[8,-37],[24+windup*8,-48-windup*22],[39+windup*8+slash*25,-37-windup*22+slash*28]],'#b5a797',6);
+ poly([[38+windup*8+slash*25,-38-windup*22+slash*28],[56+windup*9+slash*30,-60-windup*24+slash*32],[50+windup*8+slash*24,-34-windup*17+slash*22]],'#e1d6bd');
+ line([[-39,-36],[-53,-45+step*4],[-65,-35+step*6]],'#a99d8c',4);
+ if(windup){ctx.strokeStyle='rgba(228,181,131,'+(windup*.65)+')';ctx.lineWidth=2+windup*2;ctx.beginPath();ctx.arc(36,-41,17+windup*12,-1.9,.35);ctx.stroke()}
+ if(slash){ctx.save();ctx.globalAlpha=slash*.85;ctx.strokeStyle='#ffe0b4';ctx.lineWidth=6;ctx.beginPath();ctx.arc(45,-36,35+slash*14,-1.7,.85);ctx.stroke();ctx.strokeStyle='#bf8463';ctx.lineWidth=2;ctx.beginPath();ctx.arc(45,-36,44+slash*14,-1.8,.9);ctx.stroke();ctx.restore()}
+ if(impact>=0){
+   const alpha=(1-impact)*.85;ctx.save();ctx.globalAlpha=alpha;
+   ctx.strokeStyle='#f2c596';ctx.lineWidth=4*(1-impact);ctx.beginPath();ctx.ellipse(45,2,12+impact*58,5+impact*18,0,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<16;i++){const angle=i*2.399,dist=8+impact*(25+i%5*8);ctx.fillStyle=i%2?'#d7b58d':'#fff0d2';ctx.beginPath();ctx.arc(45+Math.cos(angle)*dist,1+Math.sin(angle)*dist*.4,1.5+i%3,0,Math.PI*2);ctx.fill()}
+   ctx.restore();
+ }
+ ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#171019';ctx.strokeText('Костяной скиталец · 25 ур.',0,-87);ctx.fillStyle='#f0ddc5';ctx.fillText('Костяной скиталец · 25 ур.',0,-87);
+ ctx.restore();
+}
+// Compact void devourer: floating fractured carapace around an animated abyssal maw.
+function drawVoidDevourer(m,now){
+ const t=now/1000+m.phase,cycle=(t*.68+m.phase*.1)%5.3,charge=cycle>2.8&&cycle<3.7?(cycle-2.8)/.9:0;
+ const release=cycle>=3.7&&cycle<4.5?(cycle-3.7)/.8:-1,breath=Math.sin(t*2.2);
+ const attackType=Math.floor((t*.68+m.phase*.1)/5.3)%2;
+ const vortex=attackType===0,flare=release>=0?Math.sin(Math.PI*release):0;
+ const x=m.x+Math.sin(t*.6)*7+(!vortex?flare*12:0),y=m.y+Math.sin(t*1.3)*6-(vortex?charge*8:0);
+ ctx.save();ctx.translate(x,y);ctx.scale(.64,.64);
+ const poly=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
+ const line=(p,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke()};
+ ctx.fillStyle='#09081277';ctx.beginPath();ctx.ellipse(0,14,34,6,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.shadowBlur=15+charge*17;ctx.shadowColor='#9467db';ctx.fillStyle='#382b51';ctx.beginPath();ctx.ellipse(0,-31,24+breath*2+charge*5,32+charge*5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Outer shattered plates move independently, leaving visible negative space.
+ for(let i=0;i<7;i++){
+  const a=i*Math.PI*2/7+t*(charge?1.5:.18),r=31+Math.sin(t*1.8+i)*4+charge*6+flare*9;
+  const px=Math.cos(a)*r,py=-32+Math.sin(a)*r*.83;
+  ctx.save();ctx.translate(px,py);ctx.rotate(a+.4+Math.sin(t+i)*.15);
+  poly([[-8,-8],[4,-15],[11,-3],[6,10],[-7,6]],i%2?'#655575':'#433d59');
+  line([[-5,-4],[3,1],[6,6]],'#a78bcc',1.3);ctx.restore();
+ }
+ // Four suspended hooked limbs, never attached to a humanoid torso.
+ for(const side of [-1,1])for(const row of [-1,1]){
+  const px=side*(28+Math.sin(t*2+row)*5),py=-31+row*17;
+  line([[px,py],[px+side*13,py+7],[px+side*18,py+19]],'#6e6188',5);
+  poly([[px+side*16,py+15],[px+side*27,py+25],[px+side*21,py+12]],'#b39bd5');
+ }
+ // Deep circular mouth and inward-pointing teeth.
+ const gape=16+Math.sin(t*2)*2+charge*10;
+ ctx.fillStyle='#0b0718';ctx.beginPath();ctx.ellipse(0,-31,gape,gape*1.15,0,0,Math.PI*2);ctx.fill();
+ const core=ctx.createRadialGradient(0,-31,1,0,-31,gape);
+ core.addColorStop(0,'#b08cf4');core.addColorStop(.28,'#513b8e');core.addColorStop(1,'#100a24');
+ ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,-31,gape*.78,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,outer=gape*.98,inner=gape*.55;
+  poly([[Math.cos(a-.1)*outer,-31+Math.sin(a-.1)*outer],[Math.cos(a)*inner,-31+Math.sin(a)*inner],[Math.cos(a+.1)*outer,-31+Math.sin(a+.1)*outer]],'#d7c5ed');
+ }
+ // Orbital motes and an expanding violet pulse during the demonstration attack.
+ for(let i=0;i<6;i++){const a=t*.75+i*Math.PI/3;ctx.fillStyle='#a994e6';ctx.beginPath();ctx.arc(Math.cos(a)*42,-31+Math.sin(a)*35,1.6+i%2,0,Math.PI*2);ctx.fill()}
+ // Two alternating attack performances: vacuum vortex and piercing void lance.
+ if(charge){ctx.save();ctx.globalAlpha=.25+charge*.65;ctx.strokeStyle=vortex?'#bda2ff':'#f0c4ff';ctx.lineWidth=1+charge*3;
+   for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,-31,24+charge*(12+i*9),17+charge*(10+i*6),t*(vortex?2:-1)+i,0,Math.PI*1.6);ctx.stroke()}
+   ctx.restore();}
+ if(release>=0){ctx.save();ctx.globalAlpha=1-release;
+   if(vortex){
+     ctx.strokeStyle='#bca1ff';ctx.lineWidth=5*(1-release);ctx.beginPath();ctx.ellipse(0,-31,18+release*72,22+release*58,0,0,Math.PI*2);ctx.stroke();
+     for(let i=0;i<18;i++){const a=i*2.399+t*3-release*4,r=16+release*(32+i%4*10);ctx.fillStyle=i%2?'#e3d1ff':'#9773d5';ctx.beginPath();ctx.arc(Math.cos(a)*r,-31+Math.sin(a)*r,2+i%3,0,Math.PI*2);ctx.fill()}
+   }else{
+     const len=20+release*110;
+     ctx.shadowColor='#c9a1ff';ctx.shadowBlur=16;ctx.strokeStyle='#a67ce9';ctx.lineWidth=13*(1-release*.65);ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(len,-31+Math.sin(t*3)*6);ctx.stroke();
+     ctx.shadowBlur=0;ctx.strokeStyle='#f4e0ff';ctx.lineWidth=4*(1-release*.6);ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(len,-31+Math.sin(t*3)*6);ctx.stroke();
+     for(let i=0;i<12;i++){const px=len*(i/12),py=-31+Math.sin(t*3)*6*(i/12)+Math.sin(t*9+i)*9;ctx.fillStyle=i%2?'#e4c3ff':'#8d60d0';ctx.beginPath();ctx.arc(px,py,2+i%3,0,Math.PI*2);ctx.fill()}
+   }
+   ctx.restore();
+ }
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#120d1a';ctx.strokeText('Пустотный пожиратель · 27 ур.',0,-91);ctx.fillStyle='#e4d6f3';ctx.fillText('Пустотный пожиратель · 27 ур.',0,-91);
+ ctx.restore();
+}
+// Ancient Devastator: compact mossy stone-backed beast with a heavy hammer tail.
+function drawAncientDevastator(m,now){
+ const t=now/1000+m.phase,step=Math.sin(t*2.1),cycle=(t*.64+m.phase*.11)%5.4;
+ const prep=cycle>2.7&&cycle<3.55?(cycle-2.7)/.85:0;
+ const smash=cycle>=3.55&&cycle<4.1?Math.sin((cycle-3.55)/.55*Math.PI):0;
+ const wave=cycle>=3.85&&cycle<4.65?(cycle-3.85)/.8:-1;
+ const impact=cycle>=3.82&&cycle<4.15?Math.sin((cycle-3.82)/.33*Math.PI):0;
+ const recoil=cycle>=4.15&&cycle<4.75?Math.sin((cycle-4.15)/.6*Math.PI):0;
+ const x=m.x+Math.sin(t*.52)*4+smash*7-recoil*4,y=m.y+Math.cos(t*.7)*2+prep*5-smash*5+impact*5;
+ const stride=1-Math.max(prep,smash,recoil)*.85;
+ ctx.save();ctx.translate(x,y);ctx.scale(.6,.6);
+ const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}};
+ const line=(pts,color,w)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+ ctx.fillStyle='#0c0b0c99';ctx.beginPath();ctx.ellipse(0,9,48,8,0,0,7);ctx.fill();
+ // Four stocky clawed legs: diagonal gait and a brief planted stance during the slam.
+ for(const [px,side] of [[-28,-1],[24,1],[-12,1],[36,-1]]){
+  const phase=t*2.1+(side>0?Math.PI:0)+(px>0?Math.PI:0);
+  const swing=Math.sin(phase)*7*stride,footLift=Math.max(0,Math.cos(phase))*6*stride;
+  const footX=px+swing,footY=8-footLift+impact*3;
+  poly([[px-9,-24],[px+6,-23],[px+10+swing*.4,-7],[footX+5,footY],[footX-10,footY],[px-13+swing*.4,-7]],side>0?'#77746b':'#555b52','#373c36');
+  for(let k=0;k<3;k++)poly([[footX-9+k*6,footY-1],[footX-7+k*6,footY+7],[footX-2+k*6,footY]],'#c6b8a0');
+ }
+ // Massive sloped armored back, fractured stone plates and embedded roots.
+ poly([[-47,-27],[-36,-49],[-17,-63],[7,-60],[31,-48],[41,-28],[31,-17],[-33,-14]],'#646b5c','#343d35');
+ for(const [px,py,r] of [[-29,-44,13],[-7,-51,16],[19,-42,14],[2,-29,12]]){
+  const pulse=Math.sin(t*1.6+px*.14)*1.5+prep*4-impact*3;
+  poly([[px-r,py+pulse],[px-r*.5,py-r*.8+pulse],[px+r*.6,py-r*.65+pulse],[px+r,py+2+pulse],[px,py+r*.4+pulse]],'#89877a','#494d43');
+  line([[px-4,py-5],[px+2,py+2],[px+8,py-1]],'#4a5147',2);
+ }
+ for(let i=0;i<5;i++){const px=-31+i*14;line([[px,-47],[px+Math.sin(t*.8+i)*3,-61],[px+4,-65]],'#647a5b',2)}
+ // Long head and horned stone brow, with amber fissure eyes.
+ poly([[24,-36],[43,-45],[61,-37],[69,-22],[55,-13],[37,-19]],'#8a8273','#45473f');
+ poly([[40,-43],[46,-59],[54,-44]],'#b6a88f');
+ poly([[56,-38],[67,-53],[64,-31]],'#b3a48b');
+ poly([[47,-19],[67,-18],[62,-12],[48,-14]],'#49473f');
+ ctx.shadowColor='#ffb56a';ctx.shadowBlur=8;ctx.fillStyle='#ffbd76';ctx.beginPath();ctx.arc(52,-33,3,0,7);ctx.fill();ctx.shadowBlur=0;
+ // Jointed tail swings overhead and lands with a ground-shaking stone hammer.
+ const tailLift=prep*46+smash*19-impact*15;
+ const tailX=-76+smash*13,tailY=-15-tailLift+impact*20;
+ line([[-40,-31],[-57,-31-tailLift*.4],[tailX,tailY]],'#66695c',10);
+ poly([[tailX-13,tailY-14],[tailX+4,tailY-24],[tailX+18,tailY-6],[tailX+9,tailY+10],[tailX-10,tailY+7]],'#a09a88','#41483e');
+ for(let i=0;i<3;i++)poly([[tailX-12+i*8,tailY-13],[tailX-10+i*8,tailY-22],[tailX-4+i*8,tailY-12]],'#c3b9a0');
+ if(prep>0){ctx.globalAlpha=prep*.65;ctx.strokeStyle='#f0c995';ctx.lineWidth=2+prep*2;ctx.beginPath();ctx.arc(tailX,tailY,17+prep*12,Math.PI*.9,Math.PI*1.9);ctx.stroke();ctx.globalAlpha=1}
+ if(impact>0){ctx.save();ctx.globalAlpha=impact*.6;ctx.fillStyle='#d6b78a';ctx.beginPath();ctx.ellipse(tailX,8,26+impact*22,6+impact*7,0,0,7);ctx.fill();ctx.restore()}
+ if(wave>=0){ctx.save();ctx.globalAlpha=1-wave;ctx.strokeStyle='#e0c79d';ctx.lineWidth=5*(1-wave);ctx.beginPath();ctx.ellipse(-64,6,12+wave*90,5+wave*27,0,0,7);ctx.stroke();
+ for(let i=0;i<18;i++){const a=i*2.399,r=wave*(22+i%5*11);ctx.fillStyle=i%2?'#c6b597':'#82796a';ctx.beginPath();ctx.arc(-64+Math.cos(a)*r,3+Math.sin(a)*r*.45,2+i%3,0,7);ctx.fill()}ctx.restore()}
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#181412';ctx.strokeText('Древний опустошитель · 28 ур.',0,-86);ctx.fillStyle='#f1dfc6';ctx.fillText('Древний опустошитель · 28 ур.',0,-86);
+ ctx.restore();
+}
+// Mist hunter: a compact long-legged predator, with a flowing fog mane and lunging jaws.
+// A completely different creature: a hanging bell-shaped spirit with no legs, skull or quadruped gait.
+function drawDuskBell(m,now){
+ const t=now/1000+m.phase,cycle=(t*.72+m.phase*.13)%5.4;
+ const windup=cycle>2.75&&cycle<3.65?(cycle-2.75)/.9:0;
+ const release=cycle>=3.65&&cycle<4.55?(cycle-3.65)/.9:-1;
+ const pulse=Math.sin(t*2.4),squeeze=1+Math.sin(t*2.4)*.055+windup*.18;
+ const x=m.x+Math.sin(t*.53)*9,y=m.y+Math.sin(t*1.45)*7;
+ ctx.save();ctx.translate(x,y);ctx.scale(.61,.61);
+ const poly=(p,c,stroke)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=c;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}};
+ const line=(p,c,w)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+ ctx.fillStyle='#0b132077';ctx.beginPath();ctx.ellipse(0,17,26,5,0,0,Math.PI*2);ctx.fill();
+ // Transparent dangling tendrils and their separate trailing movements.
+ for(let i=0;i<9;i++){
+  const px=(i-4)*5,sw=Math.sin(t*1.9+i*.75)*9,reach=22+(i%3)*10;
+  line([[px,-18],[px+sw*.35,-1],[px+sw,reach]],i%2?'rgba(105,201,202,.65)':'rgba(180,234,214,.7)',i%3===0?3:1.7);
+  ctx.fillStyle=i%2?'#b5eee0':'#72c9cf';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(px+sw,reach,2+i%2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ }
+ // A floating lantern-bell mantle with curved scalloped edge and translucent inner glow.
+ ctx.save();ctx.scale(squeeze,1/squeeze);
+ ctx.beginPath();ctx.moveTo(-33,-24);ctx.bezierCurveTo(-40,-50,-23,-69,0,-70);ctx.bezierCurveTo(23,-69,40,-50,33,-24);
+ for(let i=0;i<6;i++){const xx=33-i*11;ctx.quadraticCurveTo(xx-5,-15+Math.sin(t*2+i)*2,xx-11,-24)}
+ ctx.closePath();
+ const shell=ctx.createLinearGradient(-25,-66,27,-14);shell.addColorStop(0,'#315b69');shell.addColorStop(.55,'#619a9b');shell.addColorStop(1,'#273e5a');
+ ctx.fillStyle=shell;ctx.fill();ctx.strokeStyle='#9bd9cb';ctx.lineWidth=2;ctx.stroke();
+ ctx.globalAlpha=.65;ctx.fillStyle='#b3e6d1';ctx.beginPath();ctx.ellipse(0,-44,17+windup*7,16+windup*5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ // Three glowing vents, explicitly not eyes.
+ for(let i=-1;i<=1;i++){ctx.shadowBlur=8+windup*16;ctx.shadowColor='#b9f7df';ctx.fillStyle='#c9f8e4';ctx.beginPath();ctx.ellipse(i*10,-37,2.5,6+windup*3,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+ for(let i=0;i<7;i++){const a=i*Math.PI*2/7+t*.3;ctx.fillStyle='rgba(198,244,227,.7)';ctx.beginPath();ctx.arc(Math.cos(a)*22,-44+Math.sin(a)*12,1.4,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+ // Attack: a rhythmic bell contraction sends a descending curtain of luminous needles.
+ if(windup){ctx.save();ctx.globalAlpha=windup*.65;ctx.strokeStyle='#d4fff2';ctx.lineWidth=2+windup*2;ctx.beginPath();ctx.ellipse(0,-39,38+windup*8,34+windup*7,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ if(release>=0){ctx.save();ctx.globalAlpha=1-release;for(let i=0;i<17;i++){
+  const px=(i-8)*6+Math.sin(i*1.8)*4,py=-13+release*(50+i%4*9);
+  line([[px,-13+release*17],[px+Math.sin(i)*5,py]],i%2?'#b7f7e5':'#75d2dc',2.6*(1-release*.5));
+  ctx.fillStyle='#e5fff3';ctx.beginPath();ctx.arc(px+Math.sin(i)*5,py,2.3,0,Math.PI*2);ctx.fill();
+ }ctx.strokeStyle='#a6f6e2';ctx.lineWidth=3*(1-release);ctx.beginPath();ctx.ellipse(0,12,18+release*62,5+release*15,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#101b22';ctx.strokeText('Сумеречный звонарь · 23 ур.',0,-89);ctx.fillStyle='#d9f2e6';ctx.fillText('Сумеречный звонарь · 23 ур.',0,-89);
+ ctx.restore();
+}
+// Ash carapace beetle: six-legged low crawler, armored shell and glowing furnace vents.
+function drawAshCarapace(m,now){
+ const t=now/1000+m.phase,cycle=(t*.7+m.phase*.09)%5.4;
+ const charge=cycle>2.7&&cycle<3.5?(cycle-2.7)/.8:0;
+ const roll=cycle>=3.5&&cycle<4.35?Math.sin((cycle-3.5)/.85*Math.PI):0;
+ const sparks=cycle>=3.85&&cycle<4.7?(cycle-3.85)/.85:-1;
+ const gait=t*4.2,x=m.x+Math.sin(t*.6)*6+roll*13,y=m.y+Math.cos(t*.8)*2;
+ ctx.save();ctx.translate(x,y);ctx.scale(.6,.6);
+ const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke()}};
+ const line=(pts,c,w)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+ ctx.fillStyle='#090b0c88';ctx.beginPath();ctx.ellipse(0,10,40,6,0,0,7);ctx.fill();
+ // Six independently phased insect legs with visible hooked feet.
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const px=-24+i*22,phase=gait+i*1.5+(side>0?Math.PI:0),lift=Math.max(0,Math.sin(phase))*5*(1-roll);
+  const dx=Math.cos(phase)*7*(1-roll),kneeY=-11+i*2;
+  line([[px,-25],[px+side*14,kneeY],[px+side*(24+dx),7-lift]],'#5b4b42',5);
+  line([[px+side*(24+dx),7-lift],[px+side*(30+dx),11-lift]],'#c0a28a',2.5);
+ }
+ // Layered obsidian hip armor, with angular knee plates and ember joints.
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+   const px=-24+i*22,phase=gait+i*1.5+(side>0?Math.PI:0);
+   const kneeX=px+side*14,kneeY=-11+i*2;
+   poly([[kneeX-side*6,kneeY-6],[kneeX+side*8,kneeY-5],[kneeX+side*10,kneeY+4],[kneeX-side*2,kneeY+6]],'#75685b','#302c2b');
+   ctx.fillStyle='#ef9955';ctx.beginPath();ctx.arc(kneeX,kneeY,1.7,0,Math.PI*2);ctx.fill();
+ }
+ // Segmented abdomen and broad two-piece volcanic shell.
+ poly([[-43,-27],[-35,-47],[-10,-54],[25,-45],[43,-29],[31,-14],[-32,-13]],'#57483e','#302c2b');
+ ctx.save();ctx.translate(0,-30);ctx.rotate(roll*1.15);
+ poly([[-41,0],[-33,-24],[-12,-34],[-3,-31],[-3,12],[-28,15]],'#87705c','#443c36');
+ poly([[3,-31],[19,-34],[38,-23],[43,0],[27,15],[3,12]],'#9b7d60','#493c33');
+ // Raised overlapping ridges and dark basalt insets add depth to the shell.
+ poly([[-37,-8],[-28,-24],[-15,-28],[-9,-18],[-14,-4],[-30,2]],'#4e4741','#2b2928');
+ poly([[10,-21],[23,-27],[36,-15],[32,-3],[18,2],[9,-7]],'#51463f','#292827');
+ poly([[-31,-21],[-23,-29],[-18,-25],[-26,-17]],'#c2a084');
+ poly([[22,-29],[29,-23],[26,-18],[17,-22]],'#c3a184');
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const px=side*(12+i*9),py=-22+i*8;
+  poly([[px-side*5,py],[px,py-8],[px+side*6,py+2]],i%2?'#bda28a':'#a98b73','#4a3a33');
+ }
+ line([[0,-31],[0,13]],'#d8a074',3);
+ for(const [px,py] of [[-23,-18],[-17,0],[21,-16],[25,1]]){
+  line([[px-7,py-5],[px,py],[px+5,py-4]],'#3d3835',2);
+  ctx.fillStyle='#e58e53';ctx.globalAlpha=.55+charge*.45;ctx.beginPath();ctx.arc(px,py,2.3+charge,0,7);ctx.fill();ctx.globalAlpha=1;
+ }
+ ctx.restore();
+ // Jagged dorsal crown and a pair of short volcanic hornlets.
+ for(let i=0;i<5;i++){const px=-31+i*15,py=-49-Math.sin(i*.7)*4;
+   poly([[px-7,py+5],[px,py-9-(i%2)*5],[px+9,py+4]],i%2?'#b0a08c':'#655b50','#37322e');
+ }
+ // Triangular head, pincers and feelers.
+ poly([[31,-30],[47,-40],[59,-31],[55,-17],[41,-16]],'#70594a','#39342f');
+ // Reinforced mandibles with hooked obsidian tips.
+ for(const side of [-1,1]){line([[52,-23],[62,-21+side*7],[67,-17+side*12]],'#c3a188',4);
+ poly([[64,-20+side*10],[75,-18+side*13],[68,-12+side*10]],'#342f2d','#c2a38b');
+ line([[45,-36],[50+Math.sin(t*3+side)*3,-51],[57,-56]],'#bba48a',2)}
+ ctx.shadowColor='#ffa461';ctx.shadowBlur=8;ctx.fillStyle='#ffbc77';ctx.beginPath();ctx.arc(49,-30,3,0,7);ctx.fill();ctx.shadowBlur=0;
+ // Distinct segmented face mask and an incandescent brow.
+ poly([[40,-35],[47,-42],[54,-38],[51,-33]],'#b29b82','#433b35');
+ line([[42,-32],[48,-30],[54,-33]],'#e3a46b',1.5);
+ // Furnace vents flare before the roll, and a trail of ash sparks follows it.
+ for(let i=0;i<4;i++){const px=-25+i*14;ctx.fillStyle='rgba(255,154,84,'+(.2+charge*.65)+')';ctx.beginPath();ctx.ellipse(px,-54-charge*8,3+charge*2,5+charge*7,0,0,7);ctx.fill()}
+ if(sparks>=0){ctx.save();ctx.globalAlpha=1-sparks;
+ for(let i=0;i<20;i++){const a=i*2.399,r=sparks*(25+i%5*11);ctx.fillStyle=i%3?'#db9c6a':'#ffe0a5';ctx.beginPath();ctx.arc(-15+Math.cos(a)*r,-22+Math.sin(a)*r*.55,1.5+i%3,0,7);ctx.fill()}
+ ctx.strokeStyle='#e5ae77';ctx.lineWidth=4*(1-sparks);ctx.beginPath();ctx.ellipse(0,3,18+sparks*65,5+sparks*18,0,0,7);ctx.stroke();ctx.restore()}
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#161210';ctx.strokeText('Пепельный панцирник · 21 ур.',0,-82);ctx.fillStyle='#f3dfc6';ctx.fillText('Пепельный панцирник · 21 ур.',0,-82);
+ ctx.restore();
+}
+// Root trapper: stationary ambush organism, a rooted bulb with three snapping vine arms.
+function drawRootTrapper(m,now){
+ const t=now/1000+m.phase,cycle=(t*.7+m.phase*.12)%5.4;
+ const warning=cycle>2.7&&cycle<3.5?(cycle-2.7)/.8:0;
+ const snap=cycle>=3.5&&cycle<4.15?Math.sin((cycle-3.5)/.65*Math.PI):0;
+ const pollen=cycle>=3.8&&cycle<4.65?(cycle-3.8)/.85:-1;
+ const x=m.x+Math.sin(t*.5)*2,y=m.y+Math.sin(t*1.1)*2;
+ ctx.save();ctx.translate(x,y);ctx.scale(.6,.6);
+ const poly=(p,c,stroke)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=c;ctx.fill();if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke()}};
+ const line=(p,c,w)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+ ctx.fillStyle='#0b0c0b77';ctx.beginPath();ctx.ellipse(0,10,38,8,0,0,7);ctx.fill();
+ // Buried roots anchor the creature; no walking legs or beast silhouette.
+ for(let i=0;i<9;i++){const a=i*Math.PI*2/9,r=30+i%3*8;line([[0,1],[Math.cos(a)*r*.55,7+Math.sin(a)*6],[Math.cos(a)*r,11+Math.sin(a)*7]],i%2?'#655747':'#84705b',3+i%3)}
+ // Gnarled root buttresses, bark scales and patches of moss create a layered silhouette.
+ for(let i=0;i<5;i++){const px=-29+i*14;
+  poly([[px-7,-4],[px-3,-16],[px+5,-21],[px+10,-6],[px+3,9]],i%2?'#514b38':'#756248','#302e26');
+  line([[px-2,-10],[px+3,-16],[px+6,-8]],'#a58b66',1.5);
+ }
+ // Thick woody bulb with a hollow luminous throat.
+ poly([[-25,-9],[-30,-27],[-17,-44],[0,-48],[18,-41],[30,-22],[24,-7],[8,8],[-11,7]],'#695c48','#3b372d');
+ for(let i=0;i<6;i++){const px=-20+i*8;line([[px,-12],[px+Math.sin(t+i)*2,-29],[px+4,-40]],'#a18b67',2)}
+ // Layered bark armor, amber sap veins and lichen colonies.
+ for(let i=0;i<6;i++){const px=-22+i*9,py=-16-(i%3)*7;
+  poly([[px-6,py+3],[px-3,py-7],[px+4,py-10],[px+8,py+2]],i%2?'#8a7955':'#554b38','#342f27');
+  line([[px-3,py],[px+3,py-5]],'#b59a69',1.4);
+ }
+ for(const [px,py] of [[-23,-30],[-17,-39],[20,-34],[23,-16],[-16,-13]]){
+  ctx.fillStyle='#80945c';ctx.beginPath();ctx.ellipse(px,py,4,2.5,-.3,0,7);ctx.fill();
+  ctx.fillStyle='#b1b77a';ctx.beginPath();ctx.arc(px+1,py-1,1,0,7);ctx.fill();
+ }
+ for(let i=0;i<3;i++){const px=-12+i*12;line([[px,-8],[px+2,-15],[px-1,-20]],'#c5a65d',1.7)}
+ ctx.shadowBlur=10+warning*12;ctx.shadowColor='#c8d47d';ctx.fillStyle='#293a29';ctx.beginPath();ctx.ellipse(0,-26,13+warning*4,17+warning*4,0,0,7);ctx.fill();
+ ctx.fillStyle='#b6d779';ctx.beginPath();ctx.ellipse(0,-26,6+warning*3,10+warning*3,0,0,7);ctx.fill();ctx.shadowBlur=0;
+ // The glowing throat is enclosed by overlapping thorn-like wooden ribs.
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const yy=-41+i*13;
+  poly([[side*12,yy-5],[side*(18+i*2),yy],[side*9,yy+7]],'#8d7651','#3d392c');
+ }
+ // Three articulated tendrils reach outward, then snap inward simultaneously.
+ for(let i=0;i<3;i++){
+  const angle=-Math.PI+.35+i*(Math.PI-.7)/2;
+  const sway=Math.sin(t*1.7+i*2)*6;
+  const tipX=Math.cos(angle)*(45+warning*16-snap*28)+sway,tipY=-32+Math.sin(angle)*27-warning*13+snap*18;
+  const elbowX=Math.cos(angle)*32+sway*.4,elbowY=-45+Math.sin(angle)*13;
+  line([[0,-34],[elbowX,elbowY],[tipX,tipY]],'#435b38',9);
+  line([[0,-34],[elbowX,elbowY],[tipX,tipY]],'#8d9c5a',3);
+  // Segmented vine bark, barbed nodes and a pulsing sap channel.
+  for(let k=1;k<=3;k++){
+   const q=k/4,px=elbowX+(tipX-elbowX)*q,py=elbowY+(tipY-elbowY)*q;
+   poly([[px-5,py-2],[px,py-5],[px+6,py],[px+1,py+4]],k%2?'#665b3f':'#9a8658','#3b432e');
+   ctx.fillStyle='#d4d78b';ctx.globalAlpha=.45+warning*.45;ctx.beginPath();ctx.arc(px,py,1.8,0,7);ctx.fill();ctx.globalAlpha=1;
+  }
+  poly([[tipX-10,tipY-3],[tipX,tipY-14],[tipX+9,tipY-2],[tipX+2,tipY+8]],'#8c684e','#433f30');
+  for(let k=-1;k<=1;k++)poly([[tipX+k*5,tipY+3],[tipX+k*5+3,tipY+12],[tipX+k*5+6,tipY+3]],'#d4c69d');
+  for(let k=0;k<3;k++){const px=elbowX+(tipX-elbowX)*(k+1)/4,py=elbowY+(tipY-elbowY)*(k+1)/4;poly([[px-4,py],[px+1,py-8],[px+6,py]],'#748650')}
+ }
+ if(warning){ctx.save();ctx.globalAlpha=warning*.65;ctx.strokeStyle='#d4e9a0';ctx.lineWidth=2+warning*2;ctx.beginPath();ctx.ellipse(0,-25,24+warning*15,20+warning*12,0,0,7);ctx.stroke();ctx.restore()}
+ if(pollen>=0){ctx.save();ctx.globalAlpha=1-pollen;for(let i=0;i<17;i++){const a=i*2.399,r=pollen*(18+i%5*10);ctx.fillStyle=i%2?'#e7e0a1':'#a6c879';ctx.beginPath();ctx.arc(Math.cos(a)*r,-26+Math.sin(a)*r*.7,2+i%3,0,7);ctx.fill()}ctx.restore()}
+ ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#161711';ctx.strokeText('Корневой ловчий · 22 ур.',0,-83);ctx.fillStyle='#eee6c8';ctx.fillText('Корневой ловчий · 22 ур.',0,-83);
+ ctx.restore();
+}
+
+function drawNativeValleyEnemy(e,t){
+ const species=e.valleySpecies,fn=[drawAshCarapace,drawRootTrapper,drawDuskBell,drawValleyHunterFlower,drawBoneWanderer,drawCrimsonMoth,drawVoidDevourer,drawAncientDevastator][species];
+ if(!fn)return;
+ ctx.save();
+ if(e.hp<=0){ctx.globalAlpha=.4;ctx.translate(0,12);}
+ fn({x:e.x,y:e.y,species,phase:e.phase||0},performance.now());
+ ctx.restore();
+}
+function drawEnemy(e,t){if(e.valleySpecies!==undefined)return drawNativeValleyEnemy(e,t);if(!e.ash){const model=e.catalogModel||huntSpotDefs.find(d=>d.kind===e.kind)?.model;if(model&&model!==e.kind){const known=['wolf','boar','bandit','spirit','golem','spider','bear','leprechaun','thorn','bog','crypt','cinder','crystal','wraith','knight','sentinel'];return drawEnemy({...e,kind:known.includes(model)?model:'wolf',catalogModel:null},t)}}if(!e.ash&&huntNewDefs[e.kind])return drawHuntEnemy(e,t);if(e.ash&&e.role==='wave'&&['spirit','golem','bandit'].includes(e.kind))return drawAshGuard(e,t);if(e.ash&&e.kind==='leprechaun')return drawAshCaster(e,t);if(e.ash&&e.kind==='wolf'&&e.role==='wave')return drawAshHound(e,t);if(e.kind==='ashboss'||e.kind==='ashcat')return drawAshSpecial(e,t);if(e.kind==='leprechaun')return drawLeprechaun(e,t);if(e.kind==='bear')return drawBear(e,t);if(e.kind==='spider')return drawSpider(e,t);if(e.kind==='golem')return drawGolem(e,t);if(e.kind==='spirit')return drawSpirit(e,t);if(e.kind==='bandit')return drawBandit(e,t);if(e.kind==='boar')return drawBoar(e,t);ctx.save();ctx.translate(e.x,e.y);ctx.scale((e.dir||1)*.68,.68);const now=performance.now(),hit=Math.max(0,1-(now-(e.hitAt||-9999))/280),dead=e.hp<=0,fall=dead?Math.min(1,(now-(e.deathAt||now))/650):0;const phase=t*2.8+(e.homeX||0)*.03,run=e.moving?1:0,gait=t*(e.walking?5:13)+(e.homeX||0)*.03;const bite=e.biteAt?Math.min(1,(now-e.biteAt)/850):1,lunge=bite<.22?-Math.sin(bite/.22*Math.PI)*.35:bite<.48?(bite-.22)/.26:Math.max(0,1-(bite-.48)/.52),jaw=bite<.48?Math.sin(Math.PI*bite/.48):0;const breath=Math.sin(phase)*1.8+run*Math.sin(gait*2)*4;ctx.globalAlpha=dead?Math.max(0,1-Math.max(0,fall-.65)/.35):1;ctx.fillStyle='#101b1680';ctx.beginPath();ctx.ellipse(0,2,53,13,0,0,7);ctx.fill();ctx.translate(-hit*9+lunge*42,-Math.max(0,lunge)*17);if(dead){ctx.translate(0,-12*fall);ctx.rotate(-fall*1.25);ctx.scale(1,1-.25*fall);}function poly(points,fill){ctx.fillStyle=fill;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}function leg(x,far,front){const a=Math.sin(phase+(front?1:3)+(far?1.5:0))*.8+hit*(front?3:-3);ctx.save();ctx.translate(x,-30);ctx.rotate(a*.035+run*Math.sin(gait+(front?0:Math.PI)+(far?Math.PI:0))*.65);poly([[ -8,-7],[8,-7],[6,11],[front?2:-9,22],[front?8:-3,30],[-7,30],[-10,19],[-5,8]],far?'#42433d':'#77776b');poly([[-7,25],[8,25],[11,30],[-8,30]],'#393a35');ctx.restore()}leg(-27,true,false);leg(23,true,true);ctx.save();ctx.translate(0,breath+hit*5);ctx.rotate(-hit*.09+run*Math.sin(gait)*.055-lunge*.18);const fur=ctx.createLinearGradient(0,-63,0,-17);fur.addColorStop(0,'#4a4c46');fur.addColorStop(.38,'#77786c');fur.addColorStop(.8,'#9b9682');fur.addColorStop(1,'#53534b');poly([[-43,-42],[-32,-57],[-12,-59],[10,-55],[29,-63],[43,-53],[39,-32],[22,-22],[-7,-25],[-31,-21],[-43,-32]],fur);ctx.save();ctx.translate(-39,-43);ctx.rotate(Math.sin(phase*.85)*.17+hit*.3);poly([[0,-5],[-17,-4],[-30,7],[-46,12],[-39,18],[-22,17],[-8,9],[4,5]],'#55574d');poly([[-39,10],[-46,12],[-39,18],[-29,17]],'#393d38');ctx.restore();ctx.save();ctx.translate(25,-50);ctx.rotate(Math.sin(phase*.65)*.045-hit*.18-lunge*.16);ctx.translate(-25,50);poly([[18,-52],[29,-72],[44,-77],[52,-65],[65,-59],[70,-50],[59,-45],[44,-47],[35,-35],[22,-35]],'#77786a');poly([[30,-70],[28,-91],[41,-78],[44,-74]],'#4c4d44');poly([[43,-75],[49,-93],[56,-72]],'#626457');poly([[33,-75],[32,-85],[39,-77]],'#a18b7c');poly([[48,-76],[50,-86],[54,-74]],'#a18b7c');poly([[44,-64],[53,-62],[63,-55],[69,-51],[60,-48],[49,-51]],'#aaa18b');poly([[65,-57],[72,-54],[71,-49],[65,-49]],'#262a28');ctx.save();ctx.translate(48,-49);ctx.rotate(jaw*.95);ctx.translate(-48,49);poly([[48,-49],[65,-48],[62,-42],[53,-43]],'#34332d');poly([[58,-48],[60,-48],[58,-44]],'#e6dfc9');ctx.restore();ctx.fillStyle='#d8ad58';ctx.beginPath();ctx.ellipse(49,-65,3,2,0,0,7);ctx.fill();ctx.fillStyle='#1e211d';ctx.fillRect(49,-66,1.5,2.5);ctx.restore();for(let j=0;j<55;j++){const x=-35+(j*17%65),y=-52+(j*13%22);ctx.strokeStyle=j%3?'#c0b8a133':'#292e2a55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+3);ctx.stroke()}ctx.restore();leg(-30,false,false);leg(28,false,true);ctx.restore();ctx.save();ctx.textAlign='center';ctx.font='bold 12px Georgia';ctx.fillStyle='#e7d8b6';ctx.shadowColor='#000';ctx.shadowBlur=4;if(!dead&&!e.preview)ctx.fillText(e.name+' · '+e.level+' ур.',e.x,e.y-106);ctx.restore()}const huntSpotDefs=[["boar","Лесной кабан","Кабаны",2,160,28,5,"leather",0.08],["wolf","Лесной волк","Волки",1,100,32,5,"leather",0.06],["bandit","Лесной разбойник","Разбойники",3,220,26,7,"cloth",0.06],["spirit","Древесный дух","Духи",4,280,24,9,"wood",0.06],["golem","Каменный голем","Големы",5,320,22,10,"steel",0.06],["spider","Ядовитый лесной паук","Пауки",6,360,24,11,"leather",0.1],["bear","Бурый медведь","Медведи",7,420,22,13,"leather",0.12],["leprechaun","Лесной лепрекон","Лепреконы",8,480,22,14,"cloth",0.12],["thorn","Колючий древень","Древни",9,650,18,18,"wood",0.12,false,"Колючие ветви · ближний бой"],["bog","Болотный ползун","Ползуны",10,730,18,19,"leather",0.13,false,"Клыки · ближний бой"],["crypt","Костяной страж","Костяные стражи",12,850,16,21,"steel",0.12,false,"Костяной клинок · ближний бой"],["cinder","Пепельный сектант","Сектанты",14,930,16,22,"cloth",0.14,true,"Тёмный снаряд · дальний бой"],["crystal","Кристальный полоз","Кристальные полозы",15,1000,16,24,"steel",0.13,false,"Кристальные когти · ближний бой"],["wraith","Сумеречный призрак","Призраки",16,1070,16,25,"cloth",0.15,true,"Сгусток эфира · дальний бой"],["knight","Проклятый рыцарь","Рыцари",18,1200,14,27,"steel",0.15,false,"Тяжёлый клинок · ближний бой"],["sentinel","Хранитель древних рун","Хранители",20,1350,14,29,"wood",0.16,false,"Рунический удар · ближний бой"]].map(([kind,name,label,level,hp,count,damage,drop,chance,ranged=false,style=''])=>({kind,name,label,level,hp,count,damage,drop,chance,ranged,style}));const huntStoryLevels=[4,1,8,11,13,15,16,17,18,19,20,21,22,23,24,25];huntSpotDefs.forEach((d,i)=>{d.level=huntStoryLevels[i]});const huntTerritories=["Кабанья низина","Волчья чаща","Лагерь разбойников","Роща шепчущих корней","Каменные руины","Паучье ущелье","Медвежий овраг","Золотая поляна","Терновый лес","Туманная топь","Забытый некрополь","Пепельное святилище","Кристальные пещеры","Сумеречная долина","Проклятые владения","Долина древних рун"];const valleySpecies=[
+{name:'Пепельный панцирник',level:21},{name:'Корневой ловчий',level:22},
+{name:'Сумеречный звонарь',level:23},{name:'Осквернённый цветок',level:24},
+{name:'Костяной скиталец',level:25},{name:'Багровый мотылёк',level:26},
+{name:'Пустотный пожиратель',level:27},{name:'Древний опустошитель',level:28}
+];
+const valleySpotMix=[[0,0,1,1,2,2,3,3,0,1,2,3],[2,2,3,3,4,4,5,5,6,2,4,6],[4,4,5,5,6,6,7,7,4,5,6,7]];
+const valleyMonsterDefs=valleySpecies.map((d,i)=>{
+ const spot=i<2?0:i<4?1:2;
+ return {kind:'valley-native-'+i,name:d.name,level:d.level,hp:1250+(d.level-20)*230,damage:28+(d.level-20)*4,drop:i===0||i===1?'wood':i===2||i===3?'cloth':i===4||i===7?'steel':'leather',chance:.17,count:valleySpotMix.reduce((n,arr)=>n+arr.filter(k=>k===i).length,0),model:'native',spot:['Осколочные пустоши','Застывший разлом','Сердце долины'][spot],species:i};
+});const huntNewDefs=Object.fromEntries(huntSpotDefs.slice(8).map(d=>[d.kind,d]));window.rebornTestMonsterData=()=>huntSpotDefs.map(({kind,name,level,hp,count,damage,ranged})=>({kind,name,level,hp,count,damage,ranged:!!ranged}));function huntIsRanged(e){if(!e.ash&&typeof e.catalogRanged==='boolean')return e.catalogRanged;return e.kind==='leprechaun'||(!e.ash&&huntNewDefs[e.kind]?.ranged===true)}function huntMagic(e){return !e.ash&&typeof e.catalogMagic==='boolean'?e.catalogMagic:huntIsRanged(e)||e.kind==='spirit'}
+const firstWolf={kind:'wolf',x:BW*2+610,y:420,name:'Лесной волк',level:1,hp:100,maxHp:100,effects:[],dir:-1};const wolfSpot=forestSpots[1];for(let j=0;j<32;j++){const a=j*2.399963,r=35+Math.sqrt((j+.5)/32)*245;const x=wolfSpot.x+Math.cos(a)*r,y=wolfSpot.y+Math.sin(a)*r;enemies.push({...firstWolf,id:'wolf-'+j,x,y,homeX:x,homeY:y,dir:j%2?1:-1})}const boarSpot=forestSpots[0];for(let j=0;j<28;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/28)*225,x=boarSpot.x+Math.cos(a)*rad,y=boarSpot.y+Math.sin(a)*rad;enemies.push({id:'boar-'+j,kind:'boar',name:'Лесной кабан',level:2,hp:160,maxHp:160,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const banditSpot=forestSpots[2];for(let j=0;j<26;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/26)*225,x=banditSpot.x+Math.cos(a)*rad,y=banditSpot.y+Math.sin(a)*rad;enemies.push({id:'bandit-'+j,kind:'bandit',name:'Лесной разбойник',level:3,hp:220,maxHp:220,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const spiritSpot=forestSpots[3];for(let j=0;j<24;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/24)*225,x=spiritSpot.x+Math.cos(a)*rad,y=spiritSpot.y+Math.sin(a)*rad;enemies.push({id:'spirit-'+j,kind:'spirit',name:'Древесный дух',level:4,hp:280,maxHp:280,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const golemSpot=forestSpots[4];for(let j=0;j<22;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/22)*225,x=golemSpot.x+Math.cos(a)*rad,y=golemSpot.y+Math.sin(a)*rad;enemies.push({id:'golem-'+j,kind:'golem',name:'Каменный голем',level:5,hp:320,maxHp:320,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const spiderSpot=forestSpots[5];for(let j=0;j<24;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/24)*225,x=spiderSpot.x+Math.cos(a)*rad,y=spiderSpot.y+Math.sin(a)*rad;enemies.push({id:'spider-'+j,kind:'spider',name:'Ядовитый лесной паук',level:6,hp:360,maxHp:360,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const bearSpot=forestSpots[6];for(let j=0;j<22;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/22)*225,x=bearSpot.x+Math.cos(a)*rad,y=bearSpot.y+Math.sin(a)*rad;enemies.push({id:'bear-'+j,kind:'bear',name:'Бурый медведь',level:7,hp:420,maxHp:420,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}const leprechaunSpot=forestSpots[7];for(let j=0;j<22;j++){const a=j*2.399963,rad=30+Math.sqrt((j+.5)/22)*225,x=leprechaunSpot.x+Math.cos(a)*rad,y=leprechaunSpot.y+Math.sin(a)*rad;enemies.push({id:'leprechaun-'+j,kind:'leprechaun',name:'Лесной лепрекон',level:8,hp:480,maxHp:480,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y});}for(let i=8;i<huntSpotDefs.length;i++){const d=huntSpotDefs[i],p=forestSpots[i];for(let j=0;j<d.count;j++){const a=j*2.399963+i*.4,rad=35+Math.sqrt((j+.5)/d.count)*205,x=p.x+Math.cos(a)*rad,y=p.y+Math.sin(a)*rad;enemies.push({id:d.kind+'-'+j,kind:d.kind,name:d.name,level:d.level,hp:d.hp,maxHp:d.hp,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y,spot:i,respawnDelay:18000})}}const valleySpotCenters=[{x:VALLEY_X+400,y:650},{x:VALLEY_X+1150,y:1100},{x:VALLEY_X+800,y:2200}];
+valleySpotMix.forEach((mix,spot)=>mix.forEach((species,j)=>{
+ const d=valleyMonsterDefs[species],a=j*2.399963+spot*.73,r=40+Math.sqrt((j+.5)/mix.length)*165;
+ const x=valleySpotCenters[spot].x+Math.cos(a)*r,y=valleySpotCenters[spot].y+Math.sin(a)*r;
+ enemies.push({id:'valley-native-'+spot+'-'+j,kind:d.kind,valleySpecies:species,name:d.name,level:d.level,hp:d.hp,maxHp:d.hp,damage:d.damage,drop:d.drop,dropChance:d.chance,effects:[],dir:j%2?1:-1,x,y,homeX:x,homeY:y,respawnDelay:18000,spotName:['Осколочные пустоши','Застывший разлом','Сердце долины'][spot],phase:j*2+spot*5});
+}));
 for(const e of enemies){const d=huntSpotDefs.find(d=>d.kind===e.kind);if(d&&!e.ash)e.level=d.level}/* Server-configured live monster stats and spot populations. */const rebornLiveMobDefaults=new Map();for(const e of enemies){if(e.ash||!e.kind)continue;if(!rebornLiveMobDefaults.has(e.kind))rebornLiveMobDefaults.set(e.kind,{level:e.level,maxHp:e.maxHp,count:0});rebornLiveMobDefaults.get(e.kind).count++}
 function rebornApplyLiveMobs(value){if(!value||typeof value!=='object')return;const mobs=value.mobs||{},spots=value.spots||{};for(const [kind,base] of rebornLiveMobDefaults){const setting=mobs[kind]||{},spot=spots[kind]||{};if(window.rebornForestCatalog?.ready?.()&&setting.hp===undefined&&setting.level===undefined&&spot.count===undefined)continue;const level=Number.isFinite(setting.level)?Math.max(1,Math.min(100,Math.round(setting.level))):base.level;const maxHp=Number.isFinite(setting.hp)?Math.max(1,Math.min(10000000,Math.round(setting.hp))):base.maxHp;for(const e of enemies){if(e.kind!==kind||e.ash)continue;const oldHp=e.maxHp||base.maxHp;e.level=level;e.maxHp=maxHp;if(e.hp>0)e.hp=Math.max(1,Math.round(e.hp*maxHp/oldHp))}
 const desired=Number.isFinite(spot.count)?Math.max(0,Math.min(100,Math.round(spot.count))):base.count;const current=enemies.filter(e=>e.kind===kind&&!e.ash);if(desired<current.length){for(let i=current.length-1;i>=desired;i--){const e=current[i];if(e===target||e.hp<=0)continue;const idx=enemies.indexOf(e);if(idx>=0)enemies.splice(idx,1)}}else if(desired>current.length&&current.length){const sample=current[0],center=forestSpots[sample.spot??Math.max(0,forestSpots.findIndex(p=>Math.hypot(p.x-sample.homeX,p.y-sample.homeY)<350))]||{x:sample.homeX,y:sample.homeY};for(let i=current.length;i<desired;i++){const a=i*2.399963,rad=35+Math.sqrt((i+.5)/desired)*205,x=center.x+Math.cos(a)*rad,y=center.y+Math.sin(a)*rad;enemies.push({...sample,id:kind+'-live-'+i,x,y,homeX:x,homeY:y,level,maxHp,hp:maxHp,effects:[],deathAt:0,hitAt:0})}}}}
