@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -135,3 +135,18 @@ for(const [name,def] of Object.entries(ARCHER_ADVANCED_BUFFS)){
  assert.equal(castArcherAdvancedBuff(state,name,1001).reason,'cooldown');
  assert.equal(archerAdvancedBuffActive(state,name,1000+def.durationMs),false);
 }
+
+const healer={level:30,gold:LIFE_BREATH.price,hp:50,mp:30,maxMp:100};
+assert.equal(castLifeBreath(healer,100,1000).reason,'unlearned');
+assert.equal(buyLifeBreath(healer).ok,true);
+assert.equal(healer.gold,0);
+assert.equal(castLifeBreath(healer,100,1000).ok,true);
+assert.equal(healer.hp,58);
+assert.equal(healer.mp,18);
+assert.equal(castLifeBreath(healer,100,1001).reason,'cooldown');
+assert.equal(castLifeBreath({...healer,hp:100},100,1000+LIFE_BREATH.cooldownMs).reason,'full-health');
+assert.equal(castLifeBreath({...healer,mp:0},100,1000+LIFE_BREATH.cooldownMs).reason,'mana');
+assert.equal(archerManaRegenMultiplier({}),1);
+const clarity={archerMindClarityLearned:true,archerMindClarityUntil:61000};
+assert.equal(archerManaRegenMultiplier(clarity,1000),1.25);
+assert.equal(archerManaRegenMultiplier(clarity,61000),1);
