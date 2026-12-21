@@ -1,5 +1,5 @@
 // Scope is /solo/ only. Never cache online API requests or mutate online clients.
-const CACHE='ashrealm-solo-shell-v22';
+const CACHE='ashrealm-solo-shell-v23';
 const ASSETS=[
  './index.html','./world.html','./solo-storage.js','./solo-world.js',
  './solo-combat.js','./solo-forest.js','./solo-bandit-model.js','./solo-spirit.js','./solo-golem.js','./solo-spider-model.js','./solo-bear-leprechaun.js','./solo-late-forest.js','./solo-dungeon.js','./solo-newcomer.js','./solo-achievements.js','./solo-inventory.js','./solo-crafting.js',
@@ -33,17 +33,12 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
    const target=new URL(worldRoutes.has(path)?'./world.html':'./index.html',self.registration.scope);
-   // Navigation must refresh too, otherwise old HTML can keep loading outdated modules.
-   try{
-    const response=await fetch(target.href,{cache:'no-store'});
-    if(response.ok){await cache.put(target.href,response.clone());return response;}
-    const fallback=await cache.match(target.href);
-    return fallback||response;
-   }catch(error){
-    const fallback=await cache.match(target.href);
-    if(fallback)return fallback;
-    throw error;
-   }
+   // Cloudflare Pages redirects /solo/world.html to /solo/world (308).
+   // Returning a redirected fetch response to a navigation with redirect mode
+   // "manual" fails in Chromium. Serve the installed shell directly instead.
+   const cached=await cache.match(target.href);
+   if(cached)return cached;
+   return fetch(request);
   })());
   return;
  }
