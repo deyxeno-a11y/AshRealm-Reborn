@@ -101,6 +101,11 @@ jobs:
           node solo-repo/solo/solo-necromancer-skills.test.mjs
           node solo-repo/solo/solo-mage-buffs.test.mjs
           node solo-repo/solo/solo-browser.test.mjs
+          # All shipped Solo regression tests must pass before syncing.
+          for test in solo-repo/solo/*.test.mjs solo-repo/solo/*.test.js; do
+            [ -f "$test" ] || continue
+            node "$test"
+          done
           node -e "const fs=require('node:fs'); for(const file of ['solo-repo/story-chapters.json','solo-repo/solo/online-sources/story-chapters.json']) JSON.parse(fs.readFileSync(file,'utf8'))"
       - name: Fast-forward Solo with validated original updates
         if: env.changed == 'true'
