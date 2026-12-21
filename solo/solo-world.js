@@ -35,7 +35,10 @@ state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(
 const bestiaryTypes={woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'}};
 
 const forestMobs=[{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns(),...soloSpiderSpawns(),...soloBearAndLeprechaunSpawns(),...soloLateForestSpawns()];
+// Keep the original town/tutorial encounters in place; expand the ported online camps.
+// The existing Solo projection is scaled back into a traversable overworld.
 forestMobs.forEach((m,i)=>{
+ if(i>=10){m.x=480+(m.x-480)*4;m.y=340+(m.y-340)*4;}
  if(isPortedForest(m.type)){
   const def=forestDefinition(m.type);
   Object.assign(m,{name:def.name,hp:def.hp,max:def.hp,damage:def.damage,respawnMs:def.respawnSeconds*1000});
@@ -46,6 +49,10 @@ let mobs=forestMobs, crypt=null, returnPoint=null;
 const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius==='infinite'||state.farmRadius===null?Infinity:([200,300,400].includes(state.farmRadius)?state.farmRadius:300),last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0,rootedUntil=0,stunnedUntil=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const WORLD_BOUNDS={minX:-1600,maxX:2600,minY:-1000,maxY:1800};
+const worldX=x=>clamp(x,WORLD_BOUNDS.minX,WORLD_BOUNDS.maxX);
+const worldY=y=>clamp(y,WORLD_BOUNDS.minY,WORLD_BOUNDS.maxY);
+const camera=()=>crypt?{x:0,y:0}:{x:state.x-480,y:state.y-340};
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius===Infinity?'infinite':farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 // Mobile browsers may suspend a background tab without firing the regular autosave timer.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){keys.clear();save();}});
@@ -253,14 +260,16 @@ function render(){
 const w=canvas.width,h=canvas.height,scale=Math.min(w/960,h/680);
 ctx.fillStyle=crypt?'#151220':'#243b31';ctx.fillRect(0,0,w,h);
 ctx.save();ctx.translate((w-960*scale)/2,(h-680*scale)/2);ctx.scale(scale,scale);
-ctx.fillStyle=crypt?'#2c2535':'#344a3b';ctx.fillRect(0,0,960,680);
+const cam=camera();
+ctx.translate(-cam.x,-cam.y);
+ctx.fillStyle=crypt?'#2c2535':'#344a3b';ctx.fillRect(crypt?0:cam.x,crypt?0:cam.y,960,680);
 const t=performance.now()/1000;
 if(!crypt){
-for(let i=0;i<55;i++){const x=42+(i*193%878),y=36+(i*127%600);ctx.fillStyle=i%3?'#405942':'#486048';ctx.beginPath();ctx.ellipse(x,y,7+(i%4)*3,3+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();}
+for(let i=0;i<55;i++){const x=cam.x+42+(i*193%878),y=cam.y+36+(i*127%600);ctx.fillStyle=i%3?'#405942':'#486048';ctx.beginPath();ctx.ellipse(x,y,7+(i%4)*3,3+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();}
 ctx.fillStyle='#514b3b';ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle='#827455';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(480,340,158,118,0,0,Math.PI*2);ctx.stroke();
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=480+140*Math.cos(a),y=340+101*Math.sin(a);ctx.fillStyle='#b79b68';ctx.fillRect(x-3,y-3,6,6);}
-for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-480,y-340)<190)continue;ctx.fillStyle='#222f27';ctx.beginPath();ctx.ellipse(x,y+14,26,10,0,0,7);ctx.fill();ctx.fillStyle='#4b5b3d';ctx.beginPath();ctx.arc(x,y-5,20+i%8,0,7);ctx.fill();ctx.fillStyle='#617047';ctx.beginPath();ctx.arc(x-7,y-13,11+i%4,0,7);ctx.fill();}
+for(let i=0;i<24;i++){const x=cam.x+42+(i*137%874),y=cam.y+45+(i*239%580);if(Math.hypot(x-480,y-340)<190)continue;ctx.fillStyle='#222f27';ctx.beginPath();ctx.ellipse(x,y+14,26,10,0,0,7);ctx.fill();ctx.fillStyle='#4b5b3d';ctx.beginPath();ctx.arc(x,y-5,20+i%8,0,7);ctx.fill();ctx.fillStyle='#617047';ctx.beginPath();ctx.arc(x-7,y-13,11+i%4,0,7);ctx.fill();}
 }else{
  ctx.strokeStyle='#4e3b59';ctx.lineWidth=2;
  for(let x=45;x<940;x+=55){ctx.beginPath();ctx.moveTo(x,35);ctx.lineTo(x,645);ctx.stroke();}
@@ -272,7 +281,7 @@ for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-48
   ctx.fillStyle='#e39759';ctx.beginPath();ctx.arc(x,y-62,5+Math.sin(t*6+y)*2,0,7);ctx.fill();
  }
 }
-ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
+if(crypt){ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);}
 const nearbyLabelMobs=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-state.x,m.y-state.y)<155).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y)).slice(0,2);
 for(const m of mobs){if(m.hp<=0)continue;const showMobLabel=m===selectedMob||nearbyLabelMobs.includes(m);if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
  const model={...m,kind:m.type,maxHp:m.max,preview:true,walking:true};
@@ -336,7 +345,7 @@ let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.h
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
 if(auto&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
-const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
+const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*150*dt,35,925):worldX(state.x+dx/len*150*dt);state.y=crypt?clamp(state.y+dy/len*150*dt,35,645):worldY(state.y+dy/len*150*dt);}
 const inTown=!crypt&&Math.hypot((state.x-480)/158,(state.y-340)/118)<1;
 for(const mob of mobs){
  if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
@@ -374,7 +383,7 @@ for(const mob of mobs){
  }
  else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
  if(late||['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
- mob.x=clamp(mob.x+vx*dt,38,922);mob.y=clamp(mob.y+vy*dt,38,642);
+ mob.x=crypt?clamp(mob.x+vx*dt,38,922):worldX(mob.x+vx*dt);mob.y=crypt?clamp(mob.y+vy*dt,38,642):worldY(mob.y+vy*dt);
  if(chase&&!ranged&&!lateMelee&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
   lastMobAttack=now;if(['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type))mob.biteAt=now;
   if(takeMobDamage(mob.damage||5,now))break;
@@ -387,7 +396,7 @@ function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.ro
 addEventListener('resize',resize);resize();
 addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const wx=clamp((x-(canvas.width-960*scale)/2)/scale,35,925),wy=clamp((y-(canvas.height-680*scale)/2)/scale,35,645);
+canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const cam=camera();const wx=crypt?clamp((x-(canvas.width-960*scale)/2)/scale,35,925):worldX((x-(canvas.width-960*scale)/2)/scale+cam.x),wy=crypt?clamp((y-(canvas.height-680*scale)/2)/scale,35,645):worldY((y-(canvas.height-680*scale)/2)/scale+cam.y);
  if(!crypt){
  const villager=villagers.find(v=>Math.hypot(v.x-wx,v.y-wy)<50);if(villager){openNpc(villager);target=null;return;}
  if(Math.hypot(npc.x-wx,npc.y-wy)<52){openNpc(npc);target=null;return;}
