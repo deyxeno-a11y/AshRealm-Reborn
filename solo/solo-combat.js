@@ -31,13 +31,13 @@ export function upgradeSkill(hero,heroClass,id){
 export function nearestMob(mobs,x,y,range=Infinity){
  return mobs.filter(m=>m.hp>0&&Math.hypot(m.x-x,m.y-y)<=range).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;
 }
-export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,attackBonus=0}){
+export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,attackBonus=0,preferredTarget=null}){
  const base=skillIndex<0?BASIC[heroClass]:SKILLS[heroClass]?.[skillIndex];
  if(!base)return {ok:false,reason:'unknown-skill'};
  const id=skillIndex<0?'basic':base.id;
  const def=skillIndex<0?base:skillStats(base,skillRank(hero,id));
  if(now<(cooldowns[id]||0))return {ok:false,reason:'cooldown'};
- const target=nearestMob(mobs,hero.x,hero.y,def.range);
+ const target=preferredTarget&&mobs.includes(preferredTarget)&&preferredTarget.hp>0&&Math.hypot(preferredTarget.x-hero.x,preferredTarget.y-hero.y)<=def.range?preferredTarget:nearestMob(mobs,hero.x,hero.y,def.range);
  if(!target)return {ok:false,reason:'out-of-range'};
  const victims=def.area?mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<85):[target];
  const damagePerHit=def.damage+attackBonus;
