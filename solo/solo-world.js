@@ -15,7 +15,7 @@ import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} fro
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
-import {ORIGINAL_MAGE_SKILLS} from './solo-original-skills.js';
+import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -1041,13 +1041,14 @@ const trainingMessage=document.getElementById('trainingMessage');
 function renderTraining(message=''){
  trainingList.replaceChildren();
  trainingMessage.textContent=message||'Золото: '+state.gold;
- if(profile.heroClass==='mage'){
+ {
+  const originalSkills=profile.heroClass==='mage'?ORIGINAL_MAGE_SKILLS:ORIGINAL_OTHER_SKILLS[profile.heroClass]||[];
   const section=document.createElement('section');section.className='solo-original-skill-section';
-  const heading=document.createElement('h3');heading.textContent='Умения мага · оригинальный список';section.append(heading);
-  const note=document.createElement('p');note.textContent='Первые два умения доступны в Solo. Остальные восстановлены в каталоге с оригинальными иконками и описаниями; их механики ещё переносятся.';section.append(note);
-  for(const skill of ORIGINAL_MAGE_SKILLS){
+  const heading=document.createElement('h3');heading.textContent='Оригинальные умения · '+({mage:'Маг',warrior:'Воин',archer:'Лучник',necromancer:'Некромант'}[profile.heroClass]||profile.heroClass);section.append(heading);
+  const note=document.createElement('p');note.textContent='Список из онлайн-игры. Умения, помеченные как не перенесённые, пока нельзя применять в Solo.';section.append(note);
+  for(const skill of originalSkills){
    const row=document.createElement('div');row.className='solo-original-skill-row';
-   const image=document.createElement('img');image.src=skillArtwork('mage',skill.index);image.alt='';row.append(image);
+   const image=document.createElement('img');const src=skillArtwork(profile.heroClass,skill.index);if(src){image.src=src;image.alt='';row.append(image);}
    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=skill.name;info.append(name);
    const description=document.createElement('p');description.textContent=skill.description;info.append(description);
    const status=document.createElement('small');status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
