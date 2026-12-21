@@ -19,7 +19,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
-import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive} from './solo-mage-buffs.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -829,8 +829,17 @@ function paintMinimap(now){
  updateMinimap(now,{hero:state,city:inTown(),background:ashgardBackground,gate:SANCTUARY_GATE,
   npcs:miniMapNpcs,mobs,rift:state.riftRun,dungeon:crypt});
 }
+let lastManaRegen=Date.now();
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
+if(profile.heroClass==='mage'&&Number.isFinite(state.mp)&&Number.isFinite(state.maxMp)){
+ const wall=Date.now(),elapsed=Math.min(30,Math.max(0,(wall-lastManaRegen)/1000));
+ if(elapsed>=1){
+  const regen=blueMageBuffActive(state,BLUE_MAGE_BUFFS['Поток маны'],wall)?1.25:1;
+  state.mp=Math.min(state.maxMp,state.mp+Math.floor(elapsed*regen));
+  lastManaRegen=wall;
+ }
+}
 updateRift(now);
 if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();paintMinimap(now);renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
@@ -1090,8 +1099,9 @@ function renderTraining(message=''){
    const rite=profile.heroClass==='mage'&&skill.name==='Жертвенный обряд';
    const barrier=profile.heroClass==='mage'&&skill.name==='Рунный барьер';
    const passive=profile.heroClass==='mage'?MAGE_PASSIVES[skill.name]:null;
+   const blue=profile.heroClass==='mage'?(BLUE_MAGE_BUFFS[skill.name]||(skill.name==='Боевое лечение'?BATTLE_HEAL:null)):null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1103,6 +1113,21 @@ function renderTraining(message=''){
      renderTraining('Источник эфира изучен · максимум MP '+result.maxMp);
     };
     info.append(action);
+   }
+   if(blue){
+    const action=document.createElement('button');action.type='button';action.dataset.mageSkill=blue.id;
+    const now=Date.now(),learned=!!state[blue.flag+'Learned'],remaining=Math.max(0,(state[blue.flag+'CooldownUntil']||0)-now);
+    action.textContent=!learned?((state.level||1)<blue.level?'Требуется уровень '+blue.level:'Изучить за '+blue.price+' золота'):remaining?'КД '+Math.ceil(remaining/1000)+' с':blue.id==='battle-heal'?'Применить лечение':'Применить усиление';
+    action.disabled=!learned?((state.level||1)<blue.level||state.gold<blue.price):remaining>0||(blue.id==='battle-heal'&&state.hp>=maxHealth(state));
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=learned?castBlueMageSkill(state,blue,maxHealth(state)):buyBlueMageSkill(state,blue);
+     if(!result.ok){renderTraining('Умение сейчас недоступно.');return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Не удалось сохранить умение.');return;}
+     renderTraining(result.healed?'Восстановлено '+result.healed+' HP.':result.until?'Усиление активно на 60 секунд.':skill.name+' изучено.');
+    };
+    info.append(action);
+    if(blueMageBuffActive(state,blue,now)){const active=document.createElement('p');active.textContent='Усиление активно: '+Math.ceil((state[blue.flag+'Until']-now)/1000)+' с';info.append(active);}
    }
    if(passive){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill=passive.id;
