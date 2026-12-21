@@ -26,6 +26,8 @@ jobs:
         run: node solo/solo-progression.test.mjs
       - name: Mage passive and buff regression
         run: node solo/solo-mage-buffs.test.mjs
+      - name: Warrior passive regression
+        run: node solo/solo-warrior-skills.test.mjs
       - name: Storyline and NPC dialogue regression
         run: node solo/solo-story.test.mjs
       - name: Crypt progression and cooldown regression
