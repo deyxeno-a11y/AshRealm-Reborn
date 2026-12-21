@@ -1086,7 +1086,9 @@ function renderTraining(message=''){
  }
 }
 function showTraining(){
- document.getElementById('npcPanel').hidden=true;renderTraining();
+ document.getElementById('npcPanel').hidden=true;
+ for(const id of ['inventoryPanel','equipmentPanel','craftPanel'])document.getElementById(id).hidden=true;
+ renderTraining();
  if(!trainingPanel.open)trainingPanel.showModal();
 }
 document.getElementById('trainingOpen').onclick=showTraining;
@@ -1111,6 +1113,7 @@ document.getElementById('save').onclick=save;
 document.getElementById('craftToggle').onclick=()=>toggleSoloPanel('craftPanel',renderCrafting);
 const soloFloatingPanels=['inventoryPanel','equipmentPanel','craftPanel'];
 function toggleSoloPanel(id,render){
+ if(trainingPanel.open)trainingPanel.close();
  const panel=document.getElementById(id),opening=panel.hidden;
  for(const otherId of soloFloatingPanels){if(otherId!==id)document.getElementById(otherId).hidden=true;}
  panel.hidden=!opening;if(opening)render();
