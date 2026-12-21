@@ -39,7 +39,7 @@ try{
  // Seed only this disposable character before the world starts saving it.
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
-  api.saveCharacter(profile.id,{version:1,x:480,y:340,level:10,xp:0,quest:16,gold:50,hp:100,kills:0,autoFarm:false,inventory:{leather:30,wood:20,cloth:10}});
+  api.saveCharacter(profile.id,{version:1,x:480,y:340,level:10,xp:0,quest:18,gold:50,hp:100,kills:0,autoFarm:false,inventory:{leather:30,wood:20,cloth:10}});
  });
  const worldLink=page.locator('a[href="./world.html"]');
  if(!await worldLink.isVisible())throw Error('World entry link missing');
@@ -53,8 +53,15 @@ try{
  await page.reload();
  await page.waitForTimeout(400);
  if(!await page.locator('#stats').textContent())throw Error('Saved world not restored');
+ await page.locator('#questTracker').getByText(/цепочка завершена/).waitFor();
+ const migrated=await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id).state;
+ });
+ if(migrated.quest!==16||migrated.gold!==50||migrated.level!==10||migrated.inventory.leather!==30)
+  throw Error('Quest migration changed unrelated saved progress');
  console.log('Browser smoke: waiting for offline cache');
- await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v7'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
+ await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v8'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
  console.log('Browser smoke: reloading offline');
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
@@ -98,18 +105,11 @@ try{
   return api.loadCharacter(api.activeProfile().id).state;
  });
  if(returned.x!==480||returned.y!==340||returned.gold!==25||returned.cryptReadyAt)throw Error('Abandoned crypt changed saved location, gold, or lockout');
- await page.locator('#questButton').click();
- await page.getByText('Страж Рован',{exact:true}).waitFor();
- await page.locator('#npcContinue').click();
- await page.locator('#npcContinue').click();
- if(!await page.locator('#npcContinue').isDisabled())throw Error('Crypt quest can be claimed before a victory');
- await page.locator('#npcClose').click();
  // Finish a fresh run entirely offline and verify one persisted boss reward.
  await page.locator('#dungeonOpen').click();
  await page.locator('#dungeonEnter').click();
  await page.locator('#auto').click();
  await page.getByText('Склеп Пепла · зачищено',{exact:true}).waitFor({timeout:40000});
- await page.locator('#auto').click(); // No unrelated forest loot during quest turn-in checks.
  await page.locator('#dungeonOpen').click();
  const victory=await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage;
@@ -121,26 +121,6 @@ try{
  await page.locator('#dungeonOpen').click();
  await page.getByText(/Страж возродится через/).waitFor();
  if(!await page.locator('#dungeonEnter').isDisabled())throw Error('Could re-enter before lockout ended');
- await page.locator('#dungeonClose').click();
- await page.locator('#questButton').click();
- await page.locator('#npcContinue').click();
- await page.locator('#npcContinue').click();
- await page.locator('#npcContinue').click();
- await page.locator('#questTracker').getByText(/Печать под пеплом/).waitFor();
- await page.reload({waitUntil:'domcontentloaded'});
- await page.locator('#questTracker').getByText(/Печать под пеплом/).waitFor();
- await page.locator('#questButton').click();
- await page.getByText('Элира',{exact:true}).waitFor();
- await page.locator('#npcContinue').click();
- await page.locator('#npcContinue').click();
- await page.locator('#npcContinue').click();
- const chapter=await page.evaluate(()=>{
-  const api=window.AshRealmSoloStorage;
-  return api.loadCharacter(api.activeProfile().id).state;
- });
- if(chapter.gold!==215||chapter.xp!==270||chapter.quest!==18)throw Error('Incorrect chapter reward: '+JSON.stringify({gold:chapter.gold,xp:chapter.xp,quest:chapter.quest}));
- await page.reload({waitUntil:'domcontentloaded'});
- await page.locator('#questTracker').getByText(/цепочка завершена/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

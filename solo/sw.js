@@ -1,8 +1,8 @@
 // Scope is /solo/ only. Never cache online API requests or mutate online clients.
-const CACHE='ashrealm-solo-shell-v7';
+const CACHE='ashrealm-solo-shell-v8';
 const ASSETS=[
  './index.html','./world.html','./solo-storage.js','./solo-world.js',
- './solo-combat.js','./solo-dungeon.js','./solo-quests.js','./solo-inventory.js','./solo-crafting.js',
+ './solo-combat.js','./solo-dungeon.js','./solo-inventory.js','./solo-crafting.js',
  '../legacy-mage.js','../reborn-warrior.js','../reborn-archer.js','../reborn-necromancer.js',
  './manifest.webmanifest','./icon.svg'
 ];
