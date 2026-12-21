@@ -562,6 +562,10 @@ function renderSkills(now){
    const locked=!skillAvailable(index);
    const label=def.name+(locked?' · у Ардена':'');
    const timer=remaining?(remaining/1000).toFixed(1)+'с':'';
+   const rank=skillRank(state,def.id),progress=remaining>0?Math.min(100,remaining/def.cooldown*100):0;
+   button.style.setProperty('--cooldown-progress',progress+'%');
+   button.setAttribute('aria-label',def.name+' · ранг '+rank+(timer?' · осталось '+timer:'')+(locked?' · не изучено':''));
+   const rankNode=button.querySelector('.solo-skill-rank');if(rankNode)rankNode.textContent=String(rank);
    const labelNode=button.querySelector('.skill-name'),timerNode=button.querySelector('.skill-timer');
    if(labelNode){labelNode.textContent=label;timerNode.textContent=timer;button.classList.toggle('cooling',remaining>0);button.classList.toggle('locked',locked);button.title=label+(timer?' · '+timer:'');}
    else button.textContent=label+(timer?' ('+timer+')':'');
@@ -1089,7 +1093,8 @@ SKILLS[profile.heroClass].forEach((skill,index)=>{
  const glyph=document.createElement('span');glyph.className='skill-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent=['✦','✺','❖','☄'][index%4];
  const label=document.createElement('span');label.className='skill-name';label.textContent=skill.name;
  const timer=document.createElement('span');timer.className='skill-timer';
- button.append(glyph,label,timer);
+ const rankBadge=document.createElement('span');rankBadge.className='solo-skill-rank';rankBadge.textContent='I';
+ button.append(glyph,label,timer,rankBadge);
  button.onclick=()=>attack(performance.now(),index);skillButtons.append(button);
 });
 const autoButton=document.getElementById('auto'),radiusButton=document.getElementById('radius');
