@@ -22,19 +22,19 @@ const api=window.AshRealmSoloStorage, profile=api.activeProfile();
 if(!profile){location.replace('./index.html');return;}
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const saved=api.loadCharacter(profile.id)?.state;
-const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
+const state=saved&&saved.version===1?saved:{version:1,x:480,y:499,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
-const destinations=[{name:'Город Пепла',x:480,y:340,price:0},{name:'Северная опушка',x:475,y:255,price:20},{name:'Западный лес',x:300,y:410,price:20},{name:'Восточная тропа',x:680,y:420,price:20}];
+const destinations=[{name:'Эшгард',x:480,y:499,price:0},{name:'Северная опушка',x:475,y:255,price:20},{name:'Западный лес',x:300,y:410,price:20},{name:'Восточная тропа',x:680,y:420,price:20}];
 const npc={x:490,y:405,name:'Элира',portrait:'👩‍🦰'};
-const villagers=[{x:395,y:400,name:'Алхимик Мирен',portrait:'🧪',role:'alchemy'},{x:665,y:325,name:'Страж Рован',portrait:'🛡️',role:'guard'},{x:350,y:320,name:'Наставник Арден',portrait:'📜',role:'mentor'}];
+const villagers=[{x:395,y:400,name:'Алхимик Мирен',portrait:'🧪',role:'alchemy'},{x:665,y:325,name:'Страж Рован',portrait:'🛡️',role:'guard'},{x:591,y:426,name:'Наставник Арден',portrait:'📜',role:'mentor'}];
 // Online Ashgard city roster (main): Eliana (835,570), crafter (900,475),
 // warehouse (610,490). Coordinates are fitted to Solo's existing town square.
 const onlineCityNpcs=[
- {x:480,y:310,name:'Элиана · Хранительница Эшгарда',portrait:'👩‍🦰',role:'eliana'},
- {x:515,y:260,name:'Крафтер · Мастер кузницы',portrait:'⚒️',role:'craft'},
- {x:360,y:275,name:'Склад',portrait:'📦',role:'warehouse'}
+ {x:479,y:412,name:'Элиана · Хранительница Эшгарда',portrait:'👩‍🦰',role:'eliana'},
+ {x:517,y:343,name:'Крафтер · Мастер кузницы',portrait:'⚒️',role:'craft'},
+ {x:350,y:354,name:'Склад',portrait:'📦',role:'warehouse'}
 ];
-const merchant={x:595,y:390,name:'Бакалейщик Торен',portrait:'🧔',wares:[{id:'potion_small',name:'Зелье здоровья (+40 HP)',price:15,heal:40},{id:'potion_large',name:'Большое зелье здоровья (+80 HP)',price:28,heal:80}]};
+const merchant={x:683,y:343,name:'Бакалейщик Торен',portrait:'🧔',wares:[{id:'potion_small',name:'Зелье здоровья (+40 HP)',price:15,heal:40},{id:'potion_large',name:'Большое зелье здоровья (+80 HP)',price:28,heal:80}]};
 const legacyQuests=[{"title":"Первый разговор","npc":"Элира","text":"Добро пожаловать в Пепельную долину. Здесь каждый начинает путь с малого. Узнай о долине и её жителях.","goal":0,"rewardGold":10,"rewardXp":20},{"title":"Охота на волков","npc":"Элира","text":"На опушке появились волки. Одолей трёх и возвращайся с вестями.","mob":"wolf","goal":3,"rewardGold":30,"rewardXp":80},{"title":"Защита опушки","npc":"Элира","text":"Победи ещё пять существ на опушке. Покажи, что умеешь защищаться.","mob":"any","goal":5,"rewardGold":60,"rewardXp":150},{"title":"Просьба алхимика","npc":"Алхимик Мирен","text":"Мне нужна кожа для ремней алхимических сумок. Добудь двадцать единиц кожи и принеси мне.","item":"leather","goal":20,"rewardGold":70,"rewardXp":100},{"title":"Дозор у ворот","npc":"Страж Рован","text":"Кабаны разоряют подходы к городу. Уничтожь четырёх кабанов.","mob":"boar","goal":4,"rewardGold":90,"rewardXp":140},{"title":"Наставление героя","npc":"Наставник Арден","text":"Ты готов к следующему испытанию. Сначала выслушай мой совет: умения нужно применять в бою, а снаряжение — улучшать.","goal":0,"rewardGold":40,"rewardXp":120},{"title":"Лесные тревоги","npc":"Страж Рован","text":"Лесовики стали беспокойными. Одолей трёх лесовиков.","mob":"woodling","goal":3,"rewardGold":110,"rewardXp":180},{"title":"Тайна лепреконов","npc":"Элира","text":"На дальней опушке замечены лепреконы. Победи двух и вернись.","mob":"leprechaun","goal":2,"rewardGold":180,"rewardXp":250},{"title":"Заготовка древесины","npc":"Алхимик Мирен","text":"Собери тридцать единиц дерева у лесовиков для защитных талисманов.","item":"wood","goal":30,"rewardGold":120,"rewardXp":200},{"title":"Сталь для гарнизона","npc":"Страж Рован","text":"Гарнизону не хватает стали. Принеси двадцать единиц.","item":"steel","goal":20,"rewardGold":140,"rewardXp":220},{"title":"Ткани для путников","npc":"Наставник Арден","text":"Собери тридцать единиц ткани, чтобы подготовить одежду новым путникам.","item":"cloth","goal":30,"rewardGold":150,"rewardXp":240},{"title":"Охота на кабанов","npc":"Элира","text":"Кабаны разоряют окраины. Одолей шестерых.","mob":"boar","goal":6,"rewardGold":170,"rewardXp":270},{"title":"Неспокойный лес","npc":"Страж Рован","text":"Победи пять лесовиков, чтобы очистить лесную тропу.","mob":"woodling","goal":5,"rewardGold":190,"rewardXp":300},{"title":"Следы лепреконов","npc":"Элира","text":"Узнай, откуда берутся лепреконы. Победи четырёх на дальней опушке.","mob":"leprechaun","goal":4,"rewardGold":230,"rewardXp":340},{"title":"Последнее испытание наставника","npc":"Наставник Арден","text":"Победи десять любых существ. Это испытание терпения и подготовки.","mob":"any","goal":10,"rewardGold":280,"rewardXp":400},{"title":"Защита Пепельной долины","npc":"Элира","text":"Ты помог жителям долины. Прими награду и готовься к дальнейшим приключениям.","goal":0,"rewardGold":300,"rewardXp":450}];
 // An index from the old Solo chain has no meaning in the online story.
 state.storyTrack=storyTrack(state);
@@ -67,7 +67,7 @@ const WORLD_BOUNDS={minX:-1600,maxX:2600,minY:-1000,maxY:1800};
 const worldX=x=>clamp(x,WORLD_BOUNDS.minX,WORLD_BOUNDS.maxX);
 const worldY=y=>clamp(y,WORLD_BOUNDS.minY,WORLD_BOUNDS.maxY);
 const camera=()=>crypt?{x:0,y:0}:{x:state.x-480,y:state.y-340};
-const inTown=()=>!crypt&&Math.hypot((state.x-480)/158,(state.y-340)/118)<1;
+const inTown=()=>!crypt&&state.x>=0&&state.x<=960&&state.y>=0&&state.y<=680;
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius===Infinity?'infinite':farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 // Mobile browsers may suspend a background tab without firing the regular autosave timer.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){keys.clear();save();}});
