@@ -1027,7 +1027,10 @@ function renderTraining(message=''){
  for(const def of SKILLS[profile.heroClass]){
   const rank=skillRank(state,def.id), current=skillStats(def,rank), cost=skillUpgradeCost(rank);
   const row=document.createElement('section'), title=document.createElement('h3');
+  row.className='solo-training-row';
+  const icon=document.createElement('span');icon.className='solo-training-icon';icon.textContent=['✦','✺','❖','☄'][SKILLS[profile.heroClass].indexOf(def)%4];icon.setAttribute('aria-hidden','true');row.append(icon);
   title.textContent=def.name+' · Ранг '+rank;
+  row.dataset.skill=def.id;
   const detail=document.createElement('p');
   const next=cost===null?null:skillStats(def,rank+1), gear=equipmentStats(state,profile.heroClass).attack;
   detail.textContent='Урон: '+(current.damage+gear)+(next?' → '+(next.damage+gear):'')+
