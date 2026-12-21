@@ -19,7 +19,7 @@ const valleySpecies=[
 ];
 const spotMix=[[0,1,2,3],[2,3,4,5,6],[4,5,6,7]];
 // Only approved/reworked species appear on the map; others remain hidden until redesigned.
-const activeValleySpecies=[3];
+const activeValleySpecies=[3,5];
 const mobs=spots.flatMap((s,j)=>Array.from({length:8},(_,i)=>{
  const species=activeValleySpecies[(i+j*2)%activeValleySpecies.length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/8)*s.r*.72;
  return {spot:j,species,x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,phase:i*2+j*5};
@@ -203,7 +203,48 @@ function drawValleyHunterFlower(m,now){
  ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#151017';ctx.strokeText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);ctx.fillStyle='#f0d5b5';ctx.fillText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);
  ctx.restore();
 }
+// Approved crimson moth: independently animated wings, antennae, legs and spore attack.
+function drawCrimsonMoth(m,now){
+ const t=now/1000+m.phase,beat=Math.sin(t*8),hover=Math.sin(t*2.5)*5;
+ const cycle=(t*.75+m.phase*.1)%5.2,charging=cycle>2.9&&cycle<3.8,burst=cycle>=3.8&&cycle<4.65;
+ const x=m.x+Math.sin(t*.65)*10,y=m.y+Math.cos(t*.4)*5+hover;
+ ctx.save();ctx.translate(x,y);ctx.scale(1.2,1.2);
+ const path=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=1.7;ctx.strokeStyle=stroke;ctx.stroke()}};
+ const line=(pts,color,width)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke()};
+ ctx.fillStyle='#09070d88';ctx.beginPath();ctx.ellipse(0,16-hover*.3,26,5,0,0,7);ctx.fill();
+ // Four separate wings with mirrored pivots; lower pair lags behind upper pair.
+ for(const side of [-1,1]){
+   ctx.save();ctx.scale(side,1);ctx.rotate(side*0);
+   const wing=Math.sin(t*8+side*.25)*.22;
+   ctx.translate(side*0,-35);ctx.rotate(-wing);ctx.translate(0,35);
+   path([[3,-35],[22,-62],[52,-63],[65,-47],[57,-29],[28,-21],[6,-27]],'#9b4459','#3b2839');
+   path([[8,-25],[32,-23],[50,-6],[41,11],[20,5],[5,-13]],'#713a50','#3b2839');
+   path([[12,-33],[27,-51],[48,-52],[55,-44],[43,-33],[23,-28]],'#c66a77');
+   path([[14,-16],[32,-15],[40,-5],[30,0]],'#a84f65');
+   for(const [cx,cy,r] of [[43,-44,8],[32,-7,6]]){
+     ctx.fillStyle='#e6b1a0';ctx.beginPath();ctx.ellipse(cx,cy,r,r*.8,0,0,7);ctx.fill();
+     ctx.fillStyle='#452d42';ctx.beginPath();ctx.arc(cx,cy,r*.55,0,7);ctx.fill();
+   }
+   for(const [a,b,c,d] of [[7,-30,49,-49],[8,-25,34,-5],[16,-35,38,-31]])line([[a,b],[c,d]],'#ed9c9c88',1.4);
+   ctx.restore();
+ }
+ // Fuzzy thorax and segmented abdomen.
+ path([[-12,-40],[-9,-52],[0,-57],[10,-51],[12,-39],[8,-24],[-9,-24]],'#7b414f','#352b38');
+ path([[-9,-29],[9,-29],[11,-10],[4,7],[-4,9],[-11,-10]],'#a85a66','#3c2d3d');
+ for(let i=0;i<5;i++)line([[-8+i*.5,-21+i*6],[8-i*.5,-21+i*6]],'#d98a8a88',1.6);
+ for(const side of [-1,1]){
+   for(let i=0;i<3;i++)line([[side*8,-27+i*7],[side*(18+i*3),-17+i*8+Math.sin(t*4+i)*3],[side*(25+i*4),-11+i*8]],'#473443',2);
+   line([[side*4,-48],[side*(11+Math.sin(t*3+side)*4),-65],[side*19,-69+Math.sin(t*2)*3]],'#d8a09a',2);
+ }
+ ctx.shadowColor='#f3a7a5';ctx.shadowBlur=9;ctx.fillStyle='#ffb6a9';for(const side of [-1,1]){ctx.beginPath();ctx.arc(side*5,-47,2.6,0,7);ctx.fill()}ctx.shadowBlur=0;
+ // Red spore blast is an attack cue; combat damage is not implemented on this preview.
+ if(charging){const p=(cycle-2.9)/.9;ctx.strokeStyle='rgba(238,126,148,'+(.25+p*.65)+')';ctx.lineWidth=2+p*3;ctx.beginPath();ctx.arc(0,-33,10+p*17,0,7);ctx.stroke()}
+ if(burst){const p=(cycle-3.8)/.85;ctx.globalAlpha=1-p;for(let i=0;i<20;i++){const a=i*2.399+p*.5,r=10+p*(35+i%5*8);ctx.fillStyle=i%3?'#d87988':'#f5b7a5';ctx.beginPath();ctx.arc(Math.cos(a)*r,-34+Math.sin(a)*r*.7,1.5+i%3,0,7);ctx.fill()}ctx.globalAlpha=1}
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#160e16';ctx.strokeText('Багровый мотылёк · 23 ур.',0,-86);ctx.fillStyle='#f2d7c2';ctx.fillText('Багровый мотылёк · 23 ур.',0,-86);
+ ctx.restore();
+}
 function drawValleyMob(m,now){
+ if(m.species===5)return drawCrimsonMoth(m,now);
  if(m.species===2||m.species===3)return drawValleyHunterFlower(m,now);
  if(m.species===0||m.species===1)return drawValleyBeast(m,now);
  const def=valleySpecies[m.species],t=now/1000+m.phase;
