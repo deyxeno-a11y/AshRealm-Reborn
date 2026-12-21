@@ -8,6 +8,17 @@ const sw=await readFile(resolve(dir,'sw.js'),'utf8');
 const entries=[...sw.matchAll(/['"]((?:\.\.\/|\.\/)[^'"]+)['"]/g)].map(m=>m[1]).filter(x=>!x.includes('ashrealm'));
 const assets=[...new Set(entries.filter(x=>/\.(?:html|js|webmanifest|svg)$/.test(x)||x==='./'))];
 for(const asset of assets){const path=resolve(dir,asset);if(asset!=='./')await access(path);}
+// Every static module dependency must be precached, or the game fails when offline.
+for(const asset of assets.filter(x=>x.endsWith('.js')&&x!=='./sw.js')){
+ const source=await readFile(resolve(dir,asset),'utf8');
+ for(const match of source.matchAll(/(?:import|export)\s+(?:[^'"]+?\s+from\s+)?['"]([^'"]+)['"]/g)){
+  const dependency=match[1];
+  if(!dependency.startsWith('.'))continue;
+  const absolute=resolve(dirname(resolve(dir,asset)),dependency);
+  if(!assets.some(entry=>resolve(dir,entry)===absolute))
+   throw Error('Uncached offline module dependency: '+asset+' -> '+dependency);
+ }
+}
 const index=await readFile(resolve(dir,'index.html'),'utf8');
 const world=await readFile(resolve(dir,'world.html'),'utf8');
 assert.match(index,/manifest\.webmanifest/);
