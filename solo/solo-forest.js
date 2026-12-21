@@ -195,7 +195,7 @@ export const FOREST=Object.freeze([
  }
 ].map(Object.freeze));
 const byKind=new Map(FOREST.map(def=>[def.kind,def]));
-export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit']);
+export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit']);
 export function forestDefinition(kind){return byKind.get(kind);}
 export function isPortedForest(kind){return SOLO_FOREST_PORTED.includes(kind);}
 export function forestLoot(kind,roll=Math.random){
@@ -210,6 +210,16 @@ export function soloBanditSpawns(){
  return Array.from({length:4},(_,i)=>{
   const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
   return {type:def.kind,x:35+(7108+Math.cos(a)*r-3344)*890/(10032-3344),
+   y:35+(340+Math.sin(a)*r)*610/3000};
+ });
+}
+
+// Same projection and initial four-slot slice as the bandit camp, using the spirit's original center.
+export function soloSpiritSpawns(){
+ const def=forestDefinition('spirit');
+ return Array.from({length:4},(_,i)=>{
+  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
+  return {type:def.kind,x:35+(8780+Math.cos(a)*r-3344)*890/(10032-3344),
    y:35+(340+Math.sin(a)*r)*610/3000};
  });
 }
