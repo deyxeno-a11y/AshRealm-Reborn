@@ -7,7 +7,7 @@
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <div id="hud"><div id="identity"></div><div id="stats"></div><div id="status">Локальный режим</div><a href="./index.html">Персонажи</a></div>
 <div id="inventoryPanel" hidden style="position:fixed;right:12px;top:12px;min-width:145px;padding:12px;border:1px solid #b08c54;background:#142331ef;border-radius:8px;z-index:5"></div><div id="craftPanel" hidden style="position:fixed;right:12px;top:12px;bottom:90px;overflow:auto;width:min(340px,85vw);padding:12px;border:1px solid #b08c54;background:#142331f5;border-radius:8px;z-index:5"></div><div id="offlineStatus" style="position:fixed;top:100px;left:8px;font-size:11px;max-width:55vw;background:#0c1624bb;padding:5px;border-radius:5px">Подготовка автономного режима…</div><div id="hint">WASD / стрелки или касание карты для движения. Атака рядом с мобом.</div>
-<div id="actions"><button id="attack">Атака</button><span id="skillButtons" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="auto">Авто: выкл.</button><button id="inventoryToggle">Рюкзак</button><button id="craftToggle">Крафт</button><button id="save">Сохранить</button></div>
+<div id="actions"><button id="attack">Атака</button><span id="skillButtons" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="auto">Авто: выкл.</button><button id="radius">Радиус: 30м</button><button id="targetButton">Цель: авто</button><button id="inventoryToggle">Рюкзак</button><button id="craftToggle">Крафт</button><button id="save">Сохранить</button></div>
 <script src="./solo-storage.js"></script><script type="module" src="./solo-world.js"></script>
 <script>
 if('serviceWorker' in navigator){
