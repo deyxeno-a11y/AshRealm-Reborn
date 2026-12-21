@@ -465,6 +465,5 @@ refreshFarmUI();
 document.getElementById('save').onclick=save;
 document.getElementById('craftToggle').onclick=()=>{const panel=document.getElementById('craftPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderCrafting();};
 document.getElementById('inventoryToggle').onclick=()=>{const panel=document.getElementById('inventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderInventory();};
-addEventListener('pagehide',save);
 requestAnimationFrame(frame);
 })();
