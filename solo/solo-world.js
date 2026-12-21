@@ -17,7 +17,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
-import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive} from './solo-mage-buffs.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -31,6 +31,7 @@ const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:499,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
+if(profile.heroClass==='mage')ensureMageMana(state);
 const destinations=[{name:'Эшгард',x:480,y:499,price:0},{name:'Северная опушка',x:475,y:255,price:20},{name:'Западный лес',x:300,y:410,price:20},{name:'Восточная тропа',x:680,y:420,price:20}];
 const CITY_SCALE=960/1672,CITY_TOP=(680-941*CITY_SCALE)/2;
 const cityPoint=(x,y)=>({x:Math.round(x*CITY_SCALE),y:Math.round(CITY_TOP+y*CITY_SCALE)});
@@ -1056,8 +1057,21 @@ function renderTraining(message=''){
    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=skill.name;info.append(name);
    const description=document.createElement('p');description.textContent=skill.description;info.append(description);
    const status=document.createElement('small');
+   const ether=profile.heroClass==='mage'&&skill.name==='Источник эфира';
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   if(ether){
+    const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
+    action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
+    action.disabled=!!state.etherSourceLearned||state.gold<ETHER_SOURCE.price;
+    action.onclick=()=>{
+     const previous={gold:state.gold,etherSourceLearned:state.etherSourceLearned,mp:state.mp,maxMp:state.maxMp};
+     const result=buyEtherSource(state);if(!result.ok)return;
+     if(!save()){Object.assign(state,previous);renderTraining('Не удалось сохранить умение.');return;}
+     renderTraining('Источник эфира изучен · максимум MP '+result.maxMp);
+    };
+    info.append(action);
+   }
    if(seal){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='flame-seal';
     const now=Date.now(),remaining=Math.max(0,(state.flameSealCooldownUntil||0)-now);
