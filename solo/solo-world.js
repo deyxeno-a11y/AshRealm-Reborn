@@ -125,6 +125,7 @@ try{
 }catch(err){ctx.fillStyle='#e2c28b';ctx.fillRect(-12,-35,24,45);if(!window.soloRigError){window.soloRigError=err;console.error('Solo rig:',err);}}
 ctx.restore();ctx.restore();
 document.getElementById('identity').textContent=profile.nickname+' · '+profile.heroClass;
+const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc;}else tracker.textContent='📜 Начальная цепочка завершена';
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function frame(now){
