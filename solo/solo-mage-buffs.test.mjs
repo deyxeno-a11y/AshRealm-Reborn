@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ETHER_SOURCE,buyEtherSource,ensureMageMana,mageMaxMana,FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive} from './solo-mage-buffs.js';
+import {ETHER_SOURCE,buyEtherSource,ensureMageMana,mageMaxMana,FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive,HEROIC_MAGE_SKILLS,castHeroicMageSkill,phoenixVeilActive} from './solo-mage-buffs.js';
 const mage={gold:2500};
 ensureMageMana(mage);
 assert.equal(mage.mp,100);
@@ -86,5 +86,18 @@ for(const [name,level,price,flag] of [
  assert.equal(hero.gold,0);
  assert.equal(hero[flag],true);
  assert.equal(buyMagePassive(hero,name).reason,'already-learned');
+}
+for(const def of Object.values(HEROIC_MAGE_SKILLS)){
+ const hero={level:def.level,gold:def.price,mp:100,maxMp:100};
+ assert.equal(buyBlueMageSkill(hero,def).ok,true);
+ assert.equal(hero.gold,0);
+ const result=castHeroicMageSkill(hero,def,now);
+ if(def.pvpOnly){assert.equal(result.reason,'pvp-only');continue;}
+ assert.equal(result.ok,true);
+ assert.equal(castHeroicMageSkill(hero,def,now+1000).reason,'cooldown');
+ if(def.id==='phoenix-veil'){
+  assert.equal(phoenixVeilActive(hero,now+1000),true);
+  assert.equal(phoenixVeilActive(hero,now+def.durationMs+1),false);
+ }
 }
 console.log('Solo mage buff regression tests passed');
