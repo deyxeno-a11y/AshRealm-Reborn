@@ -55,7 +55,7 @@ async function run(){
      if(x.cancel){x.status='stopped';break}
      const skill=skills.find(k=>k.learned&&simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost);
      const factor=skill?Math.max(1,Number((skill.description.match(/([0-9]+)%/)||[])[1]||100)/100):1;
-     const dmg=Math.max(1,Math.round(player.magic*factor*(.9+rand()*.2)));
+     const raw=Math.max(1,Math.round(player.magic*factor*(.9+rand()*.2)));\n     // Account for the target's actual level; this remains a test approximation, not the live damage pipeline.\n     const levelGap=Math.max(0,Number(mob.level||1)-player.level);\n     const dmg=Math.max(1,Math.round(raw*(100/(100+levelGap*12))));
      if(skill){mp-=skill.mpCost;x.manaSpent+=skill.mpCost;nextCast[skill.id]=simTime+Math.max(1,skill.cooldown);x.skillsCast[skill.name]=(x.skillsCast[skill.name]||0)+1}
      foe-=dmg;x.damageDealt+=dmg;
      // Stationary auto-combat: no kiting. Enemies close the distance, then strike every 1.8s.
