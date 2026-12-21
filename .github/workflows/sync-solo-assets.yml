@@ -1,0 +1,69 @@
+name: Sync original AshRealm assets to Solo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/**'
+      - 'images/**'
+      - 'sprites/**'
+      - 'audio/**'
+      - 'icons/**'
+      - '.github/workflows/sync-solo-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: solo-asset-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Solo
+        uses: actions/checkout@v4
+        with:
+          ref: offline-solo
+          fetch-depth: 0
+          path: solo-repo
+      - name: Checkout online original
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: online-repo
+      - name: Copy original assets without overwriting Solo gameplay
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p solo-repo/solo/online-assets
+          for folder in assets images sprites audio icons; do
+            rm -rf "solo-repo/solo/online-assets/$folder"
+            if [ -d "online-repo/$folder" ]; then
+              cp -a "online-repo/$folder" "solo-repo/solo/online-assets/$folder"
+            fi
+          done
+          cd solo-repo
+          git add -A solo/online-assets
+          if git diff --cached --quiet; then
+            echo "No original asset changes to sync."
+            echo "changed=false" >> "$GITHUB_ENV"
+          else
+            echo "changed=true" >> "$GITHUB_ENV"
+          fi
+      - name: Create safe sync pull request
+        if: env.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd solo-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B automation/sync-original-assets
+          git commit -m "sync(solo): update original game assets from main"
+          git push --force-with-lease origin HEAD:automation/sync-original-assets
+          gh pr create --base offline-solo --head automation/sync-original-assets \
+            --title "Sync original AshRealm assets into Solo" \
+            --body "Automated asset-only sync from main. Review compatibility and merge after Solo tests. No changes to Solo gameplay, authentication or Supabase." \
+            || echo "Sync PR already exists; branch updated."
