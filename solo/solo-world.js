@@ -539,6 +539,50 @@ ctx.restore();
 }
 function drawGrocerSolo(t,grocer){ctx.save();ctx.translate(grocer.x,grocer.y-45);const bob=Math.sin(t*2)*2;ctx.translate(0,bob);ctx.shadowColor='#e6bd70';ctx.shadowBlur=12;ctx.fillStyle='#15232aef';ctx.strokeStyle='#d7b477';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,-18,24,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#c99a56';ctx.strokeStyle='#f4dfad';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-6,-34);ctx.lineTo(6,-34);ctx.lineTo(6,-24);ctx.bezierCurveTo(22,-12,13,-3,0,-3);ctx.bezierCurveTo(-13,-3,-22,-12,-6,-24);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8a6540';ctx.fillRect(-8,-37,16,6);ctx.strokeRect(-8,-37,16,6);ctx.fillStyle='#fff5d2';ctx.fillRect(-8,-19,3,8);ctx.fillStyle='#111c25e8';ctx.beginPath();ctx.roundRect(-47,10,94,23,6);ctx.fill();ctx.strokeStyle='#a88a60';ctx.stroke();ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillStyle='#f4d8a0';ctx.fillText('Бакалея',0,26);ctx.restore()}
 
+// Existing online Ashgard Development Statue, preserved at its original world position.
+const developmentStatue=cityPoint(1260,795);
+function drawDevelopmentStatueSolo(t){
+ const x=developmentStatue.x,y=developmentStatue.y,phase=t*.8,pulse=.5+.5*Math.sin(phase*2);
+ ctx.save();ctx.translate(x,y);ctx.scale(.85,.85);
+ const halo=ctx.createRadialGradient(0,-170,4,0,-170,132);halo.addColorStop(0,'rgba(255,230,156,'+(.2+.1*pulse)+')');halo.addColorStop(.48,'rgba(94,220,238,.14)');halo.addColorStop(1,'rgba(94,220,238,0)');ctx.fillStyle=halo;ctx.fillRect(-140,-310,280,310);
+ ctx.fillStyle='#09111bbb';ctx.beginPath();ctx.ellipse(0,4,82,20,0,0,Math.PI*2);ctx.fill();
+ // Monumental octagonal marble plinth
+ ctx.fillStyle='#39434d';ctx.strokeStyle='#e2bd7c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-64,-12);ctx.lineTo(-49,-28);ctx.lineTo(49,-28);ctx.lineTo(64,-12);ctx.lineTo(49,1);ctx.lineTo(-49,1);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#66737d';ctx.fillRect(-43,-78,86,51);ctx.strokeRect(-43,-78,86,51);
+ ctx.fillStyle='#273540';ctx.fillRect(-49,-87,98,13);ctx.strokeRect(-49,-87,98,13);
+ for(let i=-1;i<=1;i++){ctx.strokeStyle='#cba96d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(i*22,-71);ctx.lineTo(i*22,-37);ctx.stroke()}
+ ctx.fillStyle='#76e5e6';ctx.shadowColor='#64e7f5';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(0,-68);ctx.lineTo(10,-54);ctx.lineTo(0,-40);ctx.lineTo(-10,-54);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+ // Backlit feathered stone wings, each with carved layered vanes
+ for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.fillStyle='#a8b6c0';ctx.strokeStyle='#e7d8b7';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(13,-190);ctx.bezierCurveTo(32,-236,66,-265,86,-257);ctx.bezierCurveTo(76,-226,93,-208,109,-205);ctx.bezierCurveTo(99,-184,82,-176,70,-169);ctx.bezierCurveTo(85,-158,91,-143,88,-133);ctx.bezierCurveTo(61,-133,35,-155,16,-164);ctx.closePath();ctx.fill();ctx.stroke();
+ for(let j=0;j<6;j++){ctx.strokeStyle=j%2?'#e8e2d5':'#71838e';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(22,-182+j*4);ctx.quadraticCurveTo(55,-230+j*11,82+j*3,-248+j*18);ctx.stroke()}ctx.restore()}
+ // Sculpted robe with asymmetrical flowing folds
+ const robe=ctx.createLinearGradient(-34,-176,45,-88);robe.addColorStop(0,'#f6e8cd');robe.addColorStop(.42,'#aebdc5');robe.addColorStop(1,'#526674');
+ ctx.fillStyle=robe;ctx.strokeStyle='#f1d9a8';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-20,-178);ctx.quadraticCurveTo(-38,-158,-29,-135);ctx.bezierCurveTo(-38,-115,-49,-101,-52,-89);ctx.quadraticCurveTo(0,-73,54,-89);ctx.bezierCurveTo(42,-108,33,-131,29,-156);ctx.lineTo(18,-179);ctx.closePath();ctx.fill();ctx.stroke();
+ for(const [sx,sy,ex,ey] of [[-13,-163,-32,-91],[0,-162,-3,-87],[13,-160,25,-90],[23,-144,43,-91],[-22,-144,-44,-91]]){ctx.strokeStyle='#e7e3d5';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(sx*1.2,-116,ex,ey);ctx.stroke()}
+ // Golden waist armor, chest and ceremonial collar
+ ctx.fillStyle='#d9bf8d';ctx.beginPath();ctx.moveTo(-21,-177);ctx.quadraticCurveTo(0,-187,21,-177);ctx.lineTo(17,-151);ctx.quadraticCurveTo(0,-145,-17,-151);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#8499a4';ctx.beginPath();ctx.moveTo(-15,-176);ctx.lineTo(0,-163);ctx.lineTo(15,-176);ctx.lineTo(12,-157);ctx.lineTo(0,-151);ctx.lineTo(-12,-157);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#f9e5b2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-19,-153);ctx.quadraticCurveTo(0,-146,19,-153);ctx.stroke();
+ // Neck and sculpted face
+ ctx.fillStyle='#d9d5c7';ctx.fillRect(-6,-193,12,17);
+ ctx.fillStyle='#e2ded1';ctx.strokeStyle='#c7a874';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-13,-226);ctx.quadraticCurveTo(-18,-207,-10,-195);ctx.quadraticCurveTo(0,-183,10,-195);ctx.quadraticCurveTo(18,-207,13,-226);ctx.quadraticCurveTo(0,-239,-13,-226);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#7c8892';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-9,-211);ctx.lineTo(-3,-210);ctx.moveTo(3,-210);ctx.lineTo(9,-211);ctx.moveTo(0,-207);ctx.lineTo(-1,-199);ctx.stroke();
+ // Long carved hair and ornate crown
+ ctx.fillStyle='#9cabb3';ctx.beginPath();ctx.moveTo(-15,-225);ctx.quadraticCurveTo(-27,-205,-24,-173);ctx.lineTo(-14,-164);ctx.quadraticCurveTo(-19,-203,-10,-225);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(15,-225);ctx.quadraticCurveTo(27,-205,24,-173);ctx.lineTo(14,-164);ctx.quadraticCurveTo(19,-203,10,-225);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#f6d48e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-18,-228);ctx.lineTo(-14,-241);ctx.lineTo(-7,-234);ctx.lineTo(0,-251);ctx.lineTo(7,-234);ctx.lineTo(14,-241);ctx.lineTo(18,-228);ctx.stroke();
+ ctx.fillStyle='#8df5fa';ctx.beginPath();ctx.arc(0,-237,4,0,Math.PI*2);ctx.fill();
+ // Raised arms hold an enchanted crystal above the goddess
+ ctx.strokeStyle='#d6d8cf';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-19,-174);ctx.quadraticCurveTo(-45,-192,-35,-219);ctx.lineTo(-21,-246);ctx.moveTo(19,-174);ctx.quadraticCurveTo(45,-192,35,-219);ctx.lineTo(21,-246);ctx.stroke();
+ ctx.strokeStyle='#e5c78d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-20,-246);ctx.lineTo(-11,-251);ctx.moveTo(20,-246);ctx.lineTo(11,-251);ctx.stroke();
+ ctx.save();ctx.translate(0,-264);ctx.rotate(Math.sin(phase)*.08);ctx.shadowColor='#79f7ff';ctx.shadowBlur=22+pulse*13;ctx.fillStyle='#a5f8ff';ctx.strokeStyle='#fff0bb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-25);ctx.lineTo(19,-7);ctx.lineTo(12,14);ctx.lineTo(0,25);ctx.lineTo(-12,14);ctx.lineTo(-19,-7);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#ffffffaa';ctx.beginPath();ctx.moveTo(0,-25);ctx.lineTo(0,25);ctx.moveTo(-19,-7);ctx.lineTo(19,-7);ctx.stroke();ctx.restore();
+ // Sacred orbit and floating motes
+ ctx.save();ctx.translate(0,-265);ctx.rotate(t*.2);ctx.strokeStyle='rgba(249,218,145,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,47,13,-.3,0,Math.PI*2);ctx.stroke();ctx.restore();
+ for(let i=0;i<12;i++){const a=t*.35+i*2.399;ctx.fillStyle='rgba(151,238,255,'+(.28+.42*(.5+.5*Math.sin(t*2+i)))+')';ctx.beginPath();ctx.arc(Math.cos(a)*(44+i%3*16),-125-Math.abs(Math.sin(a+i))*130,1.5+i%3*.6,0,Math.PI*2);ctx.fill()}
+ ctx.font='bold 17px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101720';ctx.strokeText('Статуя Развития',0,-315);ctx.fillStyle='#f4db9d';ctx.fillText('Статуя Развития',0,-315);ctx.restore();
+}
+
 function render(){
 const w=canvas.width,h=canvas.height,scale=!crypt&&inTown()?Math.max(w/960,h/680):Math.min(w/960,h/680);
 ctx.fillStyle=crypt?'#151220':'#243b31';ctx.fillRect(0,0,w,h);
@@ -608,6 +652,7 @@ else if(m.type==='woodling'){ctx.fillStyle='#624d34';ctx.fillRect(-10,-14,20,28)
 else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30);ctx.fillStyle='#a4aab0';ctx.fillRect(-12,-23,24,12);ctx.fillStyle='#d9ad60';ctx.fillRect(-8,-12,5,4);ctx.fillRect(4,-12,5,4);ctx.strokeStyle='#a4aab0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-23,10);ctx.moveTo(14,0);ctx.lineTo(23,10);ctx.stroke();}
 else{ctx.fillStyle='#a18b65';ctx.beginPath();ctx.ellipse(0,-3,19,18,0,0,7);ctx.fill();ctx.strokeStyle='#e2c8a1';ctx.lineWidth=2;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(Math.cos(j*6.28/7)*18,Math.sin(j*6.28/7)*17-3);ctx.stroke();}ctx.fillStyle='#2a2825';ctx.beginPath();ctx.arc(0,-4,5,0,7);ctx.fill();}
 ctx.restore();if(showMobLabel){ctx.fillStyle='#ead3a7';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(m.name||({wolf:'Волк',leprechaun:'Лепрекон',boar:'Кабан',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x,m.y-31);ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-27,44,5);ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-27,44*m.hp/m.max,5);}}
+if(!crypt){drawDevelopmentStatueSolo(performance.now()/1000);}
 if(!crypt){for(const v of onlineCityNpcs){if(v.role==='craft'){drawCrafterSolo(performance.now()/1000,v);continue;}if(v.role==='warehouse'){drawWarehouseSolo(performance.now()/1000,v);continue;}if(v.role==='eliana'){drawElianaSolo(performance.now()/1000,v);continue;}ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle=v.role==='eliana'?'#805d7e':v.role==='craft'?'#806347':'#64727c';ctx.fillRect(-13,-35,26,36);ctx.fillStyle='#e2b78d';ctx.beginPath();ctx.arc(0,-43,11,0,Math.PI*2);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe2a4';ctx.fillText(v.role==='eliana'?'Элиана':v.role==='craft'?'Крафтер':'Склад',v.x,v.y-65);}
  drawGrocerSolo(performance.now()/1000,merchant);
  for(const v of villagers){if(onlineStory&&v.role!=='mentor')continue;if(onlineStory&&v.role==='mentor'){drawMentorSolo(performance.now()/1000,v);continue;}ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle=v.role==='guard'?'#657583':v.role==='alchemy'?'#6e557b':'#8a6c42';ctx.fillRect(-13,-34,26,35);ctx.fillStyle='#e2b78d';ctx.beginPath();ctx.arc(0,-42,10,0,7);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 12px sans-serif';ctx.fillText(onlineStory&&v.role==='mentor'?'Арден':v.name,v.x,v.y-62);}if(!onlineStory){ctx.save();ctx.translate(npc.x,npc.y);ctx.fillStyle='#33283e';ctx.beginPath();ctx.ellipse(0,-12,15,24,0,0,7);ctx.fill();ctx.fillStyle='#e5b68e';ctx.beginPath();ctx.arc(0,-38,11,0,7);ctx.fill();ctx.fillStyle='#a96c43';ctx.beginPath();ctx.arc(0,-42,12,Math.PI,6.28);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 14px sans-serif';ctx.fillText(npc.name+' · NPC',npc.x,npc.y-60);ctx.textAlign='start';}}
