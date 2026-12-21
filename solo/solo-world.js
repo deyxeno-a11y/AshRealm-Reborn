@@ -1,3 +1,4 @@
+import {RECIPES,craft,equip,equipmentPower} from './solo-crafting.js';
 import {ITEMS,normalizeInventory,grantLoot} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
@@ -38,6 +39,27 @@ function renderInventory(){
  }
  if(!panel.childElementCount)panel.textContent='Пусто';
 }
+function renderCrafting(){
+ const panel=document.getElementById('craftPanel');panel.replaceChildren();
+ const power=document.createElement('div');power.textContent='Сила экипировки: '+equipmentPower(state);panel.append(power);
+ for(const [id,recipe] of Object.entries(RECIPES)){
+  const line=document.createElement('div');line.style.cssText='border-top:1px solid #766443;padding:6px 0';
+  const label=document.createElement('div');
+  label.textContent=recipe.name+' · '+recipe.category+' · '+Object.entries(recipe.materials).map(([m,n])=>ITEMS[m].name+' '+n).join(', ');
+  line.append(label);
+  const make=document.createElement('button');make.textContent='Создать';make.onclick=()=>{
+   const result=craft(state,id);
+   document.getElementById('status').textContent=result.ok?'Создано: '+recipe.name:'Не хватает материалов';
+   renderCrafting();save();
+  };line.append(make);
+  if((state.items?.[id]||0)>0){
+   const wear=document.createElement('button');wear.textContent=state.equipment?.[recipe.slot]===id?'Надето':'Надеть';wear.disabled=state.equipment?.[recipe.slot]===id;
+   wear.onclick=()=>{const result=equip(state,id,profile.heroClass);document.getElementById('status').textContent=result.ok?'Надето: '+recipe.name:'Не подходит классу';renderCrafting();if(result.ok)save();};
+   line.append(wear);
+  }
+  panel.append(line);
+ }
+}
 function renderSkills(now){
  const panel=document.getElementById('skillButtons');
  for(const button of panel.children){
@@ -69,7 +91,7 @@ try{
 }catch(err){ctx.fillStyle='#e2c28b';ctx.fillRect(-12,-35,24,45);if(!window.soloRigError){window.soloRigError=err;console.error('Solo rig:',err);}}
 ctx.restore();ctx.restore();
 document.getElementById('identity').textContent=profile.nickname+' · '+profile.heroClass;
-document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Волки '+state.kills;
+document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Волки '+state.kills+' · БМ '+equipmentPower(state);
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
@@ -95,6 +117,7 @@ SKILLS[profile.heroClass].forEach((skill,index)=>{
 });
 document.getElementById('auto').onclick=()=>{auto=!auto;document.getElementById('auto').textContent='Авто: '+(auto?'вкл.':'выкл.');};
 document.getElementById('save').onclick=save;
+document.getElementById('craftToggle').onclick=()=>{const panel=document.getElementById('craftPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderCrafting();};
 document.getElementById('inventoryToggle').onclick=()=>{const panel=document.getElementById('inventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderInventory();};
 addEventListener('pagehide',save);
 requestAnimationFrame(frame);
