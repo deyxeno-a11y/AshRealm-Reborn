@@ -84,7 +84,7 @@ const ashgardBackground=new Image();ashgardBackground.src='./ashgard-city.svg';
 const WORLD_BOUNDS={minX:-1600,maxX:2600,minY:-1000,maxY:1800};
 const worldX=x=>clamp(x,WORLD_BOUNDS.minX,WORLD_BOUNDS.maxX);
 const worldY=y=>clamp(y,WORLD_BOUNDS.minY,WORLD_BOUNDS.maxY);
-const camera=()=>crypt?{x:0,y:0}:{x:state.x-480,y:state.y-340};
+const camera=()=>crypt||inTown()?{x:0,y:0}:{x:state.x-480,y:state.y-340};
 const inTown=()=>!crypt&&state.x>=0&&state.x<=960&&state.y>=0&&state.y<=680;
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius===Infinity?'infinite':farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 // Mobile browsers may suspend a background tab without firing the regular autosave timer.
@@ -352,7 +352,7 @@ for(let tx=Math.floor(cam.x/960)-1;tx<=Math.floor((cam.x+960)/960)+1;tx++)for(le
 }
 if(crypt){ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);}
 const nearbyLabelMobs=mobs.filter(m=>m.hp>0&&Math.abs(m.x-state.x)<520&&Math.abs(m.y-state.y)<390&&Math.hypot(m.x-state.x,m.y-state.y)<155).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y)).slice(0,2);
-for(const m of mobs){if(m.hp<=0||Math.abs(m.x-state.x)>560||Math.abs(m.y-state.y)>410)continue;const showMobLabel=m===selectedMob||nearbyLabelMobs.includes(m);if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
+for(const m of mobs){if(m.hp<=0||(!crypt&&m.x>=0&&m.x<=960&&m.y>=0&&m.y<=680)||Math.abs(m.x-(cam.x+480))>560||Math.abs(m.y-(cam.y+340))>410)continue;const showMobLabel=m===selectedMob||nearbyLabelMobs.includes(m);if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
  const model={...m,kind:m.type,maxHp:m.max,preview:true,walking:true};
  if(LATE_FOREST.includes(m.type))drawHuntEnemy(ctx,model,t);else if(m.type==='bear')drawBear(ctx,model,t);else if(m.type==='leprechaun')drawLeprechaun(ctx,model,t);else if(m.type==='spider')drawSpider(ctx,model,t);else if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
  if(showMobLabel){ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillStyle='#ead3a7';
@@ -415,7 +415,7 @@ if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open){key
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
-if(auto&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex((s,i)=>skillAvailable(i)&&now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
+if(auto&&!inTown()&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex((s,i)=>skillAvailable(i)&&now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*150*dt,35,925):worldX(state.x+dx/len*150*dt);state.y=crypt?clamp(state.y+dy/len*150*dt,35,645):worldY(state.y+dy/len*150*dt);}
 const safeZone=inTown();
