@@ -62,7 +62,23 @@
     function syncControls() {
       queued = false;
       const radius = document.querySelector('select[aria-label="Радиус фарма"]');
-      if (radius && radius.parentElement) radius.parentElement.classList.add('apk-farm-panel');
+      if (radius && radius.parentElement) {
+        radius.parentElement.classList.add('apk-farm-panel');
+        const label = radius.parentElement.querySelector('span');
+        if (label) label.textContent = 'Фарм';
+      }
+      const nav = document.querySelector('.rh-nav');
+      const editor = document.getElementById('weButton');
+      if (nav && editor && !document.getElementById('ashrealm-apk-editor-menu')) {
+        const entry = document.createElement('button');
+        entry.id = 'ashrealm-apk-editor-menu';
+        entry.type = 'button';
+        entry.textContent = '⚙ Редактор';
+        entry.onclick = function () { editor.click(); };
+        nav.appendChild(entry);
+      }
+      const entry = document.getElementById('ashrealm-apk-editor-menu');
+      if (entry && editor) entry.hidden = editor.hidden;
     }
     new MutationObserver(function () {
       if (!queued) {
