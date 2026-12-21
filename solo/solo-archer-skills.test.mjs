@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier} from './solo-archer-skills.js';
-import {performAttack} from './solo-combat.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack} from './solo-archer-skills.js';
+import {performAttack,tickBleeding} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
  assert.equal(buyArcherPassive(state,name).reason,'level');
@@ -150,3 +150,29 @@ assert.equal(archerManaRegenMultiplier({}),1);
 const clarity={archerMindClarityLearned:true,archerMindClarityUntil:61000};
 assert.equal(archerManaRegenMultiplier(clarity,1000),1.25);
 assert.equal(archerManaRegenMultiplier(clarity,61000),1);
+
+for(const [name,def] of Object.entries(ARCHER_CONTROL_ATTACKS)){
+ const state={level:def.level-1,gold:def.price};
+ assert.equal(buyArcherControlAttack(state,name).reason,'level');
+ state.level=def.level;
+ assert.equal(buyArcherControlAttack(state,name).ok,true);
+ assert.equal(state.gold,0);
+ assert.equal(buyArcherControlAttack(state,name).reason,'already-learned');
+}
+const controlTarget=()=>[{x:100,y:0,hp:1000}];
+const suppression=controlTarget();
+assert.equal(performAttack({heroClass:'archer',skillIndex:4,mobs:suppression,hero:{x:0,y:0,mp:100},now:1000,cooldowns:{}}).ok,true);
+assert.ok(suppression[0].silencedUntil>Date.now());
+const binding=controlTarget();
+assert.equal(performAttack({heroClass:'archer',skillIndex:6,mobs:binding,hero:{x:0,y:0,mp:100},now:1000,cooldowns:{}}).ok,true);
+assert.ok(binding[0].rootedUntil>Date.now());
+const hurricane=[{x:100,y:0,hp:1000},{x:110,y:10,hp:1000},{x:120,y:-10,hp:1000},{x:130,y:0,hp:1000},{x:140,y:5,hp:1000},{x:-100,y:0,hp:1000}];
+const hurricaneResult=performAttack({heroClass:'archer',skillIndex:5,mobs:hurricane,hero:{x:0,y:0,mp:100},now:1000,cooldowns:{}});
+assert.equal(hurricaneResult.ok,true);
+assert.equal(hurricaneResult.hits.length,5);
+assert.equal(hurricane[5].bleedNextAt,undefined);
+const bleedStart=hurricane[0].bleedNextAt;
+assert.equal(tickBleeding(hurricane,bleedStart).hits.length,5);
+assert.equal(tickBleeding(hurricane,bleedStart+1000).hits.length,5);
+assert.equal(tickBleeding(hurricane,bleedStart+2000).hits.length,5);
+assert.equal(tickBleeding(hurricane,bleedStart+3000).hits.length,0);
