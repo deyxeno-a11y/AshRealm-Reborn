@@ -9,6 +9,7 @@ import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,FORGE_RECIPES,FORGE_MATERIALS,nextForgeRecipe,maxHealth,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
+import {SANCTUARY_GATE,SANCTUARY_SEALS,SANCTUARY_LOCKED,SANCTUARY_AFTERMATH,SEAL_DISTANCE,sanctuaryUnlocked,sealsAwake,awakenSeal,beginGuardian,guardianAction,drawSanctuarySeals} from './solo-sanctuary.js';
 import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
@@ -128,6 +129,95 @@ function attack(now,skillIndex=-1){
 }
 function levelUp(){
  while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=maxHealth(state);}
+}
+const sanctuaryPanel=document.getElementById('sanctuaryPanel');
+const sanctuaryTitle=document.getElementById('sanctuaryTitle');
+const sanctuaryBody=document.getElementById('sanctuaryBody');
+const sanctuaryActions=document.getElementById('sanctuaryActions');
+function sanctuaryButton(label,click,id){
+ const button=document.createElement('button');button.type='button';button.textContent=label;
+ if(id)button.dataset.sanctuary=id;
+ button.onclick=click;sanctuaryActions.append(button);return button;
+}
+function showSanctuary(){if(!sanctuaryPanel.open)sanctuaryPanel.showModal();}
+function sanctuaryScene(scenes,index=0,finish=null){
+ const scene=scenes[index];sanctuaryTitle.textContent=scene.name;
+ const portrait=document.createElement('div');portrait.className='sanctuaryPortrait';
+ portrait.setAttribute('aria-hidden','true');portrait.textContent=scene.portrait;
+ const text=document.createElement('p');text.textContent=scene.text;
+ sanctuaryBody.replaceChildren(portrait,text);sanctuaryActions.replaceChildren();
+ sanctuaryButton(index+1===scenes.length?'Завершить':'Далее',()=>{
+  if(index+1<scenes.length){sanctuaryScene(scenes,index+1,finish);return;}
+  if(!finish||finish())sanctuaryPanel.close();
+ },'continue');
+ sanctuaryButton('Закрыть',()=>sanctuaryPanel.close(),'close');showSanctuary();
+}
+function sanctuaryText(name,lines,finish=null){
+ sanctuaryScene(lines.map(text=>({name,portrait:'◈',text})),0,finish);
+}
+function sanctuaryAftermath(){
+ sanctuaryScene(SANCTUARY_AFTERMATH,0,()=>{
+  const previous=state.sanctuaryStory;state.sanctuaryStory=true;
+  if(save())return true;state.sanctuaryStory=previous;return false;
+ });
+}
+function showGuardian(trial){
+ sanctuaryTitle.textContent='Утонувший хранитель';
+ sanctuaryBody.replaceChildren();sanctuaryActions.replaceChildren();
+ for(const [label,value] of [['Хранитель',trial.hp],['Герой',trial.player]]){
+  const title=document.createElement('div');title.textContent=label+' · '+value+'%';
+  const meter=document.createElement('progress');meter.max=100;meter.value=value;meter.setAttribute('aria-label',label);
+  sanctuaryBody.append(title,meter);
+ }
+ const log=document.createElement('p');log.textContent=trial.text;log.setAttribute('aria-live','polite');sanctuaryBody.append(log);
+ const act=action=>{
+  const next=guardianAction(trial,action);
+  if(next.result==='victory'){
+   const previous=state.sanctuaryGuardian;state.sanctuaryGuardian=true;
+   if(!save()){state.sanctuaryGuardian=previous;log.textContent='Не удалось сохранить победу. Повтори удар.';return;}
+  }
+  showGuardian(next);
+ };
+ if(trial.result==='fighting'){
+  sanctuaryButton('⚔ Удар',()=>act('attack'),'attack');
+  sanctuaryButton('✦ Заклинание',()=>act('spell'),'spell');
+  sanctuaryButton('🛡 Защита',()=>act('defend'),'defend');
+  sanctuaryButton('Отступить',()=>sanctuaryPanel.close(),'leave');
+ }else if(trial.result==='victory'){
+  sanctuaryButton('Продолжить историю',sanctuaryAftermath,'finish');
+ }else{
+  sanctuaryButton('Повторить',()=>{const next=beginGuardian(state);if(next)showGuardian(next);},'retry');
+  sanctuaryButton('Выйти',()=>sanctuaryPanel.close(),'leave');
+ }
+ showSanctuary();
+}
+function journeyToSanctuary(index=null){
+ if(crypt)return;
+ if(!sanctuaryUnlocked(state)){sanctuaryText('Древние врата',SANCTUARY_LOCKED);return;}
+ const current=sealsAwake(state);
+ if(index!==null&&index!==current){
+  sanctuaryText('Древние печати',['Найди печать «'+(SANCTUARY_SEALS[current]?.name||SANCTUARY_SEALS.at(-1).name)+'» и подойди ближе, чтобы активировать её.','Печати необходимо пробуждать по порядку: Память → Отречение → Имя.']);
+  return;
+ }
+ const seal=SANCTUARY_SEALS[current],destination=seal||SANCTUARY_GATE;
+ auto=false;selectedMob=null;refreshFarmUI();
+ if(Math.hypot(state.x-destination.x,state.y-destination.y)>SEAL_DISTANCE){
+  target={...destination,onReach:()=>journeyToSanctuary(index)};
+  document.getElementById('status').textContent='Путь: '+(seal?seal.name:'Затонувшее святилище');
+  return;
+ }
+ target=null;
+ if(seal){
+  sanctuaryText('Печать: '+seal.name,seal.lines,()=>{
+   const previous=state.sanctuarySeals;
+   if(!awakenSeal(state,current,state.x,state.y))return false;
+   if(save())return true;state.sanctuarySeals=previous;return false;
+  });
+ }else if(state.sanctuaryGuardian){
+  sanctuaryAftermath();
+ }else{
+  const trial=beginGuardian(state);if(trial)showGuardian(trial);
+ }
 }
 const dungeonPanel=document.getElementById('dungeonPanel');
 const dungeonButton=document.getElementById('dungeonOpen');
@@ -351,6 +441,13 @@ for(let tx=Math.floor(cam.x/960)-1;tx<=Math.floor((cam.x+960)/960)+1;tx++)for(le
  }
 }
 if(crypt){ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);}
+else if(Math.abs(SANCTUARY_GATE.x-(cam.x+480))<760&&Math.abs(SANCTUARY_GATE.y-(cam.y+340))<590){
+ drawSanctuarySeals(ctx,sealsAwake(state),performance.now());
+ ctx.save();ctx.translate(SANCTUARY_GATE.x,SANCTUARY_GATE.y);
+ ctx.fillStyle='#26343b';ctx.strokeStyle='#82c9be';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-32,6);ctx.lineTo(-32,-46);ctx.quadraticCurveTo(0,-90,32,-46);ctx.lineTo(32,6);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillStyle='#e8ddc5';ctx.fillText('Древние врата',0,-82);ctx.restore();
+}
 const nearbyLabelMobs=mobs.filter(m=>m.hp>0&&Math.abs(m.x-state.x)<520&&Math.abs(m.y-state.y)<390&&Math.hypot(m.x-state.x,m.y-state.y)<155).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y)).slice(0,2);
 for(const m of mobs){if(m.hp<=0||(!crypt&&m.x>=0&&m.x<=960&&m.y>=0&&m.y<=680)||Math.abs(m.x-(cam.x+480))>560||Math.abs(m.y-(cam.y+340))>410)continue;const showMobLabel=m===selectedMob||nearbyLabelMobs.includes(m);if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
  const model={...m,kind:m.type,maxHp:m.max,preview:true,walking:true};
@@ -397,7 +494,7 @@ const title=selectedTitle(state);
 document.getElementById('identity').textContent=(title?'«'+title+'» ':'')+profile.nickname+' · '+profile.heroClass;
 const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+(onlineStory
  ?(needsArden()?'Посмотреть умения у Ардена':quest.objective)+(quest.mob?' '+Math.min(progress,quest.goal)+'/'+quest.goal:'')
- :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава III завершена · Затонувшее святилище ещё не перенесено':'📜 Начальная цепочка завершена';
+ :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава III завершена · '+(state.sanctuaryStory?'Расколотая корона':state.sanctuaryGuardian?'Тайна Седьмого Имени':sealsAwake(state)===3?'Утонувший хранитель':'Печати святилища '+sealsAwake(state)+'/3'):'📜 Начальная цепочка завершена';
 const hpMax=Math.max(1,maxHealth(state));
 document.getElementById('hpFill').style.width=Math.max(0,Math.min(100,state.hp/hpMax*100))+'%';
 document.getElementById('hpText').textContent='HP '+state.hp+' / '+hpMax;
@@ -419,10 +516,10 @@ function takeMobDamage(amount,now,magic=false){
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
-if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
-if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
+if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){const reached=target;target=null;dx=dy=0;reached.onReach?.();}}
 if(auto&&!inTown()&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex((s,i)=>skillAvailable(i)&&now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*150*dt,35,925):worldX(state.x+dx/len*150*dt);state.y=crypt?clamp(state.y+dy/len*150*dt,35,645):worldY(state.y+dy/len*150*dt);}
@@ -474,10 +571,13 @@ render();renderSkills(now);requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
+addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const cam=camera();const wx=crypt?clamp((x-(canvas.width-960*scale)/2)/scale,35,925):worldX((x-(canvas.width-960*scale)/2)/scale+cam.x),wy=crypt?clamp((y-(canvas.height-680*scale)/2)/scale,35,645):worldY((y-(canvas.height-680*scale)/2)/scale+cam.y);
  if(!crypt){
+ const sealIndex=SANCTUARY_SEALS.findIndex(seal=>Math.hypot(seal.x-wx,seal.y-wy)<55);
+ if(sealIndex>=0){journeyToSanctuary(sealIndex);return;}
+ if(Math.hypot(SANCTUARY_GATE.x-wx,SANCTUARY_GATE.y-wy)<46){journeyToSanctuary();return;}
  const cityNpc=onlineCityNpcs.find(v=>Math.hypot(v.x-wx,v.y-wy)<38);
  if(cityNpc){target=null;if(cityNpc.role==='craft'){openNpc(forge);}else if(cityNpc.role==='warehouse'){document.getElementById('inventoryPanel').hidden=false;renderInventory();document.getElementById('status').textContent=cityNpc.name;}else openNpc(onlineStory?npc:cityNpc);return;}
  const villager=villagers.find(v=>(!onlineStory||v.role==='mentor')&&Math.hypot(v.x-wx,v.y-wy)<38);if(villager){openNpc(villager);target=null;return;}
@@ -516,7 +616,7 @@ function openNpc(person=npc,stage=0){
   button.onclick=startForge;
  }else if(onlineStory){
   const objective=needsArden()?'Посмотреть умения у Ардена':q?.objective;
-  document.getElementById('npcText').textContent=objective??'Затонувшее святилище ещё не перенесено.';
+  document.getElementById('npcText').textContent=objective??'Путь к Затонувшему святилищу открыт.';
   button.hidden=!owner||needsArden()||!!q?.mob;button.textContent='Завершить задание';
   button.onclick=()=>completeQuest(person);
  }else{
@@ -595,6 +695,7 @@ function showHuntTravel(q,line=0){
 }
 document.getElementById('questButton').onclick=()=>{
  const q=quests[state.quest];
+ if(!q&&sanctuaryUnlocked(state)){journeyToSanctuary();return;}
  if(onlineStory&&q?.mob){
   if(q.mob==='bandit'&&!state.huntTravelLearned)showHuntTravel(q);else goToHunt(q);
   return;

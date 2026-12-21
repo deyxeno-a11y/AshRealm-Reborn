@@ -123,7 +123,7 @@ console.log('Browser smoke: reloading offline');
  await page.locator('#craftToggle').click();
  await page.getByText('БМ 8 · Атака +5 · Защита +2',{exact:true}).waitFor();
  await page.locator('#craftToggle').click();
- if(!/HP 100\b/.test(await page.locator('#stats').textContent()))throw Error('Forest mobs can damage the hero in town');
+ if(!/HP 100\b/.test(await page.locator('#hpText').textContent()))throw Error('Forest mobs can damage the hero in town');
  await page.locator('#dungeonOpen').click();
  await page.locator('#dungeonEnter').click();
  await page.getByText('Склеп Пепла · Часовые 0/2',{exact:true}).waitFor();
@@ -243,7 +243,7 @@ console.log('Browser smoke: reloading offline');
  });
  await page.locator('a[href="./world.html"]').click();
  await page.waitForFunction(()=>{
-  const stats=document.querySelector('#stats')?.textContent||'';
+  const stats=document.querySelector('#hpText')?.textContent||'';
   const match=stats.match(/HP (\d+)/);
   return !!match&&Number(match[1])<100;
  },null,{timeout:10000});
@@ -256,7 +256,7 @@ console.log('Browser smoke: reloading offline');
  });
  await page.locator('a[href="./world.html"]').click();
  await page.waitForFunction(()=>{
-  const match=(document.querySelector('#stats')?.textContent||'').match(/HP (\d+)/);
+  const match=(document.querySelector('#hpText')?.textContent||'').match(/HP (\d+)/);
   return !!match&&Number(match[1])<=84;
  },null,{timeout:10000});
  await page.locator('#bestiaryButton').click();
@@ -271,7 +271,7 @@ console.log('Browser smoke: reloading offline');
  });
  await page.locator('a[href="./world.html"]').click();
  await page.waitForFunction(()=>{
-  const match=(document.querySelector('#stats')?.textContent||'').match(/HP (\d+)/);
+  const match=(document.querySelector('#hpText')?.textContent||'').match(/HP (\d+)/);
   return !!match&&Number(match[1])<=89;
  },null,{timeout:10000});
  await page.locator('#bestiaryButton').click();
@@ -432,6 +432,48 @@ console.log('Browser smoke: reloading offline');
  await questTrack.getByText(/Глава III завершена/).waitFor();
  progress=await readStory();
  if(progress.quest!==32||progress.gold!==beforeSanctuary.gold+550)throw Error('Final story reward or sanctuary prerequisite was not saved');
+ console.log('Browser smoke: activating the three sanctuary seals offline');
+ // Shorten travel only. Every seal and boss turn uses the actual game controls.
+ async function seedSanctuary(x,y){
+  await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+  await page.evaluate(({x,y})=>{
+   const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+   api.saveCharacter(id,{...saved,x,y,autoFarm:false});
+  },{x,y});
+  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+  await questTrack.getByText(/Глава III завершена/).waitFor();
+  await page.locator('#questButton').click();
+ }
+ const sealContinue=page.locator('[data-sanctuary="continue"]');
+ for(const [index,seal] of [[2044,1219,'Память'],[2324,1238,'Отречение'],[2200,1408,'Имя']].entries()){
+  await seedSanctuary(seal[0],seal[1]);
+  await page.getByRole('heading',{name:'Печать: '+seal[2]}).waitFor();
+  if(index===0){
+   await page.locator('[data-sanctuary="close"]').click();
+   if((await readStory()).sanctuarySeals)throw Error('Closing a seal dialogue granted progress');
+   await page.locator('#questButton').click();
+   await page.getByRole('heading',{name:'Печать: '+seal[2]}).waitFor();
+  }
+  await sealContinue.click();
+  await sealContinue.click();
+  if((await readStory()).sanctuarySeals!==index+1)throw Error('Seal progress not stored in order');
+ }
+ await seedSanctuary(2200,1310);
+ await page.getByRole('heading',{name:'Утонувший хранитель'}).waitFor();
+ await page.locator('[data-sanctuary="defend"]').click();
+ await page.getByText('Герой · 95%',{exact:true}).waitFor();
+ await page.locator('[data-sanctuary="leave"]').click();
+ if((await readStory()).sanctuaryGuardian)throw Error('Retreat incorrectly awarded guardian victory');
+ await page.locator('#questButton').click();
+ await page.getByText('Герой · 100%',{exact:true}).waitFor();
+ for(let i=0;i<6;i++)await page.locator('[data-sanctuary="spell"]').click();
+ if(!(await readStory()).sanctuaryGuardian)throw Error('Guardian victory not stored');
+ await page.locator('[data-sanctuary="finish"]').click();
+ await page.getByRole('heading',{name:'Голос из глубины'}).waitFor();
+ for(let i=0;i<5;i++)await sealContinue.click();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await questTrack.getByText(/Расколотая корона/).waitFor();
+ if(!(await readStory()).sanctuaryStory)throw Error('Sanctuary aftermath did not persist offline');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

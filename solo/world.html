@@ -3,8 +3,8 @@
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101b20"><title>AshRealm Solo — мир</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101b20;color:#f1dcac;font:14px system-ui;overflow:hidden}canvas{width:100vw;height:100dvh;display:block;touch-action:none}#hud{position:fixed;top:8px;left:8px;padding:9px;background:#0d1829db;border:1px solid #ac8654;border-radius:8px;max-width:70vw}#hud div{margin:3px}#questTracker{margin-top:7px!important;padding-top:6px;border-top:1px solid #756344;color:#f4d28c;font-size:12px;max-width:290px}#actions{position:fixed;bottom:12px;right:12px;display:flex;gap:7px;flex-wrap:wrap;justify-content:end;max-width:min(460px,calc(100vw - 16px));z-index:3}button{border:1px solid #b08c54;background:#263543;color:#ffe2a4;padding:9px 11px;border-radius:8px;font:12px system-ui;min-height:38px}#hint{position:fixed;bottom:100px;left:10px;font-size:11px;max-width:55vw;background:#0c1624bb;padding:7px;border-radius:5px}a{color:#e8c581}
 @media(max-width:600px){#hud{top:4px;left:4px;padding:5px;font-size:11px;max-width:75vw}#actions{gap:4px;padding:4px;max-height:31dvh}#actions button{font-size:11px;padding:7px;min-height:34px}#skillButtons{gap:4px!important}#hint{display:none}#offlineStatus{top:78px!important;font-size:10px!important}}#bestiaryPanel[hidden],#mapPanel[hidden],#npcPanel[hidden],#inventoryPanel[hidden],#craftPanel[hidden]{display:none!important}
-#achPanel,#newcomerPanel,#dungeonPanel,#trainingPanel{width:min(410px,92vw);max-height:82dvh;overflow:auto;background:#142331;color:#f1dcac;border:2px solid #b08c54;border-radius:12px;padding:16px}
-#achPanel::backdrop,#newcomerPanel::backdrop,#dungeonPanel::backdrop,#trainingPanel::backdrop{background:#080e18bd}#trainingPanel h2{margin-top:0}#trainingList section{border-top:1px solid #756344;padding:5px 0 11px}#trainingList section h3{margin:9px 0}#trainingList section p{margin:0 0 8px}#trainingPanel button:disabled{opacity:.55}
+#achPanel,#newcomerPanel,#dungeonPanel,#trainingPanel,#sanctuaryPanel{width:min(410px,92vw);max-height:82dvh;overflow:auto;background:#142331;color:#f1dcac;border:2px solid #b08c54;border-radius:12px;padding:16px}
+#achPanel::backdrop,#newcomerPanel::backdrop,#dungeonPanel::backdrop,#trainingPanel::backdrop,#sanctuaryPanel::backdrop{background:#080e18bd}#trainingPanel h2{margin-top:0}#trainingList section{border-top:1px solid #756344;padding:5px 0 11px}#trainingList section h3{margin:9px 0}#trainingList section p{margin:0 0 8px}#trainingPanel button:disabled{opacity:.55}
 #newcomerGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;margin-top:12px}
 #newcomerGrid article{border:1px solid #7b6546;border-radius:7px;background:#263039;padding:8px 4px;text-align:center;font-size:12px}
 #newcomerGrid article strong,#newcomerGrid article span{display:block;margin-bottom:4px}
@@ -37,6 +37,7 @@
 .solo-meter.mp i{background:linear-gradient(90deg,#254773,#61a6e4)}
 .solo-meter.xp i{background:linear-gradient(90deg,#816028,#f2c46a)}
 .solo-meter span{position:absolute;inset:0;text-align:center;font:10px/13px system-ui;color:white;text-shadow:0 1px 3px #000}
+.sanctuaryPortrait{font-size:38px;text-align:center;color:#82c9be}#sanctuaryBody progress{width:100%;accent-color:#9e5d51}#sanctuaryActions{display:flex;gap:8px;flex-wrap:wrap}#sanctuaryActions button{min-height:38px}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <div id="hud"><div id="identity"></div><div id="vitals"><div class="solo-meter hp"><i id="hpFill"></i><span id="hpText">HP</span></div><div class="solo-meter mp"><i id="mpFill"></i><span id="mpText">MP</span></div><div class="solo-meter xp"><i id="xpFill"></i><span id="xpText">XP</span></div></div><div id="stats"></div><div id="status">Локальный режим</div><div id="questTracker" aria-live="polite"></div><a href="./index.html">Персонажи</a></div>
@@ -57,6 +58,7 @@
  <button id="newcomerClose" type="button">Закрыть</button>
  <div id="newcomerGrid"></div>
 </dialog>
+<dialog id="sanctuaryPanel" aria-labelledby="sanctuaryTitle"><h2 id="sanctuaryTitle"></h2><div id="sanctuaryBody"></div><div id="sanctuaryActions"></div></dialog>
 <dialog id="dungeonPanel" aria-labelledby="dungeonTitle">
  <h2 id="dungeonTitle">Склеп Пепла</h2>
  <p id="dungeonInfo"></p>
