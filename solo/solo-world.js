@@ -7,6 +7,7 @@ import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecov
 import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
 import {createMinimap,minimapZone} from './solo-minimap.js';
 import {createZoneBanner} from './solo-zone-banner.js';
+import {drawBoar,drawWolf} from './solo-forest-animals.js';
 import {addTerritoryMap} from './solo-map.js';
 import { drawForestTerrain, insideForestTerrain } from './solo-terrain.js';
 import {drawHuntEnemy,stepLateMelee,LATE_MELEE} from './solo-late-forest.js';
@@ -891,6 +892,18 @@ for(const m of mobs){if(m.hp<=0||(!crypt&&m.x>=0&&m.x<=960&&m.y>=0&&m.y<=680)||M
  if(showMobLabel){ctx.textAlign='center';ctx.fillStyle='#ffc28c';ctx.font='13px Georgia';ctx.fillText(m.name,m.x,m.y-83);ctx.fillStyle='#422923';ctx.fillRect(m.x-25,m.y-78,50,5);ctx.fillStyle='#cf673e';ctx.fillRect(m.x-25,m.y-78,50*m.hp/m.max,5);}
  continue;
 }
+if(!crypt&&(m.type==='wolf'||m.type==='boar')){
+ const model={...m,preview:true};
+ if(m.type==='wolf')drawWolf(ctx,model,t);
+ else drawBoar(ctx,model,t);
+ if(showMobLabel){
+  ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillStyle='#ead3a7';
+  ctx.fillText(m.name,m.x,m.y-76);
+  ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-72,44,5);
+  ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-72,44*m.hp/m.max,5);
+ }
+ continue;
+}
 if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
  const model={...m,kind:m.type,maxHp:m.max,preview:true,walking:true};
  if(LATE_FOREST.includes(m.type))drawHuntEnemy(ctx,model,t);else if(m.type==='bear')drawBear(ctx,model,t);else if(m.type==='leprechaun')drawLeprechaun(ctx,model,t);else if(m.type==='spider')drawSpider(ctx,model,t);else if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
@@ -909,9 +922,6 @@ if(crypt){
  ctx.fillStyle='#ffaa69';ctx.fillRect(-8,-40,5,3);ctx.fillRect(3,-40,5,3);
  ctx.strokeStyle=m.boss?'#f3ac72':'#b0a1ab';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(16,7);ctx.lineTo(33,-34);ctx.stroke();
 }
-else if(m.type==='wolf'){ctx.fillStyle='#776d61';ctx.beginPath();ctx.ellipse(0,-1,21,12,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(23,-21);ctx.lineTo(25,-7);ctx.fill();ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(9,-23);ctx.lineTo(14,-8);ctx.fill();ctx.fillStyle='#a99b85';ctx.beginPath();ctx.ellipse(19,0,11,7,0,0,7);ctx.fill();ctx.fillStyle='#e3a658';ctx.fillRect(23,-4,3,3);ctx.strokeStyle='#776d61';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-27,-11);ctx.stroke();ctx.strokeStyle='#554b43';ctx.lineWidth=4;for(const x of [-12,11]){ctx.beginPath();ctx.moveTo(x,6);ctx.lineTo(x-2,17);ctx.stroke();}}
-
-else if(m.type==='boar'){ctx.fillStyle='#6e4b38';ctx.beginPath();ctx.ellipse(0,-5,24,15,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(18,-4,12,10,0,0,7);ctx.fill();ctx.fillStyle='#b98b70';ctx.beginPath();ctx.ellipse(28,0,7,5,0,0,7);ctx.fill();ctx.fillStyle='#fff0c5';ctx.beginPath();ctx.moveTo(17,1);ctx.lineTo(24,8);ctx.lineTo(22,-3);ctx.fill();ctx.fillStyle='#2c1a15';ctx.fillRect(21,-9,3,3);}
 else if(m.type==='woodling'){ctx.fillStyle='#624d34';ctx.fillRect(-10,-14,20,28);ctx.fillStyle='#497c46';for(const [x,y,r] of [[-10,-17,13],[9,-19,15],[0,-29,15]]){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}ctx.fillStyle='#e9c66e';ctx.fillRect(-6,-10,4,4);ctx.fillRect(5,-10,4,4);}
 else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30);ctx.fillStyle='#a4aab0';ctx.fillRect(-12,-23,24,12);ctx.fillStyle='#d9ad60';ctx.fillRect(-8,-12,5,4);ctx.fillRect(4,-12,5,4);ctx.strokeStyle='#a4aab0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-23,10);ctx.moveTo(14,0);ctx.lineTo(23,10);ctx.stroke();}
 else{ctx.fillStyle='#a18b65';ctx.beginPath();ctx.ellipse(0,-3,19,18,0,0,7);ctx.fill();ctx.strokeStyle='#e2c8a1';ctx.lineWidth=2;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(Math.cos(j*6.28/7)*18,Math.sin(j*6.28/7)*17-3);ctx.stroke();}ctx.fillStyle='#2a2825';ctx.beginPath();ctx.arc(0,-4,5,0,7);ctx.fill();}
@@ -1086,10 +1096,11 @@ for(const mob of mobs){
   vx=(state.x-mob.x)/distance*speed;vy=(state.y-mob.y)/distance*speed;
  }
  else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
+ if(mob.type==='wolf'||mob.type==='boar'){mob.moving=Math.hypot(vx,vy)>4;mob.walking=!chase;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
  if(late||['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
  mob.x=crypt?clamp(mob.x+vx*dt,38,922):worldX(mob.x+vx*dt);mob.y=crypt?clamp(mob.y+vy*dt,38,642):worldY(mob.y+vy*dt);
  if(chase&&!ranged&&!lateMelee&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
-  lastMobAttack=now;if(['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type))mob.biteAt=now;
+  lastMobAttack=now;if(['wolf','bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type))mob.biteAt=now;
   if(takeMobDamage(mob.damage??5,now))break;
  }
 }

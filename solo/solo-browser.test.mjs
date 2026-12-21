@@ -26,6 +26,15 @@ try{
  context.on('request',request=>{if(!request.url().startsWith(base+'/'))remote.push(request.url());});
  await context.addInitScript(()=>{
   window.soloPaintedTerrain={forest:false,sanctuary:false};
+  window.soloPaintedAnimals={wolf:false,boar:false};
+  const fill=CanvasRenderingContext2D.prototype.fill;
+  CanvasRenderingContext2D.prototype.fill=function(...args){
+   if(this.canvas.id==='world'){
+    if(this.fillStyle==='#77786a')window.soloPaintedAnimals.wolf=true;
+    if(this.fillStyle==='#57483b')window.soloPaintedAnimals.boar=true;
+   }
+   return fill.apply(this,args);
+  };
   const draw=CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
    if(this.canvas.id==='world'&&source instanceof HTMLCanvasElement){
@@ -571,6 +580,7 @@ console.log('Browser smoke: reloading offline');
  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
  await page.locator('#riftNotice').getByText(/В лесу появился Пепельный разлом/).waitFor();
  await page.locator('#riftHud').getByText(/Волна 1\/5 · Мобы: 4/).waitFor();
+ await page.waitForFunction(()=>window.soloPaintedAnimals.wolf&&window.soloPaintedAnimals.boar);
  await page.locator('#miniMapButton').getByText('Лесная опушка').waitFor();
  await page.locator('#soloZoneBanner').getByText('Охотничья зона',{exact:true}).waitFor();
  const miniHasHero=await page.locator('#miniMapButton canvas').evaluate(c=>{
