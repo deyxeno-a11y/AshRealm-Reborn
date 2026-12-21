@@ -106,8 +106,8 @@
       "speaker": "mentor",
       "kind": "leprechaun",
       "spot": 7,
-      "count": 15,
-      "objective": "Одолеть 15 лесных лепреконов",
+      "count": 10,
+      "objective": "Одолеть 10 лесных лепреконов",
       "gold": 720,
       "xp": 1150,
       "lines": [
