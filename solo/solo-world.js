@@ -9,7 +9,7 @@ import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,FORGE_RECIPES,FORGE_MATERIALS,nextForgeRecipe,maxHealth,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
-import {PROLOGUE,ARDEN_TUTORIAL,storyTrack,countPrologueDefeat} from './solo-story.js';
+import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
@@ -40,7 +40,7 @@ const merchant={...cityPoint(1190,475),name:'Бакалейщик Торен',po
 const legacyQuests=[{"title":"Первый разговор","npc":"Элира","text":"Добро пожаловать в Пепельную долину. Здесь каждый начинает путь с малого. Узнай о долине и её жителях.","goal":0,"rewardGold":10,"rewardXp":20},{"title":"Охота на волков","npc":"Элира","text":"На опушке появились волки. Одолей трёх и возвращайся с вестями.","mob":"wolf","goal":3,"rewardGold":30,"rewardXp":80},{"title":"Защита опушки","npc":"Элира","text":"Победи ещё пять существ на опушке. Покажи, что умеешь защищаться.","mob":"any","goal":5,"rewardGold":60,"rewardXp":150},{"title":"Просьба алхимика","npc":"Алхимик Мирен","text":"Мне нужна кожа для ремней алхимических сумок. Добудь двадцать единиц кожи и принеси мне.","item":"leather","goal":20,"rewardGold":70,"rewardXp":100},{"title":"Дозор у ворот","npc":"Страж Рован","text":"Кабаны разоряют подходы к городу. Уничтожь четырёх кабанов.","mob":"boar","goal":4,"rewardGold":90,"rewardXp":140},{"title":"Наставление героя","npc":"Наставник Арден","text":"Ты готов к следующему испытанию. Сначала выслушай мой совет: умения нужно применять в бою, а снаряжение — улучшать.","goal":0,"rewardGold":40,"rewardXp":120},{"title":"Лесные тревоги","npc":"Страж Рован","text":"Лесовики стали беспокойными. Одолей трёх лесовиков.","mob":"woodling","goal":3,"rewardGold":110,"rewardXp":180},{"title":"Тайна лепреконов","npc":"Элира","text":"На дальней опушке замечены лепреконы. Победи двух и вернись.","mob":"leprechaun","goal":2,"rewardGold":180,"rewardXp":250},{"title":"Заготовка древесины","npc":"Алхимик Мирен","text":"Собери тридцать единиц дерева у лесовиков для защитных талисманов.","item":"wood","goal":30,"rewardGold":120,"rewardXp":200},{"title":"Сталь для гарнизона","npc":"Страж Рован","text":"Гарнизону не хватает стали. Принеси двадцать единиц.","item":"steel","goal":20,"rewardGold":140,"rewardXp":220},{"title":"Ткани для путников","npc":"Наставник Арден","text":"Собери тридцать единиц ткани, чтобы подготовить одежду новым путникам.","item":"cloth","goal":30,"rewardGold":150,"rewardXp":240},{"title":"Охота на кабанов","npc":"Элира","text":"Кабаны разоряют окраины. Одолей шестерых.","mob":"boar","goal":6,"rewardGold":170,"rewardXp":270},{"title":"Неспокойный лес","npc":"Страж Рован","text":"Победи пять лесовиков, чтобы очистить лесную тропу.","mob":"woodling","goal":5,"rewardGold":190,"rewardXp":300},{"title":"Следы лепреконов","npc":"Элира","text":"Узнай, откуда берутся лепреконы. Победи четырёх на дальней опушке.","mob":"leprechaun","goal":4,"rewardGold":230,"rewardXp":340},{"title":"Последнее испытание наставника","npc":"Наставник Арден","text":"Победи десять любых существ. Это испытание терпения и подготовки.","mob":"any","goal":10,"rewardGold":280,"rewardXp":400},{"title":"Защита Пепельной долины","npc":"Элира","text":"Ты помог жителям долины. Прими награду и готовься к дальнейшим приключениям.","goal":0,"rewardGold":300,"rewardXp":450}];
 // An index from the old Solo chain has no meaning in the online story.
 state.storyTrack=storyTrack(state);
-const onlineStory=state.storyTrack==='online', quests=onlineStory?PROLOGUE:legacyQuests;
+const onlineStory=state.storyTrack==='online', quests=onlineStory?STORY:legacyQuests;
 const forge=onlineCityNpcs.find(v=>v.role==='craft');
 if(onlineStory){npc.name='Элиана';merchant.name='Бакалейщик';}
 const forgeActive=()=>onlineStory&&quests[state.quest]?.forge&&Number.isInteger(state.forgeStep);
@@ -116,7 +116,7 @@ function attack(now,skillIndex=-1){
   return result;
  }
  for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;if(onlineStory){
-    if(countPrologueDefeat(state,mob.type))completeQuest(npc,false);
+    if(countStoryDefeat(state,mob.type))completeQuest(questPerson(quests[state.quest]),false);
    }else{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
    state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=mob.type==='leprechaun'?20:5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
@@ -397,7 +397,7 @@ const title=selectedTitle(state);
 document.getElementById('identity').textContent=(title?'«'+title+'» ':'')+profile.nickname+' · '+profile.heroClass;
 const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+(onlineStory
  ?(needsArden()?'Посмотреть умения у Ардена':quest.objective)+(quest.mob?' '+Math.min(progress,quest.goal)+'/'+quest.goal:'')
- :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава I завершена · следующая глава ещё не перенесена':'📜 Начальная цепочка завершена';
+ :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава II завершена · следующая глава ещё не перенесена':'📜 Начальная цепочка завершена';
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function takeMobDamage(amount,now,magic=false){
@@ -538,7 +538,7 @@ function openMerchant(){
 document.getElementById('npcPortrait').onclick=()=>{if(document.getElementById('npcName').textContent===merchant.name&&quests[state.quest]?.npc!==merchant.name){const button=document.getElementById('npcContinue');button.dataset.merchantIndex=(Number(button.dataset.merchantIndex||0)+1)%merchant.wares.length;openMerchant();}};
 document.getElementById('npcClose').onclick=()=>document.getElementById('npcPanel').hidden=true;
 function completeQuest(person,showDialogue=true){
- const q=quests[state.quest];if(!q||q.npc!==person.name||needsArden()||(q.forge&&state.forgeStep!==3))return false;
+ const q=quests[state.quest];if(!q||q.npc!==person?.name||needsArden()||(q.forge&&state.forgeStep!==3))return false;
  const progress=q.item?(state.inventory[q.item]||0):state.questKills;
  if(progress<q.goal){if(showDialogue)document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+progress+'/'+q.goal+')';return false;}
  const previous={inventory:state.inventory,quest:state.quest,questKills:state.questKills,gold:state.gold,xp:state.xp,hp:state.hp,level:state.level};
@@ -557,9 +557,41 @@ function completeQuest(person,showDialogue=true){
  }
  return true;
 }
+function questPerson(q){
+ return [npc,merchant,forge,...villagers].find(p=>p.name===q?.npc);
+}
+function goToHunt(q){
+ if(crypt||q!==quests[state.quest])return;
+ const spot=forestMobs.find(m=>m.type===q.mob&&m.hp>0)||forestMobs.find(m=>m.type===q.mob);
+ if(!spot)return;
+ target=null;selectedMob=spot.hp>0?spot:null;
+ Object.assign(state,{x:spot.homeX,y:worldY(spot.homeY+45)});
+ rootedUntil=stunnedUntil=0;
+ effects.length=projectiles.length=0;
+ auto=true;refreshFarmUI();
+ document.getElementById('npcPanel').hidden=true;
+ save();
+}
+function showHuntTravel(q,line=0){
+ if(q!==quests[state.quest])return;
+ document.getElementById('npcPanel').hidden=false;
+ document.getElementById('npcName').textContent=npc.name;
+ document.getElementById('npcPortrait').textContent=npc.portrait;
+ document.getElementById('npcText').textContent=HUNT_TRAVEL_LESSON[line];
+ const button=document.getElementById('npcContinue');
+ button.hidden=false;button.textContent=line+1===HUNT_TRAVEL_LESSON.length?'К лагерю':'Далее';
+ button.onclick=()=>{
+  if(line+1<HUNT_TRAVEL_LESSON.length){showHuntTravel(q,line+1);return;}
+  state.huntTravelLearned=true;goToHunt(q);
+ };
+}
 document.getElementById('questButton').onclick=()=>{
  const q=quests[state.quest];
- const person=needsArden()?villagers.find(p=>p.role==='mentor'):[npc,merchant,forge,...villagers].find(p=>p.name===q?.npc);
+ if(onlineStory&&q?.mob){
+  if(q.mob==='bandit'&&!state.huntTravelLearned)showHuntTravel(q);else goToHunt(q);
+  return;
+ }
+ const person=needsArden()?villagers.find(p=>p.role==='mentor'):questPerson(q);
  openNpc(person||npc);
 };
 const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getElementById('mapDestinations');

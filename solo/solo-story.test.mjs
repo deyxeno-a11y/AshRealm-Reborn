@@ -1,7 +1,7 @@
 // Guard the offline storyline against missing NPCs, unreachable objectives and broken dialogue wiring.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {PROLOGUE,ARDEN_TUTORIAL,storyTrack,countPrologueDefeat} from './solo-story.js';
+import {PROLOGUE,CHAPTER_TWO,STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {FORGE_MATERIALS,FORGE_RECIPES,nextForgeRecipe,craft,equip,maxHealth} from './solo-crafting.js';
 import {ITEMS} from './solo-inventory.js';
 const source=await readFile(new URL('./solo-world.js',import.meta.url),'utf8');
@@ -27,7 +27,7 @@ for(const person of people)assert.ok(source.includes("'"+person+"'")||source.inc
 for(const id of ['npcName','npcPortrait','npcText','npcContinue','questTracker'])assert.ok(html.includes('id="'+id+'"'),'Missing UI '+id);
 assert.match(source,/function openNpc\(person=npc,stage=0\)/);
 assert.match(source,/button\.onclick=\(\)=>openNpc\(person,stage\+1\)/);
-assert.match(source,/q\.npc!==person\.name/);
+assert.match(source,/q\.npc!==person\?\.name/);
 console.log('Solo storyline catalog and portrait dialogue checks passed: '+quests.length+' quests');
 
 assert.deepEqual(PROLOGUE.map(q=>q.title),['Пробуждение','Печать без имени','Первые припасы','Следы за стенами','Пепельный след','Голос из леса','Свидетель кузницы','Архив исчезнувших','Долг перед живыми']);
@@ -40,10 +40,10 @@ assert.equal(storyTrack({quest:0}),'online');
 assert.equal(storyTrack({quest:18}),'legacy');
 assert.equal(storyTrack({storyTrack:'online',quest:3}),'online');
 const wolfHunt={quest:4,questKills:0};
-assert.equal(countPrologueDefeat(wolfHunt,'boar'),false);
+assert.equal(countStoryDefeat(wolfHunt,'boar'),false);
 assert.equal(wolfHunt.questKills,0);
 for(let i=1;i<=10;i++){
- assert.equal(countPrologueDefeat(wolfHunt,'wolf'),i===10);
+ assert.equal(countStoryDefeat(wolfHunt,'wolf'),i===10);
  assert.equal(wolfHunt.questKills,i);
 }
 
@@ -60,4 +60,18 @@ for(const heroClass of ['mage','warrior','archer','necromancer']){
  assert.deepEqual(hero.inventory,{});
  assert.equal(maxHealth(hero),108);
  assert.equal(nextForgeRecipe(heroClass,3),null);
+}
+
+assert.equal(STORY.length,22);
+assert.equal(CHAPTER_TWO[0].title,'Чужие имена');
+assert.equal(CHAPTER_TWO.at(-1).title,'Тот, кого не было');
+assert.deepEqual(CHAPTER_TWO.map(q=>[q.rewardGold,q.rewardXp]),[[275,200],[365,350],[265,240],[405,420],[285,280],[445,480],[305,320],[485,540],[325,360],[525,600],[345,400],[585,700],[425,640]]);
+assert.deepEqual(CHAPTER_TWO.filter(q=>q.mob).map(q=>[q.mob,q.spot,q.goal]),[['bandit',2,12],['spirit',3,12],['golem',4,10],['spider',5,12],['bear',6,10],['leprechaun',7,12]]);
+assert.match(HUNT_TRAVEL_LESSON[1],/бесплатно/);
+for(const [stage,q] of STORY.entries()){
+ if(!q.mob)continue;
+ const save={quest:stage,questKills:q.goal-1};
+ assert.equal(countStoryDefeat(save,'woodling'),false);
+ assert.equal(save.questKills,q.goal-1);
+ assert.equal(countStoryDefeat(save,q.mob),true);
 }

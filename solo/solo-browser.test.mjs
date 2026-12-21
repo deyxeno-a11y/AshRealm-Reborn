@@ -329,9 +329,11 @@ console.log('Browser smoke: reloading offline');
  await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
-  api.saveCharacter(id,{...saved,x:190,y:200,questKills:9,autoFarm:true});
+  api.saveCharacter(id,{...saved,questKills:9,autoFarm:false});
  });
  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await questTrack.getByText(/Пепельный след.*9\/10/).waitFor();
+ await page.locator('#questButton').click(); // Follow the live wolf spot, not old map coordinates.
  await questTrack.getByText(/Голос из леса/).waitFor();
  progress=await readStory();
  if(progress.quest!==5||progress.questKills!==0||progress.bestiary.wolf!==1)throw Error('Tenth wolf must advance the quest exactly once');
@@ -382,7 +384,27 @@ console.log('Browser smoke: reloading offline');
  await nextLine.click();
  await dialogue('Долг перед живыми','Элиана','Арден показал тебе запись');
  await nextLine.click();
- await questTrack.getByText(/Глава I завершена/).waitFor();
+ await dialogue('Чужие имена','Элиана','исчезли семь человек');
+ await nextLine.click();
+ await questTrack.getByText(/Украденные записи.*0\/12/).waitFor();
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+  api.saveCharacter(id,{...saved,questKills:11,autoFarm:false});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await questTrack.getByText(/Украденные записи.*11\/12/).waitFor();
+ const goldBeforeHunt=(await readStory()).gold;
+ await page.locator('#questButton').click();
+ await page.locator('#npcText').getByText(/Открой карту через мини-карту/).waitFor();
+ await nextLine.click();
+ await page.getByRole('button',{name:'К лагерю',exact:true}).click();
+ const atCamp=await readStory();
+ if(!atCamp.huntTravelLearned||!atCamp.autoFarm||atCamp.gold!==goldBeforeHunt||atCamp.y>=0)throw Error('Story travel must be free and start auto-farm at the bandit camp');
+ await questTrack.getByText(/Подложная запись/).waitFor({timeout:18000});
+ progress=await readStory();
+ if(progress.quest!==11||progress.questKills!==0||progress.bestiary.bandit<1||progress.gold<goldBeforeHunt+365)throw Error('Bandit quest did not grant its online reward');
+
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
