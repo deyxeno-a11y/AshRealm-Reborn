@@ -96,7 +96,8 @@ export const MAGE_PASSIVES=Object.freeze({
  'Повелитель пламени':{id:'flame-master',flag:'flameMasterLearned',price:6500,level:22,bonus:.15},
  'Воля архимага':{id:'archmage-will',flag:'archmageWillLearned',price:20000,level:35,bonus:.10},
  'Владычество пламени III':{id:'flame-dominion-3',flag:'flameDominion3Learned',price:50000,level:42,bonus:.22},
- 'Пепельный резонанс':{id:'ash-resonance',flag:'ashResonanceLearned',price:58000,level:44,bonus:.35,chance:.15}
+ 'Пепельный резонанс':{id:'ash-resonance',flag:'ashResonanceLearned',price:58000,level:44,bonus:.35,chance:.15},
+ 'Пепельное безмолвие':{id:'ash-silence',flag:'ashSilenceLearned',price:34000,level:38,bonus:.12}
 });
 export function buyMagePassive(state,name){
  const def=MAGE_PASSIVES[name];if(!def)return {ok:false,reason:'unknown-skill'};
@@ -134,4 +135,29 @@ export function castBlueMageSkill(state,def,maxHp=100,now=Date.now()){
 }
 export function blueMageBuffActive(state,def,now=Date.now()){
  return !!def&&!!state[def.flag+'Learned']&&now<(state[def.flag+'Until']||0);
+}
+
+export const HEROIC_MAGE_SKILLS=Object.freeze({
+ 'Печать безмолвия':{id:'silence-seal',flag:'silenceSeal',price:8000,level:24,cooldownMs:30000,mana:25,pvpOnly:true},
+ 'Пепельный шторм':{id:'ash-storm',flag:'ashStorm',price:26000,level:36,cooldownMs:10000,mana:26},
+ 'Поглощение магии':{id:'magic-absorption',flag:'magicAbsorption',price:30000,level:37,cooldownMs:30000,mana:25},
+ 'Перерождение пламени':{id:'flame-rebirth',flag:'flameRebirth',price:38000,level:39,cooldownMs:45000,mana:30},
+ 'Обсидиановый кристалл':{id:'obsidian-crystal',flag:'obsidianCrystal',price:42000,level:40,cooldownMs:18000,mana:30},
+ 'Покров феникса':{id:'phoenix-veil',flag:'phoenixVeil',price:65000,level:45,cooldownMs:60000,durationMs:30000,mana:35}
+});
+export function castHeroicMageSkill(state,def,now=Date.now()){
+ if(!def||!def.flag)return {ok:false,reason:'unknown-skill'};
+ if(!state[def.flag+'Learned'])return {ok:false,reason:'unlearned'};
+ if(def.pvpOnly)return {ok:false,reason:'pvp-only'};
+ if(now<(state[def.flag+'CooldownUntil']||0))return {ok:false,reason:'cooldown'};
+ ensureMageMana(state);
+ const cost=Math.ceil(def.mana*(state.archmageWillLearned?.9:1));
+ if(state.mp<cost)return {ok:false,reason:'mana'};
+ state.mp-=cost;
+ state[def.flag+'CooldownUntil']=now+def.cooldownMs;
+ if(def.durationMs)state[def.flag+'Until']=now+def.durationMs;
+ return {ok:true,until:state[def.flag+'Until']||0};
+}
+export function phoenixVeilActive(state,now=Date.now()){
+ return !!state.phoenixVeilLearned&&now<(state.phoenixVeilUntil||0);
 }
