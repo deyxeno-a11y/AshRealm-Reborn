@@ -7,7 +7,7 @@ async function load(name){
 }
 const {grantLoot}=await import('./solo-inventory.js');
 const {craft,equip,unequip,equipmentPower,equipmentStats,RECIPES}=await load('./solo-crafting.js');
-const {performAttack,receiveDamage,nearestMob,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await load('./solo-combat.js');
+const {performAttack,receiveDamage,nearestMob,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await import('./solo-combat.js');
 for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'],['scrapper','steel'],['weaver','cloth']]){
  const bag={};assert.equal(grantLoot(bag,type,()=>0).id,id);assert.equal(bag[id],10);
 }

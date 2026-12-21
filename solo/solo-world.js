@@ -1,3 +1,4 @@
+import {addTerritoryMap} from './solo-map.js';
 import { drawForestTerrain, insideForestTerrain } from './solo-terrain.js';
 import {drawHuntEnemy,stepLateMelee,LATE_MELEE} from './solo-late-forest.js';
 import {drawBear,drawLeprechaun,stepLeprechaunShot} from './solo-bear-leprechaun.js';
@@ -84,13 +85,16 @@ forestMobs.forEach((m,i)=>{
  }
  m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;
 });
-// The online event rolls among the first eight forest spots. Use their existing Solo projections.
-const riftSpots=FOREST.slice(0,8).map(def=>{
+const mapSpots=FOREST.flatMap(def=>{
  const residents=forestMobs.filter(m=>m.type===def.kind);
- if(residents.length===0)return null;
- if(def.kind==='wolf'||def.kind==='boar')return {x:residents[0].homeX,y:residents[0].homeY};
- return {x:residents.reduce((sum,m)=>sum+m.homeX,0)/residents.length,y:residents.reduce((sum,m)=>sum+m.homeY,0)/residents.length};
-}).filter(Boolean);
+ if(!residents.length)return [];
+ // Wolves and boars still use dispersed legacy spawns, not one central camp.
+ const x=def.kind==='wolf'||def.kind==='boar'?residents[0].homeX:residents.reduce((sum,m)=>sum+m.homeX,0)/residents.length;
+ const y=def.kind==='wolf'||def.kind==='boar'?residents[0].homeY:residents.reduce((sum,m)=>sum+m.homeY,0)/residents.length;
+ return [{x,y,count:residents.length,def}];
+});
+// The online event rolls among the first eight forest spots.
+const riftSpots=mapSpots.slice(0,8).map(({x,y})=>({x,y}));
 const initialRun=state.riftRun;
 if(initialRun){
  if(!Array.isArray(initialRun.mobs)||!Number.isFinite(initialRun.end)||!Number.isFinite(initialRun.x)||!Number.isFinite(initialRun.y))delete state.riftRun;
@@ -998,12 +1002,18 @@ document.getElementById('questButton').onclick=()=>{
  openNpc(person||npc);
 };
 const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getElementById('mapDestinations');
-document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildren();for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}
+document.getElementById('mapButton').onclick=()=>{
+ mapDestinations.replaceChildren();mapPanel.scrollTop=0;
+ addTerritoryMap(mapDestinations,{
+  hero:state,background:ashgardBackground,gate:SANCTUARY_GATE,spots:mapSpots,
+  questMob:quests[state.quest]?.mob,city:inTown(),rift:state.riftRun,
+  itemName:id=>ITEMS[id].name,itemIcon:inventoryIcon
+ });
+ const travelHeading=document.createElement('h4');travelHeading.textContent='Телепорты';mapDestinations.append(travelHeading);
+ for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}
  const heading=document.createElement('h4');heading.textContent='Локации охоты · из онлайн-версии';heading.style.margin='16px 0 8px';mapDestinations.append(heading);
- for(const def of FOREST){
-  const residents=forestMobs.filter(m=>m.type===def.kind);
-  if(!residents.length)continue;
-  const center={x:residents.reduce((sum,m)=>sum+m.homeX,0)/residents.length,y:residents.reduce((sum,m)=>sum+m.homeY,0)/residents.length};
+ for(const center of mapSpots){
+  const {def}=center;
   const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';
   row.textContent=def.territory+' · ур. '+def.level+' · '+def.name+' · идти';
   row.onclick=()=>{target=center;selectedMob=null;mapPanel.hidden=true;document.getElementById('status').textContent='Путь: '+def.territory;};
