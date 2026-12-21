@@ -1,3 +1,4 @@
+import {warriorAttackMultiplier} from './solo-warrior-skills.js';
 import {flameSealActive,FLAME_SEAL,etherStepActive,ETHER_STEP,BLUE_MAGE_BUFFS,blueMageBuffActive} from './solo-mage-buffs.js';
 // Self-contained combat rules for AshRealm Solo; no network dependencies.
 export const SKILLS = Object.freeze({
@@ -49,12 +50,13 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
   (hero.flameDominion3Learned?1.22:1)*
   (hero.flameMasterLearned&&def.area?1.15:1):1;
  const critChance=heroClass==='mage'&&blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Магическое превосходство'])?.10:0;
- const damagePerHit=Math.round((def.damage+attackBonus)*mageMultiplier*(critChance&&Math.random()<critChance?1.5:1));
+ const damagePerHit=Math.round((def.damage+attackBonus)*mageMultiplier*(heroClass==='warrior'?warriorAttackMultiplier(hero,!!def.area):1)*(critChance&&Math.random()<critChance?1.5:1));
  const killed=[],hits=[];
  for(const mob of victims){
   const extra=heroClass==='mage'&&hero.ashResonanceLearned&&Math.random()<.15?Math.round((def.damage+attackBonus)*.35):0;
   if(heroClass==='mage'&&hero.ashSilenceLearned&&Math.random()<.12)mob.silencedUntil=Date.now()+2000;
-  const total=damagePerHit+extra,damage=Math.min(mob.hp,total);
+  const warriorExtra=heroClass==='warrior'&&hero.warriorEchoStrikeLearned&&Math.random()<.15?Math.round((def.damage+attackBonus)*.35):0;
+  const total=damagePerHit+extra+warriorExtra,damage=Math.min(mob.hp,total);
   hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-total);
   if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}
  }
