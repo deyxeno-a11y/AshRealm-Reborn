@@ -10,7 +10,7 @@ const cracks=Array.from({length:21},(_,i)=>({x:rand(i+300)*W,y:rand(i+700)*H,a:r
 const valleySpecies=[
 {name:'Пепельный падальщик',level:20,shape:'scavenger',tone:'#81716b'},
 {name:'Слепой корнеед',level:20,shape:'root',tone:'#706052'},
-{name:'Туманный охотник',level:21,shape:'hunter',tone:'#8d9095'},
+{name:'Сумеречный звонарь',level:21,shape:'bell',tone:'#6ba6a2'},
 {name:'Осквернённый цветок',level:22,shape:'flower',tone:'#795369'},
 {name:'Костяной скиталец',level:23,shape:'bone',tone:'#b0a79a'},
 {name:'Багровый мотылёк',level:23,shape:'moth',tone:'#a55254'},
@@ -429,46 +429,47 @@ function drawAncientDevastator(m,now){
  ctx.restore();
 }
 // Mist hunter: a compact long-legged predator, with a flowing fog mane and lunging jaws.
-function drawMistHunter(m,now){
- const t=now/1000+m.phase,cycle=(t*.72+m.phase*.1)%5.2;
- const crouch=cycle>2.7&&cycle<3.45?(cycle-2.7)/.75:0;
- const lunge=cycle>=3.45&&cycle<4.05?Math.sin((cycle-3.45)/.6*Math.PI):0;
- const mist=cycle>=3.75&&cycle<4.65?(cycle-3.75)/.9:-1;
- const gait=Math.sin(t*3),x=m.x+Math.sin(t*.7)*7+lunge*16,y=m.y+Math.sin(t*.8)*3+crouch*5-lunge*8;
- ctx.save();ctx.translate(x,y);ctx.scale(.62,.62);
- const poly=(p,c,stroke)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=c;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}};
+// A completely different creature: a hanging bell-shaped spirit with no legs, skull or quadruped gait.
+function drawDuskBell(m,now){
+ const t=now/1000+m.phase,cycle=(t*.72+m.phase*.13)%5.4;
+ const windup=cycle>2.75&&cycle<3.65?(cycle-2.75)/.9:0;
+ const release=cycle>=3.65&&cycle<4.55?(cycle-3.65)/.9:-1;
+ const pulse=Math.sin(t*2.4),squeeze=1+Math.sin(t*2.4)*.055+windup*.18;
+ const x=m.x+Math.sin(t*.53)*9,y=m.y+Math.sin(t*1.45)*7;
+ ctx.save();ctx.translate(x,y);ctx.scale(.61,.61);
+ const poly=(p,c,stroke)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=c;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}};
  const line=(p,c,w)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
- ctx.fillStyle='#10141b77';ctx.beginPath();ctx.ellipse(0,9,42,7,0,0,Math.PI*2);ctx.fill();
- // Fog ribbons drift independently behind the animal.
- for(let i=0;i<7;i++){const drift=Math.sin(t*1.5+i)*9,fade=.12+(Math.sin(t+i)*.5+.5)*.14;
-  ctx.fillStyle='rgba(159,192,205,'+fade+')';ctx.beginPath();ctx.ellipse(-28-i*5+drift,-34+Math.sin(t+i)*12,14+i%3*5,7+i%2*4,-.35,0,7);ctx.fill()}
- // Four backward-jointed limbs, animated with diagonal phase offsets.
- for(const [px,phase,back] of [[-27,0,true],[24,Math.PI,true],[-13,Math.PI,false],[36,0,false]]){
-  const swing=Math.sin(t*3+phase)*6*(1-crouch*.8),lift=Math.max(0,Math.cos(t*3+phase))*5;
-  line([[px,-27],[px+(back?-10:8)+swing*.4,-8],[px+swing,8-lift]],back?'#62717a':'#9eabb1',5);
-  for(let k=0;k<3;k++)line([[px+swing,8-lift],[px+swing+6+k*3,12-lift]],'#c1c8c7',1.8);
+ ctx.fillStyle='#0b132077';ctx.beginPath();ctx.ellipse(0,17,26,5,0,0,Math.PI*2);ctx.fill();
+ // Transparent dangling tendrils and their separate trailing movements.
+ for(let i=0;i<9;i++){
+  const px=(i-4)*5,sw=Math.sin(t*1.9+i*.75)*9,reach=22+(i%3)*10;
+  line([[px,-18],[px+sw*.35,-1],[px+sw,reach]],i%2?'rgba(105,201,202,.65)':'rgba(180,234,214,.7)',i%3===0?3:1.7);
+  ctx.fillStyle=i%2?'#b5eee0':'#72c9cf';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(px+sw,reach,2+i%2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  }
- // Narrow muscular body and raised fur along the spine.
- poly([[-42,-29],[-27,-43],[6,-47],[34,-34],[28,-19],[-30,-17]],'#65747c','#3b4b55');
- for(let i=0;i<8;i++){const px=-32+i*8;poly([[px,-39],[px+3,-49-Math.sin(t*2+i)*3],[px+8,-38]],i%2?'#a6b8ba':'#899ca3')}
- // Long angular head, ears and hinged lower jaw.
- poly([[20,-35],[35,-52],[51,-47],[64,-36],[76,-29],[70,-20],[44,-22],[29,-25]],'#a3b2b5','#43515a');
- poly([[32,-49],[35,-66],[47,-48]],'#8199a1');
- poly([[47,-47],[57,-64],[59,-42]],'#738a94');
- poly([[49,-23],[74,-23],[69,-15-lunge*6],[51,-18-lunge*5]],'#5b6870');
- for(let i=0;i<4;i++)poly([[57+i*4,-23],[59+i*4,-16],[61+i*4,-23]],'#e1e7dd');
- ctx.fillStyle='#9ff0e6';ctx.shadowColor='#91f6e8';ctx.shadowBlur=9;ctx.beginPath();ctx.arc(51,-38,3,0,7);ctx.fill();ctx.shadowBlur=0;
- // Long whiplike tail with vapor wisps.
- line([[-40,-28],[-59,-35+gait*5],[-75,-24+gait*8]],'#75858c',5);
- for(let i=0;i<4;i++){ctx.globalAlpha=.22+i*.09;ctx.fillStyle='#b6d9de';ctx.beginPath();ctx.arc(-67-i*8+Math.sin(t+i)*5,-28+i*5,5+i,0,7);ctx.fill()}ctx.globalAlpha=1;
- if(crouch){ctx.globalAlpha=crouch*.6;ctx.strokeStyle='#a8e8e3';ctx.lineWidth=2;ctx.beginPath();ctx.arc(53,-31,16+crouch*12,-1.4,.7);ctx.stroke();ctx.globalAlpha=1}
- if(lunge){ctx.globalAlpha=lunge*.8;ctx.strokeStyle='#e1f8ee';ctx.lineWidth=4;ctx.beginPath();ctx.arc(68,-24,25+lunge*12,-1.6,.9);ctx.stroke();ctx.globalAlpha=1}
- if(mist>=0){ctx.save();ctx.globalAlpha=(1-mist)*.6;for(let i=0;i<15;i++){const a=i*2.399,r=mist*(20+i%5*9);ctx.fillStyle=i%2?'#b9e7e5':'#7ca7b5';ctx.beginPath();ctx.arc(56+Math.cos(a)*r,-23+Math.sin(a)*r*.6,2+i%4,0,7);ctx.fill()}ctx.restore()}
- ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#131922';ctx.strokeText('Туманный охотник · 21 ур.',0,-84);ctx.fillStyle='#e4e7e2';ctx.fillText('Туманный охотник · 21 ур.',0,-84);
+ // A floating lantern-bell mantle with curved scalloped edge and translucent inner glow.
+ ctx.save();ctx.scale(squeeze,1/squeeze);
+ ctx.beginPath();ctx.moveTo(-33,-24);ctx.bezierCurveTo(-40,-50,-23,-69,0,-70);ctx.bezierCurveTo(23,-69,40,-50,33,-24);
+ for(let i=0;i<6;i++){const xx=33-i*11;ctx.quadraticCurveTo(xx-5,-15+Math.sin(t*2+i)*2,xx-11,-24)}
+ ctx.closePath();
+ const shell=ctx.createLinearGradient(-25,-66,27,-14);shell.addColorStop(0,'#315b69');shell.addColorStop(.55,'#619a9b');shell.addColorStop(1,'#273e5a');
+ ctx.fillStyle=shell;ctx.fill();ctx.strokeStyle='#9bd9cb';ctx.lineWidth=2;ctx.stroke();
+ ctx.globalAlpha=.65;ctx.fillStyle='#b3e6d1';ctx.beginPath();ctx.ellipse(0,-44,17+windup*7,16+windup*5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ // Three glowing vents, explicitly not eyes.
+ for(let i=-1;i<=1;i++){ctx.shadowBlur=8+windup*16;ctx.shadowColor='#b9f7df';ctx.fillStyle='#c9f8e4';ctx.beginPath();ctx.ellipse(i*10,-37,2.5,6+windup*3,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+ for(let i=0;i<7;i++){const a=i*Math.PI*2/7+t*.3;ctx.fillStyle='rgba(198,244,227,.7)';ctx.beginPath();ctx.arc(Math.cos(a)*22,-44+Math.sin(a)*12,1.4,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+ // Attack: a rhythmic bell contraction sends a descending curtain of luminous needles.
+ if(windup){ctx.save();ctx.globalAlpha=windup*.65;ctx.strokeStyle='#d4fff2';ctx.lineWidth=2+windup*2;ctx.beginPath();ctx.ellipse(0,-39,38+windup*8,34+windup*7,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ if(release>=0){ctx.save();ctx.globalAlpha=1-release;for(let i=0;i<17;i++){
+  const px=(i-8)*6+Math.sin(i*1.8)*4,py=-13+release*(50+i%4*9);
+  line([[px,-13+release*17],[px+Math.sin(i)*5,py]],i%2?'#b7f7e5':'#75d2dc',2.6*(1-release*.5));
+  ctx.fillStyle='#e5fff3';ctx.beginPath();ctx.arc(px+Math.sin(i)*5,py,2.3,0,Math.PI*2);ctx.fill();
+ }ctx.strokeStyle='#a6f6e2';ctx.lineWidth=3*(1-release);ctx.beginPath();ctx.ellipse(0,12,18+release*62,5+release*15,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#101b22';ctx.strokeText('Сумеречный звонарь · 21 ур.',0,-89);ctx.fillStyle='#d9f2e6';ctx.fillText('Сумеречный звонарь · 21 ур.',0,-89);
  ctx.restore();
 }
 function drawValleyMob(m,now){
- if(m.species===2)return drawMistHunter(m,now);
+ if(m.species===2)return drawDuskBell(m,now);
  if(m.species===7)return drawAncientDevastator(m,now);
  if(m.species===6)return drawVoidDevourer(m,now);
  if(m.species===4)return drawBoneWanderer(m,now);
