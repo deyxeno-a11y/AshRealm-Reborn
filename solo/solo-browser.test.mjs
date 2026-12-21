@@ -48,6 +48,20 @@ try{
  await page.waitForTimeout(600);
  if(!await page.locator('#world').isVisible())throw Error('World canvas missing');
  if(!await page.locator('#skillButtons button').count())throw Error('Class skills missing');
+ // Unlimited farm radius must survive JSON serialization and a full page reload.
+ await page.locator('#radius').click(); // 30m -> 40m
+ await page.locator('#radius').click(); // 40m -> infinity
+ await page.getByRole('button',{name:'Радиус: ∞',exact:true}).waitFor();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Радиус: ∞',exact:true}).waitFor();
+ const savedRadius=await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id).state.farmRadius;
+ });
+ if(savedRadius!=='infinite')throw Error('Unlimited farm radius was not persisted safely');
+ await page.locator('#radius').click(); // infinity -> 20m
+ await page.locator('#radius').click(); // 20m -> 30m
+
 
  await page.locator('#save').click();
  await page.reload();
