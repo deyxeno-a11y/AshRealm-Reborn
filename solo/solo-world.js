@@ -1,4 +1,4 @@
-import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced,NECRO_HEROIC,buyNecroHeroic,castNecroHeroic,necroManaRegenMultiplier} from './solo-necromancer-skills.js';
+import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced,NECRO_HEROIC,buyNecroHeroic,castNecroHeroic,necroManaRegenMultiplier,necroExhaustionMultiplier,interceptNecroDamage,necroStunResists} from './solo-necromancer-skills.js';
 import {rewardArt} from './solo-reward-art.js';
 import {storyPortrait} from './solo-npc-portraits.js';
 import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
@@ -912,12 +912,12 @@ document.getElementById('goldValue').textContent=state.gold;
 document.getElementById('powerValue').textContent=equipmentPower(state);
 document.getElementById('stats').textContent='Ур. '+state.level+' · Побед '+state.kills;
 }
-function takeMobDamage(amount,now,magic=false){
+function takeMobDamage(amount,now,magic=false,attacker=null){
  if(!crypt&&inTown())return false;
  if(profile.heroClass==='archer'&&!magic&&(archerDodgesBasicAttack(state)||hurricaneVeilActive(state)&&Math.random()<.10))return false;
- const incoming=receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense);
+ const incoming=receiveDamage(amount*necroExhaustionMultiplier(attacker,Date.now()),equipmentStats(state,profile.heroClass,magic).defense);
  const actual=profile.heroClass==='mage'?applyMageProtection(state,incoming,maxHealth(state),Date.now()):profile.heroClass==='archer'?absorbHurricaneVeil(state,incoming):incoming;
- state.hp=Math.max(0,state.hp-actual);
+ state.hp=Math.max(0,state.hp-(profile.heroClass==='necromancer'?interceptNecroDamage(state,actual):actual));
  damageFlash=now+220;
  if(state.hp>0)return false;
  state.hp=maxHealth(state);rootedUntil=stunnedUntil=0;
@@ -989,26 +989,26 @@ for(const mob of mobs){
  const chase=!(mob.rootedUntil>Date.now())&&(!!crypt||!safeZone&&(ranged||lateMelee||mob.type==='ashboss'||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220));
  if(lateMelee){
   const hit=stepLateMelee(mob,state,now,chase);
-  if(hit&&takeMobDamage(hit,now))break;
+  if(hit&&takeMobDamage(hit,now,false,mob))break;
  }
  if(ranged){
   const shot=stepLeprechaunShot(mob,state,now,chase);
-  if(shot&&takeMobDamage(shot,now,true))break;
+  if(shot&&takeMobDamage(shot,now,true,mob))break;
  }
  if(mob.type==='spirit'&&!mob.rift){
   const spell=stepSpiritRoots(mob,state,now,chase);
   if(spell?.casting)continue;
   if(spell?.damage){
    rootedUntil=spell.rootUntil;
-   if(takeMobDamage(spell.damage,now,true))break;
+   if(takeMobDamage(spell.damage,now,true,mob))break;
   }
  }
  if(!mob.rift&&(mob.type==='golem'||mob.type==='bear')){
   const slam=stepGolemSlam(mob,state,now,chase);
   if(slam?.casting)continue;
   if(slam?.damage){
-   stunnedUntil=Math.max(stunnedUntil,slam.stunUntil);
-   if(takeMobDamage(slam.damage,now))break;
+   if(profile.heroClass!=='necromancer'||!necroStunResists(state))stunnedUntil=Math.max(stunnedUntil,slam.stunUntil);
+   if(takeMobDamage(slam.damage,now,false,mob))break;
   }
  }
  let vx=0,vy=0;
