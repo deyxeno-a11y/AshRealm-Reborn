@@ -1,0 +1,1 @@
+update reborn_internal.craft_recipes c set materials=(select jsonb_object_agg(case when key in ('leather','steel','cloth','wood','gemstone','silver') then 'refined-'||key else key end,value) from jsonb_each(c.materials)) where item_id not like 'refined-%';
