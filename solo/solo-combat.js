@@ -1,4 +1,4 @@
-import {archerAttackMultiplier,hunterMarkActive,HUNTER_MARK} from './solo-archer-skills.js';
+import {archerAttackMultiplier,hunterMarkActive,HUNTER_MARK,windStepActive,WIND_STEP} from './solo-archer-skills.js';
 import {warriorAttackMultiplier} from './solo-warrior-skills.js';
 import {flameSealActive,FLAME_SEAL,etherStepActive,ETHER_STEP,BLUE_MAGE_BUFFS,blueMageBuffActive} from './solo-mage-buffs.js';
 // Self-contained combat rules for AshRealm Solo; no network dependencies.
@@ -65,7 +65,8 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
  const castSpeed=heroClass==='mage'?
   (etherStepActive(hero)?ETHER_STEP.speedMultiplier:1)*
   (blueMageBuffActive(hero,BLUE_MAGE_BUFFS['Резонанс эфира'])?1+BLUE_MAGE_BUFFS['Резонанс эфира'].castSpeedBonus:1):1;
- cooldowns[id]=now+Math.round(def.cooldown/castSpeed);
+ const attackSpeed=heroClass==='archer'&&windStepActive(hero)?WIND_STEP.speedMultiplier:1;
+ cooldowns[id]=now+Math.round(def.cooldown/castSpeed/attackSpeed);
  if(def.heal)hero.hp=Math.min(maxHp,(hero.hp||0)+def.heal);
  return {ok:true,id,target,victims,hits,killed,cooldown:def.cooldown};
 }
