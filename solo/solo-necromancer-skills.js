@@ -50,7 +50,7 @@ export function necroSummonDamage(state,now=Date.now()){
 }
 
 export function tickNecroSummons(state,mobs,now=Date.now()){
- if(!(state.necroSummons||[]).some(s=>s.hp>0)||now<(state.necroSummonAttackUntil||0))return {hits:[],killed:[]};
+ if(!((state.necroSummons||[]).some(s=>s.hp>0)||(state.necroGhosts||[]).some(s=>s.hp>0)||state.necroGolem?.hp>0)||now<(state.necroSummonAttackUntil||0))return {hits:[],killed:[]};
  const target=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-state.x,m.y-state.y)<=230).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];
  if(!target)return {hits:[],killed:[]};
  const bonus=now<(target.necroDoomUntil||0)?1.2:now<(target.necroWeaknessUntil||0)?1.1:1;
@@ -161,3 +161,16 @@ export function castNecroHeroic(state,name,{target=null,mobs=[],now=Date.now()}=
  return {ok:true};
 }
 export function necroManaRegenMultiplier(state){return state.necroDarkSourceLearned?1.25:1;}
+
+export function necroExhaustionMultiplier(mob,now=Date.now()){
+ return now<(mob?.necroExhaustionUntil||0)?.9:1;
+}
+export function interceptNecroDamage(state,damage){
+ if(!(state.necroGolem?.hp>0)||damage<=0)return damage;
+ const absorbed=Math.min(damage,state.necroGolem.hp);
+ state.necroGolem.hp-=absorbed;
+ return damage-absorbed;
+}
+export function necroStunResists(state,roll=Math.random()){
+ return !!state.necroSoulUnityLearned&&roll<.10;
+}
