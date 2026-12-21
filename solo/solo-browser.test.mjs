@@ -331,6 +331,10 @@ console.log('Browser smoke: reloading offline');
   await nextLine.click();
  }
  await dialogue('Пробуждение','Элиана','Три ночи назад над Эшгардом');
+ const storyRewards=page.locator('#npcRewards');
+ await storyRewards.getByText('Золото 40',{exact:true}).waitFor();
+ await storyRewards.getByText('Опыт 40',{exact:true}).waitFor();
+ await page.waitForFunction(()=>[...document.querySelectorAll('#npcRewards img')].filter(img=>img.naturalWidth>0).length===2);
  const elianaArt=await page.locator('#npcPortrait img').getAttribute('src');
  if(!elianaArt?.startsWith('data:image/svg+xml,'))throw Error('Eliana dialogue did not use original offline portrait art');
  await page.waitForFunction(()=>document.querySelector('#npcPortrait img')?.naturalWidth>0);
@@ -338,6 +342,8 @@ console.log('Browser smoke: reloading offline');
  await dialogue('Печать без имени','Элиана','Не показывай печать стражникам');
  await nextLine.click();
  await dialogue('Первые припасы','Бакалейщик','Пепел помнит');
+ await storyRewards.getByText('Зелье восстановления ×50',{exact:true}).waitFor();
+ await storyRewards.getByText('Свиток возвращения ×5',{exact:true}).waitFor();
  await nextLine.click();
  const readStory=()=>page.evaluate(()=>{
   const api=window.AshRealmSoloStorage;

@@ -137,3 +137,9 @@ assert.match(svg('Арден · Наставник'),/ardenBg/);
 assert.notEqual(svg('Элиана'),svg('Бакалейщик'));
 assert.match(svg('Печать: Память'),/#6cd9ce/);
 assert.match(svg('Печать: Отречение'),/#c7a0fa/);
+
+const {rewardArt}=await import('./solo-reward-art.js');
+for(const type of ['gold','xp']){
+ assert.match(decodeURIComponent(rewardArt[type].split(',')[1]),/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+}
+assert.notEqual(rewardArt.gold,rewardArt.xp);

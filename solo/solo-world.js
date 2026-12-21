@@ -1,4 +1,5 @@
 import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced,NECRO_HEROIC,buyNecroHeroic,castNecroHeroic,necroManaRegenMultiplier} from './solo-necromancer-skills.js';
+import {rewardArt} from './solo-reward-art.js';
 import {storyPortrait} from './solo-npc-portraits.js';
 import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
@@ -1064,6 +1065,23 @@ function showNpcPortrait(person){
  container.dataset.npc=person.name;
  container.replaceChildren(portraitImage(person.name,person.portrait));
 }
+function showNpcRewards(quest){
+ const rewards=document.getElementById('npcRewards');
+ rewards.hidden=!quest;rewards.replaceChildren();
+ if(!quest)return;
+ const title=document.createElement('strong');title.textContent='Награды';rewards.append(title);
+ function add(icon,text){
+  const row=document.createElement('span');
+  if(icon){const img=document.createElement('img');img.src=icon;img.alt='';row.append(img);}
+  row.append(text);rewards.append(row);
+ }
+ if(Number.isFinite(quest.rewardGold))add(rewardArt.gold,'Золото '+quest.rewardGold);
+ if(Number.isFinite(quest.rewardXp))add(rewardArt.xp,'Опыт '+quest.rewardXp);
+ const items=quest.forge?FORGE_MATERIALS:quest.items;
+ for(const [id,count] of Object.entries(items||{})){
+  if(ITEMS[id])add(inventoryIcon(id),ITEMS[id].name+' ×'+count);
+ }
+}
 function openNpc(person=npc,stage=0){
  const q=quests[state.quest],owner=q?.npc===person.name;
  if(person===forge&&(!owner||forgeActive())){openForge();return;}
@@ -1073,6 +1091,7 @@ function openNpc(person=npc,stage=0){
  const lines=teaching?ARDEN_TUTORIAL:owner&&q.lines?q.lines:dialogueScenes[person===npc?'Элира':person.name]||['Приветствую тебя, путник.'];
  document.getElementById('npcName').textContent=person.name;
  showNpcPortrait(person);
+ showNpcRewards(onlineStory&&owner&&!teaching?q:null);
  if(stage<lines.length){
   document.getElementById('npcText').textContent=lines[stage];
   button.hidden=false;button.textContent='Далее';
@@ -1101,6 +1120,7 @@ function openNpc(person=npc,stage=0){
 function openMerchant(){
  document.getElementById('npcName').textContent=merchant.name;
  showNpcPortrait(merchant);
+ showNpcRewards(null);
  const button=document.getElementById('npcContinue');
  const index=Number(button.dataset.merchantIndex||0)%merchant.wares.length;
  const item=merchant.wares[index];
@@ -1156,6 +1176,7 @@ function showHuntTravel(q,line=0){
  document.getElementById('npcPanel').hidden=false;
  document.getElementById('npcName').textContent=npc.name;
  showNpcPortrait(npc);
+ showNpcRewards(null);
  document.getElementById('npcText').textContent=HUNT_TRAVEL_LESSON[line];
  const button=document.getElementById('npcContinue');
  button.hidden=false;button.textContent=line+1===HUNT_TRAVEL_LESSON.length?'К лагерю':'Далее';
