@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -89,3 +89,21 @@ assert.equal(archerDodgesBasicAttack(survivor,.10,1001),false);
 assert.equal(castSurvivalInstinct(survivor,1001).reason,'cooldown');
 assert.equal(survivalInstinctActive(survivor,1000+SURVIVAL_INSTINCT.durationMs),false);
 assert.equal(archerDodgesBasicAttack(survivor,0,1000+SURVIVAL_INSTINCT.durationMs),false);
+
+for(const [name,def] of Object.entries(ARCHER_ORIGINAL_ATTACKS)){
+ const state={level:1,gold:def.price};
+ assert.equal(buyArcherOriginalAttack(state,name).ok,true);
+ assert.equal(state.gold,0);
+ assert.equal(buyArcherOriginalAttack(state,name).reason,'already-learned');
+}
+const arrowTargets=[{x:100,y:0,hp:100},{x:110,y:10,hp:100},{x:120,y:-10,hp:100},{x:130,y:0,hp:100},{x:-100,y:0,hp:100}];
+const arrowHero={x:0,y:0,mp:100,maxMp:100};
+const fan=performAttack({heroClass:'archer',skillIndex:3,mobs:arrowTargets,hero:arrowHero,now:1000,cooldowns:{}});
+assert.equal(fan.ok,true);
+assert.equal(fan.hits.length,3);
+assert.equal(arrowHero.mp,92);
+assert.equal(arrowTargets[4].hp,100);
+const windHero={x:0,y:0,mp:100,maxMp:100};
+const windArrow=performAttack({heroClass:'archer',skillIndex:2,mobs:[{x:300,y:0,hp:100}],hero:windHero,now:1000,cooldowns:{}});
+assert.equal(windArrow.ok,true);
+assert.equal(windHero.mp,92);
