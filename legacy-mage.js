@@ -47,19 +47,34 @@ function mage(){
  c.lineJoin='round';c.lineCap='round';
  at(0,22);c.scale(1,.46);glow(0,0,60,'#010410fc');c.beginPath();c.arc(0,0,49,0,tau);c.fillStyle='#ff45452b';c.fill();ring(0,0,49,'#ff555588',1.7);
  at(0,0,time*.46);rune(56,16,'#ff4545a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],'#ff353565',1.2)}end();end();
- at(0,0);c.scale(side,1);
+ at(0,walkingBob());c.scale(side,1);
+ function walkingBob(){return cityPose.moving&&reach<.08?-Math.abs(gait)*1.2:0}
  // Split mantle and layered robe
  poly([-9,-31,-21,-26,-29,0,-43+sway,20,-32+sway,17,-36+sway,29,-16,24,2,8],dark);
  poly([-10,-29,-19,-26,-27,2,-40+sway,18,-23,12,-14,0],silk);
  line([-17,-27,-24,0,-38+sway,16],gold,1.5);
  poly([-12,-18,-17,8,-31+sway,25,-14,19,0,10],'#621732');
- for(let k of [-1,1]){const walk=cityPose?.moving?Math.sin(cityPose.stride)*k:0;at(walk*5,-Math.max(0,walk)*3);poly([k*4,12,k*13,14,k*15,27,k*20,30,k*19,33,k*6,32],dark);end()}
- poly([-12,-26,10,-25,8,-5,21,24,8,28,1,24,-10,29,-25,24,-9,-6],dark);
- poly([-11,-24,8,-25,7,-4,17,22,6,25,-6,20,-21,23,-7,-7],'#49234e');
+ // Separate articulated boots and shins beneath the split robe. Feet stay visible at game scale.
+ const walking=cityPose.moving&&reach<.08,phase=cityPose.stride;
+ function leg(k){const swing=walking?Math.sin(phase+(k===-1?Math.PI:0)):0,lift=walking?Math.max(0,Math.cos(phase+(k===-1?Math.PI:0)))*5:0;
+ const hipX=k*7,hipY=9,kneeX=k*9+swing*5,kneeY=21-lift*.35,ankleX=k*12+swing*11,ankleY=33-lift;
+ line([hipX,hipY,kneeX,kneeY,ankleX,ankleY],dark,10);
+ line([hipX,hipY,kneeX,kneeY],'#562c42',7);
+ line([kneeX,kneeY,ankleX,ankleY],'#635064',6.5);
+ line([kneeX-2,kneeY+1,ankleX-2,ankleY-1],'#a48b77',1.1);
+ // Independent foot rotates/lifts during the swing instead of sliding with the cape.
+ at(ankleX,ankleY,walking?swing*.14:0);
+ poly([-4,-6,4,-6,5,-1,11,1,11,5,-5,5,-5,-1],'#181524');
+ poly([-3,-5,3,-5,4,0,9,2,9,3,-3,3],'#75483f');
+ line([-4,4,10,4],'#d5ad77',1.2);end();
+ }
+ leg(-1);leg(1);
+ poly([-12,-26,10,-25,8,-5,21,20,8,25,1,17,-10,25,-25,20,-9,-6],dark);
+ poly([-11,-24,8,-25,7,-4,17,18,6,22,0,14,-6,18,-21,19,-7,-7],'#49234e');
  poly([-7,-17,1,-4,-10,21,-19,22],'#861f39');
  poly([1,-6,7,-7,13,21,6,18],'#be3632');
- line([-22,22,-11,26,0,21,7,25,18,22],gold,1.7);
- poly([-4,-6,5,-6,4,25,0,32,-6,24],'#221936');line([-4,-5,-5,23,0,29,4,24,5,-6],gold,1.1);
+ line([-22,19,-11,23,0,15,7,22,18,19],gold,1.7);
+ poly([-4,-6,5,-6,4,21,0,26,-6,20],'#221936');line([-4,-5,-5,19,0,24,4,20,5,-6],gold,1.1);
  line([-9,-6,8,-8],gold,3);poly([-4,-6,0,-11,4,-7,0,-2],cream);
  at(3*reach-3*wind,-25+Math.sin(time*3)-wind*2);
  poly([-13,0,-23,-9,-14,8,1,16,16,5,19,-9,7,-2],'#76243c');
