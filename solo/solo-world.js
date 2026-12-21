@@ -15,12 +15,15 @@ const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,g
 state.inventory=normalizeInventory(state.inventory);
 const mobs=[{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
 const cooldowns={};const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
+const effects=[];let damageFlash=0,lastMobAttack=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){try{api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;}}
 function attack(now,skillIndex=-1){
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs,hero:state,now,cooldowns});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
+ for(const victim of result.victims){effects.push({x:victim.x,y:victim.y,at:now,damage:(skillIndex<0?BASIC[profile.heroClass]:SKILLS[profile.heroClass][skillIndex]).damage});}
+ if(effects.length>24)effects.splice(0,effects.length-24);
  for(const mob of result.killed){
    state.kills++;state.gold+=5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
@@ -90,6 +93,8 @@ else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30)
 else{ctx.fillStyle='#a18b65';ctx.beginPath();ctx.ellipse(0,-3,19,18,0,0,7);ctx.fill();ctx.strokeStyle='#e2c8a1';ctx.lineWidth=2;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(Math.cos(j*6.28/7)*18,Math.sin(j*6.28/7)*17-3);ctx.stroke();}ctx.fillStyle='#2a2825';ctx.beginPath();ctx.arc(0,-4,5,0,7);ctx.fill();}
 ctx.restore();ctx.fillStyle='#ead3a7';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x,m.y-31);ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-27,44,5);ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-27,44*m.hp/m.max,5);}
 ctx.textAlign='start';
+for(let i=effects.length-1;i>=0;i--){const e=effects[i],age=performance.now()-e.at;if(age>700){effects.splice(i,1);continue;}ctx.globalAlpha=1-age/700;ctx.fillStyle='#ffcb78';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('−'+e.damage,e.x,e.y-34-age*.05);ctx.strokeStyle='#f8ad52';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,10+age*.07,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.textAlign='start';
+if(damageFlash>performance.now()){ctx.strokeStyle='#df5252';ctx.lineWidth=7;ctx.strokeRect(28,28,904,624);}
 ctx.save();ctx.translate(state.x,state.y);ctx.scale(.72,.72);
 const seconds=performance.now()/1000,casting=performance.now()-attackAnimation<650,phase=Math.min(1,(performance.now()-attackAnimation)/650);
 try{
@@ -111,7 +116,13 @@ let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.h
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
 if(auto&&!dx&&!dy){const mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];if(mob){dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
-for(const mob of mobs)if(mob.hp<=0&&now>=mob.respawn)mob.hp=mob.max;
+for(const mob of mobs){
+ if(mob.hp<=0){if(now>=mob.respawn)mob.hp=mob.max;continue;}
+ if(mob.type==='wolf'&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
+  lastMobAttack=now;state.hp=Math.max(0,state.hp-5);damageFlash=now+220;
+  if(state.hp===0){state.hp=100;state.x=480;state.y=340;target=null;document.getElementById('status').textContent='Герой пал и возродился на поляне';save();}
+ }
+}
 if(now-lastSave>10000){save();lastSave=now;}
 render();renderSkills(now);if(!document.getElementById('inventoryPanel').hidden)renderInventory();requestAnimationFrame(frame);
 }
