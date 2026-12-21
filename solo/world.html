@@ -70,6 +70,16 @@
 #wallet{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 #wallet>span{display:inline-flex;align-items:center;gap:4px;border:1px solid #b89a6270;background:#0d1724c9;border-radius:6px;padding:4px 7px;color:#f4d49c;font:600 12px Georgia,serif}
 #wallet .wallet-power{color:#c1d9f4}
+/* Reborn-style inventory window: local items and existing use handlers stay intact. */
+#inventoryPanel{width:min(380px,94vw);max-height:min(76dvh,650px);overflow-y:auto;box-shadow:0 18px 45px #000b;background:linear-gradient(160deg,#152335f5,#101923f8)!important;border:1px solid #b89a62a6!important}
+#inventoryPanel[hidden]{display:none!important}
+.solo-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid #a58b5b80;color:#f3d9a8;font:600 17px Georgia,serif}
+.solo-panel-heading button{padding:3px 9px;min-height:28px}
+.solo-panel-summary{margin:8px 0;color:#c3b49a;font-size:11px}
+.solo-inventory-items{display:grid;gap:6px}
+.solo-inventory-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #a18b655c;border-radius:7px;background:#1c2b39aa;color:#f2dfbb;font-size:12px}
+.solo-inventory-item button{flex-shrink:0;min-height:30px;padding:5px 8px}
+@media(max-width:700px){#inventoryPanel{top:7px!important;right:7px!important;max-height:64dvh}.solo-inventory-item{padding:6px}}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <div id="riftNotice" role="status" hidden></div><div id="riftHud" hidden></div>
