@@ -1,0 +1,1 @@
+insert into reborn_internal.forest_equipment_drops(mob_kind,item_id,chance) values ('golem','mercenary-mail',0.005),('leprechaun','wanderer-robe',0.005),('thorn','wanderer-robe',0.005),('crypt','mercenary-mail',0.005),('cinder','wanderer-robe',0.005) on conflict do nothing;
