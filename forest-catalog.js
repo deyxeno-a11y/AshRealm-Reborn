@@ -27,6 +27,6 @@ async function refresh(force=false){
  }catch(e){if(forced)forcePending=true;window.rebornForestCatalogStatus=e.message}
  finally{busy=false}
 }
-window.rebornForestCatalog={refresh,ready:()=>revision!==null,definition:k=>defs.get(k),hasSpawn:(id,kind)=>spawns.get(id)?.kind===kind};
+window.rebornForestCatalog={refresh,ready:()=>revision!==null,definition:k=>defs.get(k),list:()=>[...defs.values()],hasSpawn:(id,kind)=>spawns.get(id)?.kind===kind};
 setInterval(refresh,4000);window.addEventListener('online',()=>refresh(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});refresh();
 })();
