@@ -25,12 +25,12 @@ const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:499,level:1,xp:0,gold:0,hp:100,kills:0};
 state.inventory=normalizeInventory(state.inventory);
 const destinations=[{name:'Эшгард',x:480,y:499,price:0},{name:'Северная опушка',x:475,y:255,price:20},{name:'Западный лес',x:300,y:410,price:20},{name:'Восточная тропа',x:680,y:420,price:20}];
+const CITY_SCALE=960/1672,CITY_TOP=(680-941*CITY_SCALE)/2;
+const cityPoint=(x,y)=>({x:Math.round(x*CITY_SCALE),y:Math.round(CITY_TOP+y*CITY_SCALE)});
 const npc={x:490,y:405,name:'Элира',portrait:'👩‍🦰'};
 const villagers=[{x:395,y:400,name:'Алхимик Мирен',portrait:'🧪',role:'alchemy'},{x:665,y:325,name:'Страж Рован',portrait:'🛡️',role:'guard'},{...cityPoint(1030,590),name:'Наставник Арден',portrait:'📜',role:'mentor'}];
 // Online Ashgard city roster (main): Eliana (835,570), crafter (900,475),
 // warehouse (610,490). Coordinates are fitted to Solo's existing town square.
-const CITY_SCALE=960/1672,CITY_TOP=(680-941*CITY_SCALE)/2;
-const cityPoint=(x,y)=>({x:Math.round(x*CITY_SCALE),y:Math.round(CITY_TOP+y*CITY_SCALE)});
 const onlineCityNpcs=[
  {...cityPoint(835,570),name:'Элиана · Хранительница Эшгарда',portrait:'👩‍🦰',role:'eliana'},
  {...cityPoint(900,475),name:'Крафтер · Мастер кузницы',portrait:'⚒️',role:'craft'},
