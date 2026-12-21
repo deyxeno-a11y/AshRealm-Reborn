@@ -135,11 +135,28 @@ function drawValleyHunterFlower(m,now){
    poly([[-12,9],[-15,-3],[-5,-19],[0,-25],[9,-17],[15,-2],[12,9]],i%2?'#805363':'#aa6670');
    poly([[-4,-15],[0,-23],[4,-15]],'#c59b8e');ctx.restore();
   }
-  ctx.fillStyle='#261c28';ctx.beginPath();ctx.ellipse(0,-59,19,23+sway*3,0,0,7);ctx.fill();
-  ctx.strokeStyle='#d6b5a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-59,19,23+sway*3,0,0,7);ctx.stroke();
+  // Living jaw: slow inhale, brief snap and an independently moving inner throat.
+  const cycle=(t*.58+m.phase*.17)%4.8;
+  const jaw=cycle<3.4?.65+.18*Math.sin(t*1.6):cycle<3.75?.65+(cycle-3.4)*1.5:cycle<4.05?1.175-(cycle-3.75)*2.0:.65;
+  const mouthH=20+jaw*9;
+  ctx.save();ctx.translate(0,-59);ctx.scale(1, mouthH/23);ctx.translate(0,59);
+  ctx.fillStyle='#261c28';ctx.beginPath();ctx.ellipse(0,-59,19,23,0,0,7);ctx.fill();
+  const throat=ctx.createRadialGradient(0,-59,1,0,-59,17);throat.addColorStop(0,'#b35a79');throat.addColorStop(.5,'#633049');throat.addColorStop(1,'#201922');ctx.fillStyle=throat;ctx.beginPath();ctx.ellipse(0,-59,13,17,0,0,7);ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle='#d6b5a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-59,19,mouthH,0,0,7);ctx.stroke();
+  // Veins and edge spines on the petals; the pollen drifts instead of blinking in place.
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5+t*.04,px=Math.cos(a)*23,py=-59+Math.sin(a)*23;
+   ctx.strokeStyle='#d79b9b99';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(px*.55,-59+(py+59)*.55);ctx.lineTo(px*1.12,-59+(py+59)*1.12);ctx.stroke();
+   ctx.fillStyle='#c9ad91';ctx.beginPath();ctx.arc(px*1.35,-59+(py+59)*1.35,2,0,7);ctx.fill();
+  }
+  ctx.strokeStyle='#a16b7c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-45);ctx.quadraticCurveTo(-2,-35+Math.sin(t*2)*3,4,-43);ctx.stroke();
   for(let i=0;i<7;i++){const px=-15+i*5;poly([[px,-76],[px+2,-65],[px+4,-77]],'#e2d1ae');poly([[px,-43],[px+2,-54],[px+4,-43]],'#e2d1ae')}
   glow(0,-60,6,'#c87b9d');
-  for(let i=0;i<5;i++)glow(Math.sin(t*.4+i*2)*34,-58+Math.cos(t*.3+i*2)*25,1.3,'#d7a3ba');
+  for(let i=0;i<7;i++){const phase=t*.45+i*2.399,dist=18+(t*7+i*11)%30;
+   ctx.globalAlpha=.2+.45*(1-(dist-18)/30);glow(Math.cos(phase)*dist,-59+Math.sin(phase)*dist*.6-(t*8+i*13)%24,1+(i%3)*.35,'#d7a3ba');ctx.globalAlpha=1;
+  }
+  // Fleshy tendrils react with a delayed wave, separate from the main stalk.
+  for(const side of [-1,1]){ctx.strokeStyle='#725f52';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(side*9,-21);ctx.bezierCurveTo(side*22,-9,side*(27+Math.sin(t*1.3+side)*6),-27,side*34,-15);ctx.stroke()}
  }
  ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#151017';ctx.strokeText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);ctx.fillStyle='#f0d5b5';ctx.fillText(def.name+' · '+def.level+' ур.',0,flower?-107:-91);
  ctx.restore();
