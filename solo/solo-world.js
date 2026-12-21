@@ -399,6 +399,30 @@ achTitle.onchange=()=>{
 };
 
 function refreshInventoryIfOpen(){if(!document.getElementById('inventoryPanel').hidden)renderInventory();}
+// The original online combat bar includes a return-scroll shortcut and stock badge.
+const scrollId='return-scroll';
+const quickScroll=document.getElementById('quickReturnScroll');
+const quickScrollCount=document.getElementById('quickReturnCount');
+quickScroll.querySelector('img').src=inventoryIcon(scrollId);
+quickScroll.onclick=useReturnScroll;
+function updateQuickScroll(){
+ const stock=state.inventory[scrollId]||0;
+ if(quickScrollCount.textContent!==String(stock))quickScrollCount.textContent=stock;
+ const disabled=!stock||!!crypt||inTown();
+ if(quickScroll.disabled!==disabled)quickScroll.disabled=disabled;
+}
+function useReturnScroll(){
+ if(crypt||inTown()||!state.inventory[scrollId]){
+  document.getElementById('status').textContent='Свиток возвращения доступен на лесной опушке.';
+  return;
+ }
+ const previous={x:state.x,y:state.y,inventory:state.inventory,autoFarm:state.autoFarm},autoBefore=auto;
+ state.inventory={...state.inventory};if(!--state.inventory[scrollId])delete state.inventory[scrollId];
+ Object.assign(state,{x:destinations[0].x,y:destinations[0].y});auto=false;
+ if(!save()){Object.assign(state,previous);auto=autoBefore;return;}
+ target=selectedMob=null;rootedUntil=stunnedUntil=0;keys.clear();
+ refreshFarmUI();refreshInventoryIfOpen();updateQuickScroll();
+}
 function renderInventory(){
  const panel=document.getElementById('inventoryPanel');
  panel.replaceChildren();
@@ -423,14 +447,7 @@ function renderInventory(){
   const label=document.createElement('span');label.className='solo-item-label';label.textContent=ITEMS[id].name+' ×'+count;line.append(label);
   if(id==='return-scroll'){
    const use=document.createElement('button');use.textContent='Использовать';
-   use.onclick=()=>{
-    if(crypt||inTown()){document.getElementById('status').textContent='Свиток возвращения доступен на лесной опушке.';return;}
-    const previous={x:state.x,y:state.y,inventory:state.inventory}, autoBefore=auto;
-    state.inventory={...state.inventory};if(!--state.inventory[id])delete state.inventory[id];
-    Object.assign(state,{x:destinations[0].x,y:destinations[0].y});auto=false;
-    if(!save()){Object.assign(state,previous);auto=autoBefore;return;}
-    target=selectedMob=null;refreshFarmUI();renderInventory();
-   };
+   use.onclick=useReturnScroll;
    line.append(' ',use);
   }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=maxHealth(state)){document.getElementById('status').textContent='Здоровье уже полное';return;}const previousHp=state.hp,previousInventory=state.inventory;
     state.inventory={...state.inventory};
@@ -841,7 +858,7 @@ if(profile.heroClass==='mage'&&Number.isFinite(state.mp)&&Number.isFinite(state.
  }
 }
 updateRift(now);
-if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();paintMinimap(now);renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();paintMinimap(now);updateQuickScroll();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){const reached=target;target=null;dx=dy=0;reached.onReach?.();}}
@@ -892,7 +909,7 @@ for(const mob of mobs){
  }
 }
 if(now-lastSave>10000){save();lastSave=now;}
-render();paintMinimap(now);renderSkills(now);requestAnimationFrame(frame);
+render();paintMinimap(now);updateQuickScroll();renderSkills(now);requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();

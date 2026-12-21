@@ -377,9 +377,11 @@ console.log('Browser smoke: reloading offline');
  });
  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
  await questTrack.getByText(/Свидетель кузницы/).waitFor();
- await page.locator('#inventoryToggle').click();
- await page.locator('#inventoryPanel .solo-inventory-item').filter({hasText:'Свиток возвращения'}).getByRole('button',{name:'Использовать'}).click();
- await page.locator('#inventoryToggle').click();
+ const returnSlot=page.getByRole('button',{name:'Свиток возвращения',exact:true});
+ await returnSlot.getByText('5',{exact:true}).waitFor();
+ await returnSlot.click();
+ await returnSlot.getByText('4',{exact:true}).waitFor();
+ if(!await returnSlot.isDisabled())throw Error('The return shortcut could be used inside Ashgard');
  progress=await readStory();
  if(progress.x!==480||progress.y!==499||progress.autoFarm||progress.inventory['return-scroll']!==4)
   throw Error('Return scroll did not consume one charge or stop auto-farm in town');
