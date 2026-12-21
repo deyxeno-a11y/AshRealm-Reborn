@@ -1,5 +1,5 @@
 // Scope is /solo/ only. Never cache online API requests or mutate online clients.
-const CACHE='ashrealm-solo-shell-v2';
+const CACHE='ashrealm-solo-shell-v3';
 const ASSETS=[
  './index.html','./world.html','./solo-storage.js','./solo-world.js',
  './solo-combat.js','./solo-inventory.js','./solo-crafting.js',
@@ -25,6 +25,20 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET'||url.origin!==self.location.origin)return;
  // Only assets explicitly listed in the offline bundle; no Supabase or online endpoints.
  const allowed=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
+ const path=url.pathname;
+ const scope=new URL(self.registration.scope).pathname;
+ const worldRoutes=new Set([scope+'world',scope+'world.html']);
+ const homeRoutes=new Set([scope,scope+'index',scope+'index.html']);
+ if(request.mode==='navigate'&&(worldRoutes.has(path)||homeRoutes.has(path))){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE);
+   const target=new URL(worldRoutes.has(path)?'./world.html':'./index.html',self.registration.scope);
+   const hit=await cache.match(target.href);
+   if(hit)return hit;
+   return fetch(target.href);
+  })());
+  return;
+ }
  if(!allowed.has(url.href))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
