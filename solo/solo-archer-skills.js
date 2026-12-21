@@ -126,3 +126,21 @@ export function buyArcherOriginalAttack(state,name){
  if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
  state.gold-=def.price;state[def.flag]=true;return {ok:true,index:def.index};
 }
+
+export const ARCHER_ADVANCED_PASSIVES=Object.freeze({
+ 'Мастер концентрации':Object.freeze({flag:'archerConcentrationMasterLearned',level:35,price:20000}),
+ 'Безмолвный ветер':Object.freeze({flag:'archerSilentWindLearned',level:38,price:34000}),
+ 'Владычество ветра III':Object.freeze({flag:'archerWindDominion3Learned',level:42,price:50000}),
+ 'Эхо ветра':Object.freeze({flag:'archerWindEchoLearned',level:44,price:58000})
+});
+export function buyArcherAdvancedPassive(state,name){
+ const def=ARCHER_ADVANCED_PASSIVES[name];
+ if(!def)return {ok:false,reason:'unknown-skill'};
+ if(state[def.flag])return {ok:false,reason:'already-learned'};
+ if((state.level||1)<def.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
+ state.gold-=def.price;state[def.flag]=true;return {ok:true};
+}
+export function archerManaCost(state,base){
+ return Math.ceil(base*(state.archerConcentrationMasterLearned?.90:1));
+}
