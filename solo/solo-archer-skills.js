@@ -192,3 +192,17 @@ export function castLifeBreath(state,maxHp,now=Date.now()){
 export function archerManaRegenMultiplier(state,now=Date.now()){
  return archerAdvancedBuffActive(state,'Ясность разума',now)?ARCHER_ADVANCED_BUFFS['Ясность разума'].mpRegenMultiplier:1;
 }
+
+export const ARCHER_CONTROL_ATTACKS=Object.freeze({
+ 'Подавляющая стрела':Object.freeze({id:'suppress-arrow',flag:'archerSuppressArrowLearned',level:24,price:8000,index:4}),
+ 'Ураган стрел':Object.freeze({id:'arrow-hurricane',flag:'archerArrowHurricaneLearned',level:36,price:26000,index:5}),
+ 'Сковывающая стрела':Object.freeze({id:'binding-arrow',flag:'archerBindingArrowLearned',level:40,price:42000,index:6})
+});
+export function buyArcherControlAttack(state,name){
+ const def=ARCHER_CONTROL_ATTACKS[name];
+ if(!def)return {ok:false,reason:'unknown-skill'};
+ if(state[def.flag])return {ok:false,reason:'already-learned'};
+ if((state.level||1)<def.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
+ state.gold-=def.price;state[def.flag]=true;return {ok:true,index:def.index};
+}
