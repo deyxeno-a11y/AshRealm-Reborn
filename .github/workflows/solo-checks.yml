@@ -1,0 +1,39 @@
+name: AshRealm Solo isolated checks
+on:
+  push:
+    branches: [offline-solo]
+    paths:
+      - 'solo/**'
+      - '.github/workflows/solo-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  solo-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Local storage profiles
+        run: node solo/solo-storage.test.js
+      - name: Inventory and loot
+        run: node solo/solo-inventory.test.mjs
+      - name: Combat, crafting and progression
+        run: node solo/solo-progression.test.mjs
+      - name: PWA offline asset checks
+        run: node solo/solo-offline.test.mjs
+      - name: Syntax checks
+        run: |
+          node --check solo/solo-world.js
+          node --check solo/solo-combat.js
+          node --check solo/solo-crafting.js
+          node --check solo/solo-inventory.js
+          node --check solo/sw.js
+      - name: Ensure offline isolation
+        run: |
+          if git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | grep -Ev '^(solo/|\.github/workflows/solo-checks\.yml$)'; then
+            echo "Unexpected changes outside solo scope"
+            exit 1
+          fi
