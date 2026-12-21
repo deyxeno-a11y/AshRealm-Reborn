@@ -18,5 +18,8 @@ assert.match(world,/type="module" src="\.\/solo-world\.js"/);
 assert.match(sw,/request\.method!=='GET'/);
 assert.match(sw,/url\.origin!==self\.location\.origin/);
 assert.match(sw,/allowed\.has\(url\.href\)/);
+assert.match(sw,/fetch\(request,\{cache:'no-store'\}\)/);
+assert.match(sw,/cache\.put\(request,response\.clone\(\)\)/);
+assert.match(sw,/cache\.match\(request,\{ignoreSearch:true\}\)/);
 assert.doesNotMatch(sw,/supabase\.co|\/rest\/v1/);
 console.log('Solo PWA asset and isolation checks passed ('+assets.length+' assets)');
