@@ -21,7 +21,7 @@ export function castNecroSkill(state,name,{target=null,maxHp=100,now=Date.now()}
  if(!Number.isFinite(state.mp)||state.mp<def.mana)return {ok:false,reason:'mana'};
  const summons=Array.isArray(state.necroSummons)?state.necroSummons:[];
  if(['Приказ: уничтожить','Проклятие слабости','Могильные оковы'].includes(name)&&(!target||!(target.hp>0)))return {ok:false,reason:'target'};
- if(name==='Приказ: уничтожить'&&!summons.some(s=>s.hp>0))return {ok:false,reason:'no-summons'};
+ if(name==='Приказ: уничтожить'&&necroSummonDamage(state,now)<=0)return {ok:false,reason:'no-summons'};
  if(name==='Переливание жизни'&&state.hp>=maxHp&&!summons.some(s=>s.hp>0&&s.hp<s.maxHp)&&!(state.necroGhosts||[]).some(s=>s.hp>0&&s.hp<s.maxHp)&&!(state.necroGolem?.hp>0&&state.necroGolem.hp<state.necroGolem.maxHp))return {ok:false,reason:'full-health'};
  state.mp-=def.mana;state[def.flag+'CooldownUntil']=now+def.cooldownMs;
  switch(name){
@@ -30,7 +30,7 @@ export function castNecroSkill(state,name,{target=null,maxHp=100,now=Date.now()}
   if(state.necroArchersLearned)state.necroSummons.push({kind:'warrior',hp:40,maxHp:40});
   break;
  case 'Приказ: уничтожить':{
-  const damage=Math.round(summons.filter(s=>s.hp>0).length*12*.45);
+  const damage=Math.max(1,Math.round(necroSummonDamage(state,now)*.45));
   target.hp=Math.max(0,target.hp-damage);
   return {ok:true,damage,hits:[{mob:target,damage}],killed:target.hp===0?[target]:[]};
  }
