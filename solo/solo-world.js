@@ -1,3 +1,4 @@
+import {ITEMS,normalizeInventory,grantLoot} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -10,7 +11,8 @@ if(!profile){location.replace('./index.html');return;}
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const saved=api.loadCharacter(profile.id)?.state;
 const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0};
-const mobs=[{x:190,y:200,hp:35,max:35},{x:750,y:250,hp:35,max:35},{x:260,y:570,hp:35,max:35},{x:720,y:550,hp:35,max:35}];
+state.inventory=normalizeInventory(state.inventory);
+const mobs=[{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35}];
 const cooldowns={};const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}
@@ -20,9 +22,21 @@ function attack(now,skillIndex=-1){
  lastAttack=now;attackAnimation=now;
  for(const mob of result.killed){
    state.kills++;state.gold+=5;state.xp+=25;
+   const loot=grantLoot(state.inventory,mob.type);
+   if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
    while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
  }
  return result;
+}
+function renderInventory(){
+ const panel=document.getElementById('inventoryPanel');
+ panel.replaceChildren();
+ for(const [id,count] of Object.entries(state.inventory)){
+  const line=document.createElement('div');
+  line.textContent=ITEMS[id].name+' ×'+count;
+  panel.append(line);
+ }
+ if(!panel.childElementCount)panel.textContent='Пусто';
 }
 function renderSkills(now){
  const panel=document.getElementById('skillButtons');
@@ -66,7 +80,7 @@ if(auto&&!dx&&!dy){const mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-s
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
 for(const mob of mobs)if(mob.hp<=0&&now>=mob.respawn)mob.hp=mob.max;
 if(now-lastSave>10000){save();lastSave=now;}
-render();renderSkills(now);requestAnimationFrame(frame);
+render();renderSkills(now);if(!document.getElementById('inventoryPanel').hidden)renderInventory();requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
@@ -81,6 +95,7 @@ SKILLS[profile.heroClass].forEach((skill,index)=>{
 });
 document.getElementById('auto').onclick=()=>{auto=!auto;document.getElementById('auto').textContent='Авто: '+(auto?'вкл.':'выкл.');};
 document.getElementById('save').onclick=save;
+document.getElementById('inventoryToggle').onclick=()=>{const panel=document.getElementById('inventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderInventory();};
 addEventListener('pagehide',save);
 requestAnimationFrame(frame);
 })();
