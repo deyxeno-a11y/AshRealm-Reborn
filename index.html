@@ -1086,4 +1086,16 @@ async function call(action,stage){const auth=reset();if(!auth)throw Error('Не�
 function refresh(force=false){if(!reset())return Promise.resolve(null);if(pending)return pending;if(!force&&Date.now()-last<12000)return Promise.resolve(state);const work=call('get').finally(()=>{if(pending===work)pending=null});pending=work;return work}
 window.rebornAscensionOnline={refresh,claim:stage=>call('claim',stage),completed:stage=>{reset();return !!state?.stages.some(s=>s.stage===stage)},next:()=>{reset();if(!state)return 0;return levels.findIndex((lv,i)=>state.level>=lv&&!state.stages.some(s=>s.stage===i+1))+1},level:()=>{reset();return state?.level||0},reward:()=>{reset();return state?.stages.find(s=>s.stage===1)?.reward_key||null}};
 setInterval(()=>refresh().catch(()=>{}),3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true).catch(()=>{})});
-})();</script></body></html>
+})();</script><script id="reborn-valley-entry">
+(()=>{if(document.getElementById('rebornValleyButton'))return;
+const b=document.createElement('button');b.id='rebornValleyButton';b.textContent='⛰ Долина Угасших · 20–25';b.style.cssText='position:fixed;right:12px;bottom:82px;z-index:8500;padding:9px 12px;border:1px solid #b57953;border-radius:9px;background:#211c25ed;color:#f6d9b6;font:13px Georgia;box-shadow:0 2px 15px #0009;display:none;cursor:pointer';
+const layer=document.createElement('div');layer.id='rebornValleyLayer';layer.style.cssText='position:fixed;inset:0;z-index:90000;background:#090b11;display:none';
+const frame=document.createElement('iframe');frame.title='Долина Угасших';frame.src='about:blank';frame.style.cssText='width:100%;height:100%;border:0';
+const close=document.createElement('button');close.textContent='← Вернуться в игру';close.style.cssText='position:absolute;right:12px;top:62px;z-index:2;padding:10px;background:#211c25;color:#ffe4c1;border:1px solid #c78b62;border-radius:8px';
+close.onclick=()=>{layer.style.display='none';frame.src='about:blank';document.dispatchEvent(new Event('reborn-valley-exit'))};
+b.onclick=()=>{frame.src='./valley-of-the-faded-test.html?embedded=1';layer.style.display='block';document.dispatchEvent(new Event('reborn-valley-enter'))};
+layer.append(frame,close);document.body.append(b,layer);
+const show=()=>{b.style.display=document.body.classList.contains('reborn-playing')?'block':'none';if(b.style.display==='none'){layer.style.display='none';frame.src='about:blank'}};
+new MutationObserver(show).observe(document.body,{attributes:true,attributeFilter:['class']});show();
+})();
+</script></body></html>
