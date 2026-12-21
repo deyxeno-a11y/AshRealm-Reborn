@@ -24,7 +24,7 @@ async function rpc(c,action,extra={},retry=false){
  let error;
  for(let i=0;i<(retry?3:1);i++){
   if(i)await new Promise(r=>setTimeout(r,500*i));if(!same(c))throw Error('character_changed');
-  try{const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body,signal:AbortSignal.timeout(5000)});const data=await r.json();if(!r.ok||data.error){const e=Error(data.error||'HTTP '+r.status+(data.code?' '+data.code:''));e.permanent=r.ok&&data.error!=='rate_limited';throw e}return data}catch(e){error=e;if(e.permanent)throw e}
+  try{const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body,signal:AbortSignal.timeout(5000)});const data=await r.json();window.rebornCombatDiagnostic={action,status:r.status,code:data.code||'',message:data.message||data.error||'',details:data.details||'',hint:data.hint||'',mobs:Array.isArray(data.mobs)?data.mobs.length:null};if(!r.ok||data.error){const e=Error(data.error||'HTTP '+r.status+(data.code?' '+data.code:''));e.permanent=r.ok&&data.error!=='rate_limited';throw e}return data}catch(e){error=e;if(e.permanent)throw e}
  }throw error;
 }
 async function refresh(){
@@ -63,6 +63,7 @@ if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('serv
  const panel=document.createElement('section');panel.style.cssText='position:fixed;left:8px;top:120px;z-index:99998;width:min(280px,calc(100vw - 16px));max-height:35vh;overflow:auto;white-space:pre-line;background:#152027ed;color:#f4e7d0;padding:9px;border:1px solid #9f8459;border-radius:7px;font:13px/1.4 Arial;pointer-events:none';panel.hidden=true;document.body.append(panel);
  setInterval(()=>{panel.hidden=!context()||!zoneOk();if(panel.hidden)return;const rows=shadowRows(),mine=rows.filter(r=>r.targetSelf);panel.textContent='Серверный бой · сравнение\nАктивных монстров: '+rows.length+' · Преследуют вас: '+mine.length+'\nHP игрока не изменяется этим тестом.\n'+mine.slice(0,8).map(r=>r.id+' · '+({chase:'Погоня',combat:'Бой',windup:'Замах',returning:'Возврат',blocked:'Препятствие'}[r.phase]||r.phase)+'\n'+Math.round(r.x)+', '+Math.round(r.y)+' · Атак: '+r.sequence+(r.damage==null?'':' · расчёт урона: '+r.damage)).join('\n')},500);
 }
+if(new URLSearchParams(location.search).get('combat-debug')==='1'){const p=document.createElement('pre');p.style.cssText='position:fixed;top:5px;left:5px;right:5px;z-index:2147483647;background:#111e;color:#fff;padding:8px;font:12px monospace;white-space:pre-wrap;pointer-events:none';document.body.append(p);setInterval(()=>{p.textContent='COMBAT DEBUG\n'+JSON.stringify(window.rebornCombatDiagnostic||{},null,2)+'\nready='+ready+' states='+states.size+'\nstatus='+String(window.rebornSharedCombatStatus||'')},500)}
 setInterval(refresh,1000);
 window.addEventListener('online',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
