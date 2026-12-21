@@ -8,6 +8,7 @@ const sw=await readFile(resolve(dir,'sw.js'),'utf8');
 const entries=[...sw.matchAll(/['"]((?:\.\.\/|\.\/)[^'"]+)['"]/g)].map(m=>m[1]).filter(x=>!x.includes('ashrealm'));
 const assets=[...new Set(entries.filter(x=>/\.(?:html|js|webmanifest|svg)$/.test(x)||x==='./'))];
 for(const asset of assets){const path=resolve(dir,asset);if(asset!=='./')await access(path);}
+assert.equal(assets.length,entries.filter(x=>/\.(?:html|js|webmanifest|svg)$/.test(x)||x==='./').length,'Duplicate precache URLs break Cache.addAll');
 // Every static module dependency must be precached, or the game fails when offline.
 for(const asset of assets.filter(x=>x.endsWith('.js')&&x!=='./sw.js')){
  const source=await readFile(resolve(dir,asset),'utf8');
