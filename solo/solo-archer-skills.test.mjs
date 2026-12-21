@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -33,3 +33,19 @@ assert.equal(hunterMarkActive(hunter,1001),true);
 assert.equal(castHunterMark(hunter,1001).reason,'cooldown');
 assert.equal(hunterMarkActive(hunter,1000+HUNTER_MARK.durationMs),false);
 assert.equal(castHunterMark(hunter,1000+HUNTER_MARK.cooldownMs).ok,true);
+
+const wind={level:1,gold:WIND_STEP.price};
+assert.equal(castWindStep(wind,1000).reason,'unlearned');
+assert.equal(buyWindStep(wind).ok,true);
+assert.equal(wind.gold,0);
+assert.equal(buyWindStep(wind).reason,'already-learned');
+assert.equal(castWindStep(wind,1000).ok,true);
+assert.equal(windStepActive(wind,1001),true);
+assert.equal(castWindStep(wind,1001).reason,'cooldown');
+assert.equal(windStepActive(wind,1000+WIND_STEP.durationMs),false);
+const mob=[{x:40,y:0,hp:1000}];
+const normalCooldown={};
+const windCooldown={};
+performAttack({heroClass:'archer',skillIndex:0,mobs:structuredClone(mob),hero:{x:0,y:0},now:1000,cooldowns:normalCooldown});
+performAttack({heroClass:'archer',skillIndex:0,mobs:structuredClone(mob),hero:{x:0,y:0,...wind},now:1000,cooldowns:windCooldown});
+assert.ok(windCooldown.shot<normalCooldown.shot,'wind step reduces attack cooldown');
