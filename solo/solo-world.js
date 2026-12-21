@@ -1731,10 +1731,11 @@ function renderTraining(message=''){
     info.append(action);
     const active=document.createElement('p');active.textContent=flameSealActive(state,now)?'Усиление активно: '+Math.ceil((state.flameSealUntil-now)/1000)+' с':'Бонус магического урона: +10% на 5 минут';info.append(active);
    }
-   row.dataset.skillReady=String(!!row.querySelector('button:not(:disabled)')||skill.implemented);
+   row.dataset.skillReady=String(!!info.querySelector('button:not(:disabled)')||skill.implemented);
    row.append(info);section.append(row);
   }
   trainingList.append(section);
+  applySkillBookFilter();
  }
 
  for(const def of SKILLS[profile.heroClass]){
