@@ -1,4 +1,4 @@
-import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage} from './solo-necromancer-skills.js';
+import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage,tickNecroSummons} from './solo-necromancer-skills.js';
 import {storyPortrait} from './solo-npc-portraits.js';
 import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
@@ -941,6 +941,15 @@ if((profile.heroClass==='mage'||profile.heroClass==='archer')&&Number.isFinite(s
   const regen=profile.heroClass==='archer'?archerManaRegenMultiplier(state,wall):blueMageBuffActive(state,BLUE_MAGE_BUFFS['Поток маны'],wall)?1.25:1;
   state.mp=Math.min(state.maxMp,state.mp+Math.floor(elapsed*regen));
   lastManaRegen=wall;
+ }
+}
+if(profile.heroClass==='necromancer'&&!inTown()){
+ const summonHits=tickNecroSummons(state,mobs,Date.now());
+ for(const {mob,damage} of summonHits.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});mob.aggroUntil=now+6500;}
+ if(summonHits.killed.length){
+  if(crypt)creditCryptDefeats(state,crypt,summonHits.killed,Date.now());
+  else for(const victim of summonHits.killed)state.kills=(state.kills||0)+1;
+  save();
  }
 }
 const bleed=tickBleeding(mobs,Date.now());
