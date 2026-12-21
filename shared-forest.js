@@ -18,6 +18,9 @@ function setState(row){
  if(prev&&row.generation===prev.generation&&Number.isFinite(row.motionAt)&&Number.isFinite(prev.motionAt)&&row.motionAt<prev.motionAt){row={...row,motionAt:prev.motionAt,x:prev.x,y:prev.y,dir:prev.dir,shadow:prev.shadow};}
  // Hit responses carry HP, not the latest motion snapshot. Retain shadow only within the same living generation.
  if(prev&&row.hp>0&&prev.generation===row.generation&&!Number.isFinite(row.motionAt)){row={...row,motionAt:prev.motionAt,x:prev.x,y:prev.y,dir:prev.dir,shadow:prev.shadow};}
+ // Server movement is authoritative between snapshots. Without a hold window the
+ // local AI restarts its wander on every teleport, fighting the server positions.
+ if(Number.isFinite(row.motionAt)&&Number.isFinite(row.x)&&Number.isFinite(row.y))row={...row,pullMs:1250};
  states.set(row.id,row);if(!pendingHits.has(row.id))window.rebornApplySharedMob?.(row);
 }
 async function rpc(c,action,extra={},retry=false){
