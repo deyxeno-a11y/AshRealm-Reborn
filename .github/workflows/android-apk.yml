@@ -36,6 +36,8 @@ jobs:
           package com.ashrealm.game;
 
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.os.Build;
           import android.view.View;
           import android.view.WindowInsets;
@@ -43,6 +45,33 @@ jobs:
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
+              private final Handler uiHandler = new Handler(Looper.getMainLooper());
+              private void applyMobileLayout() {
+                  if (getBridge() == null || getBridge().getWebView() == null) return;
+                  // APK-only stylesheet. Never changes the browser or desktop build.
+                  String css = "body.reborn-playing .rh-profile{top:6px;left:6px;max-width:48vw;transform:scale(.85);transform-origin:top left;}"
+                      + "body.reborn-playing .rh-wallet{top:6px;right:6px;transform:scale(.85);transform-origin:top right;}"
+                      + "body.reborn-playing .rh-location{top:88px;left:50%;max-width:42vw;padding:3px 6px;}"
+                      + "body.reborn-playing .rh-location strong{font-size:15px;}"
+                      + "body.reborn-playing .rh-nav{right:5px;top:112px;gap:4px;}"
+                      + "body.reborn-playing .rh-nav button{width:51px;height:49px;font-size:9px;}"
+                      + "body.reborn-playing .rh-nav svg{width:20px;height:20px;}"
+                      + "body.reborn-playing .rh-xp{bottom:0;padding:4px 8px;z-index:30;}"
+                      + "body.reborn-playing .joystick{left:12px;bottom:74px;width:105px;height:105px;}"
+                      + "body.reborn-playing #weButton{right:10px;bottom:108px;transform:scale(.78);transform-origin:bottom right;}"
+                      + "body.reborn-playing #rhPanel{right:64px;top:115px;width:min(320px,calc(100vw - 78px));max-height:65dvh;overflow:auto;}"
+                      + "body.reborn-playing .skills{bottom:36px;}";
+                  String js = "(function(){if(document.getElementById('ashrealm-apk-layout'))return;"
+                      + "var s=document.createElement('style');s.id='ashrealm-apk-layout';"
+                      + "s.textContent=" + org.json.JSONObject.quote(css) + ";document.head.appendChild(s);})()";
+                  getBridge().getWebView().evaluateJavascript(js, null);
+              }
+
+              private void scheduleMobileLayout() {
+                  uiHandler.postDelayed(this::applyMobileLayout, 1500);
+                  uiHandler.postDelayed(this::applyMobileLayout, 4000);
+                  uiHandler.postDelayed(this::applyMobileLayout, 9000);
+              }
               private void immersive() {
                   if (Build.VERSION.SDK_INT >= 30) {
                       getWindow().setDecorFitsSystemWindows(false);
@@ -67,12 +96,13 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   immersive();
+                  scheduleMobileLayout();
               }
 
               @Override
               public void onWindowFocusChanged(boolean hasFocus) {
                   super.onWindowFocusChanged(hasFocus);
-                  if (hasFocus) immersive();
+                  if (hasFocus) { immersive(); scheduleMobileLayout(); }
               }
           }
           JAVA
