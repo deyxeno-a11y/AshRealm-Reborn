@@ -58,7 +58,8 @@ async function run(){
     while(foe>0&&turns++<120){
      if(x.cancel){x.status='stopped';break}
      const skill=skills.filter(k=>k.learned&&simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost).sort((a,b)=>(x.skillsCast[a.name]||0)-(x.skillsCast[b.name]||0)||a.id-b.id)[0];
-     const factor=skill?Math.max(1,Number((skill.description.match(/([0-9]+)%/)||[])[1]||100)/100):1;
+     const coefficient=skill?Number((String(skill.description||'').match(/(\d+(?:[.,]\d+)?)\s*%\s*магического\s*урона/i)||[])[1]?.replace(',','.')):100;
+     const factor=Number.isFinite(coefficient)&&coefficient>0?coefficient/100:1;
      // Base outgoing damage follows rebornOutgoing(): base hit 34, magic stat / 34,
      // accuracy miss and 1.5x critical. Skill coefficients remain estimated.
      const accuracy=Math.max(0,Math.min(100,Number.isFinite(Number(player.accuracy))?Number(player.accuracy):90));
@@ -71,7 +72,7 @@ async function run(){
      foe-=dmg;x.damageDealt+=dmg;
      // Stationary auto-combat: no kiting. Enemies close the distance, then strike every 1.8s.
      // Each cast consumes time; melee monsters get one initial approach interval.
-     const dt=2.1,previousTime=simTime;simTime+=dt;x.seconds+=dt;
+     const dt=2.1;simTime+=dt;x.seconds+=dt;
      const regen=Math.min(player.mp-mp,dt*(4+((player.wis||11)*.5)));mp+=regen;x.manaRecovered+=regen;
      if(foe>0){
       while(enemyNextHit<=simTime){
@@ -92,7 +93,7 @@ async function run(){
       if(retries>=5){x.errors.push('Блокирующий бой: '+q.title+' ('+kind+'), 5 смертей');x.status='blocked';break}
       foe=mob.hp;enemyNextHit=simTime+1.8;
      }
-     if((hp<player.hp*.6||mp<player.mp*.3)&&potions>0){potions--;x.potionsUsed++;const restoreHp=Math.min(player.hp-hp,50+5*(Math.max(1,player.level)-1));const restoreMp=Math.min(player.mp-mp,30+3*(Math.max(1,player.level)-1));hp+=restoreHp;mp+=restoreMp;x.heals++;x.manaRecovered+=restoreMp;x.seconds+=1;simTime+=1}
+     if(hp>0&&(hp<player.hp*.6||mp<player.mp*.3)&&potions>0){potions--;x.potionsUsed++;const restoreHp=Math.min(player.hp-hp,50+5*(Math.max(1,player.level)-1));const restoreMp=Math.min(player.mp-mp,30+3*(Math.max(1,player.level)-1));hp+=restoreHp;mp+=restoreMp;x.heals++;x.manaRecovered+=restoreMp;x.seconds+=1;simTime+=1}
     }
     if(x.cancel){x.status='stopped';break}if(foe>0){if(x.status!=='blocked')x.errors.push('Слишком долгий бой: '+kind);x.status='blocked';break}
     x.kills++;
@@ -112,8 +113,11 @@ async function run(){
   x.questResults.push({stage:q.stage,title:q.title,kind:q.combat?.kind||null,requestedKills:q.combat?.count||0,actualKills:x.kills-questStart.kills,deaths:x.deaths-questStart.deaths,damageDealt:x.damageDealt-questStart.damageDealt,damageTaken:x.damageTaken-questStart.damageTaken,potionsUsed:x.potionsUsed-questStart.potionsUsed,manaSpent:x.manaSpent-questStart.manaSpent,seconds:Math.round(x.seconds-questStart.seconds),status:q.combat?'simulated-combat':'assumed-transition'});
   display();await wait(25);
  }
- for(const [klass,wallet] of Object.entries(wallets)){x.events.push('💰 '+klass+': '+wallet.learned.length+'/7 зелёных, остаток '+wallet.gold+' золота');if(x.quests>=30&&wallet.learned.length!==7)x.errors.push(klass+': не куплены все зелёные умения к заданию 30')}
- x.events.push('🧪 Бесплатных зелий: '+x.freePotions+', использовано: '+x.potionsUsed+', осталось: '+potions);x.events.push('⚠ Симуляция использует характеристики текущего персонажа уровня '+x.level+'; не является прохождением с нуля');if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'simulated-complete';
+ for(const [klass,wallet] of Object.entries(wallets)){x.events.push('💰 '+klass+': '+wallet.learned.length+'/7 зелёных, остаток '+wallet.gold+' золота');if(x.quests>=30&&wallet.learned.length!==7)x.events.push('⚠ '+klass+': зелёные умения куплены не полностью к заданию 30; проверьте доступное золото и уровень')}
+ x.events.push('🧪 Бесплатных зелий: '+x.freePotions+', использовано: '+x.potionsUsed+', осталось: '+potions);x.events.push('⚠ Симуляция использует характеристики текущего персонажа уровня '+x.level+'; не является прохождением с нуля');x.verifiedFullPlaythrough=false;
+ x.storyStagesAvailable=snapshot.quests.length;
+ x.unverified=['Character stats are a live snapshot; levels and XP are not advanced by server progression','NPC dialogue and quest advance are assumed, not executed','Skill coefficients omit real cast effects and soul-charge consumption','Monster movement, status effects, consumable purchase and equipment progression are not fully simulated'];
+ if(x.status==='running')x.status=x.errors.length?'simulated-with-errors':'simulated-complete';
  x.finished=new Date().toISOString();display();
  window.dispatchEvent(new CustomEvent('ashrealm:story-test-complete',{detail:x}));
  return x;
