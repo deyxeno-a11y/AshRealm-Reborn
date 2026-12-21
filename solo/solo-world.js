@@ -19,7 +19,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
-import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive} from './solo-mage-buffs.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive,SACRIFICIAL_RITE,buySacrificialRite,castSacrificialRite,RUNE_BARRIER,buyRuneBarrier,castRuneBarrier,runeBarrierActive,MAGE_PASSIVES,buyMagePassive,BLUE_MAGE_BUFFS,BATTLE_HEAL,buyBlueMageSkill,castBlueMageSkill,blueMageBuffActive,HEROIC_MAGE_SKILLS,castHeroicMageSkill,phoenixVeilActive} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -830,7 +830,14 @@ document.getElementById('stats').textContent='Ур. '+state.level+' · Побе�
 function takeMobDamage(amount,now,magic=false){
  if(!crypt&&inTown())return false;
  const incoming=receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense);
- state.hp=Math.max(0,state.hp-(profile.heroClass==='mage'&&runeBarrierActive(state)?Math.max(1,Math.round(incoming*(1-RUNE_BARRIER.damageReduction))):incoming));
+ const barrier=profile.heroClass==='mage'&&runeBarrierActive(state)?1-RUNE_BARRIER.damageReduction:1;
+ const phoenix=profile.heroClass==='mage'&&phoenixVeilActive(state)?0.9:1;
+ let actual=Math.max(1,Math.round(incoming*barrier*phoenix));
+ if(profile.heroClass==='mage'&&phoenixVeilActive(state)){
+  const absorbed=Math.min(actual,Math.max(0,Math.ceil(maxHealth(state)*.3)-(state.phoenixVeilAbsorbed||0)));
+  state.phoenixVeilAbsorbed=(state.phoenixVeilAbsorbed||0)+absorbed;actual-=absorbed;
+ }
+ state.hp=Math.max(0,state.hp-actual);
  damageFlash=now+220;
  if(state.hp>0)return false;
  state.hp=maxHealth(state);rootedUntil=stunnedUntil=0;
@@ -1117,8 +1124,9 @@ function renderTraining(message=''){
    const barrier=profile.heroClass==='mage'&&skill.name==='Рунный барьер';
    const passive=profile.heroClass==='mage'?MAGE_PASSIVES[skill.name]:null;
    const blue=profile.heroClass==='mage'?(BLUE_MAGE_BUFFS[skill.name]||(skill.name==='Боевое лечение'?BATTLE_HEAL:null)):null;
+   const heroic=profile.heroClass==='mage'?HEROIC_MAGE_SKILLS[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1128,6 +1136,26 @@ function renderTraining(message=''){
      const result=buyEtherSource(state);if(!result.ok)return;
      if(!save()){Object.assign(state,previous);renderTraining('Не удалось сохранить умение.');return;}
      renderTraining('Источник эфира изучен · максимум MP '+result.maxMp);
+    };
+    info.append(action);
+   }
+   if(heroic){
+    const action=document.createElement('button');action.type='button';action.dataset.mageSkill=heroic.id;
+    const now=Date.now(),learned=!!state[heroic.flag+'Learned'],remaining=Math.max(0,(state[heroic.flag+'CooldownUntil']||0)-now);
+    action.textContent=!learned?((state.level||1)<heroic.level?'Требуется уровень '+heroic.level:'Изучить за '+heroic.price+' золота'):heroic.pvpOnly?'Только PvP':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?((state.level||1)<heroic.level||state.gold<heroic.price):heroic.pvpOnly||remaining>0||state.mp<Math.ceil(heroic.mana*(state.archmageWillLearned?.9:1));
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=!learned?buyBlueMageSkill(state,heroic):castHeroicMageSkill(state,heroic);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(learned&&heroic.id==='flame-rebirth'){
+      for(const id of ['bolt','vortex','ash-storm','obsidian-crystal']){
+       const deadline=cooldowns[id]||0;
+       if(deadline>performance.now())cooldowns[id]=performance.now()+(deadline-performance.now())*.5;
+      }
+     }
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(learned?'Умение применено.':skill.name+' изучено.');
     };
     info.append(action);
    }
