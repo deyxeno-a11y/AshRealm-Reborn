@@ -26,7 +26,7 @@ function context(){
  return id&&token&&d&&document.body.classList.contains('reborn-playing')?{id,token,device:d}:null;
 }
 function current(c){const now=context();return now?.id===c.id&&now.token===c.token&&now.device===c.device}
-function supports(e){return !!(e&&!e.ash&&!e.liveSummon&&kinds.has(e.kind)&&typeof e.id==='string'&&new RegExp('^'+e.kind+'-(live-)?[0-9]{1,3}$').test(e.id)&&deviceId())}
+function supports(e){return !!(e&&!e.ash&&!e.liveSummon&&(kinds.has(e.kind)||window.rebornForestCatalog?.definition?.(e.kind)?.enabled===true)&&typeof e.id==='string'&&new RegExp('^'+e.kind+'-(live-)?[0-9]{1,3}$').test(e.id)&&deviceId())}
 async function rpc(c,action,extra={},retry=true){
  const body=JSON.stringify({p_token:c.token,p_character_id:c.id,p_device_id:c.device,p_action:action,...extra});
  let error;

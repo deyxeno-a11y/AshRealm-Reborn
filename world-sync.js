@@ -21,7 +21,7 @@ function subscribe(topic){
 }
 function refreshTopics(zone){
  if(ws?.readyState!==1)return;
- const wanted=new Set([configTopic,worldTopic(zone)]);if(['forest','sanctuary'].includes(zone)&&window.rebornSharedCombat)wanted.add('realtime:reborn-combat:forest');
+ const wanted=new Set([configTopic,worldTopic(zone)]);if(window.rebornForestCatalog)wanted.add('realtime:reborn-catalog');if(['forest','sanctuary'].includes(zone)&&window.rebornSharedCombat)wanted.add('realtime:reborn-combat:forest');
  for(const [topic,state] of joined)if(!wanted.has(topic)){send(topic,'phx_leave',{},state.ref);joined.delete(topic)}
  for(const topic of wanted)subscribe(topic);
 }
@@ -62,6 +62,7 @@ function connect(zone){
    if(m.event!=='postgres_changes'||!channelReady(m.topic)||m.payload?.data?.table!=='reborn_realtime_hints'||m.payload?.data?.record?.topic!==m.topic.slice('realtime:'.length))return;
    if(m.topic===worldTopic(String(window.rebornWorldLocal?.zone||'')))hint=true;
    if(m.topic===configTopic)configHint=true;
+   if(m.topic==='realtime:reborn-catalog')window.rebornForestCatalog?.refresh?.();
    if(m.topic==='realtime:reborn-combat:forest')window.rebornSharedCombat?.refresh?.();
   };
   socket.onerror=()=>{if(ws===socket)socket.close()};

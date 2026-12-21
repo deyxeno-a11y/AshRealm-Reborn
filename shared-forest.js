@@ -8,7 +8,7 @@ const zoneOk=()=>['forest','sanctuary'].includes(window.rebornWorldLocal?.zone);
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
 function context(){const id=String(window.rebornCharacterId||''),t=token(),device=window.rebornForestRewards?.deviceId?.();return id&&t&&device&&document.body.classList.contains('reborn-playing')?{id,t,device}:null}
 function same(c){const a=context();return a?.id===c.id&&a.t===c.t&&a.device===c.device}
-function managed(e){if(!e||e.ash||e.liveSummon||!Object.prototype.hasOwnProperty.call(counts,e.kind)||disabledKinds.has(e.kind))return false;const config=window.rebornLiveUpdates?.get?.('world.monsters');if(config?.mobs?.[e.kind]?.hp!==undefined||config?.spots?.[e.kind]?.count!==undefined)return false;const m=typeof e.id==='string'&&e.id.match(/^([a-z]+)-(\d{1,2})$/);return !!(m&&m[1]===e.kind&&Number(m[2])<counts[e.kind])}
+function managed(e){if(!e||e.ash||e.liveSummon||disabledKinds.has(e.kind))return false;const config=window.rebornLiveUpdates?.get?.('world.monsters');if(config?.mobs?.[e.kind]?.hp!==undefined||config?.spots?.[e.kind]?.count!==undefined)return false;if(window.rebornForestCatalog?.ready?.())return window.rebornForestCatalog.hasSpawn(e.id,e.kind);if(!Object.prototype.hasOwnProperty.call(counts,e.kind))return false;const m=typeof e.id==='string'&&e.id.match(/^([a-z]+)-(\d{1,2})$/);return !!(m&&m[1]===e.kind&&Number(m[2])<counts[e.kind])}
 function setState(row){
  if(!row||typeof row.id!=='string'||!Number.isFinite(row.hp)||!Number.isFinite(row.generation)||!Number.isFinite(row.revision))return;
  const prev=states.get(row.id);
