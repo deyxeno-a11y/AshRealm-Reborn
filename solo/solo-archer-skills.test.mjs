@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {performAttack,tickBleeding} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -177,3 +177,28 @@ assert.equal(tickBleeding(hurricane,bleedStart).hits.length,5);
 assert.equal(tickBleeding(hurricane,bleedStart+1000).hits.length,5);
 assert.equal(tickBleeding(hurricane,bleedStart+2000).hits.length,5);
 assert.equal(tickBleeding(hurricane,bleedStart+3000).hits.length,0);
+
+for(const [name,def] of Object.entries(ARCHER_FINAL_SKILLS)){
+ const hero={level:def.level,gold:def.price,mp:100,maxMp:100};
+ assert.equal(buyArcherFinalSkill(hero,name).ok,true);
+ assert.equal(hero.gold,0);
+ assert.equal(buyArcherFinalSkill(hero,name).reason,'already-learned');
+}
+const storm={archerStormSpeedLearned:true,mp:100};
+const attackCooldowns={'shot':20000,'rain':1000,'basic':20000};
+assert.equal(castStormSpeed(storm,attackCooldowns,10000).ok,true);
+assert.equal(attackCooldowns.shot,15000);
+assert.equal(attackCooldowns.rain,1000);
+assert.equal(attackCooldowns.basic,20000);
+assert.equal(storm.mp,70);
+assert.equal(castStormSpeed(storm,attackCooldowns,10001).reason,'cooldown');
+const veil={archerHurricaneVeilLearned:true,mp:100};
+assert.equal(castHurricaneVeil(veil,100,10000).shield,30);
+assert.equal(hurricaneVeilActive(veil,10001),true);
+assert.equal(absorbHurricaneVeil(veil,20,10001),0);
+assert.equal(absorbHurricaneVeil(veil,20,10002),10);
+assert.equal(absorbHurricaneVeil(veil,20,40000),20);
+const dispelMob=[{x:100,y:0,hp:1000,buffs:['rage'],buffUntil:50000,castingUntil:50000}];
+assert.equal(performAttack({heroClass:'archer',skillIndex:7,mobs:dispelMob,hero:{x:0,y:0,mp:100},now:1000,cooldowns:{}}).ok,true);
+assert.deepEqual(dispelMob[0].buffs,[]);
+assert.equal(dispelMob[0].castingUntil,0);
