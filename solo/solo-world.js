@@ -478,7 +478,25 @@ function renderEquipment(){
  const summary=document.createElement('div');summary.className='solo-panel-summary';
  summary.textContent='БМ '+equipmentPower(state)+' · Атака +'+bonus.attack+' · Защита +'+bonus.defense;
  panel.append(summary);
- const grid=document.createElement('div');grid.className='solo-equipment-grid';panel.append(grid);
+ const layout=document.createElement('div');layout.className='solo-character-layout';panel.append(layout);
+ const portrait=document.createElement('div');portrait.className='solo-character-portrait';
+ const preview=document.createElement('canvas');preview.width=200;preview.height=250;preview.setAttribute('aria-label','Модель персонажа');portrait.append(preview);
+ const identity=document.createElement('div');identity.className='solo-character-name';
+ identity.textContent=(profile.nickname||profile.name||'Герой')+' · Ур. '+state.level;
+ portrait.append(identity);layout.append(portrait);
+ const previewCtx=preview.getContext('2d');
+ if(previewCtx){previewCtx.save();previewCtx.translate(100,205);previewCtx.scale(.8,.8);
+  try{const t=performance.now()/1000;
+   switch(profile.heroClass){
+    case 'mage':drawLegacyMage(previewCtx,t,false,1,null,null,null,{moving:false,stride:0});break;
+    case 'warrior':drawLegacyWarrior(previewCtx,t,false,1,false,1,0);break;
+    case 'archer':drawLegacyArcher(previewCtx,t,false,1,false,0,0);break;
+    case 'necromancer':drawNecromancerModel(previewCtx,{time:t,cast:0,castProgress:0,skill:-1,cityPose:{moving:false,stride:0}});break;
+   }
+  }catch(error){console.warn('Solo equipment preview:',error);}
+  previewCtx.restore();
+ }
+ const grid=document.createElement('div');grid.className='solo-equipment-grid';layout.append(grid);
  for(const [slot,label] of [['weapon','Оружие'],['armor','Броня'],['boots','Сапоги'],['gloves','Перчатки'],['ring','Кольцо']]){
   const cell=document.createElement('div');cell.className='solo-equipment-slot';
   const id=state.equipment?.[slot],recipe=id&&RECIPES[id];
