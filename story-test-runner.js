@@ -51,7 +51,7 @@ async function run(){
     while(foe>0&&turns++<30){
      if(x.cancel){x.status='stopped';break}
      const skill=skills.find(k=>simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost);
-     const factor=skill?Math.max(1,Number((skill.description.match(/(\\d+)%/)||[])[1]||100)/100):1;
+     const factor=skill?Math.max(1,Number((skill.description.match(/([0-9]+)%/)||[])[1]||100)/100):1;
      const dmg=Math.max(1,Math.round(player.magic*factor*(.9+rand()*.2)));
      if(skill){mp-=skill.mpCost;x.manaSpent+=skill.mpCost;nextCast[skill.id]=simTime+Math.max(1,skill.cooldown);x.skillsCast[skill.name]=(x.skillsCast[skill.name]||0)+1}
      foe-=dmg;x.damageDealt+=dmg;
