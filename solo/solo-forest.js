@@ -195,7 +195,7 @@ export const FOREST=Object.freeze([
  }
 ].map(Object.freeze));
 const byKind=new Map(FOREST.map(def=>[def.kind,def]));
-export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit','golem']);
+export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit','golem','spider']);
 export function forestDefinition(kind){return byKind.get(kind);}
 export function isPortedForest(kind){return SOLO_FOREST_PORTED.includes(kind);}
 export function forestLoot(kind,roll=Math.random){
@@ -230,6 +230,16 @@ export function soloGolemSpawns(){
  return Array.from({length:4},(_,i)=>{
   const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
   return {type:def.kind,x:35+(3764+Math.cos(a)*r-3344)*890/(10032-3344),
+   y:35+(1050+Math.sin(a)*r)*610/3000};
+ });
+}
+
+// The first four online spider camp slots, projected onto the compact Solo map.
+export function soloSpiderSpawns(){
+ const def=forestDefinition('spider');
+ return Array.from({length:4},(_,i)=>{
+  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
+  return {type:def.kind,x:35+(5436+Math.cos(a)*r-3344)*890/(10032-3344),
    y:35+(1050+Math.sin(a)*r)*610/3000};
  });
 }

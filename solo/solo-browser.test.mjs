@@ -222,6 +222,19 @@ try{
  },null,{timeout:10000});
  await page.locator('#bestiaryButton').click();
  await page.getByText(/Каменный голем.*Каменные руины.*Сталь ×10 \(6%\).*Побед: 0/).waitFor();
+ await page.getByText(/Ядовитый лесной паук.*Паучье ущелье.*Кожа ×10 \(10%\).*Побед: 0/).waitFor();
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.locator('a[href="./world.html"]').waitFor();
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, profile=api.activeProfile();
+  const saved=api.loadCharacter(profile.id).state;
+  api.saveCharacter(profile.id,{...saved,x:315,y:248,hp:100,autoFarm:false});
+ });
+ await page.locator('a[href="./world.html"]').click();
+ await page.waitForFunction(()=>{
+  const match=(document.querySelector('#stats')?.textContent||'').match(/HP (\d+)/);
+  return !!match&&Number(match[1])<=89;
+ },null,{timeout:10000});
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

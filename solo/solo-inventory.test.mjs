@@ -34,6 +34,12 @@ assert.equal(isPortedForest('leprechaun'),false);
 assert.equal(isPortedForest('bandit'),true);
 assert.equal(isPortedForest('spirit'),true);
 assert.equal(isPortedForest('golem'),true);
+assert.equal(isPortedForest('spider'),true);
+assert.equal(forestDefinition('spider').hp,420);
+assert.equal(forestDefinition('spider').damage,13);
+assert.deepEqual(grantLoot({},'spider',()=>.0999),{id:'leather',count:10});
+assert.equal(grantLoot({},'spider',()=>.10),null);
+
 assert.equal(forestDefinition('golem').hp,350);
 assert.deepEqual(grantLoot({},'golem',()=>.0599),{id:'steel',count:10});
 assert.equal(grantLoot({},'golem',()=>.06),null);

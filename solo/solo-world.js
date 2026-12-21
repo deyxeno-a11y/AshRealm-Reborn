@@ -1,7 +1,8 @@
+import {drawSpider} from './solo-spider-model.js';
 import {drawGolem,stepGolemSlam} from './solo-golem.js';
 import {drawSpirit,stepSpiritRoots} from './solo-spirit.js';
 import {drawBandit} from './solo-bandit-model.js';
-import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns} from './solo-forest.js';
+import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns,soloSpiderSpawns} from './solo-forest.js';
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
@@ -31,7 +32,7 @@ state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
 const bestiaryTypes={woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'},leprechaun:{name:'Лепрекон',drop:'Золото'}};
 
-const forestMobs=[{type:'leprechaun',x:845,y:560,hp:95,max:95,minLevel:8},{type:'leprechaun',x:875,y:610,hp:95,max:95,minLevel:8},{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns()];
+const forestMobs=[{type:'leprechaun',x:845,y:560,hp:95,max:95,minLevel:8},{type:'leprechaun',x:875,y:610,hp:95,max:95,minLevel:8},{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns(),...soloSpiderSpawns()];
 forestMobs.forEach((m,i)=>{
  if(isPortedForest(m.type)){
   const def=forestDefinition(m.type);
@@ -270,9 +271,9 @@ for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-48
  }
 }
 ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
-for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(['bandit','spirit','golem'].includes(m.type)){
+for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(['bandit','spirit','golem','spider'].includes(m.type)){
  const model={...m,maxHp:m.max,preview:true,walking:true};
- if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
+ if(m.type==='spider')drawSpider(ctx,model,t);else if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
  ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillStyle='#ead3a7';
  ctx.fillText(m.name,m.x,m.y-79);
  ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-74,44,5);
@@ -336,7 +337,7 @@ const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1
 for(const mob of mobs){
  if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
- const chase=!!crypt||['wolf','bandit','spirit','golem'].includes(mob.type)&&(distance<115||mob.aggroUntil>now)&&distance<220;
+ const chase=!!crypt||['wolf','bandit','spirit','golem','spider'].includes(mob.type)&&(distance<115||mob.aggroUntil>now)&&distance<220;
  if(mob.type==='spirit'){
   const spell=stepSpiritRoots(mob,state,now,chase);
   if(spell?.casting)continue;
@@ -356,10 +357,10 @@ for(const mob of mobs){
  let vx=0,vy=0;
  if(chase&&distance>37){vx=(state.x-mob.x)/distance*48;vy=(state.y-mob.y)/distance*48;}
  else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
- if(['bandit','spirit','golem'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
+ if(['bandit','spirit','golem','spider'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
  mob.x=clamp(mob.x+vx*dt,38,922);mob.y=clamp(mob.y+vy*dt,38,642);
- if((crypt||['wolf','bandit','spirit','golem'].includes(mob.type))&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
-  lastMobAttack=now;if(['bandit','spirit','golem'].includes(mob.type))mob.biteAt=now;
+ if((crypt||['wolf','bandit','spirit','golem','spider'].includes(mob.type))&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
+  lastMobAttack=now;if(['bandit','spirit','golem','spider'].includes(mob.type))mob.biteAt=now;
   if(takeMobDamage(mob.damage||5,now))break;
  }
 }
