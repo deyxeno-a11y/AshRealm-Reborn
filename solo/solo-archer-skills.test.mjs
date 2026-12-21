@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,survivalInstinctActive,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,archerManaCost} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -107,3 +107,16 @@ const windHero={x:0,y:0,mp:100,maxMp:100};
 const windArrow=performAttack({heroClass:'archer',skillIndex:2,mobs:[{x:300,y:0,hp:100}],hero:windHero,now:1000,cooldowns:{}});
 assert.equal(windArrow.ok,true);
 assert.equal(windHero.mp,92);
+
+for(const [name,def] of Object.entries(ARCHER_ADVANCED_PASSIVES)){
+ const state={level:def.level-1,gold:def.price};
+ assert.equal(buyArcherAdvancedPassive(state,name).reason,'level');
+ state.level=def.level;
+ assert.equal(buyArcherAdvancedPassive(state,name).ok,true);
+ assert.equal(state.gold,0);
+ assert.equal(buyArcherAdvancedPassive(state,name).reason,'already-learned');
+}
+assert.equal(archerManaCost({},8),8);
+assert.equal(archerManaCost({archerConcentrationMasterLearned:true},8),8);
+assert.equal(archerManaCost({archerConcentrationMasterLearned:true},25),23);
+assert.ok(damage({archerWindDominion3Learned:true},0)>damage({},0));
