@@ -22,6 +22,9 @@ export function addItem(inventory,id,count){
 }
 export function rewardForMob(type){
  if(type==='wolf'||type==='boar')return {id:'leather',count:10};
+ if(type==='woodling')return {id:'wood',count:10};
+ if(type==='scrapper')return {id:'steel',count:10};
+ if(type==='weaver')return {id:'cloth',count:10};
  return null;
 }
 export function grantLoot(inventory,type){
