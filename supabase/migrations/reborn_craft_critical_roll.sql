@@ -1,0 +1,1 @@
+create or replace function reborn_internal.roll_craft_critical() returns boolean language sql volatile security invoker set search_path=pg_catalog as $$ select random()<0.30 $$; revoke all on function reborn_internal.roll_craft_critical() from public,anon,authenticated;
