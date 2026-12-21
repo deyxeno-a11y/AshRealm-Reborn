@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,archerAttackMultiplier,HUNTER_MARK,buyHunterMark,castHunterMark,hunterMarkActive,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind} from './solo-archer-skills.js';
 import {performAttack} from './solo-combat.js';
 for(const [name,def] of Object.entries(ARCHER_PASSIVES)){
  const state={level:def.level-1,gold:def.price};
@@ -63,3 +63,16 @@ assert.equal(buyArcherConcentration(insufficient).reason,'gold');
 const loaded={archerConcentrationLearned:true,mp:115,maxMp:115};
 ensureArcherMana(loaded);
 assert.equal(loaded.mp,115);
+
+const second={level:1,gold:1000,hp:100,mp:40,maxMp:100};
+assert.equal(castSecondWind(second,100,1000).reason,'unlearned');
+assert.equal(buySecondWind(second).ok,true);
+assert.equal(second.gold,0);
+assert.equal(buySecondWind(second).reason,'already-learned');
+assert.equal(castSecondWind(second,100,1000).ok,true);
+assert.equal(second.hp,95);
+assert.equal(second.mp,50);
+assert.equal(castSecondWind(second,100,1001).reason,'cooldown');
+assert.equal(castSecondWind({...second,hp:5},100,1000+SECOND_WIND.cooldownMs).reason,'health');
+assert.equal(castSecondWind({...second,mp:100},100,1000+SECOND_WIND.cooldownMs).reason,'full-mana');
+assert.equal(castSecondWind({...second,hp:100,mp:95},100,1000+SECOND_WIND.cooldownMs).mp,100);
