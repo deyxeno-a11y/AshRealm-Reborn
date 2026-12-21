@@ -22,4 +22,13 @@ assert.equal(solo.loadCharacter(warrior.id).state.level, 2);
 assert.equal(solo.loadCharacter('unknown'), null);
 assert.throws(() => solo.saveCharacter('unknown', {}), /Unknown/);
 assert.equal([...memory.keys()].every(k => k.startsWith('ashrealm.solo.v1.')), true);
+// Corrupted browser storage must not prevent character selection from opening.
+const profilesKey='ashrealm.solo.v1.profiles';
+const savedProfiles=memory.get(profilesKey);
+memory.set(profilesKey,'{"unexpected":"object"}');
+assert.deepEqual(solo.listProfiles(), []);
+assert.equal(solo.activeProfile(), null);
+memory.set(profilesKey,JSON.stringify([null,{id:'bad',nickname:'Broken',heroClass:'unknown'},mage]));
+assert.deepEqual(solo.listProfiles(), [mage]);
+memory.set(profilesKey,savedProfiles);
 console.log('AshRealm Solo storage tests passed');
