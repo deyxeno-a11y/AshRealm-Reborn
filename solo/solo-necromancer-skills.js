@@ -47,3 +47,15 @@ export function necroSummonDamage(state,now=Date.now()){
  const summons=(state.necroSummons||[]).filter(s=>s.hp>0);
  return summons.length*12*(now<(state.necroMasterWillUntil||0)?1.1:1);
 }
+
+export function tickNecroSummons(state,mobs,now=Date.now()){
+ if(!(state.necroSummons||[]).some(s=>s.hp>0)||now<(state.necroSummonAttackUntil||0))return {hits:[],killed:[]};
+ const target=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-state.x,m.y-state.y)<=230).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];
+ if(!target)return {hits:[],killed:[]};
+ const bonus=now<(target.necroWeaknessUntil||0)?1.1:1;
+ const damage=Math.max(1,Math.round(necroSummonDamage(state,now)*bonus));
+ const dealt=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
+ state.necroSummonAttackUntil=now+2000;
+ if(target.hp===0)target.respawn=now+(target.respawnMs??5000);
+ return {hits:[{mob:target,damage:dealt}],killed:target.hp===0?[target]:[]};
+}
