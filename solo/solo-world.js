@@ -394,7 +394,7 @@ function renderInventory(){
  for(const [key,label] of filters){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.category=key;button.onclick=()=>{panel.dataset.category=key;renderInventory();};button.classList.toggle('active',(panel.dataset.category||'all')===key);tabs.append(button);}
  panel.append(tabs);
  const selectedCategory=panel.dataset.category||'all';
- const summary=document.createElement('div');summary.className='solo-panel-summary';summary.textContent='Предметов: '+entries.reduce((sum,[,count])=>sum+count,0)+' · Видов: '+entries.length;
+ const summary=document.createElement('div');summary.className='solo-panel-summary';summary.textContent='Предметов: '+(entries.reduce((sum,[,count])=>sum+count,0)+Object.values(state.items||{}).reduce((sum,count)=>sum+(Number.isSafeInteger(count)&&count>0?count:0),0))+' · Видов: '+(entries.length+Object.keys(state.items||{}).filter(id=>(state.items[id]||0)>0&&RECIPES[id]).length);
  panel.append(summary);
  const items=document.createElement('div');items.className='solo-inventory-items';panel.append(items);
  for(const [id,count] of entries){
@@ -1050,7 +1050,10 @@ function renderTraining(message=''){
   const next=cost===null?null:skillStats(def,rank+1), gear=equipmentStats(state,profile.heroClass).attack;
   detail.textContent='Урон: '+(current.damage+gear)+(next?' → '+(next.damage+gear):'')+
    (current.heal?' · Лечение: '+current.heal+(next?' → '+next.heal:''):'')+
-   ' · КД '+(current.cooldown/1000).toLocaleString('ru-RU')+' с';
+   ' · КД '+(current.cooldown/1000).toLocaleString('ru-RU')+' с'+
+   ' · Дальность '+current.range+
+   (current.area?' · Массовое':'')+
+   ' · Ранг '+rank+'/10';
   const buy=document.createElement('button');
   buy.type='button';buy.dataset.train=def.id;
   if(!skillAvailable(SKILLS[profile.heroClass].indexOf(def))){
