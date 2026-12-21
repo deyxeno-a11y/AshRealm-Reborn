@@ -36,7 +36,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 function attack(now,skillIndex=-1){
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
- const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
+ const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,preferredTarget:selectedMob,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
  for(const {mob:victim,damage} of result.hits){victim.aggroUntil=now+6500;effects.push({x:victim.x,y:victim.y,at:now,damage});}
