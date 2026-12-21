@@ -216,6 +216,14 @@ console.log('Browser smoke: reloading offline');
  await page.getByText(/«Новобранец» SmokeHero/).waitFor();
  await page.locator('#auto').click();
  await page.getByRole('button',{name:'Авто: вкл.',exact:true}).waitFor();
+ // Auto-hunt must resume from the saved setting after a full browser reload.
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Авто: вкл.',exact:true}).waitFor();
+ const persistedAuto=await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id)?.state?.autoFarm;
+ });
+ if(persistedAuto!==true)throw Error('Auto-farm did not survive reload');
  await page.waitForFunction(()=>{
   const api=window.AshRealmSoloStorage,profile=api.activeProfile();
   const saved=api.loadCharacter(profile.id)?.state;
