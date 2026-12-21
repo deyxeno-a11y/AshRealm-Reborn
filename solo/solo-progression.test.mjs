@@ -7,7 +7,7 @@ async function load(name){
 }
 const {grantLoot}=await import('./solo-inventory.js');
 const {craft,equip,unequip,equipmentPower,equipmentStats,RECIPES}=await load('./solo-crafting.js');
-const {performAttack,receiveDamage,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await load('./solo-combat.js');
+const {performAttack,receiveDamage,nearestMob,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await load('./solo-combat.js');
 for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'],['scrapper','steel'],['weaver','cloth']]){
  const bag={};assert.equal(grantLoot(bag,type,()=>0).id,id);assert.equal(bag[id],10);
 }
@@ -20,6 +20,14 @@ for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'
  const far={x:999,y:0,hp:100};
  const fallback=performAttack({heroClass:'mage',skillIndex:0,mobs:[near,far],preferredTarget:far,hero:{x:0,y:0},now:10000,cooldowns:{}});
  assert.equal(fallback.target,near);
+}
+// Radius is inclusive; out-of-range and defeated mobs are not auto-targets.
+{
+ const close={x:200,y:0,hp:10},outside={x:201,y:0,hp:10},dead={x:1,y:0,hp:0};
+ assert.equal(nearestMob([outside,dead,close],0,0,200),close);
+ assert.equal(nearestMob([outside,dead],0,0,200),null);
+ assert.equal(nearestMob([outside,dead],0,0,Infinity),outside);
+ assert.equal(nearestMob([],0,0,Infinity),null);
 }
 // A defeated target cannot absorb further attacks: auto-combat must select
 // another living mob, and return out-of-range when no living target remains.
