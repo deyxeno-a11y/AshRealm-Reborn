@@ -206,9 +206,12 @@ function drawValleyHunterFlower(m,now){
 // Approved crimson moth: independently animated wings, antennae, legs and spore attack.
 function drawCrimsonMoth(m,now){
  const t=now/1000+m.phase,beat=Math.sin(t*8),hover=Math.sin(t*2.5)*5;
- const cycle=(t*.75+m.phase*.1)%5.2,charging=cycle>2.9&&cycle<3.8,burst=cycle>=3.8&&cycle<4.65;
- const x=m.x+Math.sin(t*.65)*10,y=m.y+Math.cos(t*.4)*5+hover;
- const wingFlex=Math.sin(t*8)*.18,wingLag=Math.sin(t*8-1.1)*.13;
+ // Alternating two attack performances: diving slash and crimson spore eruption.
+ const cycle=(t*.75+m.phase*.1)%5.2,attackIndex=Math.floor((t*.75+m.phase*.1)/5.2)%2;
+ const charging=cycle>2.9&&cycle<3.8,burst=cycle>=3.8&&cycle<4.65;
+ const dive=attackIndex===0&&burst?Math.sin(Math.PI*Math.min(1,(cycle-3.8)/.85)):0;
+ const x=m.x+Math.sin(t*.65)*10+dive*24,y=m.y+Math.cos(t*.4)*5+hover+dive*22-(charging?Math.sin((cycle-2.9)/.9*Math.PI)*9:0);
+ const wingFlex=Math.sin(t*(charging?13:8))*.18+(charging?.13:0),wingLag=Math.sin(t*8-1.1)*.13-dive*.22;
  ctx.save();ctx.translate(x,y);ctx.scale(1.2,1.2);
  const path=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=1.7;ctx.strokeStyle=stroke;ctx.stroke()}};
  const line=(pts,color,width)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke()};
@@ -250,9 +253,20 @@ function drawCrimsonMoth(m,now){
  // A thin halo flashes at the end of each wingbeat, without obscuring the silhouette.
  ctx.strokeStyle='rgba(231,129,153,'+(.12+.12*Math.max(0,beat))+')';ctx.lineWidth=1;
  ctx.beginPath();ctx.ellipse(0,-28,60+Math.abs(beat)*4,40,0,0,Math.PI*2);ctx.stroke();
- // Red spore blast is an attack cue; combat damage is not implemented on this preview.
+ // Anticipation: two sharp wing beats and a glowing target cue.
+ if(charging){const p=(cycle-2.9)/.9;ctx.globalAlpha=.3+p*.45;ctx.strokeStyle=attackIndex===0?'#f3d2bd':'#e58ca6';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-36,-35);ctx.quadraticCurveTo(0,-53-p*14,36,-35);ctx.stroke();ctx.globalAlpha=1;}
+ // Attack visuals are demonstration only; no damage or server hit event is dispatched.
+
  if(charging){const p=(cycle-2.9)/.9;ctx.strokeStyle='rgba(238,126,148,'+(.25+p*.65)+')';ctx.lineWidth=2+p*3;ctx.beginPath();ctx.arc(0,-33,10+p*17,0,7);ctx.stroke()}
- if(burst){const p=(cycle-3.8)/.85;ctx.globalAlpha=1-p;
+ if(burst&&attackIndex===0){
+   const p=(cycle-3.8)/.85;
+   ctx.globalAlpha=(1-p)*.85;ctx.strokeStyle='#ffd6ce';ctx.lineWidth=5*(1-p);
+   for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*-14,-24);ctx.quadraticCurveTo(side*55,-60-p*12,side*80,-3+p*16);ctx.stroke()}
+   for(let i=0;i<12;i++){const angle=i*2.399,dist=p*(24+i*4);ctx.fillStyle=i%2?'#ffcab8':'#c54d6b';ctx.beginPath();ctx.arc(Math.cos(angle)*dist,-29+Math.sin(angle)*dist,1.4+i%3,0,7);ctx.fill()}
+   ctx.globalAlpha=1;
+ }
+ if(burst&&attackIndex===1){const p=(cycle-3.8)/.85;ctx.globalAlpha=1-p;
    ctx.strokeStyle='#f4a6b2';ctx.lineWidth=3*(1-p);ctx.beginPath();ctx.ellipse(0,-34,13+p*48,9+p*34,0,0,Math.PI*2);ctx.stroke();
    for(let i=0;i<26;i++){const a=i*2.399+p*.5,r=10+p*(35+i%5*8);ctx.fillStyle=i%3?'#d87988':'#f5b7a5';ctx.beginPath();ctx.arc(Math.cos(a)*r,-34+Math.sin(a)*r*.7,1.5+i%3,0,7);ctx.fill()}ctx.globalAlpha=1}
  ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#160e16';ctx.strokeText('Багровый мотылёк · 23 ур.',0,-86);ctx.fillStyle='#f2d7c2';ctx.fillText('Багровый мотылёк · 23 ур.',0,-86);
