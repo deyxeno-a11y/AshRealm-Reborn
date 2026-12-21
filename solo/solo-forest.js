@@ -220,71 +220,43 @@ export function forestLoot(kind,roll=Math.random){
  return def&&roll()<def.chance?{id:def.drop,count:10}:null;
 }
 
-// Initial four slots of the online spawn spiral, projected from the larger forest
-// onto the existing compact Solo map. The catalogue retains the online count.
-export function soloBanditSpawns(){
- const def=forestDefinition('bandit');
- return Array.from({length:4},(_,i)=>{
-  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
-  return {type:def.kind,x:35+(7108+Math.cos(a)*r-3344)*890/(10032-3344),
-   y:35+(340+Math.sin(a)*r)*610/3000};
+// Canonical camp centers and spiral parameters, from the migration cited above.
+const camps=Object.freeze([
+ ['boar',3764,340,30,225,0],['wolf',5436,340,35,245,0],
+ ['bandit',7108,340,30,225,0],['spirit',8780,340,30,225,0],
+ ['golem',3764,1050,30,225,0],['spider',5436,1050,30,225,0],
+ ['bear',7108,1050,30,225,0],['leprechaun',8780,1050,30,225,0],
+ ['thorn',3764,1840,35,205,3.2],['bog',5436,1840,35,205,3.6],
+ ['crypt',7108,1840,35,205,4],['cinder',8780,1840,35,205,4.4],
+ ['crystal',3764,2550,35,205,4.800000000000001],['wraith',5436,2550,35,205,5.2],
+ ['knight',7108,2550,35,205,5.6000000000000005],['sentinel',8780,2550,35,205,6]
+]);
+const compactOnly=new Set(['bear','crypt']); // Full projected circles intersect Ashgard.
+const compactSlots=4;
+
+function campSlots(kind,first=0,limit=compactSlots){
+ const [,cx,cy,minRadius,spread,phase]=camps.find(camp=>camp[0]===kind);
+ const count=forestDefinition(kind).count;
+ return Array.from({length:Math.min(count-first,limit)},(_,offset)=>{
+  const i=first+offset,a=i*2.399963+phase,r=minRadius+Math.sqrt((i+.5)/count)*spread;
+  return {type:kind,x:35+(cx+Math.cos(a)*r-3344)*890/6688,
+   y:35+(cy+Math.sin(a)*r)*610/3000};
  });
 }
 
-// Same projection and initial four-slot slice as the bandit camp, using the spirit's original center.
-export function soloSpiritSpawns(){
- const def=forestDefinition('spirit');
- return Array.from({length:4},(_,i)=>{
-  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
-  return {type:def.kind,x:35+(8780+Math.cos(a)*r-3344)*890/(10032-3344),
-   y:35+(340+Math.sin(a)*r)*610/3000};
- });
+export const soloBanditSpawns=()=>campSlots('bandit');
+export const soloSpiritSpawns=()=>campSlots('spirit');
+export const soloGolemSpawns=()=>campSlots('golem');
+export const soloSpiderSpawns=()=>campSlots('spider');
+export const soloBearAndLeprechaunSpawns=()=>['bear','leprechaun'].flatMap(kind=>campSlots(kind));
+export const soloLateForestSpawns=()=>LATE_FOREST.flatMap(kind=>campSlots(kind));
+
+// Do not disturb original Solo tutorial encounters or existing camp anchors.
+export function additionalForestSpawns(onlineStory){
+ return onlineStory?camps.slice(2).flatMap(([kind])=>compactOnly.has(kind)?[]:
+  campSlots(kind,compactSlots,forestDefinition(kind).count-compactSlots)):[];
 }
 
-// First four slots of the online golem camp, on Solo's smaller map.
-export function soloGolemSpawns(){
- const def=forestDefinition('golem');
- return Array.from({length:4},(_,i)=>{
-  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
-  return {type:def.kind,x:35+(3764+Math.cos(a)*r-3344)*890/(10032-3344),
-   y:35+(1050+Math.sin(a)*r)*610/3000};
- });
-}
-
-// The first four online spider camp slots, projected onto the compact Solo map.
-export function soloSpiderSpawns(){
- const def=forestDefinition('spider');
- return Array.from({length:4},(_,i)=>{
-  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
-  return {type:def.kind,x:35+(5436+Math.cos(a)*r-3344)*890/(10032-3344),
-   y:35+(1050+Math.sin(a)*r)*610/3000};
- });
-}
-
-// Use the same online four-slot projection as the other compact Solo camps.
-export function soloBearAndLeprechaunSpawns(){
- return [['bear',7108],['leprechaun',8780]].flatMap(([kind,centerX])=>{
-  const def=forestDefinition(kind);
-  return Array.from({length:4},(_,i)=>{
-   const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
-   return {type:def.kind,x:35+(centerX+Math.cos(a)*r-3344)*890/(10032-3344),
-    y:35+(1050+Math.sin(a)*r)*610/3000};
-  });
- });
-}
-
-// First four online slots per camp, projected onto the current Solo map.
-export function soloLateForestSpawns(){
- return [
-  ['thorn',3764,1840,3.2],['bog',5436,1840,3.6],['crypt',7108,1840,4],['cinder',8780,1840,4.4],
-  ['crystal',3764,2550,4.800000000000001],['wraith',5436,2550,5.2],
-  ['knight',7108,2550,5.6000000000000005],['sentinel',8780,2550,6]
- ].flatMap(([kind,centerX,centerY,phase])=>{
-  const def=forestDefinition(kind);
-  return Array.from({length:4},(_,i)=>{
-   const a=i*2.399963+phase,r=35+Math.sqrt((i+.5)/def.count)*205;
-   return {type:def.kind,x:35+(centerX+Math.cos(a)*r-3344)*890/(10032-3344),
-    y:35+(centerY+Math.sin(a)*r)*610/3000};
-  });
- });
+export function projectSoloCampSpawn({x,y}){
+ return {x:480+(x-480)*4,y:340+(y-340)*4};
 }

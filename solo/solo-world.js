@@ -14,7 +14,7 @@ import {drawSpider} from './solo-spider-model.js';
 import {drawGolem,stepGolemSlam} from './solo-golem.js';
 import {drawSpirit,stepSpiritRoots} from './solo-spirit.js';
 import {drawBandit} from './solo-bandit-model.js';
-import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns,soloSpiderSpawns,soloBearAndLeprechaunSpawns,soloLateForestSpawns,LATE_FOREST} from './solo-forest.js';
+import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns,soloSpiderSpawns,soloBearAndLeprechaunSpawns,soloLateForestSpawns,additionalForestSpawns,projectSoloCampSpawn,LATE_FOREST} from './solo-forest.js';
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,DUNGEONS,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
@@ -83,7 +83,7 @@ state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
 const bestiaryTypes={woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'}};
 
-const forestMobs=[{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns(),...soloSpiderSpawns(),...soloBearAndLeprechaunSpawns(),...soloLateForestSpawns()];
+const forestMobs=[{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns(),...soloSpiderSpawns(),...soloBearAndLeprechaunSpawns(),...soloLateForestSpawns(),...additionalForestSpawns(onlineStory)];
 // Keep the original town/tutorial encounters in place; expand the ported online camps.
 // The existing Solo projection is scaled back into a traversable overworld.
 forestMobs.forEach((m,i)=>{
@@ -91,7 +91,7 @@ forestMobs.forEach((m,i)=>{
   // Legacy tutorial mobs must remain available, but never spawn on Ashgard's plaza.
   m.x=m.x<480?m.x-1050:m.x+1050;
   m.y=m.y<340?m.y-400:m.y+400;
- }else{m.x=480+(m.x-480)*4;m.y=340+(m.y-340)*4;}
+ }else Object.assign(m,projectSoloCampSpawn(m));
  if(isPortedForest(m.type)){
   const def=forestDefinition(m.type);
   Object.assign(m,{name:def.name,hp:def.hp,max:def.hp,damage:def.damage,respawnMs:def.respawnSeconds*1000});
@@ -101,9 +101,10 @@ forestMobs.forEach((m,i)=>{
 const mapSpots=FOREST.flatMap(def=>{
  const residents=forestMobs.filter(m=>m.type===def.kind);
  if(!residents.length)return [];
- // Wolves and boars still use dispersed legacy spawns, not one central camp.
- const x=def.kind==='wolf'||def.kind==='boar'?residents[0].homeX:residents.reduce((sum,m)=>sum+m.homeX,0)/residents.length;
- const y=def.kind==='wolf'||def.kind==='boar'?residents[0].homeY:residents.reduce((sum,m)=>sum+m.homeY,0)/residents.length;
+ // Freeze the existing camp pins and Rift centers as population expands.
+ const anchors=residents.slice(0,def.kind==='wolf'||def.kind==='boar'?1:4);
+ const x=anchors.reduce((sum,m)=>sum+m.homeX,0)/anchors.length;
+ const y=anchors.reduce((sum,m)=>sum+m.homeY,0)/anchors.length;
  return [{x,y,count:residents.length,def}];
 });
 // The online event rolls among the first eight forest spots.
