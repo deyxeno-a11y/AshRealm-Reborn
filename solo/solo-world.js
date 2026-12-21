@@ -442,7 +442,18 @@ document.getElementById('npcClose').onclick=()=>document.getElementById('npcPane
 function completeQuest(person){const q=quests[state.quest];if(!q||q.npc!==person.name)return;const progress=q.item?(state.inventory[q.item]||0):state.questKills;if(progress<q.goal){document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+progress+'/'+q.goal+')';return;}if(q.item){state.inventory[q.item]-=q.goal;if(!state.inventory[q.item])delete state.inventory[q.item];}state.gold+=q.rewardGold;state.xp+=q.rewardXp;while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}state.quest++;state.questKills=0;save();openNpc(person);}
 document.getElementById('questButton').onclick=()=>{const q=quests[state.quest];openNpc(q?([npc,...villagers].find(p=>p.name===q.npc)||npc):npc);};
 const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getElementById('mapDestinations');
-document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildren();for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}mapPanel.hidden=false;};
+document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildren();for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}
+ const heading=document.createElement('h4');heading.textContent='Локации охоты · из онлайн-версии';heading.style.margin='16px 0 8px';mapDestinations.append(heading);
+ for(const def of FOREST){
+  const residents=forestMobs.filter(m=>m.type===def.kind);
+  if(!residents.length)continue;
+  const center={x:residents.reduce((sum,m)=>sum+m.homeX,0)/residents.length,y:residents.reduce((sum,m)=>sum+m.homeY,0)/residents.length};
+  const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';
+  row.textContent=def.territory+' · ур. '+def.level+' · '+def.name+' · идти';
+  row.onclick=()=>{target=center;selectedMob=null;mapPanel.hidden=true;document.getElementById('status').textContent='Путь: '+def.territory;};
+  mapDestinations.append(row);
+ }
+ mapPanel.hidden=false;};
 document.getElementById('mapClose').onclick=()=>mapPanel.hidden=true;
 const bestiaryPanel=document.getElementById('bestiaryPanel');
 document.getElementById('bestiaryButton').onclick=()=>{
