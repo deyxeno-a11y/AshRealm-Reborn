@@ -72,3 +72,23 @@ export function buyArcherConcentration(state){
  ensureArcherMana(state);
  return {ok:true,maxMp:state.maxMp};
 }
+
+export const SECOND_WIND=Object.freeze({id:'archer-second-wind',level:1,price:1000,cooldownMs:20000,hpFraction:.05,mpFraction:.10});
+export function buySecondWind(state){
+ if(state.archerSecondWindLearned)return {ok:false,reason:'already-learned'};
+ if((state.level||1)<SECOND_WIND.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<SECOND_WIND.price)return {ok:false,reason:'gold'};
+ state.gold-=SECOND_WIND.price;state.archerSecondWindLearned=true;return {ok:true};
+}
+export function castSecondWind(state,maxHp,now=Date.now()){
+ if(!state.archerSecondWindLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.archerSecondWindCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ if(!Number.isFinite(state.maxMp)||!Number.isFinite(state.mp))return {ok:false,reason:'mana'};
+ const hpCost=Math.ceil(maxHp*SECOND_WIND.hpFraction);
+ if(!Number.isFinite(state.hp)||state.hp<=hpCost)return {ok:false,reason:'health'};
+ if(state.mp>=state.maxMp)return {ok:false,reason:'full-mana'};
+ state.hp-=hpCost;
+ state.mp=Math.min(state.maxMp,state.mp+Math.ceil(state.maxMp*SECOND_WIND.mpFraction));
+ state.archerSecondWindCooldownUntil=now+SECOND_WIND.cooldownMs;
+ return {ok:true,hpCost,mp:state.mp};
+}
