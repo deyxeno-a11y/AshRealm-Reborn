@@ -19,6 +19,8 @@ const npc={x:490,y:405,name:'Элира',portrait:'👩‍🦰'};
 const merchant={x:595,y:390,name:'Бакалейщик Торен',portrait:'🧔',wares:[{id:'potion_small',name:'Зелье здоровья (+40 HP)',price:15,heal:40},{id:'potion_large',name:'Большое зелье здоровья (+80 HP)',price:28,heal:80}]};
 const quests=[{title:'Первый разговор',text:'Добро пожаловать в Пепельную долину. Я Элира. Поговори со мной, чтобы начать путь.',goal:0,rewardGold:10,rewardXp:20},{title:'Охота на волков',text:'Лес стал опасен. Победи трёх волков и возвращайся ко мне.',goal:3,rewardGold:30,rewardXp:80},{title:'Защита опушки',text:'Теперь одолей ещё пять существ на опушке. Твой путь только начинается.',goal:5,rewardGold:60,rewardXp:150}];
 state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
+state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
+const bestiaryTypes={wolf:{name:'Волк',drop:'Кожа ×10'},boar:{name:'Кабан',drop:'Кожа ×10'},woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'}};
 
 const mobs=[{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
 mobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;});
@@ -36,7 +38,7 @@ function attack(now,skillIndex=-1){
  if(projectiles.length>18)projectiles.shift();
  if(effects.length>24)effects.splice(0,effects.length-24);
  for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;if(state.quest===1&&mob.type==='wolf')state.questKills++;else if(state.quest===2)state.questKills++;
-   state.kills++;state.gold+=5;state.xp+=25;
+   state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
    if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
    while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}
@@ -180,6 +182,9 @@ document.getElementById('questButton').onclick=openNpc;
 const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getElementById('mapDestinations');
 document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildren();for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}mapPanel.hidden=false;};
 document.getElementById('mapClose').onclick=()=>mapPanel.hidden=true;
+const bestiaryPanel=document.getElementById('bestiaryPanel');
+document.getElementById('bestiaryButton').onclick=()=>{const entries=document.getElementById('bestiaryEntries');entries.replaceChildren();for(const [id,entry] of Object.entries(bestiaryTypes)){const row=document.createElement('div');row.style.cssText='padding:9px 0;border-bottom:1px solid #6b5942';const kills=state.bestiary[id]||0;row.textContent=entry.name+' · Убито: '+kills+' · Добыча: '+entry.drop;entries.append(row);}bestiaryPanel.hidden=false;};
+document.getElementById('bestiaryClose').onclick=()=>bestiaryPanel.hidden=true;
 document.getElementById('attack').onclick=()=>attack(performance.now());
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
