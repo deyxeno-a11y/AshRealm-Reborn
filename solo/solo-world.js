@@ -273,7 +273,8 @@ for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-48
  }
 }
 ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
-for(const m of mobs){if(m.hp<=0)continue;const showMobLabel=m===selectedMob||Math.hypot(m.x-state.x,m.y-state.y)<155;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
+const nearbyLabelMobs=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-state.x,m.y-state.y)<155).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y)).slice(0,2);
+for(const m of mobs){if(m.hp<=0)continue;const showMobLabel=m===selectedMob||nearbyLabelMobs.includes(m);if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
  const model={...m,kind:m.type,maxHp:m.max,preview:true,walking:true};
  if(LATE_FOREST.includes(m.type))drawHuntEnemy(ctx,model,t);else if(m.type==='bear')drawBear(ctx,model,t);else if(m.type==='leprechaun')drawLeprechaun(ctx,model,t);else if(m.type==='spider')drawSpider(ctx,model,t);else if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
  if(showMobLabel){ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillStyle='#ead3a7';
