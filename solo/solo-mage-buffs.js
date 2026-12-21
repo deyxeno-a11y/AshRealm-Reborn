@@ -102,3 +102,33 @@ export function buyMagePassive(state,name){
  if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
  state.gold-=def.price;state[def.flag]=true;return {ok:true};
 }
+
+export const BLUE_MAGE_BUFFS=Object.freeze({
+ 'Магическое превосходство':{id:'magic-superiority',flag:'magicSuperiority',price:10000,level:26,cooldownMs:60000,durationMs:60000,critChanceBonus:.10},
+ 'Резонанс эфира':{id:'ether-resonance',flag:'etherResonance',price:12000,level:28,cooldownMs:60000,durationMs:60000,castSpeedBonus:.15},
+ 'Поток маны':{id:'mana-flow',flag:'manaFlow',price:16000,level:32,cooldownMs:60000,durationMs:60000,regenBonus:.25}
+});
+export const BATTLE_HEAL={id:'battle-heal',flag:'battleHeal',price:14000,level:30,cooldownMs:15000,healFraction:.08};
+export function buyBlueMageSkill(state,def){
+ if(!def||!def.flag)return {ok:false,reason:'unknown-skill'};
+ if(state[def.flag+'Learned'])return {ok:false,reason:'already-learned'};
+ if((state.level||1)<def.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
+ state.gold-=def.price;state[def.flag+'Learned']=true;return {ok:true};
+}
+export function castBlueMageSkill(state,def,maxHp=100,now=Date.now()){
+ if(!def||!def.flag)return {ok:false,reason:'unknown-skill'};
+ if(!state[def.flag+'Learned'])return {ok:false,reason:'unlearned'};
+ if(now<(state[def.flag+'CooldownUntil']||0))return {ok:false,reason:'cooldown'};
+ if(def.id===BATTLE_HEAL.id){
+  if(!Number.isFinite(state.hp)||state.hp>=maxHp)return {ok:false,reason:'full-health'};
+  const healed=Math.min(maxHp-state.hp,Math.max(1,Math.round(maxHp*def.healFraction)));
+  state.hp+=healed;state[def.flag+'CooldownUntil']=now+def.cooldownMs;return {ok:true,healed};
+ }
+ state[def.flag+'Until']=now+def.durationMs;
+ state[def.flag+'CooldownUntil']=now+def.cooldownMs;
+ return {ok:true,until:state[def.flag+'Until']};
+}
+export function blueMageBuffActive(state,def,now=Date.now()){
+ return !!def&&!!state[def.flag+'Learned']&&now<(state[def.flag+'Until']||0);
+}
