@@ -7,10 +7,36 @@
     if (active || !isApk()) return;
     active = true;
     document.documentElement.setAttribute('data-ashrealm-platform', 'android-app');
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = './platform/android.css?v=2';
-    document.head.appendChild(link);
+    // Hot-update the APK-only stylesheet without navigating or resetting the game.
+    // Fetch with no-store; swap the style only when its content actually changes.
+    const oldLink = document.querySelector('link[href*="platform/android.css"]');
+    if (oldLink) oldLink.remove();
+    const liveStyle = document.createElement('style');
+    liveStyle.id = 'ashrealm-apk-remote-css';
+    document.head.appendChild(liveStyle);
+    let lastCss = '';
+    let fetching = false;
+    async function refreshCss() {
+      if (fetching || document.hidden) return;
+      fetching = true;
+      try {
+        const response = await fetch('./platform/android.css?live=' + Date.now(), {cache:'no-store'});
+        if (!response.ok) throw new Error('Android HUD CSS HTTP ' + response.status);
+        const nextCss = await response.text();
+        if (nextCss !== lastCss) {
+          liveStyle.textContent = nextCss;
+          lastCss = nextCss;
+          window.dispatchEvent(new CustomEvent('ashrealm:android-ui-updated'));
+        }
+      } catch (error) {
+        console.warn('[AshRealm Android UI] Update check failed:', error);
+      } finally { fetching = false; }
+    }
+    refreshCss();
+    setInterval(refreshCss, 12000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refreshCss();
+    });
     const existing = document.getElementById('ashrealm-apk-menu');
     const menu = existing || document.createElement('button');
     if (!existing) {
