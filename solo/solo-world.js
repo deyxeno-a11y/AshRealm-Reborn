@@ -1207,10 +1207,11 @@ function renderTraining(message=''){
    const heroic=profile.heroClass==='mage'?HEROIC_MAGE_SKILLS[skill.name]:null;
    const warriorPassive=profile.heroClass==='warrior'?WARRIOR_PASSIVES[skill.name]:null;
    const archerPassive=profile.heroClass==='archer'?ARCHER_PASSIVES[skill.name]:null;
+   const hunterMark=profile.heroClass==='archer'&&skill.name==='Метка охотника';
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1240,6 +1241,20 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(hunterMark){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=HUNTER_MARK.id;
+    const learned=!!state.archerHunterMarkLearned,remaining=Math.max(0,(state.archerHunterMarkCooldownUntil||0)-Date.now());
+    action.textContent=!learned?'Изучить за '+HUNTER_MARK.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?state.gold<HUNTER_MARK.price:remaining>0;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=learned?castHunterMark(state):buyHunterMark(state);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(learned?'Метка охотника активирована.':'Метка охотника изучена.');
     };
     info.append(action);
    }
