@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const url='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_shared_forest',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
-const states=new Map();let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,lastRefresh=0;
+const states=new Map();const seenOaths=new Set();let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,lastRefresh=0;
 const counts={wolf:32,boar:28,bandit:26,spirit:24,golem:22,spider:24,bear:22,leprechaun:22,thorn:18,bog:18,crypt:16,cinder:16,crystal:16,wraith:16,knight:14,sentinel:14};
 const zoneOk=()=>['forest','sanctuary'].includes(window.rebornWorldLocal?.zone);
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
@@ -29,7 +29,7 @@ async function rpc(c,action,extra={},retry=false){
 }
 async function refresh(){
  const c=context();if(!c||!zoneOk()){ready=false;return}
- if(c.id!==owner){owner=c.id;states.clear();visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
+ if(c.id!==owner){owner=c.id;states.clear();seenOaths.clear();visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
  if(busy||Date.now()-lastRefresh<300)return;
  busy=true;lastRefresh=Date.now();
  try{let r;try{r=await rpc(c,'snapshot')}catch(err){if(!/HTTP 404|PGRST202/i.test(err.message))throw err;r=await rpc(c,'snapshot_legacy',{p_action:'snapshot',p_mob_id:null,p_generation:null,p_hit_id:null,p_damage:null});}if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
@@ -37,6 +37,18 @@ async function refresh(){
  finally{busy=false}
 }
 function canHit(e){const c=context();return managed(e)&&ready&&c?.id===owner&&states.get(e.id)?.hp>0}
+function applyOath(c,proc){
+ if(!proc||typeof proc.id!=='string'||seenOaths.has(proc.id)||!same(c)||!Array.isArray(proc.hits))return;
+ seenOaths.add(proc.id);if(seenOaths.size>256)seenOaths.delete(seenOaths.values().next().value);
+ for(const impact of proc.hits){
+  setState(impact.mob);
+  if(impact.accepted&&impact.killed&&impact.mob){window.rebornSharedMobKilled?.({id:impact.mob.id,kind:impact.mob.kind,hp:0,x:impact.x,y:impact.y,deathAt:performance.now()},impact.reward);window.rebornForestRewards.receive?.(c.id,impact.reward?.receipt)}
+ }
+ if(!zoneOk()||!proc.hits.length)return;
+ window.rebornPlayAscensionCombatFX?.(proc.class,proc.x,proc.y,proc.tx,proc.ty);
+ const delay=proc.class==='mage'?1850:proc.class==='necromancer'?500:200;
+ for(const impact of proc.hits)setTimeout(()=>{if(same(c)&&zoneOk())window.rebornCombatText?.('damage',impact.damage,impact.x,impact.y)},delay+((impact.wave||1)-1)*480);
+}
 function hit(e,d,proof){
  if(!canHit(e)||!Number.isFinite(d)||d<=0)return false;
  const c=context(),row=states.get(e.id),id=e.id,damage=Math.min(10000000,Math.max(1,Math.round(d))),hitId=window.rebornForestRewards.newId();
@@ -54,6 +66,7 @@ function hit(e,d,proof){
    window.rebornSharedMobKilled?.({id,kind:e.kind,hp:0,x,y,deathAt:performance.now()},data.reward);
    window.rebornForestRewards.receive?.(c.id,data.reward?.receipt);
   }
+  applyOath(c,data.ascension);
  }).catch(err=>{if(same(c)){window.rebornSharedCombatStatus=err.message;const latest=states.get(id);if(latest)window.rebornApplySharedMob?.(latest);refresh()}})
  return true;
 }
