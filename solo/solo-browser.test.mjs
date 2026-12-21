@@ -203,13 +203,13 @@ console.log('Browser smoke: reloading offline');
  await page.getByText(/Лесной волк.*Волчья чаща.*Кожа ×10 \(6%\)/).waitFor();
  await page.getByText(/Лесной кабан.*Кабанья низина.*Кожа ×10 \(8%\)/).waitFor();
  await page.getByText(/Лесной разбойник.*Лагерь разбойников.*Ткань ×10 \(6%\).*Побед: 0/).waitFor();
- // Place the disposable test hero at the projected original bandit camp.
+ // Place the disposable test hero at the expanded forest camp (4x around the city).
  await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
  await page.locator('a[href="./world.html"]').waitFor();
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
   const saved=api.loadCharacter(profile.id).state;
-  api.saveCharacter(profile.id,{...saved,x:540,y:112,hp:100,autoFarm:false});
+  api.saveCharacter(profile.id,{...saved,x:720,y:-572,hp:100,autoFarm:false});
  });
  await page.addInitScript(()=>{Math.random=()=>0;});
  await page.locator('a[href="./world.html"]').click();
