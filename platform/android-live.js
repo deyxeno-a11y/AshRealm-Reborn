@@ -48,16 +48,19 @@
     }
     // Replace old APK handler when present, so only one controller owns the menu.
     menu.onclick = function () {
-      const open = document.body.classList.toggle('apk-menu-open');
-      menu.textContent = open ? '×' : '☰';
-      menu.setAttribute('aria-label', open ? 'Скрыть меню' : 'Показать меню');
+      document.body.classList.remove('apk-menu-open');
+      menu.textContent = '☰';
+      const original = document.getElementById('rhMenu') || window.__rebornMenu;
+      if (original) original.click();
     };
-    document.addEventListener('click', function (event) {
-      if (event.target.closest('.rh-nav button')) {
-        document.body.classList.remove('apk-menu-open');
-        menu.textContent = '☰';
-      }
-    });
+    const panel = document.getElementById('rhPanel');
+    function syncMenu() {
+      menu.hidden = !!panel && !panel.hidden;
+      menu.style.setProperty('display', menu.hidden ? 'none' : '', menu.hidden ? 'important' : '');
+      document.body.classList.remove('apk-menu-open');
+    }
+    if(panel) new MutationObserver(syncMenu).observe(panel,{attributes:true,attributeFilter:['hidden']});
+    syncMenu();
     let queued = false;
     function syncControls() {
       queued = false;
