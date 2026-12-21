@@ -681,9 +681,12 @@ document.getElementById('hpText').textContent='HP '+state.hp+' / '+hpMax;
 const hasMp=Number.isFinite(state.mp)&&Number.isFinite(state.maxMp)&&state.maxMp>0;
 document.getElementById('mpFill').style.width=hasMp?Math.max(0,Math.min(100,state.mp/state.maxMp*100))+'%':'0%';
 document.getElementById('mpText').textContent=hasMp?'MP '+state.mp+' / '+state.maxMp:'MP · не используется';
-document.getElementById('xpFill').style.width='0%';
-document.getElementById('xpText').textContent='XP '+state.xp;
-document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
+const xpRequired=Math.max(1,state.level*100);
+document.getElementById('xpFill').style.width=Math.max(0,Math.min(100,state.xp/xpRequired*100))+'%';
+document.getElementById('xpText').textContent='XP '+state.xp+' / '+xpRequired;
+document.getElementById('goldValue').textContent=state.gold;
+document.getElementById('powerValue').textContent=equipmentPower(state);
+document.getElementById('stats').textContent='Ур. '+state.level+' · Побед '+state.kills;
 }
 function takeMobDamage(amount,now,magic=false){
  if(!crypt&&inTown())return false;
