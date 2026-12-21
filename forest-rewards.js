@@ -59,7 +59,7 @@ async function reconcile(){
  catch(e){console.warn('Forest receipt recovery:',e.message)}
  finally{busy=false}
 }
-window.rebornForestRewards={supports,claim,reconcile};
+window.rebornForestRewards={supports,claim,reconcile,deviceId,newId:uuid,receive:(id,receipt)=>{const c=context();if(c?.id===id)deliver(c,receipt).catch(e=>console.warn('Shared loot delivery:',e.message))}};
 setInterval(reconcile,15000);
 window.addEventListener('online',reconcile);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcile()});
