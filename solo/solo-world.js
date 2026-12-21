@@ -985,6 +985,7 @@ if((profile.heroClass==='mage'||profile.heroClass==='archer'||profile.heroClass=
 if(profile.heroClass==='necromancer'&&!inTown()){
  state.necroMaxHp=maxHealth(state);
  const summonHits=tickNecroSummons(state,mobs,Date.now());
+ for(const victim of summonHits.killed)victim.respawn=now+(victim.respawnMs??5000);
  if(summonHits.hits.length)save();
  for(const {mob,damage} of summonHits.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});mob.aggroUntil=now+6500;}
  if(summonHits.killed.length){
@@ -993,6 +994,7 @@ if(profile.heroClass==='necromancer'&&!inTown()){
  }
 }
 const bleed=tickBleeding(mobs,Date.now());
+for(const victim of bleed.killed)victim.respawn=now+(victim.respawnMs??5000);
 for(const {mob,damage} of bleed.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});}
 if(bleed.killed.length){
  if(crypt){creditCryptDefeats(state,crypt,bleed.killed,Date.now());}
