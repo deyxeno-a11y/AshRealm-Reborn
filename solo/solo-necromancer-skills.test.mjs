@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,tickNecroSummons} from './solo-necromancer-skills.js';
+import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced} from './solo-necromancer-skills.js';
 for(const [name,def] of Object.entries(NECRO_SKILLS)){
  const state={level:1,gold:def.price,mp:100,hp:50};
  assert.equal(buyNecroSkill(state,name).ok,true);
@@ -20,3 +20,25 @@ assert.equal(enemy.rootedUntil,3000);
 assert.equal(castNecroSkill(hero,'Переливание жизни',{maxHp:100,now:1000}).ok,true);
 assert.equal(hero.hp,58);
 assert.equal(castNecroSkill(hero,'Приказ: уничтожить',{target:enemy,now:1000}).ok,true);
+
+for(const [name,def] of Object.entries(NECRO_ADVANCED)){
+ const state={level:def.level-1,gold:def.price,mp:100};
+ assert.equal(buyNecroAdvanced(state,name).reason,'level');
+ state.level=def.level;
+ assert.equal(buyNecroAdvanced(state,name).ok,true);
+ assert.equal(state.gold,0);
+ assert.equal(buyNecroAdvanced(state,name).reason,'already-learned');
+}
+const advanced={x:0,y:0,hp:40,necroMaxHp:100,mp:100,necroArchersLearned:true,necroSlaughterLearned:true,necroExhaustionLearned:true,necroDominionLearned:true,necroTirelessLearned:true,necroSoulHarvestLearned:true};
+assert.equal(castNecroAdvanced(advanced,'Призыв скелетов-лучников',{now:1000}).ok,true);
+assert.equal(advanced.necroSummons.length,5);
+assert.equal(advanced.necroSummons.filter(s=>s.kind==='archer').length,2);
+const victim={x:100,y:0,hp:100};
+assert.equal(castNecroAdvanced(advanced,'Проклятие истощения',{target:victim,now:1000}).ok,true);
+assert.equal(victim.necroExhaustionUntil,16000);
+assert.equal(castNecroAdvanced(advanced,'Приказ: резня',{target:victim,mobs:[victim],now:1000}).hits.length,1);
+assert.ok(advanced.necroSummonAttackUntil===undefined);
+const weak={x:100,y:0,hp:1};
+assert.equal(tickNecroSummons(advanced,[weak],2000).killed.length,1);
+assert.equal(advanced.hp,43);
+assert.ok(advanced.necroSummonAttackUntil<4000);
