@@ -1,5 +1,5 @@
 import {recoveryResult} from './solo-recovery.js';
-import {WARRIOR_PASSIVES,buyWarriorPassive} from './solo-warrior-skills.js';
+import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
 import {createMinimap} from './solo-minimap.js';
 import {addTerritoryMap} from './solo-map.js';
 import { drawForestTerrain, insideForestTerrain } from './solo-terrain.js';
@@ -893,6 +893,12 @@ if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){const speed=150*(profile.heroClass==='mage'&&etherStepActive(state)?ETHER_STEP.speedMultiplier:1);if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*speed*dt,35,925):worldX(state.x+dx/len*speed*dt);state.y=crypt?clamp(state.y+dy/len*speed*dt,35,645):worldY(state.y+dy/len*speed*dt);}
 const safeZone=inTown();
 for(const mob of mobs){
+ if(mob.hp>0&&mob.bleedingUntil>now&&mob.bleedingNext<=now){
+  const ticks=Math.min(3,Math.floor((now-mob.bleedingNext)/1000)+1);
+  mob.hp=Math.max(0,mob.hp-(mob.bleedingDamage||1)*ticks);
+  mob.bleedingNext+=ticks*1000;
+  if(mob.hp===0)mob.respawn=now+(mob.respawnMs??5000);
+ }
  if(mob.hp>0&&mob.burningUntil>Date.now()&&mob.burningNext<=Date.now()){
   const ticks=Math.min(3,Math.floor((Date.now()-mob.burningNext)/1000)+1);
   mob.hp=Math.max(0,mob.hp-(mob.burningDamage||1)*ticks);
@@ -1151,8 +1157,9 @@ function renderTraining(message=''){
    const blue=profile.heroClass==='mage'?(BLUE_MAGE_BUFFS[skill.name]||(skill.name==='Боевое лечение'?BATTLE_HEAL:null)):null;
    const heroic=profile.heroClass==='mage'?HEROIC_MAGE_SKILLS[skill.name]:null;
    const warriorPassive=profile.heroClass==='warrior'?WARRIOR_PASSIVES[skill.name]:null;
+   const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1162,6 +1169,26 @@ function renderTraining(message=''){
      const result=buyEtherSource(state);if(!result.ok)return;
      if(!save()){Object.assign(state,previous);renderTraining('Не удалось сохранить умение.');return;}
      renderTraining('Источник эфира изучен · максимум MP '+result.maxMp);
+    };
+    info.append(action);
+   }
+   if(warriorActive){
+    const action=document.createElement('button');action.type='button';action.dataset.warriorSkill=warriorActive.id;
+    const learned=!!state[warriorActive.flag+'Learned'],now=Date.now(),remaining=Math.max(0,(state[warriorActive.flag+'CooldownUntil']||0)-now);
+    action.textContent=!learned?'Изучить за '+warriorActive.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?state.gold<warriorActive.price:remaining>0;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=learned?castWarriorActive(state,warriorActive,mobs,15+equipmentStats(state,'warrior').attack,performance.now()):buyWarriorActive(state,skill.name);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(result.hits){
+      for(const hit of result.hits){hit.mob.hitAt=performance.now();effects.push({x:hit.mob.x,y:hit.mob.y,at:performance.now(),damage:hit.damage});}
+      if(warriorActive.id==='warrior-charge'){const victim=result.target;const d=Math.hypot(victim.x-state.x,victim.y-state.y);if(d>0){state.x=worldX(victim.x-(victim.x-state.x)/d*65);state.y=worldY(victim.y-(victim.y-state.y)/d*65);}}
+      if(crypt)creditCryptDefeats(state,crypt,result.killed,Date.now());
+      else for(const mob of result.killed){state.kills=(state.kills||0)+1;state.gold+=mob.gold||1;}
+     }
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(learned?'Умение применено.':skill.name+' изучено.');
     };
     info.append(action);
    }
