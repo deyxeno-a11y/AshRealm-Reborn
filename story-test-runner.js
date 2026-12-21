@@ -6,7 +6,7 @@ if(window.rebornStoryTest)return;
 let current=null,panel=null,autoStartScheduled=false;
 const rand=()=>Math.random();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:10,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,skillsCast:{},purchases:[],wallets:{},manaSpent:0,manaRecovered:0,seconds:0,errors:[],events:[],stage:0});
+const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:10,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,skillsCast:{},purchases:[],wallets:{},freePotions:0,potionsUsed:0,potionsBought:0,manaSpent:0,manaRecovered:0,seconds:0,errors:[],events:[],stage:0});
 function view(){
  if(panel)return panel;
  panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui;pointer-events:auto;touch-action:pan-y';
@@ -30,7 +30,7 @@ function view(){
  }
  return panel;
 }
-function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · Куплено '+x.purchases.length+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
+function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · Умений '+x.purchases.length+' · Зелий '+x.potionsUsed+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
 async function run(){
  if(current?.status==='running')return;
  view();current=fresh();const x=current;
@@ -39,7 +39,7 @@ async function run(){
  let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const economy=window.rebornTestEconomyData?.();if(!economy?.rewards?.length||!economy.classes?.mage){x.errors.push('Данные цен и сюжетных наград недоступны');x.status='error';display();return x}
  const greenIds={mage:[0,1,2,3,4,5,6],necromancer:[0,1,2,3,4,5,6],warrior:[0,2,4,5,6,7,8],archer:[0,2,4,5,6,7,8]};
  const wallets=Object.fromEntries(Object.entries(greenIds).map(([klass,ids])=>[klass,{gold:0,learned:[],pending:ids.slice(),totalCost:ids.reduce((sum,i)=>sum+(economy.classes[klass]?.[i]?.price||0),0)}]));x.wallets=wallets;
- const player={...balance.hero,class:'mage',level:10};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='live-game-stats-and-skill-config-approximate-combat';x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
+ const player={...balance.hero,class:'mage',level:10};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='live-game-stats-and-skill-config-approximate-combat';x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
@@ -62,7 +62,7 @@ async function run(){
      const regen=Math.min(player.mp-mp,dt*7);mp+=regen;x.manaRecovered+=regen;
      if(foe>0){const taken=Math.max(1,Math.round(mob.damage*(.8+rand()*.4)*100/(100+player.pdef)));hp-=taken;x.damageTaken+=taken}
      if(hp<=0){x.deaths++;hp=player.hp;mp=player.mp;x.seconds+=18;simTime+=18}
-     if(hp<player.hp*.35){hp=Math.min(player.hp,hp+Math.round(player.hp*.45));x.heals++;x.seconds+=2;simTime+=2}
+     if((hp<player.hp*.6||mp<player.mp*.3)&&potions>0){potions--;x.potionsUsed++;const restoreHp=Math.min(player.hp-hp,50+5*(Math.max(1,player.level)-1));const restoreMp=Math.min(player.mp-mp,30+3*(Math.max(1,player.level)-1));hp+=restoreHp;mp+=restoreMp;x.heals++;x.manaRecovered+=restoreMp;x.seconds+=1;simTime+=1}
     }
     if(foe>0){x.errors.push('Слишком долгий бой: '+kind);break}
     x.kills++;
@@ -70,6 +70,7 @@ async function run(){
    x.events.push('⚔ '+q.title+': '+count+' × '+kind);
   }else{x.seconds+=7;x.events.push('◆ '+q.title+' (диалог, условный переход)')}
   const reward=economy.rewards[x.quests];if(!reward){x.errors.push('Нет награды для задания '+(x.quests+1));break}
+  if(x.quests===2){potions+=50;x.freePotions+=50;x.events.push('🎁 Бакалейщик: получено 50 бесплатных зелий восстановления')}
   for(const [klass,wallet] of Object.entries(wallets)){
    wallet.gold+=reward.gold;
    // Deterministic purchase order: cheapest affordable green skill first; no real account changes.
@@ -80,7 +81,7 @@ async function run(){
   display();await wait(25);
  }
  for(const [klass,wallet] of Object.entries(wallets)){x.events.push('💰 '+klass+': '+wallet.learned.length+'/7 зелёных, остаток '+wallet.gold+' золота');if(x.quests>=30&&wallet.learned.length!==7)x.errors.push(klass+': не куплены все зелёные умения к заданию 30')}
- if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'completed';
+ x.events.push('🧪 Бесплатных зелий: '+x.freePotions+', использовано: '+x.potionsUsed+', осталось: '+potions);if(x.status==='running')x.status=x.errors.length?'completed-with-errors':'completed';
  x.finished=new Date().toISOString();display();
  window.dispatchEvent(new CustomEvent('ashrealm:story-test-complete',{detail:x}));
  return x;
