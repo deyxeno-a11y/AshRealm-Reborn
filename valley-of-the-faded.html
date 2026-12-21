@@ -8,7 +8,7 @@ const stones=Array.from({length:175},(_,i)=>({x:55+rand(i+1)*1290,y:60+rand(i+40
 const cracks=Array.from({length:21},(_,i)=>({x:rand(i+300)*W,y:rand(i+700)*H,a:rand(i+800)*6.28,len:40+rand(i+1000)*95}));
 // Eight native valley silhouettes. Mixed populations are deterministic across reloads.
 const valleySpecies=[
-{name:'Пепельный падальщик',level:20,shape:'scavenger',tone:'#81716b'},
+{name:'Пепельный панцирник',level:20,shape:'shell',tone:'#81716b'},
 {name:'Слепой корнеед',level:20,shape:'root',tone:'#706052'},
 {name:'Сумеречный звонарь',level:21,shape:'bell',tone:'#6ba6a2'},
 {name:'Осквернённый цветок',level:22,shape:'flower',tone:'#795369'},
@@ -19,7 +19,7 @@ const valleySpecies=[
 ];
 const spotMix=[[0,1,2,3],[2,3,4,5,6],[4,5,6,7]];
 // Only approved/reworked species appear on the map; others remain hidden until redesigned.
-const activeValleySpecies=[2];
+const activeValleySpecies=[0];
 const mobs=spots.flatMap((s,j)=>Array.from({length:8},(_,i)=>{
  const species=activeValleySpecies[(i+j*2)%activeValleySpecies.length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/8)*s.r*.72;
  return {spot:j,species,x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,phase:i*2+j*5};
@@ -468,7 +468,50 @@ function drawDuskBell(m,now){
  ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#101b22';ctx.strokeText('Сумеречный звонарь · 21 ур.',0,-89);ctx.fillStyle='#d9f2e6';ctx.fillText('Сумеречный звонарь · 21 ур.',0,-89);
  ctx.restore();
 }
+// Ash carapace beetle: six-legged low crawler, armored shell and glowing furnace vents.
+function drawAshCarapace(m,now){
+ const t=now/1000+m.phase,cycle=(t*.7+m.phase*.09)%5.4;
+ const charge=cycle>2.7&&cycle<3.5?(cycle-2.7)/.8:0;
+ const roll=cycle>=3.5&&cycle<4.35?Math.sin((cycle-3.5)/.85*Math.PI):0;
+ const sparks=cycle>=3.85&&cycle<4.7?(cycle-3.85)/.85:-1;
+ const gait=t*4.2,x=m.x+Math.sin(t*.6)*6+roll*13,y=m.y+Math.cos(t*.8)*2;
+ ctx.save();ctx.translate(x,y);ctx.scale(.6,.6);
+ const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke()}};
+ const line=(pts,c,w)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+ ctx.fillStyle='#090b0c88';ctx.beginPath();ctx.ellipse(0,10,40,6,0,0,7);ctx.fill();
+ // Six independently phased insect legs with visible hooked feet.
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const px=-24+i*22,phase=gait+i*1.5+(side>0?Math.PI:0),lift=Math.max(0,Math.sin(phase))*5*(1-roll);
+  const dx=Math.cos(phase)*7*(1-roll),kneeY=-11+i*2;
+  line([[px,-25],[px+side*14,kneeY],[px+side*(24+dx),7-lift]],'#5b4b42',5);
+  line([[px+side*(24+dx),7-lift],[px+side*(30+dx),11-lift]],'#c0a28a',2.5);
+ }
+ // Segmented abdomen and broad two-piece volcanic shell.
+ poly([[-43,-27],[-35,-47],[-10,-54],[25,-45],[43,-29],[31,-14],[-32,-13]],'#57483e','#302c2b');
+ ctx.save();ctx.translate(0,-30);ctx.rotate(roll*1.15);
+ poly([[-41,0],[-33,-24],[-12,-34],[-3,-31],[-3,12],[-28,15]],'#87705c','#443c36');
+ poly([[3,-31],[19,-34],[38,-23],[43,0],[27,15],[3,12]],'#9b7d60','#493c33');
+ line([[0,-31],[0,13]],'#d8a074',3);
+ for(const [px,py] of [[-23,-18],[-17,0],[21,-16],[25,1]]){
+  line([[px-7,py-5],[px,py],[px+5,py-4]],'#3d3835',2);
+  ctx.fillStyle='#e58e53';ctx.globalAlpha=.55+charge*.45;ctx.beginPath();ctx.arc(px,py,2.3+charge,0,7);ctx.fill();ctx.globalAlpha=1;
+ }
+ ctx.restore();
+ // Triangular head, pincers and feelers.
+ poly([[31,-30],[47,-40],[59,-31],[55,-17],[41,-16]],'#70594a','#39342f');
+ for(const side of [-1,1]){line([[52,-23],[62,-21+side*7],[67,-17+side*12]],'#c3a188',4);
+ line([[45,-36],[50+Math.sin(t*3+side)*3,-51],[57,-56]],'#bba48a',2)}
+ ctx.shadowColor='#ffa461';ctx.shadowBlur=8;ctx.fillStyle='#ffbc77';ctx.beginPath();ctx.arc(49,-30,3,0,7);ctx.fill();ctx.shadowBlur=0;
+ // Furnace vents flare before the roll, and a trail of ash sparks follows it.
+ for(let i=0;i<4;i++){const px=-25+i*14;ctx.fillStyle='rgba(255,154,84,'+(.2+charge*.65)+')';ctx.beginPath();ctx.ellipse(px,-54-charge*8,3+charge*2,5+charge*7,0,0,7);ctx.fill()}
+ if(sparks>=0){ctx.save();ctx.globalAlpha=1-sparks;
+ for(let i=0;i<20;i++){const a=i*2.399,r=sparks*(25+i%5*11);ctx.fillStyle=i%3?'#db9c6a':'#ffe0a5';ctx.beginPath();ctx.arc(-15+Math.cos(a)*r,-22+Math.sin(a)*r*.55,1.5+i%3,0,7);ctx.fill()}
+ ctx.strokeStyle='#e5ae77';ctx.lineWidth=4*(1-sparks);ctx.beginPath();ctx.ellipse(0,3,18+sparks*65,5+sparks*18,0,0,7);ctx.stroke();ctx.restore()}
+ ctx.textAlign='center';ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#161210';ctx.strokeText('Пепельный панцирник · 20 ур.',0,-82);ctx.fillStyle='#f3dfc6';ctx.fillText('Пепельный панцирник · 20 ур.',0,-82);
+ ctx.restore();
+}
 function drawValleyMob(m,now){
+ if(m.species===0)return drawAshCarapace(m,now);
  if(m.species===2)return drawDuskBell(m,now);
  if(m.species===7)return drawAncientDevastator(m,now);
  if(m.species===6)return drawVoidDevourer(m,now);
