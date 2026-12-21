@@ -32,7 +32,7 @@ export function castNecroSkill(state,name,{target=null,maxHp=100,now=Date.now()}
  case 'Приказ: уничтожить':{
   const damage=Math.round(summons.filter(s=>s.hp>0).length*12*.45);
   target.hp=Math.max(0,target.hp-damage);
-  return {ok:true,damage,killed:target.hp===0};
+  return {ok:true,damage,hits:[{mob:target,damage}],killed:target.hp===0?[target]:[]};
  }
  case 'Проклятие слабости':target.necroWeaknessUntil=now+15000;break;
  case 'Переливание жизни':
