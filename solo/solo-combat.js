@@ -53,6 +53,7 @@ export function performAttack({heroClass,skillIndex=-1,mobs,hero,now,cooldowns,a
  const killed=[],hits=[];
  for(const mob of victims){
   const extra=heroClass==='mage'&&hero.ashResonanceLearned&&Math.random()<.15?Math.round((def.damage+attackBonus)*.35):0;
+  if(heroClass==='mage'&&hero.ashSilenceLearned&&Math.random()<.12)mob.silencedUntil=Date.now()+2000;
   const total=damagePerHit+extra,damage=Math.min(mob.hp,total);
   hits.push({mob,damage});mob.hp=Math.max(0,mob.hp-total);
   if(mob.hp===0){mob.respawn=now+(mob.respawnMs??5000);killed.push(mob);}
