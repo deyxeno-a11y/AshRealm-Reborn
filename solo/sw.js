@@ -1,5 +1,5 @@
 // Scope is /solo/ only. Never cache online API requests or mutate online clients.
-const CACHE='ashrealm-solo-shell-v10';
+const CACHE='ashrealm-solo-shell-v11';
 const ASSETS=[
  './index.html','./world.html','./solo-storage.js','./solo-world.js',
  './solo-combat.js','./solo-dungeon.js','./solo-newcomer.js','./solo-achievements.js','./solo-inventory.js','./solo-crafting.js',
@@ -42,8 +42,16 @@ self.addEventListener('fetch',event=>{
  if(!allowed.has(url.href))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
-  const hit=await cache.match(request,{ignoreSearch:true});
-  if(hit)return hit;
-  return fetch(request);
+  // Refresh changed game modules while online; preserve cached files for offline play.
+  try{
+   const response=await fetch(request,{cache:'no-store'});
+   if(response.ok){await cache.put(request,response.clone());return response;}
+   const fallback=await cache.match(request,{ignoreSearch:true});
+   return fallback||response;
+  }catch(error){
+   const fallback=await cache.match(request,{ignoreSearch:true});
+   if(fallback)return fallback;
+   throw error;
+  }
  })());
 });
