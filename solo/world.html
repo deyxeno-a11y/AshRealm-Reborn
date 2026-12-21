@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>AshRealm Solo — мир</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101b20;color:#f1dcac;font:14px system-ui;overflow:hidden}canvas{width:100vw;height:100dvh;display:block;touch-action:none}#hud{position:fixed;top:8px;left:8px;padding:9px;background:#0d1829db;border:1px solid #ac8654;border-radius:8px;max-width:70vw}#hud div{margin:3px}#actions{position:fixed;bottom:12px;right:12px;display:flex;gap:7px;flex-wrap:wrap;justify-content:end;max-width:70vw}button{border:1px solid #b08c54;background:#263543;color:#ffe2a4;padding:12px;border-radius:8px;font:inherit}#hint{position:fixed;bottom:10px;left:10px;font-size:11px;max-width:25vw;background:#0c1624bb;padding:7px;border-radius:5px}a{color:#e8c581}
+</style></head><body>
+<canvas id="world" aria-label="Игровой мир"></canvas>
+<div id="hud"><div id="identity"></div><div id="stats"></div><div id="status">Локальный режим</div><a href="./index.html">Персонажи</a></div>
+<div id="hint">WASD / стрелки или касание карты для движения. Атака рядом с мобом.</div>
+<div id="actions"><button id="attack">Атака</button><button id="auto">Авто: выкл.</button><button id="save">Сохранить</button></div>
+<script src="./solo-storage.js"></script><script src="./solo-world.js"></script>
+</body></html>
