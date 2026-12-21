@@ -389,10 +389,16 @@ function renderInventory(){
  const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Закрыть рюкзак');close.onclick=()=>{panel.hidden=true;};
  heading.append(title,close);panel.append(heading);
  const entries=Object.entries(state.inventory).filter(([id,count])=>count>0&&ITEMS[id]);
+ const tabs=document.createElement('div');tabs.className='solo-inventory-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Категории рюкзака');
+ const filters=[['all','Все'],['consumable','Расходники'],['material','Материалы'],['equipment','Экипировка']];
+ for(const [key,label] of filters){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.category=key;button.onclick=()=>{panel.dataset.category=key;renderInventory();};button.classList.toggle('active',(panel.dataset.category||'all')===key);tabs.append(button);}
+ panel.append(tabs);
+ const selectedCategory=panel.dataset.category||'all';
  const summary=document.createElement('div');summary.className='solo-panel-summary';summary.textContent='Предметов: '+entries.reduce((sum,[,count])=>sum+count,0)+' · Видов: '+entries.length;
  panel.append(summary);
  const items=document.createElement('div');items.className='solo-inventory-items';panel.append(items);
  for(const [id,count] of entries){
+  if(selectedCategory!=='all'&&ITEMS[id].type!==selectedCategory)continue;
   const line=document.createElement('div');
   const art=inventoryIcon(id);
   if(art){const icon=document.createElement('img');icon.className='solo-item-icon';icon.src=art;icon.alt='';icon.loading='lazy';line.append(icon);}
@@ -408,12 +414,17 @@ function renderInventory(){
     target=selectedMob=null;refreshFarmUI();renderInventory();
    };
    line.append(' ',use);
-  }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=maxHealth(state)){document.getElementById('status').textContent='Здоровье уже полное';return;}state.hp=Math.min(maxHealth(state),state.hp+(id==='recovery'?50+5*(state.level-1):ITEMS[id].heal));state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];save();renderInventory();};line.append(' ',use);}
+  }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=maxHealth(state)){document.getElementById('status').textContent='Здоровье уже полное';return;}const previousHp=state.hp,previousInventory=state.inventory;
+    state.inventory={...state.inventory};
+    state.hp=Math.min(maxHealth(state),state.hp+(id==='recovery'?50+5*(state.level-1):ITEMS[id].heal));
+    state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];
+    if(!save()){state.hp=previousHp;state.inventory=previousInventory;document.getElementById('status').textContent='Не удалось сохранить использование зелья';return;}
+    renderInventory();};line.append(' ',use);}
   line.classList.add('solo-inventory-item');
   items.append(line);
  }
  const gearEntries=Object.entries(state.items||{}).filter(([id,count])=>count>0&&RECIPES[id]);
- if(gearEntries.length){
+ if(gearEntries.length&&(selectedCategory==='all'||selectedCategory==='equipment')){
   const gearTitle=document.createElement('strong');gearTitle.className='solo-inventory-section';gearTitle.textContent='Снаряжение';items.append(gearTitle);
   for(const [id,count] of gearEntries){
    const recipe=RECIPES[id],line=document.createElement('div');line.className='solo-inventory-item';
@@ -435,7 +446,7 @@ function renderInventory(){
    };line.append(button);items.append(line);
   }
  }
- if(!entries.length&&!gearEntries.length){const empty=document.createElement('p');empty.textContent='Рюкзак пуст';items.append(empty);}
+ if(!(entries.some(([id])=>selectedCategory==='all'||ITEMS[id].type===selectedCategory)||(gearEntries.length&&(selectedCategory==='all'||selectedCategory==='equipment')))){const empty=document.createElement('p');empty.textContent='Рюкзак пуст';items.append(empty);}
 }
 function renderCrafting(){
  const panel=document.getElementById('craftPanel');panel.replaceChildren();
