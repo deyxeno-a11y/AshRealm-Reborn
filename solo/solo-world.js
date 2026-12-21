@@ -1266,6 +1266,32 @@ document.getElementById('attack').onclick=()=>attack(performance.now());
 const trainingPanel=document.getElementById('trainingPanel');
 const trainingList=document.getElementById('trainingList');
 const trainingMessage=document.getElementById('trainingMessage');
+let soloSkillTab='all';
+const skillTabs=document.getElementById('soloSkillTabs');
+skillTabs?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-skill-tab]');if(!button)return;
+ soloSkillTab=button.dataset.skillTab;
+ renderTraining();
+});
+function skillCategory(skill){
+ if(skill.type==='Пассивное')return 'passive';
+ if(skill.type==='Усиление')return 'buff';
+ return 'active';
+}
+function applySkillBookFilter(){
+ const tabs=skillTabs?.querySelectorAll('[data-skill-tab]')||[];
+ for(const tab of tabs)tab.setAttribute('aria-selected',String(tab.dataset.skillTab===soloSkillTab));
+ const rows=trainingList.querySelectorAll('.solo-original-skill-row');
+ let visible=0,available=0;
+ for(const row of rows){
+  const match=soloSkillTab==='all'||row.dataset.skillCategory===soloSkillTab;
+  row.dataset.skillHidden=String(!match);
+  if(match){visible++;if(row.dataset.skillReady==='true')available++;}
+ }
+ const summary=document.getElementById('soloSkillSummary');
+ if(summary)summary.textContent='Показано '+visible+' умений · доступно '+available+' · уровень '+(state.level||1);
+}
+
 function renderTraining(message=''){
  trainingList.replaceChildren();
  trainingMessage.textContent=message||'Золото: '+state.gold;
@@ -1276,6 +1302,8 @@ function renderTraining(message=''){
   const note=document.createElement('p');note.textContent='Список из онлайн-игры. Умения, помеченные как не перенесённые, пока нельзя применять в Solo.';section.append(note);
   for(const skill of originalSkills){
    const row=document.createElement('div');row.className='solo-original-skill-row';
+   row.dataset.skillCategory=skillCategory(skill);
+   row.dataset.skillReady=String(skill.implemented||skill.implemented===true);
    const image=document.createElement('img');const src=skillArtwork(profile.heroClass,skill.index);if(src){image.src=src;image.alt='';row.append(image);}
    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=skill.name;info.append(name);
    const description=document.createElement('p');description.textContent=skill.description;info.append(description);
@@ -1703,6 +1731,7 @@ function renderTraining(message=''){
     info.append(action);
     const active=document.createElement('p');active.textContent=flameSealActive(state,now)?'Усиление активно: '+Math.ceil((state.flameSealUntil-now)/1000)+' с':'Бонус магического урона: +10% на 5 минут';info.append(active);
    }
+   row.dataset.skillReady=String(!!row.querySelector('button:not(:disabled)')||skill.implemented);
    row.append(info);section.append(row);
   }
   trainingList.append(section);
