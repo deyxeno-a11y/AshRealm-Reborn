@@ -3,7 +3,7 @@
 'use strict';
 if(window.rebornStoryTest)return;
 // Monster values are supplied by the game itself.
-let current=null,panel=null;
+let current=null,panel=null,autoStartScheduled=false;
 const rand=()=>Math.random();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:10,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,seconds:0,errors:[],events:[],stage:0});
@@ -24,6 +24,10 @@ function view(){
  panel.querySelector('#rstStart').onclick=e=>{e.preventDefault();const status=panel.querySelector('#rstStatus');status.textContent='Запуск симуляции…';Promise.resolve().then(run).catch(err=>{status.textContent='Ошибка запуска: '+String(err?.message||err);console.error('[StoryTest]',err)})};
  panel.querySelector('#rstStop').onclick=()=>{if(current)current.cancel=true};
  panel.querySelector('#rstExport').onclick=()=>{if(!current)return;const blob=new Blob([JSON.stringify(current,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ashrealm-mage-story-test.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+ if(!autoStartScheduled&&!current){
+  autoStartScheduled=true;
+  setTimeout(()=>{autoStartScheduled=false;if(panel&&!current)run().catch(err=>{const el=panel?.querySelector('#rstStatus');if(el)el.textContent='Ошибка: '+String(err?.message||err)})},350);
+ }
  return panel;
 }
 function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
