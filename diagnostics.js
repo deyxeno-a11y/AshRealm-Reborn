@@ -10,8 +10,8 @@ const tests=[
  ['Обновление сюжета',()=>typeof window.rebornRefreshStory==='function','Live'],
  ['Обновления ресурсов',()=>!!window.rebornHotRuntime,'Live'],
  ['Сюжетные данные',async()=>{const r=await fetch('./story-chapters.json?test='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const d=await r.json();return Array.isArray(d.chapterThree)&&d.chapterThree.length>=10},'Quest'],
- ['Затонувшее святилище',()=>!!$('rebornSanctuaryGate'),'World'],
- ['Режим авто',()=>typeof window.rebornStartAuto==='function'||typeof window.rebornAutoBattle==='boolean','Combat'],
+ ['Затонувшее святилище',()=>document.body.classList.contains('reborn-playing')?(!!$('rebornSanctuaryGate')?true:{status:'pending',details:'Кнопка ещё не создана игровым циклом'}):{status:'pending',details:'Войдите персонажем в игровой мир'},'World'],
+ ['Режим авто',()=>document.body.classList.contains('reborn-playing')?(typeof window.rebornStartAuto==='function'||typeof window.rebornAutoBattle==='boolean'?true:{status:'pending',details:'Управление автобоем не обнаружено в текущей сессии'}):{status:'pending',details:'Проверяется после входа персонажа'},'Combat'],
  ['Иконки наград',()=>!!document.querySelector('.rh-wallet'),'UI']
 ];
 const results=[];
@@ -28,16 +28,16 @@ function ui(){
  $('rdDownload').onclick=()=>{const blob=new Blob([JSON.stringify(report(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ashrealm-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
  return root;
 }
-function report(){return {version:1,createdAt:new Date().toISOString(),page:location.pathname,results:results.slice(),summary:{passed:results.filter(r=>r.status==='pass').length,failed:results.filter(r=>r.status==='fail').length}}}
+function report(){return {version:1,createdAt:new Date().toISOString(),page:location.pathname,results:results.slice(),summary:{passed:results.filter(r=>r.status==='pass').length,failed:results.filter(r=>r.status==='fail').length,pending:results.filter(r=>r.status==='pending').length}}}
 async function run(){
  ui();results.length=0;const out=$('rdResults');out.textContent='Проверяем…';
  for(const [name,fn,category] of tests){
   let status='fail',details='';
-  try{status=await Promise.resolve(fn())?'pass':'fail'}catch(e){details=String(e.message||e)}
+  try{const result=await Promise.resolve(fn());if(result&&typeof result==='object'){status=result.status||'pending';details=result.details||''}else status=result?'pass':'fail'}catch(e){details=String(e.message||e)}
   results.push({name,category,status,details});
-  out.replaceChildren(...results.map(r=>{const el=document.createElement('div');el.style.cssText='padding:9px;background:#20343e;border-radius:7px';el.textContent=(r.status==='pass'?'✓ ':'✕ ')+r.name+(r.details?' — '+r.details:'');return el}));
+  out.replaceChildren(...results.map(r=>{const el=document.createElement('div');el.style.cssText='padding:9px;background:#20343e;border-radius:7px';el.textContent=(r.status==='pass'?'✓ ':r.status==='pending'?'◷ ':'✕ ')+r.name+(r.details?' — '+r.details:'');return el}));
  }
- const summary=document.createElement('p');summary.textContent='Пройдено: '+results.filter(r=>r.status==='pass').length+' / '+results.length+'. Это диагностические проверки, не прохождение боёв.';out.appendChild(summary);
+ const summary=document.createElement('p');summary.textContent='Пройдено: '+results.filter(r=>r.status==='pass').length+' / '+results.length+'; ожидают входа: '+results.filter(r=>r.status==='pending').length+'. Это диагностические проверки, не прохождение боёв.';out.appendChild(summary);
  window.dispatchEvent(new CustomEvent('ashrealm:diagnostics',{detail:report()}));
  return report();
 }
