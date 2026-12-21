@@ -3,6 +3,7 @@
 export const FOREST=Object.freeze([
  {
   "kind": "boar",
+ "ranged": false,
   "name": "Лесной кабан",
   "territory": "Кабанья низина",
   "level": 4,
@@ -15,6 +16,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "wolf",
+ "ranged": false,
   "name": "Лесной волк",
   "territory": "Волчья чаща",
   "level": 1,
@@ -27,6 +29,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "bandit",
+ "ranged": false,
   "name": "Лесной разбойник",
   "territory": "Лагерь разбойников",
   "level": 8,
@@ -39,6 +42,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "spirit",
+ "ranged": false,
   "name": "Древесный дух",
   "territory": "Роща шепчущих корней",
   "level": 11,
@@ -51,6 +55,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "golem",
+ "ranged": false,
   "name": "Каменный голем",
   "territory": "Каменные руины",
   "level": 13,
@@ -63,6 +68,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "spider",
+ "ranged": false,
   "name": "Ядовитый лесной паук",
   "territory": "Паучье ущелье",
   "level": 15,
@@ -75,6 +81,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "bear",
+ "ranged": false,
   "name": "Бурый медведь",
   "territory": "Медвежий овраг",
   "level": 16,
@@ -87,6 +94,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "leprechaun",
+ "ranged": true,
   "name": "Лесной лепрекон",
   "territory": "Золотая поляна",
   "level": 17,
@@ -99,6 +107,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "thorn",
+ "ranged": false,
   "name": "Колючий древень",
   "territory": "Терновый лес",
   "level": 18,
@@ -111,6 +120,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "bog",
+ "ranged": false,
   "name": "Болотный ползун",
   "territory": "Туманная топь",
   "level": 19,
@@ -123,6 +133,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "crypt",
+ "ranged": false,
   "name": "Костяной страж",
   "territory": "Забытый некрополь",
   "level": 20,
@@ -135,6 +146,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "cinder",
+ "ranged": true,
   "name": "Пепельный сектант",
   "territory": "Пепельное святилище",
   "level": 21,
@@ -147,6 +159,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "crystal",
+ "ranged": false,
   "name": "Кристальный полоз",
   "territory": "Кристальные пещеры",
   "level": 22,
@@ -159,6 +172,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "wraith",
+ "ranged": true,
   "name": "Сумеречный призрак",
   "territory": "Сумеречная долина",
   "level": 23,
@@ -171,6 +185,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "knight",
+ "ranged": false,
   "name": "Проклятый рыцарь",
   "territory": "Проклятые владения",
   "level": 24,
@@ -183,6 +198,7 @@ export const FOREST=Object.freeze([
  },
  {
   "kind": "sentinel",
+ "ranged": false,
   "name": "Хранитель древних рун",
   "territory": "Долина древних рун",
   "level": 25,
@@ -195,7 +211,8 @@ export const FOREST=Object.freeze([
  }
 ].map(Object.freeze));
 const byKind=new Map(FOREST.map(def=>[def.kind,def]));
-export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit','golem','spider','bear','leprechaun','thorn','bog']);
+export const SOLO_FOREST_PORTED=Object.freeze(FOREST.map(def=>def.kind));
+export const LATE_FOREST=Object.freeze(FOREST.slice(8).map(def=>def.kind));
 export function forestDefinition(kind){return byKind.get(kind);}
 export function isPortedForest(kind){return SOLO_FOREST_PORTED.includes(kind);}
 export function forestLoot(kind,roll=Math.random){
@@ -257,13 +274,17 @@ export function soloBearAndLeprechaunSpawns(){
 }
 
 // First four online slots per camp, projected onto the current Solo map.
-export function soloThornAndBogSpawns(){
- return [['thorn',3764,3.2],['bog',5436,3.6]].flatMap(([kind,centerX,phase])=>{
+export function soloLateForestSpawns(){
+ return [
+  ['thorn',3764,1840,3.2],['bog',5436,1840,3.6],['crypt',7108,1840,4],['cinder',8780,1840,4.4],
+  ['crystal',3764,2550,4.800000000000001],['wraith',5436,2550,5.2],
+  ['knight',7108,2550,5.6000000000000005],['sentinel',8780,2550,6]
+ ].flatMap(([kind,centerX,centerY,phase])=>{
   const def=forestDefinition(kind);
   return Array.from({length:4},(_,i)=>{
    const a=i*2.399963+phase,r=35+Math.sqrt((i+.5)/def.count)*205;
    return {type:def.kind,x:35+(centerX+Math.cos(a)*r-3344)*890/(10032-3344),
-    y:35+(1840+Math.sin(a)*r)*610/3000};
+    y:35+(centerY+Math.sin(a)*r)*610/3000};
   });
  });
 }

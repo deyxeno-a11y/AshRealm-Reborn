@@ -70,4 +70,14 @@ assert.deepEqual(grantLoot({},'thorn',()=>.1199),{id:'wood',count:10});
 assert.deepEqual(grantLoot({},'bog',()=>.1299),{id:'leather',count:10});
 assert.equal(grantLoot({},'thorn',()=>.12),null);
 assert.equal(grantLoot({},'bog',()=>.13),null);
+for(const def of FOREST)assert.equal(isPortedForest(def.kind),true);
+for(const [kind,item,chance,ranged] of [
+ ['crypt','steel',.12,false],['cinder','cloth',.14,true],['crystal','steel',.13,false],
+ ['wraith','cloth',.15,true],['knight','steel',.15,false],['sentinel','wood',.16,false]
+]){
+ const def=forestDefinition(kind);
+ assert.equal(def.ranged,ranged);
+ assert.deepEqual(grantLoot({},kind,()=>chance-.0001),{id:item,count:10});
+ assert.equal(grantLoot({},kind,()=>chance),null);
+}
 console.log('Solo inventory tests passed');
