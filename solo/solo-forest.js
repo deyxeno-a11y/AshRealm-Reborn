@@ -195,7 +195,7 @@ export const FOREST=Object.freeze([
  }
 ].map(Object.freeze));
 const byKind=new Map(FOREST.map(def=>[def.kind,def]));
-export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit']);
+export const SOLO_FOREST_PORTED=Object.freeze(['wolf','boar','bandit','spirit','golem']);
 export function forestDefinition(kind){return byKind.get(kind);}
 export function isPortedForest(kind){return SOLO_FOREST_PORTED.includes(kind);}
 export function forestLoot(kind,roll=Math.random){
@@ -221,5 +221,15 @@ export function soloSpiritSpawns(){
   const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
   return {type:def.kind,x:35+(8780+Math.cos(a)*r-3344)*890/(10032-3344),
    y:35+(340+Math.sin(a)*r)*610/3000};
+ });
+}
+
+// First four slots of the online golem camp, on Solo's smaller map.
+export function soloGolemSpawns(){
+ const def=forestDefinition('golem');
+ return Array.from({length:4},(_,i)=>{
+  const a=i*2.399963,r=30+Math.sqrt((i+.5)/def.count)*225;
+  return {type:def.kind,x:35+(3764+Math.cos(a)*r-3344)*890/(10032-3344),
+   y:35+(1050+Math.sin(a)*r)*610/3000};
  });
 }

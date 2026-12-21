@@ -180,7 +180,7 @@ try{
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
   const saved=api.loadCharacter(profile.id).state;
-  api.saveCharacter(profile.id,{...saved,x:540,y:112,autoFarm:false});
+  api.saveCharacter(profile.id,{...saved,x:540,y:112,hp:100,autoFarm:false});
  });
  await page.addInitScript(()=>{Math.random=()=>0;});
  await page.locator('a[href="./world.html"]').click();
@@ -208,6 +208,20 @@ try{
   const match=stats.match(/HP (\d+)/);
   return !!match&&Number(match[1])<100;
  },null,{timeout:10000});
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.locator('a[href="./world.html"]').waitFor();
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, profile=api.activeProfile();
+  const saved=api.loadCharacter(profile.id).state;
+  api.saveCharacter(profile.id,{...saved,x:94,y:248,hp:100,autoFarm:false});
+ });
+ await page.locator('a[href="./world.html"]').click();
+ await page.waitForFunction(()=>{
+  const match=(document.querySelector('#stats')?.textContent||'').match(/HP (\d+)/);
+  return !!match&&Number(match[1])<=84;
+ },null,{timeout:10000});
+ await page.locator('#bestiaryButton').click();
+ await page.getByText(/Каменный голем.*Каменные руины.*Сталь ×10 \(6%\).*Побед: 0/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

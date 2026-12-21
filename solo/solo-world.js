@@ -1,6 +1,7 @@
+import {drawGolem,stepGolemSlam} from './solo-golem.js';
 import {drawSpirit,stepSpiritRoots} from './solo-spirit.js';
 import {drawBandit} from './solo-bandit-model.js';
-import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns} from './solo-forest.js';
+import {FOREST,forestDefinition,isPortedForest,soloBanditSpawns,soloSpiritSpawns,soloGolemSpawns} from './solo-forest.js';
 import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle} from './solo-achievements.js';
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
@@ -30,7 +31,7 @@ state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
 const bestiaryTypes={woodling:{name:'Лесовик',drop:'Дерево ×10'},scrapper:{name:'Сборщик',drop:'Сталь ×10'},weaver:{name:'Ткач',drop:'Ткань ×10'},leprechaun:{name:'Лепрекон',drop:'Золото'}};
 
-const forestMobs=[{type:'leprechaun',x:845,y:560,hp:95,max:95,minLevel:8},{type:'leprechaun',x:875,y:610,hp:95,max:95,minLevel:8},{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns()];
+const forestMobs=[{type:'leprechaun',x:845,y:560,hp:95,max:95,minLevel:8},{type:'leprechaun',x:875,y:610,hp:95,max:95,minLevel:8},{type:'boar',x:340,y:115,hp:52,max:52},{type:'boar',x:620,y:570,hp:52,max:52},{type:'boar',x:790,y:130,hp:52,max:52},{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40},...soloBanditSpawns(),...soloSpiritSpawns(),...soloGolemSpawns()];
 forestMobs.forEach((m,i)=>{
  if(isPortedForest(m.type)){
   const def=forestDefinition(m.type);
@@ -40,7 +41,7 @@ forestMobs.forEach((m,i)=>{
 });
 let mobs=forestMobs, crypt=null, returnPoint=null;
 const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius??300,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
-const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0,rootedUntil=0;
+const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0,rootedUntil=0,stunnedUntil=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 // Mobile browsers may suspend a background tab without firing the regular autosave timer.
@@ -48,6 +49,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('blur',()=>keys.clear());
 window.addEventListener('pagehide',save);
 function attack(now,skillIndex=-1){
+ if(now<stunnedUntil)return {ok:false,reason:'stunned'};
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,preferredTarget:selectedMob,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
  if(!result.ok)return result;
@@ -114,7 +116,7 @@ dungeonEnter.onclick=()=>{
  dungeonPanel.close();
  for(const id of ['npcPanel','inventoryPanel','craftPanel','mapPanel','bestiaryPanel'])document.getElementById(id).hidden=true;
  returnPoint={x:state.x,y:state.y};
- state.x=480;state.y=480;crypt=run;mobs=cryptWave(run);rootedUntil=0;
+ state.x=480;state.y=480;crypt=run;mobs=cryptWave(run);rootedUntil=stunnedUntil=0;
  target=selectedMob=null;lastMobAttack=performance.now();
  effects.length=projectiles.length=0;
  setCryptControls(true);
@@ -268,9 +270,9 @@ for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-48
  }
 }
 ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
-for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(m.type==='bandit'||m.type==='spirit'){
+for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(['bandit','spirit','golem'].includes(m.type)){
  const model={...m,maxHp:m.max,preview:true,walking:true};
- if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
+ if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
  ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillStyle='#ead3a7';
  ctx.fillText(m.name,m.x,m.y-79);
  ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-74,44,5);
@@ -317,7 +319,7 @@ function takeMobDamage(amount,now){
  state.hp=Math.max(0,state.hp-receiveDamage(amount,equipmentStats(state,profile.heroClass).defense));
  damageFlash=now+220;
  if(state.hp>0)return false;
- state.hp=100;rootedUntil=0;
+ state.hp=100;rootedUntil=stunnedUntil=0;
  if(crypt)leaveCrypt('Герой пал. Награда за склеп не получена.');
  else{state.x=480;state.y=340;target=selectedMob=null;save();document.getElementById('status').textContent='Герой пал и возродился на поляне';}
  return true;
@@ -329,12 +331,12 @@ let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
 if(auto&&!dx&&!dy){const candidates=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-state.x,m.y-state.y)<=farmRadius).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y));const mob=selectedMob&&candidates.includes(selectedMob)?selectedMob:candidates[0];if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
-if(now<rootedUntil)dx=dy=0;
+if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
 for(const mob of mobs){
- if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.hitAt=0;}continue;}
+ if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
- const chase=!!crypt||['wolf','bandit','spirit'].includes(mob.type)&&(distance<115||mob.aggroUntil>now)&&distance<220;
+ const chase=!!crypt||['wolf','bandit','spirit','golem'].includes(mob.type)&&(distance<115||mob.aggroUntil>now)&&distance<220;
  if(mob.type==='spirit'){
   const spell=stepSpiritRoots(mob,state,now,chase);
   if(spell?.casting)continue;
@@ -343,13 +345,21 @@ for(const mob of mobs){
    if(takeMobDamage(spell.damage,now))break;
   }
  }
+ if(mob.type==='golem'){
+  const slam=stepGolemSlam(mob,state,now,chase);
+  if(slam?.casting)continue;
+  if(slam?.damage){
+   stunnedUntil=Math.max(stunnedUntil,slam.stunUntil);
+   if(takeMobDamage(slam.damage,now))break;
+  }
+ }
  let vx=0,vy=0;
  if(chase&&distance>37){vx=(state.x-mob.x)/distance*48;vy=(state.y-mob.y)/distance*48;}
  else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
- if(['bandit','spirit'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
+ if(['bandit','spirit','golem'].includes(mob.type)){mob.moving=Math.hypot(vx,vy)>4;if(Math.abs(vx)>1)mob.dir=vx>0?1:-1;}
  mob.x=clamp(mob.x+vx*dt,38,922);mob.y=clamp(mob.y+vy*dt,38,642);
- if((crypt||['wolf','bandit','spirit'].includes(mob.type))&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
-  lastMobAttack=now;if(['bandit','spirit'].includes(mob.type))mob.biteAt=now;
+ if((crypt||['wolf','bandit','spirit','golem'].includes(mob.type))&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
+  lastMobAttack=now;if(['bandit','spirit','golem'].includes(mob.type))mob.biteAt=now;
   if(takeMobDamage(mob.damage||5,now))break;
  }
 }

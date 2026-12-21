@@ -33,6 +33,11 @@ for(const [,kind,level,count,drop,chance] of rows){
 assert.equal(isPortedForest('leprechaun'),false);
 assert.equal(isPortedForest('bandit'),true);
 assert.equal(isPortedForest('spirit'),true);
+assert.equal(isPortedForest('golem'),true);
+assert.equal(forestDefinition('golem').hp,350);
+assert.deepEqual(grantLoot({},'golem',()=>.0599),{id:'steel',count:10});
+assert.equal(grantLoot({},'golem',()=>.06),null);
+
 assert.deepEqual(grantLoot({},'spirit',()=>.0599),{id:'wood',count:10});
 assert.equal(grantLoot({},'spirit',()=>.06),null);
 
