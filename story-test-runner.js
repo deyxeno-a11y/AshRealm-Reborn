@@ -12,9 +12,9 @@ function view(){
  panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui;pointer-events:auto;touch-action:pan-y';
  panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · симуляция сюжетки</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Реальные HP, MP, атака, защита героя и характеристики монстров. Упрощённые формулы боя; сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
  document.body.appendChild(panel);
- // Prevent the game's full-screen touch/mouse handlers from stealing taps.
+ // Stop game handlers in bubble phase; preserve target button click handlers.
  for(const type of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click']){
-  panel.addEventListener(type,e=>{if(e.target.closest('button'))e.stopPropagation()},true);
+  panel.addEventListener(type,e=>e.stopPropagation());
  }
  for(const button of panel.querySelectorAll('button')){
   button.type='button';
@@ -44,11 +44,12 @@ async function run(){
   if(q.combat){
    const {kind,count,spot}=q.combat;
    const mob=monsters[kind];
-   if(!mob||!Number.isInteger(count)||count<1||!Number.isInteger(spot)||spot<1||spot>16){x.errors.push('Неверная конфигурация боя: '+q.title);continue}
+   if(!mob||!Number.isInteger(count)||count<1||!Number.isInteger(spot)||spot<0||spot>30){x.errors.push('Неверная конфигурация боя: '+q.title);continue}
    for(let i=0;i<count;i++){
-    if(x.cancel)break;
+    if(x.cancel){x.status='stopped';break}
     let foe=mob.hp,turns=0;
     while(foe>0&&turns++<30){
+     if(x.cancel){x.status='stopped';break}
      const dmg=Math.max(1,Math.round(player.magic*(.9+rand()*.2)));
      foe-=dmg;x.damageDealt+=dmg;x.seconds+=2.1;mp=Math.max(0,mp-8);
      if(foe>0){const taken=Math.max(1,Math.round(mob.damage*(.8+rand()*.4)*100/(100+player.pdef)));hp-=taken;x.damageTaken+=taken}
