@@ -1387,7 +1387,14 @@ function renderTraining(message=''){
      const result=!learned?buyNecroHeroic(state,skill.name):castNecroHeroic(state,skill.name,{target:selectedMob,mobs});
      if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
      if(!save()){Object.assign(state,snapshot);mobs.forEach((m,i)=>Object.assign(m,mobSnapshot[i]));renderTraining('Ошибка сохранения умения.');return;}
-     if(result.hits)for(const {mob,damage} of result.hits)effects.push({x:mob.x,y:mob.y,at:performance.now(),damage});
+     if(result.hits){
+      for(const {mob,damage} of result.hits)effects.push({x:mob.x,y:mob.y,at:performance.now(),damage});
+      if(result.killed?.length){
+       for(const mob of result.killed)mob.respawn=performance.now()+(mob.respawnMs??5000);
+       if(crypt)creditCryptDefeats(state,crypt,result.killed,Date.now());
+       else awardDefeats(result.killed);
+      }
+     }
      renderTraining(skill.name+(learned?' применено.':' изучено.'));
     };
     info.append(action);
@@ -1402,7 +1409,14 @@ function renderTraining(message=''){
      const result=!learned?buyNecroAdvanced(state,skill.name):castNecroAdvanced(state,skill.name,{target:selectedMob,mobs});
      if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
      if(!save()){Object.assign(state,snapshot);mobs.forEach((m,i)=>Object.assign(m,mobSnapshot[i]));renderTraining('Ошибка сохранения умения.');return;}
-     if(result.hits)for(const {mob,damage} of result.hits)effects.push({x:mob.x,y:mob.y,at:performance.now(),damage});
+     if(result.hits){
+      for(const {mob,damage} of result.hits)effects.push({x:mob.x,y:mob.y,at:performance.now(),damage});
+      if(result.killed?.length){
+       for(const mob of result.killed)mob.respawn=performance.now()+(mob.respawnMs??5000);
+       if(crypt)creditCryptDefeats(state,crypt,result.killed,Date.now());
+       else awardDefeats(result.killed);
+      }
+     }
      renderTraining(skill.name+(learned?' применено.':' изучено.'));
     };
     info.append(action);
