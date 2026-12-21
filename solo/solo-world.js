@@ -1,5 +1,5 @@
 import {RECIPES,craft,equip,equipmentPower} from './solo-crafting.js';
-import {ITEMS,normalizeInventory,grantLoot} from './solo-inventory.js';
+import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -15,7 +15,7 @@ const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,g
 state.inventory=normalizeInventory(state.inventory);
 state.quest=Number.isInteger(state.quest)?state.quest:0;
 const npc={x:490,y:405,name:'Элира',portrait:'👩‍🦰'};
-const merchant={x:595,y:390,name:'Бакалейщик Торен',portrait:'🧔',wares:[{name:'Зелье здоровья (+40 HP)',price:15,heal:40},{name:'Большое зелье здоровья (+80 HP)',price:28,heal:80}]};
+const merchant={x:595,y:390,name:'Бакалейщик Торен',portrait:'🧔',wares:[{id:'potion_small',name:'Зелье здоровья (+40 HP)',price:15,heal:40},{id:'potion_large',name:'Большое зелье здоровья (+80 HP)',price:28,heal:80}]};
 const quests=[{title:'Первый разговор',text:'Добро пожаловать в Пепельную долину. Я Элира. Поговори со мной, чтобы начать путь.',goal:0,rewardGold:10,rewardXp:20},{title:'Охота на волков',text:'Лес стал опасен. Победи трёх волков и возвращайся ко мне.',goal:3,rewardGold:30,rewardXp:80},{title:'Защита опушки',text:'Теперь одолей ещё пять существ на опушке. Твой путь только начинается.',goal:5,rewardGold:60,rewardXp:150}];
 state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 
@@ -48,6 +48,7 @@ function renderInventory(){
  for(const [id,count] of Object.entries(state.inventory)){
   const line=document.createElement('div');
   line.textContent=ITEMS[id].name+' ×'+count;
+  if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=100){document.getElementById('status').textContent='Здоровье уже полное';return;}state.hp=Math.min(100,state.hp+ITEMS[id].heal);state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];save();renderInventory();};line.append(' ',use);}
   panel.append(line);
  }
  if(!panel.childElementCount)panel.textContent='Пусто';
@@ -154,7 +155,23 @@ canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,
  if(tapped){selectedMob=tapped;target=null;document.getElementById('status').textContent='Цель: '+({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[tapped.type];}
  else{target={x:wx,y:wy};selectedMob=null;}});
 function openNpc(){const q=quests[state.quest];document.getElementById('npcName').textContent=npc.name;document.getElementById('npcPortrait').textContent=npc.portrait;document.getElementById('npcText').textContent=q?q.text+' ('+Math.min(state.questKills,q.goal)+'/'+q.goal+')':'Ты хорошо потрудился. Новые поручения появятся позже.';const button=document.getElementById('npcContinue');button.hidden=!q;button.textContent='Продолжить';button.onclick=completeQuest;document.getElementById('npcPanel').hidden=false;}
-function openMerchant(){document.getElementById('npcName').textContent=merchant.name;document.getElementById('npcPortrait').textContent=merchant.portrait;document.getElementById('npcText').textContent='Зелья восстанавливают здоровье. Золото: '+state.gold+'. Выбери товар ниже.';const button=document.getElementById('npcContinue');button.hidden=false;button.textContent='Купить зелье — 15 золота';button.onclick=()=>{const item=merchant.wares[0];if(state.gold<item.price){document.getElementById('npcText').textContent='Недостаточно золота. Нужно '+item.price+'.';return;}if(state.hp>=100){document.getElementById('npcText').textContent='Здоровье уже полное. Зелье не требуется.';return;}state.gold-=item.price;state.hp=Math.min(100,state.hp+item.heal);save();document.getElementById('npcText').textContent='Зелье использовано. HP: '+state.hp+'/100. Золото: '+state.gold;};document.getElementById('npcPanel').hidden=false;}
+function openMerchant(){
+ document.getElementById('npcName').textContent=merchant.name;
+ document.getElementById('npcPortrait').textContent=merchant.portrait;
+ const button=document.getElementById('npcContinue');
+ const index=Number(button.dataset.merchantIndex||0)%merchant.wares.length;
+ const item=merchant.wares[index];
+ document.getElementById('npcText').textContent='Золото: '+state.gold+'. '+item.name+' — '+item.price+' золота. Покупка добавит зелье в рюкзак.';
+ button.hidden=false;button.textContent='Купить · '+item.price+' золота';
+ button.onclick=()=>{
+  if(state.gold<item.price){document.getElementById('npcText').textContent='Недостаточно золота: нужно '+item.price+'.';return;}
+  state.gold-=item.price;addItem(state.inventory,item.id,1);save();
+  document.getElementById('npcText').textContent='Куплено: '+item.name+'. Золото: '+state.gold+'. Зелье находится в рюкзаке.';
+ };
+ document.getElementById('npcPanel').hidden=false;
+}
+
+document.getElementById('npcPortrait').onclick=()=>{if(document.getElementById('npcName').textContent===merchant.name){const button=document.getElementById('npcContinue');button.dataset.merchantIndex=(Number(button.dataset.merchantIndex||0)+1)%merchant.wares.length;openMerchant();}};
 document.getElementById('npcClose').onclick=()=>document.getElementById('npcPanel').hidden=true;
 function completeQuest(){const q=quests[state.quest];if(!q)return;if(state.questKills<q.goal){document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+state.questKills+'/'+q.goal+')';return;}state.gold+=q.rewardGold;state.xp+=q.rewardXp;while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}state.quest++;state.questKills=0;save();openNpc();}
 document.getElementById('questButton').onclick=openNpc;
