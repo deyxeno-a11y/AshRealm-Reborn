@@ -22,7 +22,7 @@ export function castNecroSkill(state,name,{target=null,maxHp=100,now=Date.now()}
  const summons=Array.isArray(state.necroSummons)?state.necroSummons:[];
  if(['Приказ: уничтожить','Проклятие слабости','Могильные оковы'].includes(name)&&(!target||!(target.hp>0)))return {ok:false,reason:'target'};
  if(name==='Приказ: уничтожить'&&!summons.some(s=>s.hp>0))return {ok:false,reason:'no-summons'};
- if(name==='Переливание жизни'&&state.hp>=maxHp&&!summons.some(s=>s.hp>0&&s.hp<s.maxHp))return {ok:false,reason:'full-health'};
+ if(name==='Переливание жизни'&&state.hp>=maxHp&&!summons.some(s=>s.hp>0&&s.hp<s.maxHp)&&!(state.necroGhosts||[]).some(s=>s.hp>0&&s.hp<s.maxHp)&&!(state.necroGolem?.hp>0&&state.necroGolem.hp<state.necroGolem.maxHp))return {ok:false,reason:'full-health'};
  state.mp-=def.mana;state[def.flag+'CooldownUntil']=now+def.cooldownMs;
  switch(name){
  case 'Призыв скелетов':
@@ -37,7 +37,7 @@ export function castNecroSkill(state,name,{target=null,maxHp=100,now=Date.now()}
  case 'Проклятие слабости':target.necroWeaknessUntil=now+15000;break;
  case 'Переливание жизни':
   state.hp=Math.min(maxHp,state.hp+Math.ceil(maxHp*.08));
-  for(const s of summons)if(s.hp>0)s.hp=Math.min(s.maxHp,s.hp+Math.ceil(s.maxHp*.15));
+  for(const s of [...summons,...(state.necroGhosts||[]),...(state.necroGolem?[state.necroGolem]:[])])if(s.hp>0)s.hp=Math.min(s.maxHp,s.hp+Math.ceil(s.maxHp*.15));
   break;
  case 'Могильные оковы':if(!target.boss&&!target.isBoss)target.rootedUntil=now+2000;break;
  case 'Воля хозяина':state.necroMasterWillUntil=now+300000;break;
@@ -57,7 +57,7 @@ export function tickNecroSummons(state,mobs,now=Date.now()){
  const damage=Math.max(1,Math.round(necroSummonDamage(state,now)*bonus));
  const dealt=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
  state.necroSummonAttackUntil=now+Math.round(2000/(state.necroTirelessLearned?1.15:1)/(now<(state.necroDeathLegionUntil||0)?1.15:1));
- if(target.hp===0&&state.necroSoulHarvestLearned){state.hp=Math.min(state.necroMaxHp||100,(state.hp||0)+Math.ceil((state.necroMaxHp||100)*.03));for(const summon of state.necroSummons||[])if(summon.hp>0)summon.hp=Math.min(summon.maxHp,summon.hp+Math.ceil(summon.maxHp*.05));}
+ if(target.hp===0&&state.necroSoulHarvestLearned){state.hp=Math.min(state.necroMaxHp||100,(state.hp||0)+Math.ceil((state.necroMaxHp||100)*.03));for(const summon of [...(state.necroSummons||[]),...(state.necroGhosts||[]),...(state.necroGolem?[state.necroGolem]:[])])if(summon.hp>0)summon.hp=Math.min(summon.maxHp,summon.hp+Math.ceil(summon.maxHp*.05));}
  if(target.hp===0)target.respawn=(typeof performance!=='undefined'?performance.now():now)+(target.respawnMs??5000);
  return {hits:[{mob:target,damage:dealt}],killed:target.hp===0?[target]:[]};
 }
