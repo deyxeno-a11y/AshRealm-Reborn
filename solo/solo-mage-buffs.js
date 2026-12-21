@@ -158,6 +158,16 @@ export function castHeroicMageSkill(state,def,now=Date.now()){
  if(def.durationMs)state[def.flag+'Until']=now+def.durationMs;
  return {ok:true,until:state[def.flag+'Until']||0};
 }
+export function applyMageProtection(state,incoming,maxHp,now=Date.now()){
+ const barrier=runeBarrierActive(state,now)?.9:1;
+ const phoenix=phoenixVeilActive(state,now)?.9:1;
+ const reduced=Math.max(1,Math.round(Math.max(0,incoming)*barrier*phoenix));
+ if(!phoenixVeilActive(state,now))return reduced;
+ const capacity=Math.max(0,Math.ceil(maxHp*.3)-(state.phoenixVeilAbsorbed||0));
+ const absorbed=Math.min(reduced,capacity);
+ state.phoenixVeilAbsorbed=(state.phoenixVeilAbsorbed||0)+absorbed;
+ return reduced-absorbed;
+}
 export function phoenixVeilActive(state,now=Date.now()){
  return !!state.phoenixVeilLearned&&now<(state.phoenixVeilUntil||0);
 }
