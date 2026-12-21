@@ -9,7 +9,7 @@ window.rebornFarmTrial={start:()=>request('start'),stop:()=>request('stop'),stat
 if(new URLSearchParams(location.search).get('server-farm-test')!=='1')return;
 const panel=document.createElement('section');panel.style.cssText='position:fixed;z-index:99999;left:8px;top:110px;width:min(280px,calc(100vw - 16px));background:#152027f2;color:#f4e7d0;border:1px solid #9f8459;border-radius:8px;padding:10px;font:13px/1.35 Arial;box-shadow:0 3px 12px #0009;box-sizing:border-box';panel.hidden=true;
 const title=document.createElement('strong');title.textContent='Серверный автофарм · тест';
-const desc=document.createElement('div');desc.textContent='Волк, автоатаки, 5 минут. Копия персонажа — награды и настоящие предметы не меняются.';desc.style.cssText='margin:5px 0;color:#c4bda9';
+const desc=document.createElement('div');desc.textContent='Волк, изученные автоумения, 5 минут. Копия персонажа — награды и настоящие предметы не меняются.';desc.style.cssText='margin:5px 0;color:#c4bda9';
 const info=document.createElement('div');info.style.cssText='white-space:pre-line;min-height:60px;margin:6px 0';
 const btn=document.createElement('button'),stop=document.createElement('button');btn.textContent='Запустить';stop.textContent='Остановить';
 for(const b of [btn,stop])b.style.cssText='padding:7px;color:#f3e7c7;background:#26343a;border:1px solid #8c7858;border-radius:5px;margin-right:5px';
@@ -18,7 +18,8 @@ let busy=false,lastId='';
 function paint(r){const status={running:'Работает на сервере',stopped:'Остановлен',finished:'Тест завершён',dead:'Персонаж погиб'};
  if(!r){info.textContent='Готов к запуску';btn.disabled=false;stop.disabled=true;return}
  const s=r.state,q=r.stats;const elapsed=Math.floor(r.elapsed_ms/1000);
- info.textContent=(status[r.status]||r.status)+' · '+elapsed+' с\nHP '+Math.floor(s.hp)+' / '+q.hp+' · MP '+Math.floor(s.mp)+' / '+q.mp+'\nВолк HP: '+s.mobHp+' · Убито: '+s.kills+'\nУдары: '+s.hits+' · Промахи: '+s.misses+'\nЗелья: '+s.potions+' (исп. '+s.potionsUsed+') · Заряды: '+s.charges+'\n'+(s.source==='mirror'?'Копия экипировки':'Базовые характеристики');
+ info.textContent=(status[r.status]||r.status)+' · '+elapsed+' с\nHP '+Math.floor(s.hp)+' / '+q.hp+' · MP '+Math.floor(s.mp)+' / '+q.mp+'\nВолк HP: '+s.mobHp+' · Убито: '+s.kills+'\nУдары: '+s.hits+' · Промахи: '+s.misses+'\nЗелья: '+s.potions+' (исп. '+s.potionsUsed+') · Заряды: '+s.charges+'\n'+(s.source==='mirror'?'Копия экипировки':'Базовые характеристики: автоатаки');
+ const casts=Object.values(s.skillCounts||{}).reduce((a,b)=>a+Number(b||0),0);info.textContent+='\nУмений: '+casts+(s.lastSkill?' · '+s.lastSkill:'');if(r.class_id==='necromancer')info.textContent+='\nПризывов: '+(s.pets?.length||0);
  btn.disabled=r.status==='running';stop.disabled=r.status!=='running';
 }
 async function tick(action='status'){const c=context();panel.hidden=!c;if(!c){lastId='';return}if(lastId!==c.id){lastId=c.id;info.textContent='Загрузка…';btn.disabled=true;stop.disabled=true}if(busy||document.hidden&&action==='status')return;busy=true;
