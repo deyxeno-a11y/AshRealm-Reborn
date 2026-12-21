@@ -57,6 +57,10 @@
 .menu-icon{display:block;font-size:22px;line-height:1.15;color:#e9c58d;text-shadow:0 2px 6px #0009}
 .menu-label{display:block;font-size:10px;line-height:1.2;text-align:center}
 @media(max-width:850px){#sideMenu button{flex-direction:row;gap:4px}.menu-icon{font-size:15px}.menu-label{font-size:10px}}
+/* Keep large original class skill sets usable on narrow phone screens. */
+#skillButtons{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;max-width:min(100%,calc(100vw - 28px));scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#skillButtons>.solo-skill{flex:0 0 78px}
+@media(max-width:700px){#skillButtons{max-width:calc(100vw - 20px)}#skillButtons>.solo-skill{flex-basis:68px;min-width:68px}}
 /* Combat hotbar slots in the online UI style. Cooldown labels remain readable. */
 #skillButtons .solo-skill{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:76px;max-width:112px;min-height:62px;padding:5px 7px!important;overflow:hidden}
 .solo-skill .skill-glyph{font:24px/1 Georgia,serif;color:#ffca78;text-shadow:0 2px 8px #f05a3577}
