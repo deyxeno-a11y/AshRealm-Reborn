@@ -7,9 +7,20 @@ const rand=(n)=>{let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x
 const stones=Array.from({length:175},(_,i)=>({x:55+rand(i+1)*1290,y:60+rand(i+400)*720,r:3+rand(i+900)*15}));
 const cracks=Array.from({length:21},(_,i)=>({x:rand(i+300)*W,y:rand(i+700)*H,a:rand(i+800)*6.28,len:40+rand(i+1000)*95}));
 const mobs=spots.flatMap((s,j)=>Array.from({length:7},(_,i)=>({spot:j,x:s.x+Math.cos(i*2.4)*s.r*.55,y:s.y+Math.sin(i*2.4)*s.r*.55,phase:i*2+j*5})));
-function pass(x,y){return x>(region==='ridge'?35:48)&&x<(region==='valley'?W-18:W-48)&&y>55&&y<H-55&&!((x-700)**2/95**2+(y-300)**2/160**2<1)&&!((x-485)**2/85**2+(y-535)**2/80**2<1)&&!((x-935)**2/80**2+(y-610)**2/100**2<1)}
+const fixedObstacles=[{x:700,y:300,rx:110,ry:175},{x:485,y:535,rx:100,ry:94},{x:935,y:610,rx:95,ry:115}];
+function obstacles(){return region==='valley'?fixedObstacles.concat(scenery.filter(p=>p.kind===0||p.kind===1||p.kind===2).map(p=>({x:p.x,y:p.y+5*p.z,rx:p.kind===0?9*p.z:p.kind===1?15*p.z:13*p.z,ry:p.kind===0?7*p.z:11*p.z}))):[]}
+function pass(x,y){if(x<(region==='ridge'?35:48)||x>(region==='valley'?W-18:W-48)||y<55||y>H-55)return false;
+for(const o of obstacles()){if(((x-o.x)/(o.rx+10))**2+((y-o.y)/(o.ry+7))**2<1)return false}return true}
+function stepAround(dx,dy,dt){const speed=180*dt,angle=Math.atan2(dy,dx),oldX=hero.x,oldY=hero.y;
+const tryMove=a=>{const vx=Math.cos(a)*speed,vy=Math.sin(a)*speed;
+if(pass(hero.x+vx,hero.y+vy)){hero.x+=vx;hero.y+=vy;return true}
+let moved=false;if(pass(hero.x+vx,hero.y)){hero.x+=vx;moved=true}if(pass(hero.x,hero.y+vy)){hero.y+=vy;moved=true}return moved};
+if(tryMove(angle))return true;
+for(const turn of [.28,-.28,.55,-.55,.9,-.9,1.25,-1.25,1.57,-1.57]){if(tryMove(angle+turn))return true}
+hero.x=oldX;hero.y=oldY;return false}
+
 addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys.add(e.code);target=null;e.preventDefault()}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
-canvas.addEventListener('pointerdown',e=>{const x=(e.clientX-offx)/sx,y=(e.clientY-offy)/sy;if(pass(x,y))target={x,y}});
+canvas.addEventListener('pointerdown',e=>{const x=(e.clientX-offx)/sx,y=(e.clientY-offy)/sy;target={x,y}});
 
 // Rich environmental scenery: layered basalt, ruined pillars, lava pools, ash, dead trees.
 const scenery=Array.from({length:95},(_,i)=>({x:40+rand(i+2100)*1320,y:65+rand(i+2400)*720,z:.55+rand(i+2700)*1.4,kind:i%5}));
@@ -42,7 +53,7 @@ const scale=Math.max(.75,Math.min(1.4,Math.min(w/650,h/440)));sx=sy=scale;
 const viewW=w/scale,viewH=h/scale;
 const camX=Math.max(0,Math.min(W-viewW,hero.x-viewW/2));
 const camY=Math.max(0,Math.min(H-viewH,hero.y-viewH/2));
-offx=-camX*scale;offy=-camY*scale;let dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));if(target){dx=target.x-hero.x;dy=target.y-hero.y;if(Math.hypot(dx,dy)<6){target=null;dx=dy=0}}let n=Math.hypot(dx,dy);if(n){if(Math.abs(dx)>0.01)face=dx<0?-1:1;let nx=hero.x+dx/n*180*dt,ny=hero.y+dy/n*180*dt;if(pass(nx,ny)){hero.x=nx;hero.y=ny}else{if(pass(nx,hero.y))hero.x=nx;if(pass(hero.x,ny))hero.y=ny;target=null}}
+offx=-camX*scale;offy=-camY*scale;let dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));if(target){dx=target.x-hero.x;dy=target.y-hero.y;if(Math.hypot(dx,dy)<6){target=null;dx=dy=0}}let n=Math.hypot(dx,dy);if(n){if(Math.abs(dx)>0.01)face=dx<0?-1:1;stepAround(dx/n,dy/n,dt)}
 if(region==='valley'&&hero.x>W-65&&hero.y>355&&hero.y<545)switchRegion('ridge',now);
 else if(region==='ridge'&&hero.x<65&&hero.y>355&&hero.y<545)switchRegion('valley',now);
 ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#080a10';ctx.fillRect(0,0,w,h);ctx.translate(offx,offy);ctx.scale(scale,scale);
