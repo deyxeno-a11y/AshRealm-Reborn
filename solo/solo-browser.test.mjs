@@ -56,6 +56,7 @@ try{
  if(!await worldLink.isVisible())throw Error('World entry link missing');
  console.log('Browser smoke: entering world');
  await worldLink.click();
+ await page.locator('#soloZoneBanner').getByText('Мирная зона',{exact:true}).waitFor();
  await page.waitForTimeout(600);
  if(!await page.locator('#world').isVisible())throw Error('World canvas missing');
  await page.locator('#skillButtons button').first().waitFor().catch(error=>{console.error(errors);throw error;});
@@ -526,6 +527,7 @@ console.log('Browser smoke: reloading offline');
   },{x,y});
   await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
   await questTrack.getByText(/Глава III завершена/).waitFor();
+  await page.locator('#soloZoneBanner').getByText('Древние руины',{exact:true}).waitFor();
   await page.locator('#questButton').click();
  }
  const sealContinue=page.locator('[data-sanctuary="continue"]');
@@ -570,6 +572,7 @@ console.log('Browser smoke: reloading offline');
  await page.locator('#riftNotice').getByText(/В лесу появился Пепельный разлом/).waitFor();
  await page.locator('#riftHud').getByText(/Волна 1\/5 · Мобы: 4/).waitFor();
  await page.locator('#miniMapButton').getByText('Лесная опушка').waitFor();
+ await page.locator('#soloZoneBanner').getByText('Охотничья зона',{exact:true}).waitFor();
  const miniHasHero=await page.locator('#miniMapButton canvas').evaluate(c=>{
   const [r,g,b]=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data;
   return g>170&&b>170&&r<180;

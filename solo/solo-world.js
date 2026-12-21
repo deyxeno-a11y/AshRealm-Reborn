@@ -5,7 +5,8 @@ import {storyPortrait} from './solo-npc-portraits.js';
 import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,archerMaxMana,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
 import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
-import {createMinimap} from './solo-minimap.js';
+import {createMinimap,minimapZone} from './solo-minimap.js';
+import {createZoneBanner} from './solo-zone-banner.js';
 import {addTerritoryMap} from './solo-map.js';
 import { drawForestTerrain, insideForestTerrain } from './solo-terrain.js';
 import {drawHuntEnemy,stepLateMelee,LATE_MELEE} from './solo-late-forest.js';
@@ -985,9 +986,11 @@ function takeMobDamage(amount,now,magic=false,attacker=null){
 }
 const miniMapButton=document.getElementById('miniMapButton');
 const updateMinimap=createMinimap(miniMapButton);
+const updateZoneBanner=createZoneBanner(document.getElementById('soloZoneBanner'));
 const miniMapNpcs=[merchant,...onlineCityNpcs,villagers.find(v=>v.role==='mentor')];
 miniMapButton.onclick=()=>document.getElementById('mapButton').click();
 function paintMinimap(now){
+ updateZoneBanner(crypt?null:minimapZone(state,inTown(),SANCTUARY_GATE));
  updateMinimap(now,{hero:state,city:inTown(),background:ashgardBackground,gate:SANCTUARY_GATE,
   npcs:miniMapNpcs,mobs,rift:state.riftRun,dungeon:crypt});
 }
