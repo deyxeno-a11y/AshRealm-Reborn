@@ -10,7 +10,7 @@ const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage'
 function view(){
  if(panel)return panel;
  panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui;pointer-events:auto;touch-action:pan-y';
- panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · сюжет и покупки умений</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Характеристики героя и монстров из игры, покупка зелёных умений за сюжетное золото, MP и перезарядки. Бой приблизительный; сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
+ panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · сюжет и покупки умений</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Стационарный автобой без отбегания, атаки монстров раз в 1,8 с, защита, регенерация, купленные умения и 50 сюжетных зелий. Упрощённая симуляция; сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
  document.body.appendChild(panel);
  // Stop game handlers in bubble phase; preserve target button click handlers.
  for(const type of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click']){
@@ -39,7 +39,7 @@ async function run(){
  let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const economy=window.rebornTestEconomyData?.();if(!economy?.rewards?.length||!economy.classes?.mage){x.errors.push('Данные цен и сюжетных наград недоступны');x.status='error';display();return x}
  const greenIds={mage:[0,1,2,3,4,5,6],necromancer:[0,1,2,3,4,5,6],warrior:[0,2,4,5,6,7,8],archer:[0,2,4,5,6,7,8]};
  const wallets=Object.fromEntries(Object.entries(greenIds).map(([klass,ids])=>[klass,{gold:0,learned:[],pending:ids.slice(),totalCost:ids.reduce((sum,i)=>sum+(economy.classes[klass]?.[i]?.price||0),0)}]));x.wallets=wallets;
- const player={...balance.hero,class:'mage',level:10};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='live-game-stats-and-skill-config-approximate-combat';x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
+ const player={...balance.hero,class:'mage',level:10};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='stationary-auto-combat-1.8s-attack-interval-no-kiting-approximate';x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
@@ -50,17 +50,27 @@ async function run(){
    if(!mob||!Number.isFinite(Number(mob.hp))||!Number.isFinite(Number(mob.damage))||!Number.isFinite(Number(count))||Number(count)<1||!Number.isFinite(Number(spot))||Number(spot)<0||Number(spot)>30){x.errors.push('Неверная конфигурация боя: '+q.title+' [kind='+kind+', spot='+spot+', count='+count+', mob='+!!mob+', доступно='+Object.keys(monsters).slice(0,12).join(',')+']');continue}
    for(let i=0;i<Math.floor(Number(count));i++){
     if(x.cancel){x.status='stopped';break}
-    let foe=mob.hp,turns=0;
-    while(foe>0&&turns++<30){
+    let foe=mob.hp,turns=0,enemyNextHit=simTime+1.8;
+    while(foe>0&&turns++<120){
      if(x.cancel){x.status='stopped';break}
      const skill=skills.find(k=>k.learned&&simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost);
      const factor=skill?Math.max(1,Number((skill.description.match(/([0-9]+)%/)||[])[1]||100)/100):1;
      const dmg=Math.max(1,Math.round(player.magic*factor*(.9+rand()*.2)));
      if(skill){mp-=skill.mpCost;x.manaSpent+=skill.mpCost;nextCast[skill.id]=simTime+Math.max(1,skill.cooldown);x.skillsCast[skill.name]=(x.skillsCast[skill.name]||0)+1}
      foe-=dmg;x.damageDealt+=dmg;
-     const dt=2.1;simTime+=dt;x.seconds+=dt;
-     const regen=Math.min(player.mp-mp,dt*7);mp+=regen;x.manaRecovered+=regen;
-     if(foe>0){const taken=Math.max(1,Math.round(mob.damage*(.8+rand()*.4)*100/(100+player.pdef)));hp-=taken;x.damageTaken+=taken}
+     // Stationary auto-combat: no kiting. Enemies close the distance, then strike every 1.8s.
+     // Each cast consumes time; melee monsters get one initial approach interval.
+     const dt=2.1,previousTime=simTime;simTime+=dt;x.seconds+=dt;
+     const regen=Math.min(player.mp-mp,dt*(4+((player.wis||11)*.5)));mp+=regen;x.manaRecovered+=regen;
+     if(foe>0){
+      while(enemyNextHit<=simTime){
+       const defense=mob.ranged?player.mdef:player.pdef;
+       const evaded=rand()*100<Math.max(0,Number(player.evasion)||0);
+       const taken=evaded?0:Math.max(1,Math.round(mob.damage*100/(100+Math.max(0,defense||0))));
+       hp-=taken;x.damageTaken+=taken;enemyNextHit+=1.8;
+      }
+     }
+     hp=Math.min(player.hp,hp+dt*(Number(player.vit)||7)*.2);
      if(hp<=0){x.deaths++;hp=player.hp;mp=player.mp;x.seconds+=18;simTime+=18}
      if((hp<player.hp*.6||mp<player.mp*.3)&&potions>0){potions--;x.potionsUsed++;const restoreHp=Math.min(player.hp-hp,50+5*(Math.max(1,player.level)-1));const restoreMp=Math.min(player.mp-mp,30+3*(Math.max(1,player.level)-1));hp+=restoreHp;mp+=restoreMp;x.heals++;x.manaRecovered+=restoreMp;x.seconds+=1;simTime+=1}
     }
