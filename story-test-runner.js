@@ -36,7 +36,7 @@ async function run(){
  view();current=fresh();const x=current;
  const snapshot=window.rebornTestQuestData?.();
  if(!snapshot?.quests?.length){x.errors.push('Игровые данные заданий недоступны');x.status='error';display();return x}
- let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[m.kind,m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
+ let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
@@ -44,8 +44,8 @@ async function run(){
   if(q.combat){
    const {kind,count,spot}=q.combat;
    const mob=monsters[kind];
-   if(!mob||!Number.isInteger(count)||count<1||!Number.isInteger(spot)||spot<0||spot>30){x.errors.push('Неверная конфигурация боя: '+q.title);continue}
-   for(let i=0;i<count;i++){
+   if(!mob||!Number.isFinite(Number(mob.hp))||!Number.isFinite(Number(mob.damage))||!Number.isFinite(Number(count))||Number(count)<1||!Number.isFinite(Number(spot))||Number(spot)<0||Number(spot)>30){x.errors.push('Неверная конфигурация боя: '+q.title+' [kind='+kind+', spot='+spot+', count='+count+', mob='+!!mob+', доступно='+Object.keys(monsters).slice(0,12).join(',')+']');continue}
+   for(let i=0;i<Math.floor(Number(count));i++){
     if(x.cancel){x.status='stopped';break}
     let foe=mob.hp,turns=0;
     while(foe>0&&turns++<30){
