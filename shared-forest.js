@@ -16,11 +16,12 @@ function setState(row){
  states.set(row.id,row);window.rebornApplySharedMob?.(row);
 }
 async function rpc(c,action,extra={},retry=false){
- const body=JSON.stringify({p_token:c.t,p_character_id:c.id,p_device_id:c.device,p_action:action,...extra});
+ const calculated=action==='damage', endpoint=calculated?url+'_damage':url;
+ const body=JSON.stringify({p_token:c.t,p_character_id:c.id,p_device_id:c.device,...(calculated?{}:{p_action:action}),...extra});
  let error;
  for(let i=0;i<(retry?3:1);i++){
   if(i)await new Promise(r=>setTimeout(r,500*i));if(!same(c))throw Error('character_changed');
-  try{const r=await fetch(url,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body,signal:AbortSignal.timeout(5000)});const data=await r.json();if(!r.ok||data.error){const e=Error(data.error||'HTTP '+r.status);e.permanent=r.ok&&data.error!=='rate_limited';throw e}return data}catch(e){error=e;if(e.permanent)throw e}
+  try{const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body,signal:AbortSignal.timeout(5000)});const data=await r.json();if(!r.ok||data.error){const e=Error(data.error||'HTTP '+r.status);e.permanent=r.ok&&data.error!=='rate_limited';throw e}return data}catch(e){error=e;if(e.permanent)throw e}
  }throw error;
 }
 async function refresh(){
@@ -33,14 +34,16 @@ async function refresh(){
  finally{busy=false}
 }
 function canHit(e){const c=context();return managed(e)&&ready&&c?.id===owner&&states.get(e.id)?.hp>0}
-function hit(e,d){
+function hit(e,d,proof){
  if(!canHit(e)||!Number.isFinite(d)||d<=0)return false;
  const c=context(),row=states.get(e.id),id=e.id,damage=Math.min(10000000,Math.max(1,Math.round(d))),hitId=window.rebornForestRewards.newId();
  const x=e.x,y=e.y;
  // Predict the immediate hit for existing class procs and animations. The next
  // server revision always wins and no rewards depend on predicted death.
  e.hp=Math.max(0,e.hp-damage);if(!e.hp)e.deathAt=performance.now();
- rpc(c,'hit',{p_mob_id:id,p_generation:row.generation,p_hit_id:hitId,p_damage:damage},true).then(data=>{
+ const calculated=proof&&Number.isFinite(proof.raw)&&Number.isFinite(proof.power);
+ rpc(c,calculated?'damage':'hit',{p_mob_id:id,p_generation:row.generation,p_hit_id:hitId,...(calculated?{p_hit:proof}:{p_damage:damage})},true).then(data=>{
+  if(calculated&&same(c))window.rebornServerDamageStatus=data.calculatedDamage===damage?'matched':'corrected';
   if(!same(c))return;
   setState(data.mob);
   if(data.accepted&&data.killed){
