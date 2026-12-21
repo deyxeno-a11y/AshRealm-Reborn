@@ -18,3 +18,5 @@ jobs:
         run: node --check story-test-runner.js
       - name: Check audit JavaScript syntax
         run: node --check tests/story-audit.cjs
+      - name: Run story simulator smoke tests
+        run: node tests/story-smoke.cjs
