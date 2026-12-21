@@ -23,6 +23,8 @@ const errors=[];
 try{
  const context=await browser.newContext({serviceWorkers:'allow'});
  const page=await context.newPage();
+ page.setDefaultTimeout(12000);
+ console.log('Browser smoke: opening Solo');
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto(base+'/solo/index.html');
  await page.locator('input').first().fill('SmokeHero');
@@ -34,6 +36,7 @@ try{
  await page.waitForTimeout(200);
  const worldLink=page.locator('a[href="./world.html"]');
  if(!await worldLink.isVisible())throw Error('World entry link missing');
+ console.log('Browser smoke: entering world');
  await worldLink.click();
  await page.waitForTimeout(600);
  if(!await page.locator('#world').isVisible())throw Error('World canvas missing');
@@ -44,7 +47,9 @@ try{
  await page.reload();
  await page.waitForTimeout(400);
  if(!await page.locator('#stats').textContent())throw Error('Saved world not restored');
- await page.evaluate(()=>navigator.serviceWorker.ready);
+ console.log('Browser smoke: waiting for offline cache');
+ await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v1'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
+ console.log('Browser smoke: reloading offline');
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForTimeout(500);
