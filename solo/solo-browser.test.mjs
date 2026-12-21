@@ -510,7 +510,13 @@ console.log('Browser smoke: reloading offline');
  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
  await page.locator('#riftNotice').getByText(/В лесу появился Пепельный разлом/).waitFor();
  await page.locator('#riftHud').getByText(/Волна 1\/5 · Мобы: 4/).waitFor();
- await page.locator('#mapButton').click();
+ await page.locator('#miniMapButton').getByText('Лесная опушка').waitFor();
+ const miniHasHero=await page.locator('#miniMapButton canvas').evaluate(c=>{
+  const [r,g,b]=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data;
+  return g>170&&b>170&&r<180;
+ });
+ if(!miniHasHero)throw Error('Mini-map did not paint the hero marker');
+ await page.getByRole('button',{name:'Открыть карту мира'}).click();
  await page.getByRole('button',{name:'Пепельный разлом · идти'}).waitFor();
  await page.locator('#mapPanel .solo-map-frame canvas').waitFor();
  await page.locator('#mapPanel').getByRole('button',{name:'Весь мир',exact:true}).click();

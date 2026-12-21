@@ -142,8 +142,14 @@
 .solo-map-loot{display:flex;align-items:center;gap:8px}.solo-map-loot img{width:34px;height:34px}
 .solo-map-territories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}
 .solo-map-territories button{white-space:normal;font-size:11px;min-height:34px}
+#miniMapButton{position:fixed;top:5px;right:12px;z-index:4;display:grid;gap:3px;width:124px;padding:3px;
+ background:#142331ef;color:#f4d9a1;border:1px solid #b08c54;border-radius:8px;font-size:10px;text-align:center}
+#miniMapButton[hidden]{display:none}#miniMapButton canvas{display:block;width:100%;height:auto;border-radius:5px}
+@media(min-width:851px){#sideMenu{top:113px}}
+@media(max-width:850px){#miniMapButton{right:5px;width:min(29vw,124px)}}
 </style></head><body>
 <canvas id="world" aria-label="Игровой мир"></canvas>
+<button id="miniMapButton" type="button" aria-label="Открыть карту мира"><canvas width="156" height="88" aria-hidden="true"></canvas><span>Эшгард</span></button>
 <div id="riftNotice" role="status" hidden></div><div id="riftHud" hidden></div>
 <div id="hud"><div id="identity"></div><div id="vitals"><div class="solo-meter hp"><i id="hpFill"></i><span id="hpText">HP</span></div><div class="solo-meter mp"><i id="mpFill"></i><span id="mpText">MP</span></div><div class="solo-meter xp"><i id="xpFill"></i><span id="xpText">XP</span></div></div><div id="stats"></div><div id="wallet" aria-label="Валюты"><span class="wallet-gold" title="Золото">◆ <b id="goldValue">0</b></span><span class="wallet-power" title="Боевая мощь">⚔ <b id="powerValue">0</b></span></div><div id="status">Локальный режим</div><div id="questTracker" aria-live="polite"></div><a href="./index.html">Персонажи</a></div>
 <div id="inventoryPanel" hidden style="position:fixed;right:12px;top:12px;min-width:145px;padding:12px;border:1px solid #b08c54;background:#142331ef;border-radius:8px;z-index:5"></div><section id="equipmentPanel" hidden aria-label="Экипировка персонажа"></section><div id="craftPanel" hidden style="position:fixed;right:12px;top:12px;bottom:90px;overflow:auto;width:min(340px,85vw);padding:12px;border:1px solid #b08c54;background:#142331f5;border-radius:8px;z-index:5"></div><div id="offlineStatus" style="position:fixed;top:100px;left:8px;font-size:11px;max-width:55vw;background:#0c1624bb;padding:5px;border-radius:5px">Подготовка автономного режима…</div><div id="hint">WASD / стрелки или касание карты для движения. Атака рядом с мобом.</div>

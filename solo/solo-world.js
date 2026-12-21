@@ -1,3 +1,4 @@
+import {createMinimap} from './solo-minimap.js';
 import {addTerritoryMap} from './solo-map.js';
 import { drawForestTerrain, insideForestTerrain } from './solo-terrain.js';
 import {drawHuntEnemy,stepLateMelee,LATE_MELEE} from './solo-late-forest.js';
@@ -811,10 +812,18 @@ function takeMobDamage(amount,now,magic=false){
  else{state.x=480;state.y=499;target=selectedMob=null;save();document.getElementById('status').textContent='Герой пал и возродился на поляне';}
  return true;
 }
+const miniMapButton=document.getElementById('miniMapButton');
+const updateMinimap=createMinimap(miniMapButton);
+const miniMapNpcs=[merchant,...onlineCityNpcs,villagers.find(v=>v.role==='mentor')];
+miniMapButton.onclick=()=>document.getElementById('mapButton').click();
+function paintMinimap(now){
+ updateMinimap(now,{hero:state,city:inTown(),background:ashgardBackground,gate:SANCTUARY_GATE,
+  npcs:miniMapNpcs,mobs,rift:state.riftRun,dungeon:crypt});
+}
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
 updateRift(now);
-if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();paintMinimap(now);renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){const reached=target;target=null;dx=dy=0;reached.onReach?.();}}
@@ -865,7 +874,7 @@ for(const mob of mobs){
  }
 }
 if(now-lastSave>10000){save();lastSave=now;}
-render();renderSkills(now);requestAnimationFrame(frame);
+render();paintMinimap(now);renderSkills(now);requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
