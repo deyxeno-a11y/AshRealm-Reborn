@@ -1,0 +1,5 @@
+/* Android-app-only overrides go here after device testing.
+   Never use unscoped selectors: desktop and mobile browser must stay unchanged. */
+html[data-ashrealm-platform="android-app"] {
+  /* reserved */
+}
