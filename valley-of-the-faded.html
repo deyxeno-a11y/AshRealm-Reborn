@@ -548,11 +548,31 @@ function drawRootTrapper(m,now){
  ctx.fillStyle='#0b0c0b77';ctx.beginPath();ctx.ellipse(0,10,38,8,0,0,7);ctx.fill();
  // Buried roots anchor the creature; no walking legs or beast silhouette.
  for(let i=0;i<9;i++){const a=i*Math.PI*2/9,r=30+i%3*8;line([[0,1],[Math.cos(a)*r*.55,7+Math.sin(a)*6],[Math.cos(a)*r,11+Math.sin(a)*7]],i%2?'#655747':'#84705b',3+i%3)}
+ // Gnarled root buttresses, bark scales and patches of moss create a layered silhouette.
+ for(let i=0;i<5;i++){const px=-29+i*14;
+  poly([[px-7,-4],[px-3,-16],[px+5,-21],[px+10,-6],[px+3,9]],i%2?'#514b38':'#756248','#302e26');
+  line([[px-2,-10],[px+3,-16],[px+6,-8]],'#a58b66',1.5);
+ }
  // Thick woody bulb with a hollow luminous throat.
  poly([[-25,-9],[-30,-27],[-17,-44],[0,-48],[18,-41],[30,-22],[24,-7],[8,8],[-11,7]],'#695c48','#3b372d');
  for(let i=0;i<6;i++){const px=-20+i*8;line([[px,-12],[px+Math.sin(t+i)*2,-29],[px+4,-40]],'#a18b67',2)}
+ // Layered bark armor, amber sap veins and lichen colonies.
+ for(let i=0;i<6;i++){const px=-22+i*9,py=-16-(i%3)*7;
+  poly([[px-6,py+3],[px-3,py-7],[px+4,py-10],[px+8,py+2]],i%2?'#8a7955':'#554b38','#342f27');
+  line([[px-3,py],[px+3,py-5]],'#b59a69',1.4);
+ }
+ for(const [px,py] of [[-23,-30],[-17,-39],[20,-34],[23,-16],[-16,-13]]){
+  ctx.fillStyle='#80945c';ctx.beginPath();ctx.ellipse(px,py,4,2.5,-.3,0,7);ctx.fill();
+  ctx.fillStyle='#b1b77a';ctx.beginPath();ctx.arc(px+1,py-1,1,0,7);ctx.fill();
+ }
+ for(let i=0;i<3;i++){const px=-12+i*12;line([[px,-8],[px+2,-15],[px-1,-20]],'#c5a65d',1.7)}
  ctx.shadowBlur=10+warning*12;ctx.shadowColor='#c8d47d';ctx.fillStyle='#293a29';ctx.beginPath();ctx.ellipse(0,-26,13+warning*4,17+warning*4,0,0,7);ctx.fill();
  ctx.fillStyle='#b6d779';ctx.beginPath();ctx.ellipse(0,-26,6+warning*3,10+warning*3,0,0,7);ctx.fill();ctx.shadowBlur=0;
+ // The glowing throat is enclosed by overlapping thorn-like wooden ribs.
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const yy=-41+i*13;
+  poly([[side*12,yy-5],[side*(18+i*2),yy],[side*9,yy+7]],'#8d7651','#3d392c');
+ }
  // Three articulated tendrils reach outward, then snap inward simultaneously.
  for(let i=0;i<3;i++){
   const angle=-Math.PI+.35+i*(Math.PI-.7)/2;
@@ -561,6 +581,12 @@ function drawRootTrapper(m,now){
   const elbowX=Math.cos(angle)*32+sway*.4,elbowY=-45+Math.sin(angle)*13;
   line([[0,-34],[elbowX,elbowY],[tipX,tipY]],'#435b38',9);
   line([[0,-34],[elbowX,elbowY],[tipX,tipY]],'#8d9c5a',3);
+  // Segmented vine bark, barbed nodes and a pulsing sap channel.
+  for(let k=1;k<=3;k++){
+   const q=k/4,px=elbowX+(tipX-elbowX)*q,py=elbowY+(tipY-elbowY)*q;
+   poly([[px-5,py-2],[px,py-5],[px+6,py],[px+1,py+4]],k%2?'#665b3f':'#9a8658','#3b432e');
+   ctx.fillStyle='#d4d78b';ctx.globalAlpha=.45+warning*.45;ctx.beginPath();ctx.arc(px,py,1.8,0,7);ctx.fill();ctx.globalAlpha=1;
+  }
   poly([[tipX-10,tipY-3],[tipX,tipY-14],[tipX+9,tipY-2],[tipX+2,tipY+8]],'#8c684e','#433f30');
   for(let k=-1;k<=1;k++)poly([[tipX+k*5,tipY+3],[tipX+k*5+3,tipY+12],[tipX+k*5+6,tipY+3]],'#d4c69d');
   for(let k=0;k<3;k++){const px=elbowX+(tipX-elbowX)*(k+1)/4,py=elbowY+(tipY-elbowY)*(k+1)/4;poly([[px-4,py],[px+1,py-8],[px+6,py]],'#748650')}
