@@ -1093,7 +1093,7 @@ const layer=document.createElement('div');layer.id='rebornValleyLayer';layer.sty
 const frame=document.createElement('iframe');frame.title='Долина Угасших';frame.src='about:blank';frame.style.cssText='width:100%;height:100%;border:0';
 const close=document.createElement('button');close.textContent='← Вернуться в игру';close.style.cssText='position:absolute;right:12px;top:62px;z-index:2;padding:10px;background:#211c25;color:#ffe4c1;border:1px solid #c78b62;border-radius:8px';
 close.onclick=()=>{layer.style.display='none';frame.src='about:blank';document.dispatchEvent(new Event('reborn-valley-exit'))};
-b.onclick=()=>{frame.src='./valley-of-the-faded-test.html?embedded=1';layer.style.display='block';document.dispatchEvent(new Event('reborn-valley-enter'))};
+b.onclick=()=>{frame.src='./valley-of-the-faded.html?embedded=1';layer.style.display='block';document.dispatchEvent(new Event('reborn-valley-enter'))};
 layer.append(frame,close);document.body.append(b,layer);
 const show=()=>{b.style.display=document.body.classList.contains('reborn-playing')?'block':'none';if(b.style.display==='none'){layer.style.display='none';frame.src='about:blank'}};
 new MutationObserver(show).observe(document.body,{attributes:true,attributeFilter:['class']});show();
