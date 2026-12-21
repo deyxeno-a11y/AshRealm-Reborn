@@ -1,0 +1,46 @@
+{
+  "id": "ether-guardian",
+  "name": "Хранитель Эфира",
+  "rarity": "uncommon",
+  "classes": [
+    "mage",
+    "necromancer"
+  ],
+  "pieces": [
+    {
+      "id": "ether-guardian-helmet",
+      "slot": "helmet",
+      "name": "Шлем Хранителя Эфира"
+    },
+    {
+      "id": "ether-guardian-armor",
+      "slot": "armor",
+      "name": "Мантия Хранителя Эфира"
+    },
+    {
+      "id": "ether-guardian-pants",
+      "slot": "pants",
+      "name": "Штаны Хранителя Эфира"
+    },
+    {
+      "id": "ether-guardian-boots",
+      "slot": "boots",
+      "name": "Сапоги Хранителя Эфира"
+    }
+  ],
+  "bonuses": [
+    {
+      "pieces": 2,
+      "stats": {
+        "Мудрость": 2,
+        "Регенерация MP": 5
+      }
+    },
+    {
+      "pieces": 4,
+      "stats": {
+        "Магическая атака": 5
+      }
+    }
+  ]
+}
