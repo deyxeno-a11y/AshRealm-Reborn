@@ -366,7 +366,40 @@ function drawDevelopmentStatue(t){
  for(let i=0;i<12;i++){const a=t*.35+i*2.399;ctx.fillStyle='rgba(151,238,255,'+(.28+.42*(.5+.5*Math.sin(t*2+i)))+')';ctx.beginPath();ctx.arc(Math.cos(a)*(44+i%3*16),-125-Math.abs(Math.sin(a+i))*130,1.5+i%3*.6,0,Math.PI*2);ctx.fill()}
  ctx.font='bold 17px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101720';ctx.strokeText('Статуя Развития',0,-315);ctx.fillStyle='#f4db9d';ctx.fillText('Статуя Развития',0,-315);ctx.restore();
 }
-function drawMentor(t){ctx.save();ctx.translate(mentor.x,mentor.y);ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,0,24,8,0,0,7);ctx.fill();ctx.fillStyle='#493c65';ctx.strokeStyle='#c9ac73';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-65);ctx.lineTo(-25,-4);ctx.lineTo(25,-4);ctx.lineTo(13,-65);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#c5a58c';ctx.beginPath();ctx.ellipse(0,-76,12,16,0,0,7);ctx.fill();ctx.fillStyle='#d9d4c9';ctx.beginPath();ctx.moveTo(-9,-72);ctx.lineTo(0,-52);ctx.lineTo(9,-72);ctx.fill();ctx.strokeStyle='#e1bd78';ctx.beginPath();ctx.moveTo(27,-5);ctx.lineTo(27,-91);ctx.stroke();ctx.fillStyle='#b6e4ff';ctx.beginPath();ctx.arc(27,-93,6,0,7);ctx.fill();ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillStyle='#f4d8a0';ctx.fillText('Арден · Наставник',0,-103);if(questNpcKind(questStage())==='mentor'||questStage()===3&&!localStorage.getItem(questKey()+'.mentorVisited')){ctx.font='bold 25px Georgia';ctx.fillText('!',0,-122+Math.sin(t*3)*3)}ctx.restore()}function drawEliana(t){
+function drawMentor(t){
+ctx.save();ctx.translate(mentor.x,mentor.y);ctx.translate(0,Math.sin(t*1.7)*.65);
+ctx.fillStyle='#08121aaa';ctx.beginPath();ctx.ellipse(0,1,26,8,0,0,Math.PI*2);ctx.fill();
+// Layered travel cloak and broad shoulder silhouette
+const cloak=ctx.createLinearGradient(-31,-78,31,-5);cloak.addColorStop(0,'#202a3e');cloak.addColorStop(.5,'#43415e');cloak.addColorStop(1,'#171c31');ctx.fillStyle=cloak;ctx.strokeStyle='#b89b68';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-17,-79);ctx.quadraticCurveTo(-31,-69,-26,-42);ctx.quadraticCurveTo(-30,-18,-36,-5);ctx.quadraticCurveTo(0,6,35,-5);ctx.quadraticCurveTo(27,-23,26,-43);ctx.quadraticCurveTo(31,-67,17,-79);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle='#172639';ctx.beginPath();ctx.moveTo(-12,-70);ctx.lineTo(-21,-6);ctx.quadraticCurveTo(0,0,5,-5);ctx.lineTo(6,-67);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#7c8da1';ctx.lineWidth=1.5;for(const k of [-1,1]){ctx.beginPath();ctx.moveTo(k*16,-59);ctx.quadraticCurveTo(k*22,-29,k*28,-6);ctx.stroke()}
+ctx.fillStyle='#2c4655';ctx.beginPath();ctx.moveTo(-17,-81);ctx.lineTo(17,-81);ctx.lineTo(15,-49);ctx.quadraticCurveTo(0,-43,-15,-49);ctx.closePath();ctx.fill();ctx.strokeStyle='#d7b77a';ctx.stroke();
+ctx.fillStyle='#b79c66';ctx.fillRect(-18,-51,36,5);ctx.fillStyle='#6ee1df';ctx.beginPath();ctx.moveTo(0,-55);ctx.lineTo(5,-49);ctx.lineTo(0,-44);ctx.lineTo(-5,-49);ctx.closePath();ctx.fill();
+// Ornate plated pauldrons
+for(const k of [-1,1]){ctx.save();ctx.scale(k,1);ctx.fillStyle='#637783';ctx.strokeStyle='#e0c28b';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(12,-81);ctx.quadraticCurveTo(30,-87,34,-67);ctx.lineTo(23,-61);ctx.lineTo(13,-69);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#c2d4d6';ctx.beginPath();ctx.moveTo(17,-76);ctx.lineTo(29,-70);ctx.stroke();ctx.restore()}
+// Tall leather boots, clasp and central embroidery
+ctx.fillStyle='#302a2b';ctx.fillRect(-15,-14,11,12);ctx.fillRect(5,-14,11,12);ctx.strokeStyle='#b29a70';ctx.strokeRect(-15,-14,11,12);ctx.strokeRect(5,-14,11,12);
+ctx.strokeStyle='#c5a874';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,-78);ctx.lineTo(0,-52);ctx.moveTo(-9,-72);ctx.lineTo(-3,-65);ctx.lineTo(-9,-59);ctx.moveTo(9,-72);ctx.lineTo(3,-65);ctx.lineTo(9,-59);ctx.stroke();
+// Detailed face with grey hair and short beard
+ctx.fillStyle='#d6ac8e';ctx.fillRect(-6,-92,12,15);
+ctx.fillStyle='#e6c4a4';ctx.beginPath();ctx.moveTo(-13,-111);ctx.quadraticCurveTo(-17,-99,-11,-89);ctx.quadraticCurveTo(0,-79,11,-89);ctx.quadraticCurveTo(17,-99,13,-111);ctx.quadraticCurveTo(0,-125,-13,-111);ctx.fill();
+ctx.fillStyle='#c5c8c9';ctx.beginPath();ctx.moveTo(-16,-111);ctx.quadraticCurveTo(-17,-124,-3,-123);ctx.quadraticCurveTo(3,-129,14,-118);ctx.lineTo(15,-106);ctx.lineTo(10,-114);ctx.quadraticCurveTo(1,-113,-2,-120);ctx.quadraticCurveTo(-8,-112,-16,-111);ctx.fill();
+ctx.fillStyle='#9ea9ae';ctx.beginPath();ctx.moveTo(-12,-95);ctx.quadraticCurveTo(-13,-82,0,-80);ctx.quadraticCurveTo(13,-82,12,-95);ctx.lineTo(7,-91);ctx.quadraticCurveTo(0,-87,-7,-91);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#473d3a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-10,-103);ctx.lineTo(-4,-104);ctx.moveTo(4,-104);ctx.lineTo(10,-103);ctx.stroke();
+ctx.fillStyle='#526b72';ctx.beginPath();ctx.arc(-6,-102,1.6,0,Math.PI*2);ctx.arc(6,-102,1.6,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#aa8878';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-101);ctx.lineTo(-1,-96);ctx.lineTo(2,-94);ctx.stroke();
+ctx.strokeStyle='#e2d0b4';ctx.beginPath();ctx.moveTo(-5,-91);ctx.quadraticCurveTo(0,-89,5,-91);ctx.stroke();
+// Aged runic staff held in his right hand
+ctx.strokeStyle='#251c1a';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(31,-2);ctx.lineTo(28,-119);ctx.stroke();
+ctx.strokeStyle='#8d6141';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(31,-2);ctx.lineTo(28,-119);ctx.stroke();
+ctx.strokeStyle='#e5c68a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(28,-116);ctx.quadraticCurveTo(14,-134,26,-144);ctx.lineTo(32,-132);ctx.quadraticCurveTo(44,-142,39,-119);ctx.stroke();
+ctx.save();ctx.shadowColor='#64e6ef';ctx.shadowBlur=15+Math.sin(t*2)*5;ctx.fillStyle='#91f3f4';ctx.strokeStyle='#e7e1bf';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(29,-144);ctx.lineTo(37,-134);ctx.lineTo(30,-123);ctx.lineTo(22,-134);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ctx.fillStyle='#cba584';ctx.beginPath();ctx.ellipse(30,-60,5,7,-.1,0,Math.PI*2);ctx.fill();
+for(let i=0;i<3;i++){ctx.fillStyle='rgba(131,235,238,'+(.3+.2*Math.sin(t*2+i))+')';ctx.beginPath();ctx.arc(29+Math.sin(t+i*2)*12,-140-i*8,1.8,0,Math.PI*2);ctx.fill()}
+ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#14202a';ctx.strokeText('Арден · Наставник',0,-157);ctx.fillStyle='#f3d69c';ctx.fillText('Арден · Наставник',0,-157);
+if(questNpcKind(questStage())==='mentor'||questStage()===3&&!localStorage.getItem(questKey()+'.mentorVisited')){ctx.font='bold 25px Georgia';ctx.strokeText('!',0,-180+Math.sin(t*3)*3);ctx.fillText('!',0,-180+Math.sin(t*3)*3)}
+ctx.restore();
+}function drawEliana(t){
 ctx.save();ctx.translate(eliana.x,eliana.y);
 const breathe=Math.sin(t*1.5)*.8;ctx.translate(0,breathe);
 ctx.fillStyle='#08131b88';ctx.beginPath();ctx.ellipse(0,0,24,7,0,0,Math.PI*2);ctx.fill();
