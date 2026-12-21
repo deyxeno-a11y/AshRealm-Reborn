@@ -4,7 +4,8 @@
 if(window.rebornStoryTest)return;
 // Monster values are supplied by the game itself.
 let current=null,panel=null,autoStartScheduled=false;
-let rngState=0x5eed2026;\nconst rand=()=>{rngState^=rngState<<13;rngState^=rngState>>>17;rngState^=rngState<<5;return (rngState>>>0)/4294967296};
+let rngState=0x5eed2026;
+const rand=()=>{rngState^=rngState<<13;rngState^=rngState>>>17;rngState^=rngState<<5;return (rngState>>>0)/4294967296};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:1,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,skillsCast:{},purchases:[],wallets:{},freePotions:0,potionsUsed:0,potionsBought:0,manaSpent:0,manaRecovered:0,seconds:0,errors:[],events:[],stage:0});
 function view(){
@@ -30,7 +31,9 @@ function view(){
  }
  return panel;
 }
-function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · Умений '+x.purchases.length+' · Зелий '+x.potionsUsed+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
+function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · Умений '+x.purchases.length+' · Зелий '+x.potionsUsed+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('
+')+(x.errors.length?'
+Ошибки: '+x.errors.join('; '):'')}
 async function run(){
  if(current?.status==='running')return;
  view();rngState=0x5eed2026;current=fresh();const x=current;x.seed='0x5eed2026';
@@ -55,7 +58,14 @@ async function run(){
      if(x.cancel){x.status='stopped';break}
      const skill=skills.find(k=>k.learned&&simTime>=(nextCast[k.id]||0)&&mp>=k.mpCost);
      const factor=skill?Math.max(1,Number((skill.description.match(/([0-9]+)%/)||[])[1]||100)/100):1;
-     // Base outgoing damage follows rebornOutgoing(): base hit 34, magic stat / 34,\n     // accuracy miss and 1.5x critical. Skill coefficients remain estimated.\n     const accuracy=Math.min(100,Number(player.accuracy)||90);\n     const hit=rand()*100<=accuracy;\n     const critical=hit&&rand()*100<(Number(player.crit)||0);\n     const dmg=hit?Math.max(1,Math.round((34*factor)*player.magic/34*(critical?1.5:1))):0;\n     if(!hit)x.misses=(x.misses||0)+1;\n     if(critical)x.criticalHits=(x.criticalHits||0)+1;
+     // Base outgoing damage follows rebornOutgoing(): base hit 34, magic stat / 34,
+     // accuracy miss and 1.5x critical. Skill coefficients remain estimated.
+     const accuracy=Math.min(100,Number(player.accuracy)||90);
+     const hit=rand()*100<=accuracy;
+     const critical=hit&&rand()*100<(Number(player.crit)||0);
+     const dmg=hit?Math.max(1,Math.round((34*factor)*player.magic/34*(critical?1.5:1))):0;
+     if(!hit)x.misses=(x.misses||0)+1;
+     if(critical)x.criticalHits=(x.criticalHits||0)+1;
      if(skill){mp-=skill.mpCost;x.manaSpent+=skill.mpCost;nextCast[skill.id]=simTime+Math.max(1,skill.cooldown);x.skillsCast[skill.name]=(x.skillsCast[skill.name]||0)+1}
      foe-=dmg;x.damageDealt+=dmg;
      // Stationary auto-combat: no kiting. Enemies close the distance, then strike every 1.8s.
@@ -64,7 +74,9 @@ async function run(){
      const regen=Math.min(player.mp-mp,dt*(4+((player.wis||11)*.5)));mp+=regen;x.manaRecovered+=regen;
      if(foe>0){
       while(enemyNextHit<=simTime){
-       // Match rebornIncoming(): magic attacks use mdef, physical attacks use pdef.\n       const magicAttack=!!mob.ranged||mob.kind==='spirit';\n       const defense=magicAttack?player.mdef:player.pdef;
+       // Match rebornIncoming(): magic attacks use mdef, physical attacks use pdef.
+       const magicAttack=!!mob.ranged||mob.kind==='spirit';
+       const defense=magicAttack?player.mdef:player.pdef;
        const evaded=rand()*100<Math.max(0,Number(player.evasion)||0);
        const taken=evaded?0:Math.max(1,Math.round(mob.damage*100/(100+Math.max(0,defense||0)))); // rebornIncoming base formula; buffs/shields remain unmodeled
        hp-=taken;x.damageTaken+=taken;enemyNextHit+=1.8;
