@@ -1211,10 +1211,11 @@ function renderTraining(message=''){
    const hunterMark=profile.heroClass==='archer'&&skill.name==='Метка охотника';
    const windStep=profile.heroClass==='archer'&&skill.name==='Поступь ветра';
    const concentration=profile.heroClass==='archer'&&skill.name==='Концентрация';
+   const secondWind=profile.heroClass==='archer'&&skill.name==='Второе дыхание';
    const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||archerPassive||hunterMark||windStep||concentration||secondWind||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1244,6 +1245,20 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(secondWind){
+    const action=document.createElement('button');action.type='button';action.dataset.archerSkill=SECOND_WIND.id;
+    const learned=!!state.archerSecondWindLearned,remaining=Math.max(0,(state.archerSecondWindCooldownUntil||0)-Date.now());
+    action.textContent=!learned?'Изучить за '+SECOND_WIND.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить';
+    action.disabled=!learned?state.gold<SECOND_WIND.price:remaining>0||state.hp<=Math.ceil(maxHealth(state)*SECOND_WIND.hpFraction)||state.mp>=state.maxMp;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=learned?castSecondWind(state,maxHealth(state)):buySecondWind(state);
+     if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(learned?'Второе дыхание: MP восстановлена.':'Второе дыхание изучено.');
     };
     info.append(action);
    }
