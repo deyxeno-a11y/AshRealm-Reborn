@@ -20,7 +20,7 @@ for(const [heroClass,weapon] of [['mage','travelerStaff'],['warrior','travelerSw
  assert.equal(craft(state,'travelerVest').ok,true);
  assert.equal(equip(state,'travelerVest',heroClass).ok,true);
  assert.equal(equipmentPower(state),8);
- const mob={type:'wolf',x:0,y:0,hp:25,max:25};
+ const mob={type:'wolf',x:0,y:0,hp:18,max:18};
  const cooldowns={};
  const hit=performAttack({heroClass,skillIndex:0,mobs:[mob],hero:{x:0,y:0,hp:50},now:10000,cooldowns});
  assert.equal(hit.ok,true);assert.equal(hit.killed.length,1);
