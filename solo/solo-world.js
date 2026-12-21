@@ -18,7 +18,7 @@ import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {inventoryIcon,equipmentIcon} from './solo-item-icons.js';
 import {skillArtwork} from './solo-skill-icons.js';
 import {ORIGINAL_MAGE_SKILLS,ORIGINAL_OTHER_SKILLS} from './solo-original-skills.js';
-import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource} from './solo-mage-buffs.js';
+import {FLAME_SEAL,buyFlameSeal,castFlameSeal,flameSealActive,ETHER_SOURCE,ensureMageMana,buyEtherSource,ETHER_STEP,buyEtherStep,castEtherStep,etherStepActive} from './solo-mage-buffs.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
@@ -820,7 +820,7 @@ let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.h
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){const reached=target;target=null;dx=dy=0;reached.onReach?.();}}
 if(auto&&!inTown()&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex((s,i)=>skillAvailable(i)&&now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
-const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*150*dt,35,925):worldX(state.x+dx/len*150*dt);state.y=crypt?clamp(state.y+dy/len*150*dt,35,645):worldY(state.y+dy/len*150*dt);}
+const len=Math.hypot(dx,dy);moving=len>0;if(len){const speed=150*(profile.heroClass==='mage'&&etherStepActive(state)?ETHER_STEP.speedMultiplier:1);if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*speed*dt,35,925):worldX(state.x+dx/len*speed*dt);state.y=crypt?clamp(state.y+dy/len*speed*dt,35,645):worldY(state.y+dy/len*speed*dt);}
 const safeZone=inTown();
 for(const mob of mobs){
  if(mob.hp<=0){if(!crypt&&!mob.rift&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
@@ -1068,8 +1068,9 @@ function renderTraining(message=''){
    const description=document.createElement('p');description.textContent=skill.description;info.append(description);
    const status=document.createElement('small');
    const ether=profile.heroClass==='mage'&&skill.name==='Источник эфира';
+   const step=profile.heroClass==='mage'&&skill.name==='Поступь эфира';
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1081,6 +1082,21 @@ function renderTraining(message=''){
      renderTraining('Источник эфира изучен · максимум MP '+result.maxMp);
     };
     info.append(action);
+   }
+   if(step){
+    const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-step';
+    const now=Date.now(),remaining=Math.max(0,(state.etherStepCooldownUntil||0)-now);
+    action.textContent=!state.etherStepLearned?'Изучить за '+ETHER_STEP.price+' золота':remaining?'КД '+Math.ceil(remaining/1000)+' с':'Применить поступь';
+    action.disabled=!state.etherStepLearned?state.gold<ETHER_STEP.price:remaining>0;
+    action.onclick=()=>{
+     const previous={gold:state.gold,etherStepLearned:state.etherStepLearned,etherStepUntil:state.etherStepUntil,etherStepCooldownUntil:state.etherStepCooldownUntil};
+     const result=state.etherStepLearned?castEtherStep(state):buyEtherStep(state);
+     if(!result.ok)return;
+     if(!save()){Object.assign(state,previous);renderTraining('Не удалось сохранить умение.');return;}
+     renderTraining(result.until?'Поступь эфира активна на 60 секунд.':'Поступь эфира изучена.');
+    };
+    info.append(action);
+    const active=document.createElement('p');active.textContent=etherStepActive(state,now)?'Усиление активно: '+Math.ceil((state.etherStepUntil-now)/1000)+' с':'Скорость движения и каста +10% на 60 секунд';info.append(active);
    }
    if(seal){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='flame-seal';
