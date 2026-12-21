@@ -1,5 +1,5 @@
 // Original AshRealm warrior rig adapted for Reborn without legacy combat dependencies.
-export function drawLegacyWarrior(ctx,seconds,casting=false,dir=1,moving=false,skill=1,phase=.4){
+export function drawLegacyWarrior(ctx,seconds,casting=false,dir=1,moving=false,skill=1,phase=.4,buffPhase=null){
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hero={x:0,y:0},aim=dir>=0?0:pi,running=moving,stride=time*9,rage=casting&&skill>=2?time+1:-1,action=casting&&skill<2?{i:skill,t:time-Math.max(0,Math.min(1,phase)),d:1}:null,combo=1;
 const specialization=()=>0;
@@ -12,9 +12,9 @@ function glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColo
 function at(x,y,a=0,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)}
 function end(){c.restore()}
 function warrior(){
- const hot=time<rage,p=action?clamp((time-action.t)/action.d,0,1):0,i=action?.i;
+ const hot=time<rage,p=action?clamp((time-action.t)/action.d,0,1):0,i=action?.i,b=Number.isFinite(buffPhase)?clamp(buffPhase,0,1):0,raise=b>0&&b<1?Math.sin(Math.PI*b)**2:0;
  const spin=i===0,slam=i===1;
- const s=spin?aim+p*tau*4:aim,side=Math.cos(s)<0?-1:1;
+ const s=spin?aim+p*tau:aim,side=Math.cos(s)<0?-1:1;
  const walk=running?Math.sin(stride):0,wind=running?9:3;
  const swing=clamp((p-.28)/.45,0,1),cut=swing*swing*(3-2*swing);
  const drive=Math.sin(pi*p),bob=running?Math.abs(walk)*4:Math.sin(time*3)*1.2;
@@ -66,7 +66,7 @@ function warrior(){
  else if(slam)a=aim+side*(-1.9+2.17*cut);
  else if(action)a=aim+combo*(-1.36+2.72*cut);
  if(action){const rest=side>0?-.83:pi+.83;const weight=Math.min(1,p*6,(1-p)*6);if(!spin)a=rest+weight*Math.atan2(Math.sin(a-rest),Math.cos(a-rest))}
- const extension=action?12+9*drive:13;
+ if(raise>0)a+=side*(-.65*raise);const extension=action?12+9*drive:13+7*raise;
  const hx=extension*Math.cos(a),hy=extension*Math.sin(a)-9;
  function arm(k,offset){
   const tx=hx+offset*Math.cos(a),ty=hy+offset*Math.sin(a);
