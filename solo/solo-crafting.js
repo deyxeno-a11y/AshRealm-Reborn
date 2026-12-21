@@ -1,3 +1,4 @@
+import {collectionBonuses} from './solo-collections.js';
 // Online forge lesson: exact starterRecipe and travelerDefs from main index.html (2e19bdf).
 export const FORGE_MATERIALS=Object.freeze({wood:20,steel:50,leather:20,cloth:10});
 // Categories in main:index.html, original Ashgard forge (commit 2e19bdf).
@@ -30,7 +31,7 @@ export function nextForgeRecipe(heroClass,step){
  return [(heroClass==='mage'?'traveler-weapon':'traveler-weapon-'+heroClass),'traveler-armor','traveler-ring'][step]??null;
 }
 export function maxHealth(state){
- return Math.round((100+equipmentResourceBonuses(state).maxHp)*(state.warriorFortitudeLearned||state.necromancerSpiritFortressLearned?1.1:1));
+ return Math.round((100+equipmentResourceBonuses(state).maxHp+(collectionBonuses(state)['Максимальное HP']||0))*(state.warriorFortitudeLearned||state.necromancerSpiritFortressLearned?1.1:1));
 }
 
 export const RECIPES=Object.freeze({
@@ -71,7 +72,10 @@ export function equip(state,id,heroClass){
  return {ok:true,id};
 }
 export function equipmentPower(state){
- return Object.values(state.equipment||{}).reduce((sum,id)=>sum+(RECIPES[id]?.power||0),0);
+ const c=collectionBonuses(state);
+ const collectionPower=Math.round(Math.max(c['Магическая атака']||0,c['Физическая атака']||0)*3+
+  (c['Максимальное HP']||0)*.3+(c['Максимальное MP']||0)*.1+(c['Физическая защита']||0)+(c['Магическая защита']||0));
+ return Object.values(state.equipment||{}).reduce((sum,id)=>sum+(RECIPES[id]?.power||0),collectionPower);
 }
 
 export function unequip(state,slot){
@@ -81,7 +85,9 @@ export function unequip(state,slot){
  return {ok:true,id};
 }
 export function equipmentStats(state,heroClass,magic=false){
- const stats={attack:0,defense:0};
+ const c=collectionBonuses(state),magicClass=heroClass==='mage'||heroClass==='necromancer';
+ const stats={attack:c[magicClass?'Магическая атака':'Физическая атака']||0,
+  defense:c[magic?'Магическая защита':'Физическая защита']||0};
  for(const [slot,id] of Object.entries(state.equipment||{})){
   if(!Object.hasOwn(RECIPES,id))continue;
   const recipe=RECIPES[id];

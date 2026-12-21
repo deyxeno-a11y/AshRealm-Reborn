@@ -1,3 +1,4 @@
+import {collectionBonuses} from './solo-collections.js';
 // Archer passives ported from the original online skill catalog.
 export const ARCHER_PASSIVES=Object.freeze({
  'Мастерство лука':{id:'archer-bow-mastery',flag:'archerBowMasteryLearned',level:20,price:5000,attackMultiplier:1.10},
@@ -53,7 +54,7 @@ export function windStepActive(state,now=Date.now()){
 
 export const ARCHER_CONCENTRATION=Object.freeze({id:'archer-concentration',flag:'archerConcentrationLearned',level:1,price:500,manaMultiplier:1.15,baseMana:100});
 export function archerMaxMana(state){
- return Math.round(ARCHER_CONCENTRATION.baseMana*(state.archerConcentrationLearned?ARCHER_CONCENTRATION.manaMultiplier:1));
+ return Math.round((ARCHER_CONCENTRATION.baseMana+(collectionBonuses(state)['Максимальное MP']||0))*(state.archerConcentrationLearned?ARCHER_CONCENTRATION.manaMultiplier:1));
 }
 export function ensureArcherMana(state){
  const oldMax=Number.isFinite(state.maxMp)&&state.maxMp>0?state.maxMp:ARCHER_CONCENTRATION.baseMana;

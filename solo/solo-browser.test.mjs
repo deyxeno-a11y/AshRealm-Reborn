@@ -639,6 +639,33 @@ console.log('Browser smoke: reloading offline');
  if(withTraveler.equipment.belt!=='traveler-belt'||withTraveler.equipment.neck!=='traveler-neck'||
     withTraveler.inventory.steel!==10||withTraveler.inventory.leather!==10)
   throw Error('Traveler gear did not preserve the original costs and equipped slots');
+ console.log('Browser smoke: registering the original traveler collection offline');
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage,id=api.activeProfile().id,saved=api.loadCharacter(id).state;
+  const equipment={...saved.equipment};delete equipment.armor;
+  api.saveCharacter(id,{...saved,equipment,items:{...saved.items,'traveler-helmet':1,'traveler-armor':1}});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.getElementById('hpText').textContent.includes('/'));
+ const beforeCollection=await gaugeMax('#hpText');
+ await page.locator('#collectionsOpen').click();
+ const starterCollection=page.locator('#collectionsList article').filter({hasText:'Начало пути'});
+ const collectionSlot=name=>starterCollection.locator('div').filter({hasText:name}).getByRole('button',{name:'Зарегистрировать'});
+ page.once('dialog',dialog=>dialog.dismiss());
+ await collectionSlot('Шлем путника').click();
+ if((await readStory()).items['traveler-helmet']!==1)throw Error('Cancelling collection consumed an item');
+ page.once('dialog',dialog=>dialog.accept());
+ await collectionSlot('Шлем путника').click();
+ if(await gaugeMax('#hpText')!==beforeCollection)throw Error('An incomplete collection granted a bonus');
+ page.once('dialog',dialog=>dialog.accept());
+ await collectionSlot('Броня путника').click();
+ await starterCollection.getByText('Коллекция завершена').waitFor();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(expected=>document.getElementById('hpText').textContent.endsWith('/ '+expected),beforeCollection+20);
+ const afterCollection=await readStory();
+ if(afterCollection.items['traveler-helmet']||afterCollection.items['traveler-armor']||afterCollection.collections.start.length!==2)
+  throw Error('Completed Traveler collection was not saved correctly');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

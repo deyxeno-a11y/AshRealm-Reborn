@@ -1,3 +1,4 @@
+import {collectionBonuses} from './solo-collections.js';
 import {equipmentResourceBonuses} from './solo-crafting.js';
 // Online mage skill "Печать пламени": +10% magic damage for five minutes.
 // Uses wall-clock timestamps so local save/reload preserves the buff.
@@ -19,7 +20,7 @@ export function flameSealActive(state,now=Date.now()){return !!state.flameSealLe
 
 export const ETHER_SOURCE={id:'ether-source',price:500,manaMultiplier:1.15,baseMana:100};
 export function mageMaxMana(state){
- return Math.round((ETHER_SOURCE.baseMana+equipmentResourceBonuses(state).maxMp)*(state.etherSourceLearned?ETHER_SOURCE.manaMultiplier:1));
+ return Math.round((ETHER_SOURCE.baseMana+equipmentResourceBonuses(state).maxMp+(collectionBonuses(state)['Максимальное MP']||0))*(state.etherSourceLearned?ETHER_SOURCE.manaMultiplier:1));
 }
 export function ensureMageMana(state){
  const previousMax=Number.isFinite(state.maxMp)&&state.maxMp>0?state.maxMp:ETHER_SOURCE.baseMana;

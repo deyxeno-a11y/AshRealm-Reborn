@@ -147,3 +147,16 @@ assert.notEqual(rewardArt.gold,rewardArt.xp);
 const {forgeCategories,forgeCategoryFor}=await import('./solo-crafting.js');
 assert.deepEqual(forgeCategories.map(c=>c.name),['Броня','Оружие','Бижутерия']);
 for(const recipe of Object.values(FORGE_RECIPES))assert.equal(forgeCategoryFor(recipe.slot),recipe.category);
+
+const {collectionDefs,registerCollectionItem,collectionBonuses}=await import('./solo-collections.js');
+assert.equal(collectionDefs.length,10);
+const collector={items:{'traveler-helmet':1,'traveler-armor':1},equipment:{armor:'traveler-armor'}};
+assert.equal(registerCollectionItem(collector,'start',0,'mage').ok,true);
+assert.deepEqual(collectionBonuses(collector),{});
+assert.equal(registerCollectionItem(collector,'start',1,'mage').reason,'needs-unequipped-item');
+delete collector.equipment.armor;
+assert.equal(registerCollectionItem(collector,'start',1,'mage').complete,true);
+assert.equal(maxHealth(collector),120);
+assert.deepEqual(collector.items,{});
+assert.equal(registerCollectionItem(collector,'start',1,'mage').reason,'registered');
+assert.equal(registerCollectionItem(collector,'master',0,'mage').reason,'enchant-unavailable');

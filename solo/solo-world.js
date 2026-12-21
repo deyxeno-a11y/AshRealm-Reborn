@@ -1,7 +1,8 @@
+import {collectionDefs,collectionBonuses,registerCollectionItem} from './solo-collections.js';
 import {NECRO_SKILLS,buyNecroSkill,castNecroSkill,necroSummonDamage,tickNecroSummons,NECRO_ADVANCED,buyNecroAdvanced,castNecroAdvanced,NECRO_HEROIC,buyNecroHeroic,castNecroHeroic,necroManaRegenMultiplier,necroExhaustionMultiplier,interceptNecroDamage,necroStunResists} from './solo-necromancer-skills.js';
 import {rewardArt} from './solo-reward-art.js';
 import {storyPortrait} from './solo-npc-portraits.js';
-import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
+import {ARCHER_PASSIVES,buyArcherPassive,HUNTER_MARK,buyHunterMark,castHunterMark,WIND_STEP,buyWindStep,castWindStep,windStepActive,ARCHER_CONCENTRATION,archerMaxMana,ensureArcherMana,buyArcherConcentration,SECOND_WIND,buySecondWind,castSecondWind,SURVIVAL_INSTINCT,buySurvivalInstinct,castSurvivalInstinct,archerDodgesBasicAttack,ARCHER_ORIGINAL_ATTACKS,buyArcherOriginalAttack,ARCHER_ADVANCED_PASSIVES,buyArcherAdvancedPassive,ARCHER_ADVANCED_BUFFS,buyArcherAdvancedBuff,castArcherAdvancedBuff,archerAdvancedBuffActive,LIFE_BREATH,buyLifeBreath,castLifeBreath,archerManaRegenMultiplier,archerManaCost,ARCHER_CONTROL_ATTACKS,buyArcherControlAttack,ARCHER_FINAL_SKILLS,buyArcherFinalSkill,castStormSpeed,castHurricaneVeil,hurricaneVeilActive,absorbHurricaneVeil} from './solo-archer-skills.js';
 import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
 import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
 import {createMinimap} from './solo-minimap.js';
@@ -443,7 +444,7 @@ function useRecoveryPotion(automatic=false){
  const result=recoveryResult({
   hp:state.hp,maxHp:maxHealth(state),mp:state.mp,maxMp:state.maxMp,level:state.level,
   stock:state.inventory.recovery||0,readyAt:state.recoveryReadyAt||0
- },now);
+ },now,collectionBonuses(state).potionEfficiency||0);
  if(!result){
   if(automatic===true)return;
   if(now<(state.recoveryReadyAt||0))status.textContent='Зелье ещё восстанавливается.';
@@ -505,8 +506,8 @@ function updateRecoveryBadge(){
 }
 function reconcileEquippedResources(){
  state.hp=Math.min(state.hp,maxHealth(state));
- if(profile.heroClass==='mage'&&Number.isFinite(state.mp)){
-  state.maxMp=mageMaxMana(state);
+ if(Number.isFinite(state.mp)&&(profile.heroClass==='mage'||profile.heroClass==='archer')){
+  state.maxMp=profile.heroClass==='mage'?mageMaxMana(state):archerMaxMana(state);
   state.mp=Math.min(state.mp,state.maxMp);
  }
 }
@@ -1023,7 +1024,7 @@ if(bleed.killed.length){
  else awardDefeats(bleed.killed);
 }
 updateRift(now);
-if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open){keys.clear();render();paintMinimap(now);updateQuickScroll();updateRecoveryBadge();renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open||collectionPanel.open){keys.clear();render();paintMinimap(now);updateQuickScroll();updateRecoveryBadge();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){const reached=target;target=null;dx=dy=0;reached.onReach?.();}}
@@ -1094,7 +1095,7 @@ render();paintMinimap(now);updateQuickScroll();updateRecoveryBadge();renderSkill
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
+addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open||collectionPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const cam=camera();const wx=crypt?clamp((x-(canvas.width-960*scale)/2)/scale,35,925):worldX((x-(canvas.width-960*scale)/2)/scale+cam.x),wy=crypt?clamp((y-(canvas.height-680*scale)/2)/scale,35,645):worldY((y-(canvas.height-680*scale)/2)/scale+cam.y);
  if(!crypt){
@@ -1288,6 +1289,49 @@ document.getElementById('mapButton').onclick=()=>{
  }
  mapPanel.hidden=false;};
 document.getElementById('mapClose').onclick=()=>mapPanel.hidden=true;
+const collectionPanel=document.getElementById('collectionPanel');
+const collectionsList=document.getElementById('collectionsList');
+const collectionStatus=document.getElementById('collectionStatus');
+function renderCollections(){
+ collectionsList.replaceChildren();
+ for(const [id,name,requirements,reward] of collectionDefs){
+  const card=document.createElement('article'),title=document.createElement('h3'),description=document.createElement('p');
+  title.textContent=name;
+  const recorded=Array.isArray(state.collections?.[id])?state.collections[id]:[];
+  description.textContent=Object.entries(reward)
+   .map(([key,n])=>(key==='potionEfficiency'?'Эффективность зелий':key)+' +'+n+(key==='potionEfficiency'?'%':'')).join(' · ');
+  card.append(title,description);
+  if(requirements.every((_,i)=>recorded.includes(i))){
+   const done=document.createElement('p');done.textContent='Коллекция завершена';card.append(done);
+  }
+  for(const [[slot,level],index] of requirements.map((entry,i)=>[entry,i])){
+   const itemId='traveler-'+slot+(slot==='weapon'&&profile.heroClass!=='mage'?'-'+profile.heroClass:'');
+   const recipe=RECIPES[itemId],row=document.createElement('div'),label=document.createElement('span'),button=document.createElement('button');
+   const itemName=recipe?.name||slot,icon=equipmentIcon(itemId);
+   if(icon){const img=document.createElement('img');img.src=icon;img.alt='';img.className='solo-item-icon';row.append(img);}
+   label.textContent=itemName+' +'+level;row.append(label);button.type='button';
+   button.textContent=recorded.includes(index)?'В коллекции':level?'Требуется усиление':'Зарегистрировать';
+   button.disabled=recorded.includes(index)||level!==0||state.items?.[itemId]!==1||state.equipment?.[slot]===itemId;
+   button.onclick=()=>{
+    if(!window.confirm('Зарегистрировать '+itemName+' +'+level+'? Предмет будет уничтожен.'))return;
+    const before={items:state.items,collections:state.collections,hp:state.hp,mp:state.mp,maxMp:state.maxMp};
+    const result=registerCollectionItem(state,id,index,profile.heroClass);
+    if(!result.ok)return;
+    reconcileEquippedResources();
+    if(!save()){Object.assign(state,before);collectionStatus.textContent='Не удалось сохранить коллекцию';return;}
+    collectionStatus.textContent=result.complete?'Коллекция завершена: '+name:'Предмет зарегистрирован: '+itemName;
+    refreshInventoryIfOpen();renderCollections();
+   };
+   row.append(button);card.append(row);
+  }
+  collectionsList.append(card);
+ }
+}
+document.getElementById('collectionsOpen').onclick=()=>{
+ collectionStatus.textContent='В коллекцию можно внести один неэкипированный экземпляр предмета.';
+ renderCollections();if(!collectionPanel.open)collectionPanel.showModal();
+};
+document.getElementById('collectionsClose').onclick=()=>collectionPanel.close();
 const bestiaryPanel=document.getElementById('bestiaryPanel');
 document.getElementById('bestiaryButton').onclick=()=>{
  const entries=document.getElementById('bestiaryEntries');entries.replaceChildren();
