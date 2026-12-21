@@ -486,22 +486,47 @@ function drawAshCarapace(m,now){
   line([[px,-25],[px+side*14,kneeY],[px+side*(24+dx),7-lift]],'#5b4b42',5);
   line([[px+side*(24+dx),7-lift],[px+side*(30+dx),11-lift]],'#c0a28a',2.5);
  }
+ // Layered obsidian hip armor, with angular knee plates and ember joints.
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+   const px=-24+i*22,phase=gait+i*1.5+(side>0?Math.PI:0);
+   const kneeX=px+side*14,kneeY=-11+i*2;
+   poly([[kneeX-side*6,kneeY-6],[kneeX+side*8,kneeY-5],[kneeX+side*10,kneeY+4],[kneeX-side*2,kneeY+6]],'#75685b','#302c2b');
+   ctx.fillStyle='#ef9955';ctx.beginPath();ctx.arc(kneeX,kneeY,1.7,0,Math.PI*2);ctx.fill();
+ }
  // Segmented abdomen and broad two-piece volcanic shell.
  poly([[-43,-27],[-35,-47],[-10,-54],[25,-45],[43,-29],[31,-14],[-32,-13]],'#57483e','#302c2b');
  ctx.save();ctx.translate(0,-30);ctx.rotate(roll*1.15);
  poly([[-41,0],[-33,-24],[-12,-34],[-3,-31],[-3,12],[-28,15]],'#87705c','#443c36');
  poly([[3,-31],[19,-34],[38,-23],[43,0],[27,15],[3,12]],'#9b7d60','#493c33');
+ // Raised overlapping ridges and dark basalt insets add depth to the shell.
+ poly([[-37,-8],[-28,-24],[-15,-28],[-9,-18],[-14,-4],[-30,2]],'#4e4741','#2b2928');
+ poly([[10,-21],[23,-27],[36,-15],[32,-3],[18,2],[9,-7]],'#51463f','#292827');
+ poly([[-31,-21],[-23,-29],[-18,-25],[-26,-17]],'#c2a084');
+ poly([[22,-29],[29,-23],[26,-18],[17,-22]],'#c3a184');
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const px=side*(12+i*9),py=-22+i*8;
+  poly([[px-side*5,py],[px,py-8],[px+side*6,py+2]],i%2?'#bda28a':'#a98b73','#4a3a33');
+ }
  line([[0,-31],[0,13]],'#d8a074',3);
  for(const [px,py] of [[-23,-18],[-17,0],[21,-16],[25,1]]){
   line([[px-7,py-5],[px,py],[px+5,py-4]],'#3d3835',2);
   ctx.fillStyle='#e58e53';ctx.globalAlpha=.55+charge*.45;ctx.beginPath();ctx.arc(px,py,2.3+charge,0,7);ctx.fill();ctx.globalAlpha=1;
  }
  ctx.restore();
+ // Jagged dorsal crown and a pair of short volcanic hornlets.
+ for(let i=0;i<5;i++){const px=-31+i*15,py=-49-Math.sin(i*.7)*4;
+   poly([[px-7,py+5],[px,py-9-(i%2)*5],[px+9,py+4]],i%2?'#b0a08c':'#655b50','#37322e');
+ }
  // Triangular head, pincers and feelers.
  poly([[31,-30],[47,-40],[59,-31],[55,-17],[41,-16]],'#70594a','#39342f');
+ // Reinforced mandibles with hooked obsidian tips.
  for(const side of [-1,1]){line([[52,-23],[62,-21+side*7],[67,-17+side*12]],'#c3a188',4);
+ poly([[64,-20+side*10],[75,-18+side*13],[68,-12+side*10]],'#342f2d','#c2a38b');
  line([[45,-36],[50+Math.sin(t*3+side)*3,-51],[57,-56]],'#bba48a',2)}
  ctx.shadowColor='#ffa461';ctx.shadowBlur=8;ctx.fillStyle='#ffbc77';ctx.beginPath();ctx.arc(49,-30,3,0,7);ctx.fill();ctx.shadowBlur=0;
+ // Distinct segmented face mask and an incandescent brow.
+ poly([[40,-35],[47,-42],[54,-38],[51,-33]],'#b29b82','#433b35');
+ line([[42,-32],[48,-30],[54,-33]],'#e3a46b',1.5);
  // Furnace vents flare before the roll, and a trail of ash sparks follows it.
  for(let i=0;i<4;i++){const px=-25+i*14;ctx.fillStyle='rgba(255,154,84,'+(.2+charge*.65)+')';ctx.beginPath();ctx.ellipse(px,-54-charge*8,3+charge*2,5+charge*7,0,0,7);ctx.fill()}
  if(sparks>=0){ctx.save();ctx.globalAlpha=1-sparks;
