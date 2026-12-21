@@ -1,0 +1,130 @@
+[
+  {
+    "id": "green-weapon-mage-1",
+    "name": "Посох Эфира",
+    "slot": "weapon",
+    "requiredClass": "mage",
+    "rarity": "uncommon",
+    "stats": {
+      "Магическая атака": 10,
+      "Точность": 3,
+      "Увеличение урона от оружия": 4
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  },
+  {
+    "id": "green-weapon-mage-2",
+    "name": "Посох Пламени",
+    "slot": "weapon",
+    "requiredClass": "mage",
+    "rarity": "uncommon",
+    "stats": {
+      "Магическая атака": 9,
+      "Точность": 3,
+      "Увеличение урона от оружия": 5
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  },
+  {
+    "id": "green-weapon-necromancer-1",
+    "name": "Посох Костей",
+    "slot": "weapon",
+    "requiredClass": "necromancer",
+    "rarity": "uncommon",
+    "stats": {
+      "Магическая атака": 10,
+      "Точность": 3,
+      "Увеличение урона от оружия": 4
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  },
+  {
+    "id": "green-weapon-necromancer-2",
+    "name": "Посох Бездны",
+    "slot": "weapon",
+    "requiredClass": "necromancer",
+    "rarity": "uncommon",
+    "stats": {
+      "Магическая атака": 9,
+      "Точность": 3,
+      "Увеличение урона от оружия": 5
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  },
+  {
+    "id": "green-weapon-warrior-1",
+    "name": "Меч Стража",
+    "slot": "weapon",
+    "requiredClass": "warrior",
+    "rarity": "uncommon",
+    "stats": {
+      "Физическая атака": 10,
+      "Точность": 3,
+      "Увеличение урона от оружия": 4
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  },
+  {
+    "id": "green-weapon-warrior-2",
+    "name": "Меч Пепла",
+    "slot": "weapon",
+    "requiredClass": "warrior",
+    "rarity": "uncommon",
+    "stats": {
+      "Физическая атака": 9,
+      "Точность": 3,
+      "Увеличение урона от оружия": 5
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  },
+  {
+    "id": "green-weapon-archer-1",
+    "name": "Лук Ловчего",
+    "slot": "weapon",
+    "requiredClass": "archer",
+    "rarity": "uncommon",
+    "stats": {
+      "Физическая атака": 10,
+      "Точность": 3,
+      "Увеличение урона от оружия": 4
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  },
+  {
+    "id": "green-weapon-archer-2",
+    "name": "Лук Ветра",
+    "slot": "weapon",
+    "requiredClass": "archer",
+    "rarity": "uncommon",
+    "stats": {
+      "Физическая атака": 9,
+      "Точность": 3,
+      "Увеличение урона от оружия": 5
+    },
+    "recipe": {
+      "wood": 40,
+      "steel": 40
+    }
+  }
+]
