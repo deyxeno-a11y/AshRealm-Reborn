@@ -4,7 +4,7 @@
 if(window.rebornStoryTest)return;
 // Monster values are supplied by the game itself.
 let current=null,panel=null,autoStartScheduled=false;
-const rand=()=>Math.random();
+let rngState=0x5eed2026;\nconst rand=()=>{rngState^=rngState<<13;rngState^=rngState>>>17;rngState^=rngState<<5;return (rngState>>>0)/4294967296};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:1,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,skillsCast:{},purchases:[],wallets:{},freePotions:0,potionsUsed:0,potionsBought:0,manaSpent:0,manaRecovered:0,seconds:0,errors:[],events:[],stage:0});
 function view(){
@@ -33,7 +33,7 @@ function view(){
 function display(){if(!panel||!current)return;const x=current;panel.querySelector('#rstStatus').textContent='Задания '+x.quests+' · Убийства '+x.kills+' · Смерти '+x.deaths+' · Урон '+x.damageDealt+' / '+x.damageTaken+' · Лечение '+x.heals+' · Умений '+x.purchases.length+' · Зелий '+x.potionsUsed+' · MP '+Math.round(x.manaSpent)+' · '+x.status;panel.querySelector('#rstLog').textContent=x.events.slice(-13).join('\n')+(x.errors.length?'\nОшибки: '+x.errors.join('; '):'')}
 async function run(){
  if(current?.status==='running')return;
- view();current=fresh();const x=current;
+ view();rngState=0x5eed2026;current=fresh();const x=current;x.seed='0x5eed2026';
  const snapshot=window.rebornTestQuestData?.();
  if(!snapshot?.quests?.length){x.errors.push('Игровые данные заданий недоступны');x.status='error';display();return x}
  let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const economy=window.rebornTestEconomyData?.();if(!economy?.rewards?.length||!economy.classes?.mage){x.errors.push('Данные цен и сюжетных наград недоступны');x.status='error';display();return x}
