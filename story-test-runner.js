@@ -46,11 +46,11 @@ async function run(){
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
-  if(!q.title||!q.objective){x.errors.push('Неполное задание #'+q.stage);continue}
+  if(!q.title||!q.objective){x.errors.push('Неполное задание #'+q.stage);x.status='blocked';break}
   if(q.combat){
    const {kind,count,spot}=q.combat;
    const mob=monsters[kind];
-   if(!mob||!Number.isFinite(Number(mob.hp))||!Number.isFinite(Number(mob.damage))||!Number.isFinite(Number(count))||Number(count)<1||!Number.isFinite(Number(spot))||Number(spot)<0||Number(spot)>30){x.errors.push('Неверная конфигурация боя: '+q.title+' [kind='+kind+', spot='+spot+', count='+count+', mob='+!!mob+', доступно='+Object.keys(monsters).slice(0,12).join(',')+']');continue}
+   if(!mob||!Number.isFinite(Number(mob.hp))||Number(mob.hp)<=0||!Number.isFinite(Number(mob.damage))||Number(mob.damage)<0||!Number.isInteger(Number(count))||Number(count)<1||!Number.isFinite(Number(spot))||Number(spot)<0||Number(spot)>30){x.errors.push('Неверная конфигурация боя: '+q.title+' [kind='+kind+', spot='+spot+', count='+count+', mob='+!!mob+', доступно='+Object.keys(monsters).slice(0,12).join(',')+']');x.status='blocked';break}
    for(let i=0;i<Math.floor(Number(count));i++){
     if(x.cancel){x.status='stopped';break}
     let foe=mob.hp,turns=0,enemyNextHit=simTime+1.8,retries=0;
@@ -93,13 +93,13 @@ async function run(){
      }
      if((hp<player.hp*.6||mp<player.mp*.3)&&potions>0){potions--;x.potionsUsed++;const restoreHp=Math.min(player.hp-hp,50+5*(Math.max(1,player.level)-1));const restoreMp=Math.min(player.mp-mp,30+3*(Math.max(1,player.level)-1));hp+=restoreHp;mp+=restoreMp;x.heals++;x.manaRecovered+=restoreMp;x.seconds+=1;simTime+=1}
     }
-    if(foe>0){if(x.status!=='blocked')x.errors.push('Слишком долгий бой: '+kind);x.status='blocked';break}
+    if(x.cancel){x.status='stopped';break}if(foe>0){if(x.status!=='blocked')x.errors.push('Слишком долгий бой: '+kind);x.status='blocked';break}
     x.kills++;
    }
    x.events.push('⚔ '+q.title+': '+count+' × '+kind);
-   if(x.status==='blocked')break;
+   if(x.status==='blocked'||x.status==='stopped')break;
   }else{x.seconds+=7;x.events.push('◆ '+q.title+' (диалог, условный переход)')}
-  const reward=economy.rewards[x.quests];if(!reward){x.errors.push('Нет награды для задания '+(x.quests+1));break}
+  const reward=economy.rewards[x.quests];if(!reward||!Number.isFinite(Number(reward.gold))||Number(reward.gold)<0){x.errors.push('Некорректная награда задания '+(x.quests+1));x.status='blocked';break}
   if(x.quests===2){potions+=50;x.freePotions+=50;x.events.push('🎁 Бакалейщик: получено 50 бесплатных зелий восстановления')}
   for(const [klass,wallet] of Object.entries(wallets)){
    wallet.gold+=reward.gold;
