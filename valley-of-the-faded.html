@@ -2,7 +2,7 @@
 if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),W=1400,H=850,hero={x:700,y:680},keys=new Set(),models={};let kind='mage',target=null,face=1,last=performance.now(),sx=1,sy=1,offx=0,offy=0,region='valley',transitionUntil=0;
 for(const [k,file,fn] of [['mage','legacy-mage.js','drawLegacyMage'],['warrior','reborn-warrior.js','drawLegacyWarrior'],['archer','reborn-archer.js','drawLegacyArcher'],['necromancer','reborn-necromancer.js','drawNecromancerModel']])import('./'+file).then(m=>models[k]=m[fn]).catch(console.warn);
 document.querySelector('#classPick').onchange=e=>kind=e.target.value;
-const spots=[{x:335,y:310,r:145,name:'Осколочные пустоши',mob:'4 новых вида',level:20},{x:1020,y:295,r:150,name:'Застывший разлом',mob:'4 новых вида',level:23},{x:720,y:505,r:120,name:'Сердце долины',mob:'4 вида существ',level:25}];
+const spots=[{x:335,y:310,r:145,name:'Осколочные пустоши',mob:'Панцирник · Ловчий · Звонарь · Цветок',level:20},{x:1020,y:295,r:150,name:'Застывший разлом',mob:'Звонарь · Цветок · Скиталец · Мотылёк · Пожиратель',level:23},{x:720,y:505,r:120,name:'Сердце долины',mob:'Скиталец · Мотылёк · Пожиратель · Опустошитель',level:25}];
 const rand=(n)=>{let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)};
 const stones=Array.from({length:175},(_,i)=>({x:55+rand(i+1)*1290,y:60+rand(i+400)*720,r:3+rand(i+900)*15}));
 const cracks=Array.from({length:21},(_,i)=>({x:rand(i+300)*W,y:rand(i+700)*H,a:rand(i+800)*6.28,len:40+rand(i+1000)*95}));
@@ -17,12 +17,16 @@ const valleySpecies=[
 {name:'Пустотный пожиратель',level:24,shape:'void',tone:'#5d536f'},
 {name:'Древний опустошитель',level:25,shape:'devastator',tone:'#5c5350'}
 ];
-const spotMix=[[0,1,2,3],[2,3,4,5,6],[4,5,6,7]];
-// Only approved/reworked species appear on the map; others remain hidden until redesigned.
-const activeValleySpecies=[1];
-const mobs=spots.flatMap((s,j)=>Array.from({length:8},(_,i)=>{
- const species=activeValleySpecies[(i+j*2)%activeValleySpecies.length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/8)*s.r*.72;
- return {spot:j,species,x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,phase:i*2+j*5};
+// Each species has a native farming area; border species overlap neighboring spots.
+const spotMix=[
+ [0,0,1,1,2,2,3,3,0,1,2,3],
+ [2,2,3,3,4,4,5,5,6,2,4,6],
+ [4,4,5,5,6,6,7,7,4,5,6,7]
+];
+const mobs=spots.flatMap((spot,j)=>spotMix[j].map((species,i)=>{
+ const n=spotMix[j].length,angle=i*2.399963+j*.73;
+ const radius=30+Math.sqrt((i+.5)/n)*spot.r*.72;
+ return {spot:j,species,x:spot.x+Math.cos(angle)*radius,y:spot.y+Math.sin(angle)*radius,phase:i*2+j*5};
 }));
 // Bespoke articulated silhouettes for the first two valley beasts.
 function drawValleyBeast(m,now){
