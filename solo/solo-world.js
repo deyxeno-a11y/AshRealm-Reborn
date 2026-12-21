@@ -677,6 +677,7 @@ function renderEquipment(){
  }
 }
 function renderSkills(now){
+ if(Date.now()-lastQuickSkillRefresh>500){lastQuickSkillRefresh=Date.now();refreshQuickSkills(lastQuickSkillRefresh);}
  const panel=document.getElementById('skillButtons');
  for(const button of panel.children){
    const index=Number(button.dataset.skill);
@@ -1800,6 +1801,54 @@ function showTraining(){
 }
 document.getElementById('trainingOpen').onclick=showTraining;
 document.getElementById('trainingClose').onclick=()=>trainingPanel.close();
+const quickSkills=document.getElementById('soloQuickSkills');
+const quickSkillDefinitions=profile.heroClass==='mage'?[
+ ...Object.entries(BLUE_MAGE_BUFFS).map(([name,def])=>({name,def})),
+ ...Object.entries(HEROIC_MAGE_SKILLS).filter(([,def])=>!def.pvpOnly).map(([name,def])=>({name,def})),
+ {name:'Рунный барьер',def:{id:'rune-barrier',flag:'runeBarrier'}},
+ {name:'Поступь эфира',def:{id:'ether-step',flag:'etherStep'}},
+ {name:'Печать пламени',def:{id:'flame-seal',flag:'flameSeal'}},
+ {name:'Жертвенный обряд',def:{id:'sacrificial-rite',flag:'sacrificialRite'}}
+]:profile.heroClass==='warrior'?Object.entries(WARRIOR_ACTIVES).map(([name,def])=>({name,def})):[];
+let lastQuickSkillRefresh=0;
+function refreshQuickSkills(now=Date.now()){
+ if(!quickSkills)return;
+ const learned=quickSkillDefinitions.filter(({def})=>state[def.flag+'Learned']).slice(0,5);
+ const signature=learned.map(({def})=>def.id).join('|');
+ if(quickSkills.dataset.signature!==signature){
+  quickSkills.dataset.signature=signature;quickSkills.replaceChildren();
+  const catalog=profile.heroClass==='mage'?ORIGINAL_MAGE_SKILLS:ORIGINAL_OTHER_SKILLS[profile.heroClass]||[];
+  for(const [index,{name,def}] of learned.entries()){
+   const button=document.createElement('button');button.type='button';button.className='solo-quick-skill';button.dataset.quickId=def.id;
+   const original=catalog.find(skill=>skill.name===name);
+   const artwork=original&&skillArtwork(profile.heroClass,original.index);
+   if(artwork){const img=document.createElement('img');img.src=artwork;img.alt='';button.append(img);}
+   else button.textContent='✦';
+   const cd=document.createElement('span');cd.className='quick-cd';button.append(cd);
+   const key=document.createElement('span');key.className='quick-key';key.textContent=String(index+1);button.append(key);
+   button.title=name;button.setAttribute('aria-label',name);
+   button.onclick=()=>{
+    renderTraining();
+    const trainerButton=trainingList.querySelector('[data-mage-skill="'+def.id+'"],[data-warrior-skill="'+def.id+'"]');
+    if(trainerButton&&!trainerButton.disabled)trainerButton.click();
+    refreshQuickSkills(Date.now());
+   };
+   quickSkills.append(button);
+  }
+ }
+ for(const button of quickSkills.children){
+  const item=learned.find(({def})=>def.id===button.dataset.quickId);if(!item)continue;
+  const remaining=Math.max(0,(state[item.def.flag+'CooldownUntil']||0)-now);
+  const cd=button.querySelector('.quick-cd');if(cd)cd.textContent=remaining?String(Math.ceil(remaining/1000)):'';
+  button.disabled=remaining>0;
+ }
+}
+document.addEventListener('keydown',event=>{
+ if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.target?.matches('input,textarea,select,[contenteditable]'))return;
+ if(trainingPanel.open||dungeonPanel.open)return;
+ const slot=Number(event.key);
+ if(slot>=1&&slot<=5){const button=quickSkills?.children[slot-1];if(button&&!button.disabled){event.preventDefault();button.click();}}
+});
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
  const button=document.createElement('button');button.type='button';button.dataset.skill=index;button.className='solo-skill';button.title=skill.name;
