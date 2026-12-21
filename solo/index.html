@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AshRealm Solo — персонажи</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 15%,#303c45,#0a101b 75%);color:#f2dfb9;font:15px system-ui,sans-serif}main{width:min(600px,calc(100% - 24px));margin:32px auto;padding:22px;background:#101b2ae8;border:1px solid #a88b5e;border-radius:14px;box-shadow:0 12px 50px #0008}h1,h2{font-family:Georgia,serif;color:#e9c48a}h1{margin:0 0 8px}p{color:#c7c1b3}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;border-radius:7px;padding:11px;width:100%;background:#1d2b39;color:#fff1d4;border:1px solid #92764f}button{cursor:pointer;margin-top:12px;background:#59452c}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffda89}ul{list-style:none;padding:0}li{border:1px solid #716347;border-radius:9px;padding:12px;margin:8px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}li button{width:auto;margin:0}#message{min-height:1.5em;color:#ffd092}#active[hidden],#roster[hidden]{display:none}.note{font-size:12px}
+</style>
+</head>
+<body><main>
+<h1>AshRealm Solo</h1><p>Локальные персонажи. Не требуется аккаунт онлайн-сервера.</p>
+<section id="active" hidden><h2>Выбранный персонаж</h2><p id="activeName"></p><p class="note">Экран игры будет подключён следующим этапом. Прогресс уже можно сохранять отдельно для каждого героя.</p><button id="back" type="button">Сменить персонажа</button></section>
+<section id="roster">
+<h2>Мои персонажи</h2><ul id="profiles"></ul>
+<form id="create"><h2>Новый персонаж</h2><label for="nickname">Никнейм (2–24 символа)</label><input id="nickname" minlength="2" maxlength="24" autocomplete="off" required>
+<label for="heroClass">Класс</label><select id="heroClass"><option value="mage">Маг</option><option value="warrior">Воин</option><option value="archer">Лучник</option><option value="necromancer">Некромант</option></select>
+<button type="submit">Создать персонажа</button></form>
+</section><p id="message" role="status" aria-live="polite"></p>
+</main><script src="./solo-storage.js"></script><script>
+'use strict';
+const api=window.AshRealmSoloStorage;
+const $=id=>document.getElementById(id);
+const classes={mage:'Маг',warrior:'Воин',archer:'Лучник',necromancer:'Некромант'};
+function message(text){$('message').textContent=text}
+function render(){
+  const active=api.activeProfile();
+  $('active').hidden=!active;
+  $('roster').hidden=!!active;
+  $('profiles').replaceChildren();
+  if(active){
+    const save=api.loadCharacter(active.id);
+    $('activeName').textContent=active.nickname+' · '+classes[active.heroClass]+(save?' · сохранение '+new Date(save.savedAt).toLocaleString('ru-RU'):' · новый герой');
+    return;
+  }
+  for(const profile of api.listProfiles()){
+    const li=document.createElement('li');
+    const title=document.createElement('span');
+    title.textContent=profile.nickname+' · '+classes[profile.heroClass];
+    const btn=document.createElement('button');
+    btn.type='button';btn.textContent='Выбрать';
+    btn.addEventListener('click',()=>{try{api.selectProfile(profile.id);message('');render()}catch(e){message(e.message)}});
+    li.append(title,btn);$('profiles').append(li);
+  }
+}
+$('create').addEventListener('submit',e=>{
+  e.preventDefault();
+  try{
+    const profile=api.createProfile($('nickname').value,$('heroClass').value);
+    api.selectProfile(profile.id);message('Персонаж создан локально');render();
+  }catch(error){message(error.message)}
+});
+$('back').addEventListener('click',()=>{
+  // Deselect without deleting the selected character or any saved progress.
+  try{localStorage.removeItem('ashrealm.solo.v1.activeProfile');message('');render()}catch(e){message(e.message)}
+});
+try{render()}catch(e){message('Локальное хранилище недоступно: '+e.message)}
+</script></body></html>
