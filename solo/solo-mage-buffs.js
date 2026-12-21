@@ -76,3 +76,29 @@ export function castSacrificialRite(state,maxHp,now=Date.now()){
  state.sacrificialRiteCooldownUntil=now+SACRIFICIAL_RITE.cooldownMs;
  return {ok:true,hpCost,mpGain};
 }
+
+export const RUNE_BARRIER={id:'rune-barrier',price:1500,cooldownMs:60000,durationMs:30000,damageReduction:.10};
+export function buyRuneBarrier(state){
+ if(state.runeBarrierLearned)return {ok:false,reason:'already-learned'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<RUNE_BARRIER.price)return {ok:false,reason:'gold'};
+ state.gold-=RUNE_BARRIER.price;state.runeBarrierLearned=true;return {ok:true};
+}
+export function castRuneBarrier(state,now=Date.now()){
+ if(!state.runeBarrierLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.runeBarrierCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ state.runeBarrierUntil=now+RUNE_BARRIER.durationMs;
+ state.runeBarrierCooldownUntil=now+RUNE_BARRIER.cooldownMs;
+ return {ok:true,until:state.runeBarrierUntil};
+}
+export function runeBarrierActive(state,now=Date.now()){return !!state.runeBarrierLearned&&now<(state.runeBarrierUntil||0);}
+export const MAGE_PASSIVES=Object.freeze({
+ 'Ядро эфира':{id:'ether-core',flag:'etherCoreLearned',price:5000,level:20,bonus:.10},
+ 'Повелитель пламени':{id:'flame-master',flag:'flameMasterLearned',price:6500,level:22,bonus:.15}
+});
+export function buyMagePassive(state,name){
+ const def=MAGE_PASSIVES[name];if(!def)return {ok:false,reason:'unknown-skill'};
+ if(state[def.flag])return {ok:false,reason:'already-learned'};
+ if((state.level||1)<def.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
+ state.gold-=def.price;state[def.flag]=true;return {ok:true};
+}
