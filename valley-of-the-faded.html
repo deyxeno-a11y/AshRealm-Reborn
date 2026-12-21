@@ -19,7 +19,7 @@ const valleySpecies=[
 ];
 const spotMix=[[0,1,2,3],[2,3,4,5,6],[4,5,6,7]];
 // Only approved/reworked species appear on the map; others remain hidden until redesigned.
-const activeValleySpecies=[0,1,2,3];
+const activeValleySpecies=[3];
 const mobs=spots.flatMap((s,j)=>Array.from({length:8},(_,i)=>{
  const species=activeValleySpecies[(i+j*2)%activeValleySpecies.length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/8)*s.r*.72;
  return {spot:j,species,x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,phase:i*2+j*5};
@@ -136,21 +136,38 @@ function drawValleyHunterFlower(m,now){
    poly([[-4,-15],[0,-23],[4,-15]],'#c59b8e');ctx.restore();
   }
   // Living jaw: slow inhale, brief snap and an independently moving inner throat.
-  const cycle=(t*.58+m.phase*.17)%4.8;
-  const jaw=cycle<3.4?.65+.18*Math.sin(t*1.6):cycle<3.75?.65+(cycle-3.4)*1.5:cycle<4.05?1.175-(cycle-3.75)*2.0:.65;
-  const mouthH=20+jaw*9;
-  ctx.save();ctx.translate(0,-59);ctx.scale(1, mouthH/23);ctx.translate(0,59);
-  ctx.fillStyle='#261c28';ctx.beginPath();ctx.ellipse(0,-59,19,23,0,0,7);ctx.fill();
-  const throat=ctx.createRadialGradient(0,-59,1,0,-59,17);throat.addColorStop(0,'#b35a79');throat.addColorStop(.5,'#633049');throat.addColorStop(1,'#201922');ctx.fillStyle=throat;ctx.beginPath();ctx.ellipse(0,-59,13,17,0,0,7);ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle='#d6b5a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-59,19,mouthH,0,0,7);ctx.stroke();
+  // Four-phase bite: rest -> slow gape -> sudden snap -> short recovery.
+  const cycle=(t*.9+m.phase*.13)%4.8;
+  const smooth=v=>v*v*(3-2*v);
+  const openness=cycle<1.2?.15:cycle<3.2?.15+.85*smooth((cycle-1.2)/2):cycle<3.48?1-.94*smooth((cycle-3.2)/.28):.06+.09*smooth(Math.min(1,(cycle-3.48)/1.32));
+  const mouthH=5+openness*30,mouthW=12+openness*10;
+  const hingeY=-59;
+  // Jaw rim is segmented into upper and lower hinged lips.
+  ctx.fillStyle='#261c28';ctx.beginPath();ctx.ellipse(0,hingeY,mouthW,mouthH,0,0,Math.PI*2);ctx.fill();
+  const throat=ctx.createRadialGradient(0,hingeY,1,0,hingeY,24);
+  throat.addColorStop(0,'#d87d9c');throat.addColorStop(.32,'#80374f');throat.addColorStop(1,'#1b1420');
+  ctx.fillStyle=throat;ctx.beginPath();ctx.ellipse(0,hingeY,mouthW*.74,Math.max(2,mouthH-4),0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#d6b5a4';ctx.lineWidth=2.8;ctx.beginPath();ctx.ellipse(0,hingeY,mouthW,mouthH,0,0,Math.PI*2);ctx.stroke();
+  // Teeth follow the lips rather than floating in fixed positions.
+  for(let i=0;i<7;i++){
+    const px=(i-3)*(mouthW*.265),depth=(i%2?8:11)*Math.min(1,openness*1.6);
+    const edge=mouthH*Math.sqrt(Math.max(0,1-(px/mouthW)**2));
+    poly([[px-2,hingeY-edge+1],[px,hingeY-edge+depth],[px+2,hingeY-edge+1]],'#e9d9bc');
+    poly([[px-2,hingeY+edge-1],[px,hingeY+edge-depth],[px+2,hingeY+edge-1]],'#e9d9bc');
+  }
+  // A muscular tongue curls forward at maximum gape.
+  if(openness>.55){
+    ctx.strokeStyle='#d47894';ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(-2,hingeY+mouthH*.42);ctx.quadraticCurveTo(7+Math.sin(t*4)*3,hingeY+3,1,hingeY-5*openness);ctx.stroke();
+  }
+  // Closing jaw jolts the entire flower for a single sharp frame.
+  if(cycle>=3.2&&cycle<3.48){ctx.strokeStyle='rgba(221,143,164,'+(1-(cycle-3.2)/.28)*.55+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,hingeY,mouthW+5,mouthH+6,0,0,Math.PI*2);ctx.stroke();}
   // Veins and edge spines on the petals; the pollen drifts instead of blinking in place.
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5+t*.04,px=Math.cos(a)*23,py=-59+Math.sin(a)*23;
    ctx.strokeStyle='#d79b9b99';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(px*.55,-59+(py+59)*.55);ctx.lineTo(px*1.12,-59+(py+59)*1.12);ctx.stroke();
    ctx.fillStyle='#c9ad91';ctx.beginPath();ctx.arc(px*1.35,-59+(py+59)*1.35,2,0,7);ctx.fill();
   }
   ctx.strokeStyle='#a16b7c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-45);ctx.quadraticCurveTo(-2,-35+Math.sin(t*2)*3,4,-43);ctx.stroke();
-  for(let i=0;i<7;i++){const px=-15+i*5;poly([[px,-76],[px+2,-65],[px+4,-77]],'#e2d1ae');poly([[px,-43],[px+2,-54],[px+4,-43]],'#e2d1ae')}
   glow(0,-60,6,'#c87b9d');
   for(let i=0;i<7;i++){const phase=t*.45+i*2.399,dist=18+(t*7+i*11)%30;
    ctx.globalAlpha=.2+.45*(1-(dist-18)/30);glow(Math.cos(phase)*dist,-59+Math.sin(phase)*dist*.6-(t*8+i*13)%24,1+(i%3)*.35,'#d7a3ba');ctx.globalAlpha=1;
