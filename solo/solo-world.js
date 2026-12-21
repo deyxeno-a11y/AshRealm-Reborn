@@ -1,4 +1,4 @@
-import {recoveryResult} from './solo-recovery.js';
+import {RECOVERY_COOLDOWN_MS,recoveryResult,recoveryAutoSettings,shouldAutoRecover} from './solo-recovery.js';
 import {WARRIOR_PASSIVES,buyWarriorPassive,WARRIOR_ACTIVES,buyWarriorActive,castWarriorActive} from './solo-warrior-skills.js';
 import {createMinimap} from './solo-minimap.js';
 import {addTerritoryMap} from './solo-map.js';
@@ -53,6 +53,10 @@ const legacyQuests=[{"title":"Первый разговор","npc":"Элира",
 // An index from the old Solo chain has no meaning in the online story.
 state.storyTrack=storyTrack(state);
 const onlineStory=state.storyTrack==='online', quests=onlineStory?STORY:legacyQuests;
+// New online-track heroes use the online default. Existing saves are opt-in to
+// avoid unexpectedly spending recovery potions from their saved inventory.
+state.recoveryAuto=recoveryAutoSettings(state.recoveryAuto??{enabled:onlineStory&&!saved});
+
 const forge=onlineCityNpcs.find(v=>v.role==='craft');
 if(onlineStory){npc.name='Элиана';merchant.name='Бакалейщик';}
 const forgeActive=()=>onlineStory&&quests[state.quest]?.forge&&Number.isInteger(state.forgeStep);
@@ -425,13 +429,14 @@ function useReturnScroll(){
  target=selectedMob=null;rootedUntil=stunnedUntil=0;keys.clear();
  refreshFarmUI();refreshInventoryIfOpen();updateQuickScroll();
 }
-function useRecoveryPotion(){
+function useRecoveryPotion(automatic=false){
  const now=Date.now(),status=document.getElementById('status');
  const result=recoveryResult({
   hp:state.hp,maxHp:maxHealth(state),mp:state.mp,maxMp:state.maxMp,level:state.level,
   stock:state.inventory.recovery||0,readyAt:state.recoveryReadyAt||0
  },now);
  if(!result){
+  if(automatic===true)return;
   if(now<(state.recoveryReadyAt||0))status.textContent='Зелье ещё восстанавливается.';
   else if(state.hp>=maxHealth(state)&&(!Number.isFinite(state.mp)||state.mp>=state.maxMp))status.textContent='Здоровье и мана уже полные.';
   return;
@@ -445,6 +450,49 @@ function useRecoveryPotion(){
  if(!save()){Object.assign(state,previous);status.textContent='Не удалось сохранить использование зелья';return;}
  status.textContent='Восстановлено: '+[result.healed?'HP +'+result.healed:'',result.restored?'MP +'+result.restored:''].filter(Boolean).join(' · ');
  refreshInventoryIfOpen();
+}
+const recoveryButton=document.getElementById('quickRecovery');
+const recoveryCount=document.getElementById('quickRecoveryCount');
+const recoveryMenu=document.getElementById('soloRecoveryMenu');
+const recoveryOn=document.getElementById('recoveryAuto');
+const recoveryHP=document.getElementById('recoveryHP');
+const recoveryMP=document.getElementById('recoveryMP');
+recoveryButton.querySelector('img').src=inventoryIcon('recovery');
+function showRecoveryConfig(){
+ const config=state.recoveryAuto;
+ recoveryOn.checked=config.enabled;recoveryHP.value=config.hp;recoveryMP.value=config.mp;
+ document.getElementById('recoveryHPLabel').textContent='HP ниже '+config.hp+'%';
+ document.getElementById('recoveryMPLabel').textContent='MP ниже '+config.mp+'%';
+}
+function toggleRecoveryMenu(open){
+ if(open&&!recoveryMenu.open){showRecoveryConfig();recoveryMenu.showModal();recoveryButton.setAttribute('aria-expanded','true');}
+ else if(!open&&recoveryMenu.open)recoveryMenu.close();
+}
+recoveryButton.onclick=()=>toggleRecoveryMenu(!recoveryMenu.open);
+recoveryMenu.onclose=()=>recoveryButton.setAttribute('aria-expanded','false');
+document.getElementById('recoveryClose').onclick=()=>toggleRecoveryMenu(false);
+function saveRecoveryConfig(){
+ const previous=state.recoveryAuto;
+ state.recoveryAuto=recoveryAutoSettings({enabled:recoveryOn.checked,hp:Number(recoveryHP.value),mp:Number(recoveryMP.value)});
+ if(!save())state.recoveryAuto=previous;
+ showRecoveryConfig();
+}
+recoveryOn.onchange=saveRecoveryConfig;
+for(const [control,label,key] of [[recoveryHP,'HP','recoveryHPLabel'],[recoveryMP,'MP','recoveryMPLabel']]){
+ control.oninput=()=>{document.getElementById(key).textContent=label+' ниже '+control.value+'%';};
+ control.onchange=saveRecoveryConfig;
+}
+let autoRecoveryRetry=0;
+function updateAutoRecovery(){
+ const now=Date.now(),stock=state.inventory.recovery||0;
+ if(crypt||now<Math.max(autoRecoveryRetry,state.recoveryReadyAt||0))return;
+ if(!shouldAutoRecover({hp:state.hp,maxHp:maxHealth(state),mp:state.mp,maxMp:state.maxMp,stock},state.recoveryAuto))return;
+ autoRecoveryRetry=now+RECOVERY_COOLDOWN_MS;
+ useRecoveryPotion(true);
+}
+function updateRecoveryBadge(){
+ const stock=String(state.inventory.recovery||0);
+ if(recoveryCount.textContent!==stock)recoveryCount.textContent=stock;
 }
 function renderInventory(){
  const panel=document.getElementById('inventoryPanel');
@@ -473,7 +521,7 @@ function renderInventory(){
    use.onclick=useReturnScroll;
    line.append(' ',use);
   }else if(id==='recovery'){
-   const use=document.createElement('button');use.textContent='Использовать';use.onclick=useRecoveryPotion;line.append(' ',use);
+   const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>useRecoveryPotion();line.append(' ',use);
   }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=maxHealth(state)){document.getElementById('status').textContent='Здоровье уже полное';return;}const previousHp=state.hp,previousInventory=state.inventory;
     state.inventory={...state.inventory};
     state.hp=Math.min(maxHealth(state),state.hp+ITEMS[id].heal);
@@ -884,7 +932,7 @@ if(profile.heroClass==='mage'&&Number.isFinite(state.mp)&&Number.isFinite(state.
  }
 }
 updateRift(now);
-if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();paintMinimap(now);updateQuickScroll();renderSkills(now);requestAnimationFrame(frame);return;}
+if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open){keys.clear();render();paintMinimap(now);updateQuickScroll();updateRecoveryBadge();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){const reached=target;target=null;dx=dy=0;reached.onReach?.();}}
@@ -946,12 +994,13 @@ for(const mob of mobs){
   if(takeMobDamage(mob.damage??5,now))break;
  }
 }
+updateAutoRecovery();
 if(now-lastSave>10000){save();lastSave=now;}
-render();paintMinimap(now);updateQuickScroll();renderSkills(now);requestAnimationFrame(frame);
+render();paintMinimap(now);updateQuickScroll();updateRecoveryBadge();renderSkills(now);requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
+addEventListener('keydown',e=>{if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open)return;keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const cam=camera();const wx=crypt?clamp((x-(canvas.width-960*scale)/2)/scale,35,925):worldX((x-(canvas.width-960*scale)/2)/scale+cam.x),wy=crypt?clamp((y-(canvas.height-680*scale)/2)/scale,35,645):worldY((y-(canvas.height-680*scale)/2)/scale+cam.y);
  if(!crypt){

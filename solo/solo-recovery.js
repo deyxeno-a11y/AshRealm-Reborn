@@ -19,3 +19,17 @@ export function recoveryResult({hp,maxHp,mp,maxMp,level,stock,readyAt},now,potio
  if(!healed&&!restored)return null;
  return {stock:stock-1,hp:hp+healed,mp:restored?mp+restored:mp,healed,restored,readyAt:now+RECOVERY_COOLDOWN_MS};
 }
+
+export const RECOVERY_THRESHOLDS=Object.freeze({hp:60,mp:30});
+const percentLimit=(n,fallback)=>typeof n==='number'&&Number.isFinite(n)?Math.min(100,Math.max(0,n)):fallback;
+export function recoveryAutoSettings(config){
+ return {enabled:config?.enabled===true,
+  hp:percentLimit(config?.hp,RECOVERY_THRESHOLDS.hp),
+  mp:percentLimit(config?.mp,RECOVERY_THRESHOLDS.mp)};
+}
+export function shouldAutoRecover(resources,settings){
+ const {hp,maxHp,mp,maxMp,stock}=resources,{enabled,hp:h,mp:m}=settings;
+ return enabled&&stock>0&&hp>0&&(
+  (maxHp>0&&hp/maxHp*100<h)||(Number.isFinite(mp)&&maxMp>0&&mp/maxMp*100<m)
+ );
+}

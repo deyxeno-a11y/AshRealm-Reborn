@@ -346,7 +346,7 @@ console.log('Browser smoke: reloading offline');
  await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage,id=api.activeProfile().id,saved=api.loadCharacter(id).state;
-  api.saveCharacter(id,{...saved,mp:10});
+  api.saveCharacter(id,{...saved,mp:10,recoveryAuto:{enabled:false,hp:60,mp:30}});
  });
  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
  await page.locator('#inventoryToggle').click();
@@ -360,6 +360,27 @@ console.log('Browser smoke: reloading offline');
  const afterPotion=await readStory();
  if(afterPotion.inventory.recovery!==49||afterPotion.mp<40||!afterPotion.recoveryReadyAt)
   throw Error('The recovery potion did not restore mana and charge exactly once offline');
+ await page.locator('#inventoryToggle').click();
+ const recoveryShortcut=page.getByRole('button',{name:'Настройки зелья восстановления'});
+ await recoveryShortcut.click();
+ const autoRecovery=page.getByRole('checkbox',{name:'Автоиспользование'});
+ await autoRecovery.check();
+ await page.locator('#soloRecoveryMenu').getByText('HP ниже 60%').waitFor();
+ await page.locator('#soloRecoveryMenu').getByText('MP ниже 30%').waitFor();
+ await page.locator('#recoveryClose').click();
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage,id=api.activeProfile().id,saved=api.loadCharacter(id).state;
+  api.saveCharacter(id,{...saved,mp:10,recoveryReadyAt:0});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await recoveryShortcut.getByText('48',{exact:true}).waitFor();
+ const automaticPotion=await readStory();
+ if(!automaticPotion.recoveryAuto.enabled||automaticPotion.mp<40||automaticPotion.inventory.recovery!==48)
+  throw Error('Automatic recovery or its persisted settings did not work offline');
+ await recoveryShortcut.click();
+ await autoRecovery.uncheck();
+ await page.locator('#recoveryClose').click();
  await page.reload({waitUntil:'domcontentloaded'});
  if(!await page.locator('#skillButtons button').first().isDisabled())throw Error('Starter skill should require Arden training');
  await dialogue('Следы за стенами','Наставник Арден','Я обучаю воинов');

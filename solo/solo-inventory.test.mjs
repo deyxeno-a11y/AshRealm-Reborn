@@ -90,3 +90,13 @@ assert.equal(recoveryResult({...recover,mp:115},50),null);
 assert.equal(recoveryResult({...recover,readyAt:100},50),null);
 assert.equal(recoveryResult({...recover,hp:0},50),null);
 assert.deepEqual(recoveryResult({...recover,hp:95,mp:110},50),{stock:1,hp:100,mp:115,healed:5,restored:5,readyAt:1050});
+
+const {recoveryAutoSettings,shouldAutoRecover}=await import('./solo-recovery.js');
+const resources={hp:60,maxHp:100,mp:30,maxMp:100,stock:2};
+const config=recoveryAutoSettings({enabled:true});
+assert.deepEqual(config,{enabled:true,hp:60,mp:30});
+assert.equal(shouldAutoRecover(resources,config),false);
+assert.equal(shouldAutoRecover({...resources,mp:29},config),true);
+assert.equal(shouldAutoRecover({...resources,hp:59,mp:undefined,maxMp:undefined},config),true);
+assert.equal(shouldAutoRecover({...resources,hp:0},config),false);
+assert.equal(shouldAutoRecover({...resources,hp:59},recoveryAutoSettings({enabled:false})),false);
