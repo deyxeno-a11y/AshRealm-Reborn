@@ -60,10 +60,23 @@ jobs:
                       + "body.reborn-playing .joystick{left:12px;bottom:74px;width:105px;height:105px;}"
                       + "body.reborn-playing #weButton{right:10px;bottom:108px;transform:scale(.78);transform-origin:bottom right;}"
                       + "body.reborn-playing #rhPanel{right:64px;top:115px;width:min(320px,calc(100vw - 78px));max-height:65dvh;overflow:auto;}"
-                      + "body.reborn-playing .skills{bottom:36px;}";
+                      + "body.reborn-playing .skills{bottom:36px;}"
+                      + "body.reborn-playing .rh-nav{display:none!important;}"
+                      + "body.reborn-playing.apk-menu-open .rh-nav{display:grid!important;}"
+                      + "#ashrealm-apk-menu{position:fixed;right:8px;top:74px;z-index:9999;width:46px;height:42px;border:1px solid #b89a62;border-radius:8px;background:#17232cf2;color:#e8d1a3;font-size:24px;}"
+                      + "body.reborn-playing .rh-location{top:135px;left:43%;transform:translateX(-50%);}"
+                      + "body.reborn-playing #rhHotbar{bottom:30px;}"
+                      + "body.reborn-playing .apk-farm-panel{right:8px!important;bottom:calc(100% + 4px)!important;transform:scale(.8);transform-origin:bottom right;}";
+
                   String js = "(function(){if(document.getElementById('ashrealm-apk-layout'))return;"
                       + "var s=document.createElement('style');s.id='ashrealm-apk-layout';"
-                      + "s.textContent=" + org.json.JSONObject.quote(css) + ";document.head.appendChild(s);})()";
+                      + "s.textContent=" + org.json.JSONObject.quote(css) + ";document.head.appendChild(s);"
+                      + "var b=document.createElement('button');b.id='ashrealm-apk-menu';b.textContent='☰';b.setAttribute('aria-label','Открыть меню');"
+                      + "b.onclick=function(){document.body.classList.toggle('apk-menu-open');b.textContent=document.body.classList.contains('apk-menu-open')?'×':'☰';};document.body.appendChild(b);"
+                      + "document.addEventListener('click',function(e){if(e.target.closest('.rh-nav button')){document.body.classList.remove('apk-menu-open');b.textContent='☰';}});"
+                      + "var fix=function(){var x=document.querySelector('select[aria-label=\\\"Радиус фарма\\\"]');if(x&&x.parentElement)x.parentElement.classList.add('apk-farm-panel');};"
+                      + "fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});"
+                      + "})()";
                   getBridge().getWebView().evaluateJavascript(js, null);
               }
 
