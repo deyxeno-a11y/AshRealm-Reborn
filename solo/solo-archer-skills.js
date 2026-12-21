@@ -144,3 +144,29 @@ export function buyArcherAdvancedPassive(state,name){
 export function archerManaCost(state,base){
  return Math.ceil(base*(state.archerConcentrationMasterLearned?.90:1));
 }
+
+export const ARCHER_ADVANCED_BUFFS=Object.freeze({
+ 'Соколиный глаз':Object.freeze({flag:'archerHawkEye',level:26,price:10000,cooldownMs:60000,durationMs:60000,mana:25,critBonus:.10}),
+ 'Попутный ветер':Object.freeze({flag:'archerTailwind',level:28,price:12000,cooldownMs:60000,durationMs:60000,mana:25,attackSpeedMultiplier:1.15}),
+ 'Ясность разума':Object.freeze({flag:'archerMindClarity',level:32,price:16000,cooldownMs:60000,durationMs:60000,mana:20,mpRegenMultiplier:1.25})
+});
+export function buyArcherAdvancedBuff(state,name){
+ const def=ARCHER_ADVANCED_BUFFS[name];if(!def)return {ok:false,reason:'unknown-skill'};
+ if(state[def.flag+'Learned'])return {ok:false,reason:'already-learned'};
+ if((state.level||1)<def.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
+ state.gold-=def.price;state[def.flag+'Learned']=true;return {ok:true};
+}
+export function castArcherAdvancedBuff(state,name,now=Date.now()){
+ const def=ARCHER_ADVANCED_BUFFS[name];if(!def)return {ok:false,reason:'unknown-skill'};
+ if(!state[def.flag+'Learned'])return {ok:false,reason:'unlearned'};
+ if(now<(state[def.flag+'CooldownUntil']||0))return {ok:false,reason:'cooldown'};
+ const cost=archerManaCost(state,def.mana);
+ if(!Number.isFinite(state.mp)||state.mp<cost)return {ok:false,reason:'mana'};
+ state.mp-=cost;state[def.flag+'Until']=now+def.durationMs;
+ state[def.flag+'CooldownUntil']=now+def.cooldownMs;return {ok:true,until:state[def.flag+'Until']};
+}
+export function archerAdvancedBuffActive(state,name,now=Date.now()){
+ const def=ARCHER_ADVANCED_BUFFS[name];
+ return !!def&&!!state[def.flag+'Learned']&&now<(state[def.flag+'Until']||0);
+}
