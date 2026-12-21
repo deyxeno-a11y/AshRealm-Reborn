@@ -1157,9 +1157,10 @@ function renderTraining(message=''){
    const blue=profile.heroClass==='mage'?(BLUE_MAGE_BUFFS[skill.name]||(skill.name==='Боевое лечение'?BATTLE_HEAL:null)):null;
    const heroic=profile.heroClass==='mage'?HEROIC_MAGE_SKILLS[skill.name]:null;
    const warriorPassive=profile.heroClass==='warrior'?WARRIOR_PASSIVES[skill.name]:null;
+   const necroFortress=profile.heroClass==='necromancer'&&skill.name==='Крепость духа';
    const warriorActive=profile.heroClass==='warrior'?WARRIOR_ACTIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive||warriorActive||necroFortress?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1189,6 +1190,20 @@ function renderTraining(message=''){
      }
      if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
      renderTraining(learned?'Умение применено.':skill.name+' изучено.');
+    };
+    info.append(action);
+   }
+   if(necroFortress){
+    const action=document.createElement('button');action.type='button';action.dataset.necroSkill='spirit-fortress';
+    action.textContent=state.necromancerSpiritFortressLearned?'Изучено':'Изучить за 500 золота';
+    action.disabled=!!state.necromancerSpiritFortressLearned||state.gold<500;
+    action.onclick=()=>{
+     const snapshot={...state};
+     if(state.necromancerSpiritFortressLearned||state.gold<500)return;
+     state.gold-=500;state.necromancerSpiritFortressLearned=true;
+     state.hp=Math.min(maxHealth(state),Math.round((snapshot.hp||100)*1.1));
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining('Крепость духа изучена.');
     };
     info.append(action);
    }
