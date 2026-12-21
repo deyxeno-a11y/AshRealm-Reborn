@@ -1,0 +1,22 @@
+// Run: node solo/solo-offline.test.mjs
+import assert from 'node:assert/strict';
+import {readFile,access} from 'node:fs/promises';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const dir=dirname(fileURLToPath(import.meta.url));
+const sw=await readFile(resolve(dir,'sw.js'),'utf8');
+const entries=[...sw.matchAll(/['"]((?:\.\.\/|\.\/)[^'"]+)['"]/g)].map(m=>m[1]).filter(x=>!x.includes('ashrealm'));
+const assets=[...new Set(entries.filter(x=>/\.(?:html|js|webmanifest|svg)$/.test(x)||x==='./'))];
+for(const asset of assets){const path=resolve(dir,asset);if(asset!=='./')await access(path);}
+const index=await readFile(resolve(dir,'index.html'),'utf8');
+const world=await readFile(resolve(dir,'world.html'),'utf8');
+assert.match(index,/manifest\.webmanifest/);
+assert.match(world,/manifest\.webmanifest/);
+assert.match(index,/serviceWorker\.register\('\.\/sw\.js'/);
+assert.match(world,/serviceWorker\.register\('\.\/sw\.js'/);
+assert.match(world,/type="module" src="\.\/solo-world\.js"/);
+assert.match(sw,/request\.method!=='GET'/);
+assert.match(sw,/url\.origin!==self\.location\.origin/);
+assert.match(sw,/allowed\.has\(url\.href\)/);
+assert.doesNotMatch(sw,/supabase\.co|\/rest\/v1/);
+console.log('Solo PWA asset and isolation checks passed ('+assets.length+' assets)');
