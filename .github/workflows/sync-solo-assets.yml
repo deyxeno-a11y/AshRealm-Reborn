@@ -68,6 +68,11 @@ jobs:
           done
           cd solo-repo
           git add -A solo/online-assets solo/online-sources legacy-mage.js reborn-warrior.js reborn-archer.js reborn-necromancer.js forest-catalog.js forest-rewards.js mage-heroic-catalog.js newcomer-rewards.js shared-forest.js shared-wolf.js story-chapters.json
+          # Only whitelisted shared files may be committed by this automation.
+          if git diff --cached --name-only | grep -Ev '^(solo/online-assets/|solo/online-sources/|legacy-mage\\.js$|reborn-(warrior|archer|necromancer)\\.js$|forest-(catalog|rewards)\\.js$|mage-heroic-catalog\\.js$|newcomer-rewards\\.js$|shared-(forest|wolf)\\.js$|story-chapters\\.json$)'; then
+            echo '::error::Unexpected files staged for Solo sync.'
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "No original asset changes to sync."
             echo "changed=false" >> "$GITHUB_ENV"
