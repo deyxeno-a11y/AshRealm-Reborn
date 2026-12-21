@@ -15,3 +15,24 @@ export function castFlameSeal(state,now=Date.now()){
  return {ok:true,until:state.flameSealUntil};
 }
 export function flameSealActive(state,now=Date.now()){return !!state.flameSealLearned&&now<(state.flameSealUntil||0);}
+
+export const ETHER_SOURCE={id:'ether-source',price:500,manaMultiplier:1.15,baseMana:100};
+export function mageMaxMana(state){
+ return Math.round(ETHER_SOURCE.baseMana*(state.etherSourceLearned?ETHER_SOURCE.manaMultiplier:1));
+}
+export function ensureMageMana(state){
+ const previousMax=Number.isFinite(state.maxMp)&&state.maxMp>0?state.maxMp:ETHER_SOURCE.baseMana;
+ const previousMp=Number.isFinite(state.mp)?Math.max(0,Math.min(previousMax,state.mp)):previousMax;
+ const nextMax=mageMaxMana(state);
+ state.maxMp=nextMax;
+ state.mp=Math.min(nextMax,previousMp+(nextMax-previousMax>0?nextMax-previousMax:0));
+ return state.mp;
+}
+export function buyEtherSource(state){
+ if(state.etherSourceLearned)return {ok:false,reason:'already-learned'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<ETHER_SOURCE.price)return {ok:false,reason:'gold'};
+ ensureMageMana(state);
+ state.gold-=ETHER_SOURCE.price;state.etherSourceLearned=true;
+ ensureMageMana(state);
+ return {ok:true,maxMp:state.maxMp};
+}
