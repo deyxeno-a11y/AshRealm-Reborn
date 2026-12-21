@@ -13,9 +13,11 @@ function setState(row){
  if(!row||typeof row.id!=='string'||!Number.isFinite(row.hp)||!Number.isFinite(row.generation)||!Number.isFinite(row.revision))return;
  const prev=states.get(row.id);
  if(prev&&(row.generation<prev.generation||(row.generation===prev.generation&&row.revision<prev.revision)))return;
- if(prev&&row.generation===prev.generation&&Number.isFinite(row.motionAt)&&Number.isFinite(prev.motionAt)&&row.motionAt<prev.motionAt)return;
+ // Motion snapshots can arrive out of order independently of combat revisions.
+ // Never discard a newer HP revision just because its movement timestamp is older.
+ if(prev&&row.generation===prev.generation&&Number.isFinite(row.motionAt)&&Number.isFinite(prev.motionAt)&&row.motionAt<prev.motionAt){row={...row,motionAt:prev.motionAt,x:prev.x,y:prev.y,dir:prev.dir,shadow:prev.shadow};}
  // Hit responses carry HP, not the latest motion snapshot. Retain shadow only within the same living generation.
- if(prev&&row.hp>0&&prev.generation===row.generation&&!Number.isFinite(row.motionAt)&&prev.shadow)row={...row,shadow:prev.shadow};
+ if(prev&&row.hp>0&&prev.generation===row.generation&&!Number.isFinite(row.motionAt)){row={...row,motionAt:prev.motionAt,x:prev.x,y:prev.y,dir:prev.dir,shadow:prev.shadow};}
  states.set(row.id,row);if(!pendingHits.has(row.id))window.rebornApplySharedMob?.(row);
 }
 async function rpc(c,action,extra={},retry=false){
