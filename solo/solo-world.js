@@ -155,6 +155,28 @@ function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius===Infinity?'
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){keys.clear();save();}});
 window.addEventListener('blur',()=>keys.clear());
 window.addEventListener('pagehide',save);
+function awardDefeats(defeated){
+ for(const mob of defeated){if(selectedMob===mob)selectedMob=null;
+   if(mob.rift){
+    const id=riftId(mob);state.bestiary[id]=(state.bestiary[id]||0)+1;state.kills++;
+    const qty=riftReward(state,mob);
+    if(qty){
+     announceRift((mob.role==='boss'?'Морграт':'Кот-сокровищник')+': по '+qty+' каждого материала!');
+     refreshInventoryIfOpen();
+    }
+    continue;
+   }
+   if(onlineStory){
+    if(countStoryDefeat(state,mob.type))completeQuest(questPerson(quests[state.quest]),false);
+   }else{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
+   state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=mob.type==='leprechaun'?20:5;state.xp+=25;
+   const loot=grantLoot(state.inventory,mob.type);
+   if(loot){document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;refreshInventoryIfOpen();}
+   while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=maxHealth(state);}
+ }
+
+ if(defeated.length){syncAchievements(state,Date.now());save();}
+}
 function attack(now,skillIndex=-1){
  if(skillIndex>=0&&!skillAvailable(skillIndex))return {ok:false,reason:'unlearned'};
  if(now<stunnedUntil)return {ok:false,reason:'stunned'};
@@ -182,25 +204,7 @@ function attack(now,skillIndex=-1){
   }
   return result;
  }
- for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;
-   if(mob.rift){
-    const id=riftId(mob);state.bestiary[id]=(state.bestiary[id]||0)+1;state.kills++;
-    const qty=riftReward(state,mob);
-    if(qty){
-     announceRift((mob.role==='boss'?'Морграт':'Кот-сокровищник')+': по '+qty+' каждого материала!');
-     refreshInventoryIfOpen();
-    }
-    continue;
-   }
-   if(onlineStory){
-    if(countStoryDefeat(state,mob.type))completeQuest(questPerson(quests[state.quest]),false);
-   }else{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
-   state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=mob.type==='leprechaun'?20:5;state.xp+=25;
-   const loot=grantLoot(state.inventory,mob.type);
-   if(loot){document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;refreshInventoryIfOpen();}
-   while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=maxHealth(state);}
- }
- if(result.killed.length){syncAchievements(state,Date.now());save();}
+ awardDefeats(result.killed);
  return result;
 }
 function levelUp(){
@@ -969,16 +973,14 @@ if(profile.heroClass==='necromancer'&&!inTown()){
  for(const {mob,damage} of summonHits.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});mob.aggroUntil=now+6500;}
  if(summonHits.killed.length){
   if(crypt)creditCryptDefeats(state,crypt,summonHits.killed,Date.now());
-  else for(const victim of summonHits.killed)state.kills=(state.kills||0)+1;
-  save();
+  else awardDefeats(summonHits.killed);
  }
 }
 const bleed=tickBleeding(mobs,Date.now());
 for(const {mob,damage} of bleed.hits){effects.push({x:mob.x,y:mob.y,at:now,damage});}
 if(bleed.killed.length){
  if(crypt){creditCryptDefeats(state,crypt,bleed.killed,Date.now());}
- else{for(const victim of bleed.killed){state.kills=(state.kills||0)+1;}}
- save();
+ else awardDefeats(bleed.killed);
 }
 updateRift(now);
 if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open||recoveryMenu.open){keys.clear();render();paintMinimap(now);updateQuickScroll();updateRecoveryBadge();renderSkills(now);requestAnimationFrame(frame);return;}
