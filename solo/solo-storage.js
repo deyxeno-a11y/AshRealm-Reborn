@@ -28,8 +28,7 @@
   const createProfile = (nickname, heroClass) => {
     const name = normalizeName(nickname);
     if (!CLASSES.has(heroClass)) throw new Error('Unknown class');
-    const profiles = read('profiles', []);
-    if (!Array.isArray(profiles)) throw new Error('Invalid local profiles');
+    const profiles = listProfiles();
     if (profiles.some(p => p.nickname.toLowerCase() === name.toLowerCase())) throw new Error('Nickname already exists');
     const id = root.crypto && typeof root.crypto.randomUUID === 'function'
       ? root.crypto.randomUUID() : 'solo-' + Date.now() + '-' + Math.random().toString(36).slice(2);
