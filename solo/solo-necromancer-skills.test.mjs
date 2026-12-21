@@ -91,3 +91,11 @@ const secondWave=[{x:100,y:0,hp:3},{x:110,y:0,hp:4}];
 const annihilation=castNecroHeroic(killArmy,'Приказ: истребление',{target:secondWave[0],mobs:secondWave,now:1000});
 assert.equal(annihilation.ok,true);
 assert.equal(annihilation.killed.length,2);
+
+const finisher={mp:30,necroDestroyLearned:true,necroSummons:[{kind:'warrior',hp:40,maxHp:40}]};
+const lastEnemy={hp:2,x:0,y:0};
+const finishing=castNecroSkill(finisher,'Приказ: уничтожить',{target:lastEnemy,now:1000});
+assert.equal(finishing.ok,true);
+assert.equal(finishing.hits.length,1);
+assert.equal(finishing.killed.length,1);
+assert.equal(lastEnemy.hp,0);
