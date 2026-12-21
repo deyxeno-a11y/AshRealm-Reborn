@@ -1,3 +1,4 @@
+import {WARRIOR_PASSIVES,buyWarriorPassive} from './solo-warrior-skills.js';
 import {createMinimap} from './solo-minimap.js';
 import {addTerritoryMap} from './solo-map.js';
 import { drawForestTerrain, insideForestTerrain } from './solo-terrain.js';
@@ -1125,8 +1126,9 @@ function renderTraining(message=''){
    const passive=profile.heroClass==='mage'?MAGE_PASSIVES[skill.name]:null;
    const blue=profile.heroClass==='mage'?(BLUE_MAGE_BUFFS[skill.name]||(skill.name==='Боевое лечение'?BATTLE_HEAL:null)):null;
    const heroic=profile.heroClass==='mage'?HEROIC_MAGE_SKILLS[skill.name]:null;
+   const warriorPassive=profile.heroClass==='warrior'?WARRIOR_PASSIVES[skill.name]:null;
    const seal=profile.heroClass==='mage'&&skill.name==='Печать пламени';
-   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
+   status.textContent=skill.type+' · ур. '+skill.level+' · '+(skill.implemented||seal||ether||step||rite||barrier||passive||blue||heroic||warriorPassive?'Доступно в Solo':'Механика ещё не перенесена');info.append(status);
    if(ether){
     const action=document.createElement('button');action.type='button';action.dataset.mageSkill='ether-source';
     action.textContent=state.etherSourceLearned?'Изучено · MP '+state.maxMp:'Изучить за '+ETHER_SOURCE.price+' золота';
@@ -1136,6 +1138,19 @@ function renderTraining(message=''){
      const result=buyEtherSource(state);if(!result.ok)return;
      if(!save()){Object.assign(state,previous);renderTraining('Не удалось сохранить умение.');return;}
      renderTraining('Источник эфира изучен · максимум MP '+result.maxMp);
+    };
+    info.append(action);
+   }
+   if(warriorPassive){
+    const action=document.createElement('button');action.type='button';action.dataset.warriorSkill=warriorPassive.id;
+    action.textContent=state[warriorPassive.flag]?'Изучено':(state.level||1)<warriorPassive.level?'Требуется уровень '+warriorPassive.level:'Изучить за '+warriorPassive.price+' золота';
+    action.disabled=!!state[warriorPassive.flag]||(state.level||1)<warriorPassive.level||state.gold<warriorPassive.price;
+    action.onclick=()=>{
+     const snapshot={...state};
+     const result=buyWarriorPassive(state,skill.name);if(!result.ok)return;
+     if(warriorPassive.id==='warrior-fortitude')state.hp=Math.min(maxHealth(state),Math.round((snapshot.hp||100)*1.1));
+     if(!save()){Object.assign(state,snapshot);renderTraining('Ошибка сохранения умения.');return;}
+     renderTraining(skill.name+' изучено.');
     };
     info.append(action);
    }
