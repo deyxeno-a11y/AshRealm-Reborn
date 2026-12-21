@@ -85,7 +85,7 @@ export function castNecroAdvanced(state,name,{target=null,mobs=[],now=Date.now()
  if(now<(state[def.flag+'CooldownUntil']||0))return {ok:false,reason:'cooldown'};
  if(!Number.isFinite(state.mp)||state.mp<def.mana)return {ok:false,reason:'mana'};
  if(['Приказ: резня','Проклятие истощения'].includes(name)&&(!target||!(target.hp>0)))return {ok:false,reason:'target'};
- if(name==='Приказ: резня'&&!(state.necroSummons||[]).some(s=>s.hp>0))return {ok:false,reason:'no-summons'};
+ if(name==='Приказ: резня'&&necroSummonDamage(state,now)<=0)return {ok:false,reason:'no-summons'};
  state.mp-=def.mana;state[def.flag+'CooldownUntil']=now+def.cooldownMs;
  if(name==='Призыв скелетов-лучников'){
   const living=(state.necroSummons||[]).filter(s=>s.hp>0);
@@ -95,7 +95,7 @@ export function castNecroAdvanced(state,name,{target=null,mobs=[],now=Date.now()
  }
  if(name==='Проклятие истощения')target.necroExhaustionUntil=now+15000;
  if(name==='Приказ: резня'){
-  const damage=Math.round((state.necroSummons||[]).filter(s=>s.hp>0).length*12*.45);
+  const damage=Math.max(1,Math.round(necroSummonDamage(state,now)*.45));
   const victims=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<=120).slice(0,3);
   if(!victims.includes(target))victims.unshift(target);
   const hits=[],killed=[];
@@ -130,7 +130,7 @@ export function castNecroHeroic(state,name,{target=null,mobs=[],now=Date.now()}=
  if(now<(state[def.flag+'CooldownUntil']||0))return {ok:false,reason:'cooldown'};
  if(!Number.isFinite(state.mp)||state.mp<def.mana)return {ok:false,reason:'mana'};
  if(['Приказ: истребление','Проклятие обречённости','Ужас преисподней'].includes(name)&&(!target||target.hp<=0))return {ok:false,reason:'target'};
- if(name==='Приказ: истребление'&&!(state.necroSummons||[]).some(s=>s.hp>0))return {ok:false,reason:'no-summons'};
+ if(name==='Приказ: истребление'&&necroSummonDamage(state,now)<=0)return {ok:false,reason:'no-summons'};
  state.mp-=def.mana;state[def.flag+'CooldownUntil']=now+def.cooldownMs;
  switch(name){
  case 'Призыв костяного голема':state.necroGolem={kind:'golem',hp:180,maxHp:180};break;
@@ -149,8 +149,7 @@ export function castNecroHeroic(state,name,{target=null,mobs=[],now=Date.now()}=
   return {ok:true,targets:victims.slice(0,3)};
  }
  case 'Приказ: истребление':{
-  const count=(state.necroSummons||[]).filter(s=>s.hp>0).length;
-  const damage=Math.round(necroSummonDamage(state,now)*.6);
+  const damage=Math.max(1,Math.round(necroSummonDamage(state,now)*.6));
   const victims=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-target.x,m.y-target.y)<=170).slice(0,5);
   if(!victims.includes(target))victims.unshift(target);
   const hits=[],killed=[];
