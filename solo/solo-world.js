@@ -503,15 +503,16 @@ document.getElementById('mpFill').style.width=hasMp?Math.max(0,Math.min(100,stat
 document.getElementById('mpText').textContent=hasMp?'MP '+state.mp+' / '+state.maxMp:'MP · не используется';
 document.getElementById('xpFill').style.width='0%';
 document.getElementById('xpText').textContent='XP '+state.xp;
-document.getElementById('stats').textContent='Ур. '+state.level+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
+document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function takeMobDamage(amount,now,magic=false){
+ if(!crypt&&inTown())return false;
  state.hp=Math.max(0,state.hp-receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense));
  damageFlash=now+220;
  if(state.hp>0)return false;
  state.hp=maxHealth(state);rootedUntil=stunnedUntil=0;
  if(crypt)leaveCrypt('Герой пал. Награда за склеп не получена.');
- else{state.x=480;state.y=340;target=selectedMob=null;save();document.getElementById('status').textContent='Герой пал и возродился на поляне';}
+ else{state.x=480;state.y=499;target=selectedMob=null;save();document.getElementById('status').textContent='Герой пал и возродился на поляне';}
  return true;
 }
 function frame(now){
