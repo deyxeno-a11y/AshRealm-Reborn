@@ -1,0 +1,20 @@
+name: Story simulator syntax check
+on:
+  push:
+    paths:
+      - 'story-test-runner.js'
+      - 'tests/**'
+      - '.github/workflows/story-test-syntax.yml'
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check story simulator JavaScript syntax
+        run: node --check story-test-runner.js
+      - name: Check audit JavaScript syntax
+        run: node --check tests/story-audit.cjs
