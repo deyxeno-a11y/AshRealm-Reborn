@@ -893,8 +893,8 @@ if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){const speed=150*(profile.heroClass==='mage'&&etherStepActive(state)?ETHER_STEP.speedMultiplier:1);if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*speed*dt,35,925):worldX(state.x+dx/len*speed*dt);state.y=crypt?clamp(state.y+dy/len*speed*dt,35,645):worldY(state.y+dy/len*speed*dt);}
 const safeZone=inTown();
 for(const mob of mobs){
- if(mob.hp>0&&mob.bleedingUntil>now&&mob.bleedingNext<=now){
-  const ticks=Math.min(3,Math.floor((now-mob.bleedingNext)/1000)+1);
+ if(mob.hp>0&&mob.bleedingUntil>Date.now()&&mob.bleedingNext<=Date.now()){
+  const ticks=Math.min(3,Math.floor((Date.now()-mob.bleedingNext)/1000)+1);
   mob.hp=Math.max(0,mob.hp-(mob.bleedingDamage||1)*ticks);
   mob.bleedingNext+=ticks*1000;
   if(mob.hp===0)mob.respawn=now+(mob.respawnMs??5000);
@@ -1179,7 +1179,7 @@ function renderTraining(message=''){
     action.disabled=!learned?state.gold<warriorActive.price:remaining>0;
     action.onclick=()=>{
      const snapshot={...state};
-     const result=learned?castWarriorActive(state,warriorActive,mobs,15+equipmentStats(state,'warrior').attack,performance.now()):buyWarriorActive(state,skill.name);
+     const result=learned?castWarriorActive(state,warriorActive,mobs,15+equipmentStats(state,'warrior').attack,Date.now()):buyWarriorActive(state,skill.name);
      if(!result.ok){renderTraining('Умение недоступно: '+result.reason);return;}
      if(result.hits){
       for(const hit of result.hits){hit.mob.hitAt=performance.now();effects.push({x:hit.mob.x,y:hit.mob.y,at:performance.now(),damage:hit.damage});}
