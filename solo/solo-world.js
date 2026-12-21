@@ -9,6 +9,7 @@ import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
+import {PROLOGUE,ARDEN_TUTORIAL,storyTrack,countPrologueDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
 import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
@@ -27,8 +28,13 @@ const destinations=[{name:'Город Пепла',x:480,y:340,price:0},{name:'С
 const npc={x:490,y:405,name:'Элира',portrait:'👩‍🦰'};
 const villagers=[{x:395,y:400,name:'Алхимик Мирен',portrait:'🧪',role:'alchemy'},{x:665,y:325,name:'Страж Рован',portrait:'🛡️',role:'guard'},{x:350,y:320,name:'Наставник Арден',portrait:'📜',role:'mentor'}];
 const merchant={x:595,y:390,name:'Бакалейщик Торен',portrait:'🧔',wares:[{id:'potion_small',name:'Зелье здоровья (+40 HP)',price:15,heal:40},{id:'potion_large',name:'Большое зелье здоровья (+80 HP)',price:28,heal:80}]};
-const quests=[{"title":"Первый разговор","npc":"Элира","text":"Добро пожаловать в Пепельную долину. Здесь каждый начинает путь с малого. Узнай о долине и её жителях.","goal":0,"rewardGold":10,"rewardXp":20},{"title":"Охота на волков","npc":"Элира","text":"На опушке появились волки. Одолей трёх и возвращайся с вестями.","mob":"wolf","goal":3,"rewardGold":30,"rewardXp":80},{"title":"Защита опушки","npc":"Элира","text":"Победи ещё пять существ на опушке. Покажи, что умеешь защищаться.","mob":"any","goal":5,"rewardGold":60,"rewardXp":150},{"title":"Просьба алхимика","npc":"Алхимик Мирен","text":"Мне нужна кожа для ремней алхимических сумок. Добудь двадцать единиц кожи и принеси мне.","item":"leather","goal":20,"rewardGold":70,"rewardXp":100},{"title":"Дозор у ворот","npc":"Страж Рован","text":"Кабаны разоряют подходы к городу. Уничтожь четырёх кабанов.","mob":"boar","goal":4,"rewardGold":90,"rewardXp":140},{"title":"Наставление героя","npc":"Наставник Арден","text":"Ты готов к следующему испытанию. Сначала выслушай мой совет: умения нужно применять в бою, а снаряжение — улучшать.","goal":0,"rewardGold":40,"rewardXp":120},{"title":"Лесные тревоги","npc":"Страж Рован","text":"Лесовики стали беспокойными. Одолей трёх лесовиков.","mob":"woodling","goal":3,"rewardGold":110,"rewardXp":180},{"title":"Тайна лепреконов","npc":"Элира","text":"На дальней опушке замечены лепреконы. Победи двух и вернись.","mob":"leprechaun","goal":2,"rewardGold":180,"rewardXp":250},{"title":"Заготовка древесины","npc":"Алхимик Мирен","text":"Собери тридцать единиц дерева у лесовиков для защитных талисманов.","item":"wood","goal":30,"rewardGold":120,"rewardXp":200},{"title":"Сталь для гарнизона","npc":"Страж Рован","text":"Гарнизону не хватает стали. Принеси двадцать единиц.","item":"steel","goal":20,"rewardGold":140,"rewardXp":220},{"title":"Ткани для путников","npc":"Наставник Арден","text":"Собери тридцать единиц ткани, чтобы подготовить одежду новым путникам.","item":"cloth","goal":30,"rewardGold":150,"rewardXp":240},{"title":"Охота на кабанов","npc":"Элира","text":"Кабаны разоряют окраины. Одолей шестерых.","mob":"boar","goal":6,"rewardGold":170,"rewardXp":270},{"title":"Неспокойный лес","npc":"Страж Рован","text":"Победи пять лесовиков, чтобы очистить лесную тропу.","mob":"woodling","goal":5,"rewardGold":190,"rewardXp":300},{"title":"Следы лепреконов","npc":"Элира","text":"Узнай, откуда берутся лепреконы. Победи четырёх на дальней опушке.","mob":"leprechaun","goal":4,"rewardGold":230,"rewardXp":340},{"title":"Последнее испытание наставника","npc":"Наставник Арден","text":"Победи десять любых существ. Это испытание терпения и подготовки.","mob":"any","goal":10,"rewardGold":280,"rewardXp":400},{"title":"Защита Пепельной долины","npc":"Элира","text":"Ты помог жителям долины. Прими награду и готовься к дальнейшим приключениям.","goal":0,"rewardGold":300,"rewardXp":450}];
-// Retire the two Solo-only quest indexes without touching other saved progress.
+const legacyQuests=[{"title":"Первый разговор","npc":"Элира","text":"Добро пожаловать в Пепельную долину. Здесь каждый начинает путь с малого. Узнай о долине и её жителях.","goal":0,"rewardGold":10,"rewardXp":20},{"title":"Охота на волков","npc":"Элира","text":"На опушке появились волки. Одолей трёх и возвращайся с вестями.","mob":"wolf","goal":3,"rewardGold":30,"rewardXp":80},{"title":"Защита опушки","npc":"Элира","text":"Победи ещё пять существ на опушке. Покажи, что умеешь защищаться.","mob":"any","goal":5,"rewardGold":60,"rewardXp":150},{"title":"Просьба алхимика","npc":"Алхимик Мирен","text":"Мне нужна кожа для ремней алхимических сумок. Добудь двадцать единиц кожи и принеси мне.","item":"leather","goal":20,"rewardGold":70,"rewardXp":100},{"title":"Дозор у ворот","npc":"Страж Рован","text":"Кабаны разоряют подходы к городу. Уничтожь четырёх кабанов.","mob":"boar","goal":4,"rewardGold":90,"rewardXp":140},{"title":"Наставление героя","npc":"Наставник Арден","text":"Ты готов к следующему испытанию. Сначала выслушай мой совет: умения нужно применять в бою, а снаряжение — улучшать.","goal":0,"rewardGold":40,"rewardXp":120},{"title":"Лесные тревоги","npc":"Страж Рован","text":"Лесовики стали беспокойными. Одолей трёх лесовиков.","mob":"woodling","goal":3,"rewardGold":110,"rewardXp":180},{"title":"Тайна лепреконов","npc":"Элира","text":"На дальней опушке замечены лепреконы. Победи двух и вернись.","mob":"leprechaun","goal":2,"rewardGold":180,"rewardXp":250},{"title":"Заготовка древесины","npc":"Алхимик Мирен","text":"Собери тридцать единиц дерева у лесовиков для защитных талисманов.","item":"wood","goal":30,"rewardGold":120,"rewardXp":200},{"title":"Сталь для гарнизона","npc":"Страж Рован","text":"Гарнизону не хватает стали. Принеси двадцать единиц.","item":"steel","goal":20,"rewardGold":140,"rewardXp":220},{"title":"Ткани для путников","npc":"Наставник Арден","text":"Собери тридцать единиц ткани, чтобы подготовить одежду новым путникам.","item":"cloth","goal":30,"rewardGold":150,"rewardXp":240},{"title":"Охота на кабанов","npc":"Элира","text":"Кабаны разоряют окраины. Одолей шестерых.","mob":"boar","goal":6,"rewardGold":170,"rewardXp":270},{"title":"Неспокойный лес","npc":"Страж Рован","text":"Победи пять лесовиков, чтобы очистить лесную тропу.","mob":"woodling","goal":5,"rewardGold":190,"rewardXp":300},{"title":"Следы лепреконов","npc":"Элира","text":"Узнай, откуда берутся лепреконы. Победи четырёх на дальней опушке.","mob":"leprechaun","goal":4,"rewardGold":230,"rewardXp":340},{"title":"Последнее испытание наставника","npc":"Наставник Арден","text":"Победи десять любых существ. Это испытание терпения и подготовки.","mob":"any","goal":10,"rewardGold":280,"rewardXp":400},{"title":"Защита Пепельной долины","npc":"Элира","text":"Ты помог жителям долины. Прими награду и готовься к дальнейшим приключениям.","goal":0,"rewardGold":300,"rewardXp":450}];
+// An index from the old Solo chain has no meaning in the online story.
+state.storyTrack=storyTrack(state);
+const onlineStory=state.storyTrack==='online', quests=onlineStory?PROLOGUE:legacyQuests;
+if(onlineStory){npc.name='Элиана';merchant.name='Бакалейщик';}
+const needsArden=()=>onlineStory&&state.quest===3&&!state.starterLearned;
+const skillAvailable=index=>!onlineStory||index!==0||!!state.starterLearned;
 state.quest=Number.isInteger(state.quest)?Math.max(0,Math.min(state.quest,quests.length)):0;
 state.questKills=Number.isFinite(state.questKills)?state.questKills:0;
 state.bestiary=state.bestiary&&typeof state.bestiary==='object'&&!Array.isArray(state.bestiary)?state.bestiary:{};
@@ -53,12 +59,14 @@ const WORLD_BOUNDS={minX:-1600,maxX:2600,minY:-1000,maxY:1800};
 const worldX=x=>clamp(x,WORLD_BOUNDS.minX,WORLD_BOUNDS.maxX);
 const worldY=y=>clamp(y,WORLD_BOUNDS.minY,WORLD_BOUNDS.maxY);
 const camera=()=>crypt?{x:0,y:0}:{x:state.x-480,y:state.y-340};
+const inTown=()=>!crypt&&Math.hypot((state.x-480)/158,(state.y-340)/118)<1;
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius===Infinity?'infinite':farmRadius;api.saveCharacter(profile.id,{...state,...returnPoint});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 // Mobile browsers may suspend a background tab without firing the regular autosave timer.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){keys.clear();save();}});
 window.addEventListener('blur',()=>keys.clear());
 window.addEventListener('pagehide',save);
 function attack(now,skillIndex=-1){
+ if(skillIndex>=0&&!skillAvailable(skillIndex))return {ok:false,reason:'unlearned'};
  if(now<stunnedUntil)return {ok:false,reason:'stunned'};
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,preferredTarget:selectedMob,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
@@ -81,7 +89,9 @@ function attack(now,skillIndex=-1){
   }
   return result;
  }
- for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
+ for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;if(onlineStory){
+    if(countPrologueDefeat(state,mob.type))completeQuest(npc,false);
+   }else{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
    state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=mob.type==='leprechaun'?20:5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
    if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
@@ -205,7 +215,18 @@ function renderInventory(){
  for(const [id,count] of Object.entries(state.inventory)){
   const line=document.createElement('div');
   line.textContent=ITEMS[id].name+' ×'+count;
-  if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=100){document.getElementById('status').textContent='Здоровье уже полное';return;}state.hp=Math.min(100,state.hp+ITEMS[id].heal);state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];save();renderInventory();};line.append(' ',use);}
+  if(id==='return-scroll'){
+   const use=document.createElement('button');use.textContent='Использовать';
+   use.onclick=()=>{
+    if(crypt||inTown()){document.getElementById('status').textContent='Свиток возвращения доступен на лесной опушке.';return;}
+    const previous={x:state.x,y:state.y,inventory:state.inventory}, autoBefore=auto;
+    state.inventory={...state.inventory};if(!--state.inventory[id])delete state.inventory[id];
+    Object.assign(state,{x:destinations[0].x,y:destinations[0].y});auto=false;
+    if(!save()){Object.assign(state,previous);auto=autoBefore;return;}
+    target=selectedMob=null;refreshFarmUI();renderInventory();
+   };
+   line.append(' ',use);
+  }else if(ITEMS[id].type==='consumable'){const use=document.createElement('button');use.textContent='Использовать';use.onclick=()=>{if(state.hp>=100){document.getElementById('status').textContent='Здоровье уже полное';return;}state.hp=Math.min(100,state.hp+(id==='recovery'?50+5*(state.level-1):ITEMS[id].heal));state.inventory[id]--;if(!state.inventory[id])delete state.inventory[id];save();renderInventory();};line.append(' ',use);}
   panel.append(line);
  }
  if(!panel.childElementCount)panel.textContent='Пусто';
@@ -251,8 +272,8 @@ function renderSkills(now){
    const index=Number(button.dataset.skill);
    const def=SKILLS[profile.heroClass][index];
    const remaining=Math.max(0,(cooldowns[def.id]||0)-now);
-   button.disabled=remaining>0;
-   button.textContent=def.name+(remaining?' ('+(remaining/1000).toFixed(1)+'с)':'');
+   button.disabled=remaining>0||!skillAvailable(index);
+   button.textContent=def.name+(!skillAvailable(index)?' · у Ардена':remaining?' ('+(remaining/1000).toFixed(1)+'с)':'');
  }
 }
 
@@ -308,7 +329,7 @@ else if(m.type==='woodling'){ctx.fillStyle='#624d34';ctx.fillRect(-10,-14,20,28)
 else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30);ctx.fillStyle='#a4aab0';ctx.fillRect(-12,-23,24,12);ctx.fillStyle='#d9ad60';ctx.fillRect(-8,-12,5,4);ctx.fillRect(4,-12,5,4);ctx.strokeStyle='#a4aab0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-23,10);ctx.moveTo(14,0);ctx.lineTo(23,10);ctx.stroke();}
 else{ctx.fillStyle='#a18b65';ctx.beginPath();ctx.ellipse(0,-3,19,18,0,0,7);ctx.fill();ctx.strokeStyle='#e2c8a1';ctx.lineWidth=2;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(Math.cos(j*6.28/7)*18,Math.sin(j*6.28/7)*17-3);ctx.stroke();}ctx.fillStyle='#2a2825';ctx.beginPath();ctx.arc(0,-4,5,0,7);ctx.fill();}
 ctx.restore();if(showMobLabel){ctx.fillStyle='#ead3a7';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(m.name||({wolf:'Волк',leprechaun:'Лепрекон',boar:'Кабан',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[m.type],m.x,m.y-31);ctx.fillStyle='#291d20';ctx.fillRect(m.x-22,m.y-27,44,5);ctx.fillStyle='#b94c4b';ctx.fillRect(m.x-22,m.y-27,44*m.hp/m.max,5);}}
-if(!crypt){ctx.save();ctx.translate(merchant.x,merchant.y);ctx.fillStyle='#475a3c';ctx.fillRect(-14,-37,28,37);ctx.fillStyle='#e6ba91';ctx.beginPath();ctx.arc(0,-45,12,0,7);ctx.fill();ctx.fillStyle='#a78559';ctx.fillRect(-14,-59,28,7);ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 13px sans-serif';ctx.fillText('Торен · Торговец',merchant.x,merchant.y-67);for(const v of villagers){ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle=v.role==='guard'?'#657583':v.role==='alchemy'?'#6e557b':'#8a6c42';ctx.fillRect(-13,-34,26,35);ctx.fillStyle='#e2b78d';ctx.beginPath();ctx.arc(0,-42,10,0,7);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 12px sans-serif';ctx.fillText(v.name,v.x,v.y-62);}ctx.save();ctx.translate(npc.x,npc.y);ctx.fillStyle='#33283e';ctx.beginPath();ctx.ellipse(0,-12,15,24,0,0,7);ctx.fill();ctx.fillStyle='#e5b68e';ctx.beginPath();ctx.arc(0,-38,11,0,7);ctx.fill();ctx.fillStyle='#a96c43';ctx.beginPath();ctx.arc(0,-42,12,Math.PI,6.28);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 14px sans-serif';ctx.fillText('Элира · NPC',npc.x,npc.y-60);ctx.textAlign='start';}
+if(!crypt){ctx.save();ctx.translate(merchant.x,merchant.y);ctx.fillStyle='#475a3c';ctx.fillRect(-14,-37,28,37);ctx.fillStyle='#e6ba91';ctx.beginPath();ctx.arc(0,-45,12,0,7);ctx.fill();ctx.fillStyle='#a78559';ctx.fillRect(-14,-59,28,7);ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 13px sans-serif';ctx.fillText(onlineStory?merchant.name:'Торен · Торговец',merchant.x,merchant.y-67);for(const v of villagers){ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle=v.role==='guard'?'#657583':v.role==='alchemy'?'#6e557b':'#8a6c42';ctx.fillRect(-13,-34,26,35);ctx.fillStyle='#e2b78d';ctx.beginPath();ctx.arc(0,-42,10,0,7);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 12px sans-serif';ctx.fillText(v.name,v.x,v.y-62);}ctx.save();ctx.translate(npc.x,npc.y);ctx.fillStyle='#33283e';ctx.beginPath();ctx.ellipse(0,-12,15,24,0,0,7);ctx.fill();ctx.fillStyle='#e5b68e';ctx.beginPath();ctx.arc(0,-38,11,0,7);ctx.fill();ctx.fillStyle='#a96c43';ctx.beginPath();ctx.arc(0,-42,12,Math.PI,6.28);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.fillStyle='#ffe2a4';ctx.font='bold 14px sans-serif';ctx.fillText(npc.name+' · NPC',npc.x,npc.y-60);ctx.textAlign='start';}
 for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i],age=performance.now()-p.at,duration=p.kind==='warrior'?180:420;if(age>duration){projectiles.splice(i,1);continue;}const progress=age/duration,x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.save();ctx.globalAlpha=1-progress*.35;ctx.strokeStyle=({mage:'#ff9c45',necromancer:'#9b69e0',archer:'#e9d3a1',warrior:'#e6e4c5'})[p.kind];ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=p.kind==='warrior'?5:3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.moveTo(x-(p.tx-p.x)*.045,y-(p.ty-p.y)*.045);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.arc(x,y,p.skill>=0?7:4,0,7);ctx.fill();ctx.restore();}
 for(let i=effects.length-1;i>=0;i--){const e=effects[i],age=performance.now()-e.at;if(age>700){effects.splice(i,1);continue;}ctx.globalAlpha=1-age/700;ctx.fillStyle='#ffcb78';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('−'+e.damage,e.x,e.y-34-age*.05);ctx.strokeStyle='#f8ad52';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,10+age*.07,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.textAlign='start';
 if(damageFlash>performance.now()){ctx.strokeStyle='#df5252';ctx.lineWidth=7;ctx.strokeRect(28,28,904,624);}
@@ -325,7 +346,9 @@ try{
 ctx.restore();ctx.restore();
 const title=selectedTitle(state);
 document.getElementById('identity').textContent=(title?'«'+title+'» ':'')+profile.nickname+' · '+profile.heroClass;
-const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc;}else tracker.textContent='📜 Начальная цепочка завершена';
+const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+(onlineStory
+ ?(needsArden()?'Посмотреть умения у Ардена':quest.objective)+(quest.mob?' '+Math.min(progress,quest.goal)+'/'+quest.goal:'')
+ :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Продолжение: у кузнеца (ещё не перенесено)':'📜 Начальная цепочка завершена';
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function takeMobDamage(amount,now){
@@ -343,15 +366,15 @@ if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open){key
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
-if(auto&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
+if(auto&&!dx&&!dy){const preferred=selectedMob&&selectedMob.hp>0&&Math.hypot(selectedMob.x-state.x,selectedMob.y-state.y)<=farmRadius?selectedMob:null;const mob=preferred||nearestMob(mobs,state.x,state.y,farmRadius);if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex((s,i)=>skillAvailable(i)&&now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*150*dt,35,925):worldX(state.x+dx/len*150*dt);state.y=crypt?clamp(state.y+dy/len*150*dt,35,645):worldY(state.y+dy/len*150*dt);}
-const inTown=!crypt&&Math.hypot((state.x-480)/158,(state.y-340)/118)<1;
+const safeZone=inTown();
 for(const mob of mobs){
  if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
  const late=LATE_FOREST.includes(mob.type),ranged=mob.type==='leprechaun'||(late&&forestDefinition(mob.type).ranged),lateMelee=late&&!ranged;
- const chase=!!crypt||!inTown&&(ranged||lateMelee||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
+ const chase=!!crypt||!safeZone&&(ranged||lateMelee||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
  if(lateMelee){
   const hit=stepLateMelee(mob,state,now,chase);
   if(hit&&takeMobDamage(hit,now))break;
@@ -400,7 +423,7 @@ canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,
  if(!crypt){
  const villager=villagers.find(v=>Math.hypot(v.x-wx,v.y-wy)<50);if(villager){openNpc(villager);target=null;return;}
  if(Math.hypot(npc.x-wx,npc.y-wy)<52){openNpc(npc);target=null;return;}
- if(Math.hypot(merchant.x-wx,merchant.y-wy)<52){openMerchant();target=null;return;}
+ if(Math.hypot(merchant.x-wx,merchant.y-wy)<52){(quests[state.quest]?.npc===merchant.name?openNpc(merchant):openMerchant());target=null;return;}
  }
  const tapped=mobs.find(m=>m.hp>0&&Math.hypot(m.x-wx,m.y-wy)<38);
  if(tapped){selectedMob=tapped;target=null;document.getElementById('status').textContent='Цель: '+(tapped.name||({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[tapped.type]||tapped.type);}
@@ -415,13 +438,23 @@ function openNpc(person=npc,stage=0){
  const q=quests[state.quest],owner=q?.npc===person.name;
  const button=document.getElementById('npcContinue');
  const progress=q?.item?Math.min(state.inventory[q.item]||0,q.goal):Math.min(state.questKills,q?.goal||0);
- const lines=dialogueScenes[person.name]||['Приветствую тебя, путник.'];
+ const teaching=needsArden()&&person.role==='mentor';
+ const lines=teaching?ARDEN_TUTORIAL:owner&&q.lines?q.lines:dialogueScenes[person===npc?'Элира':person.name]||['Приветствую тебя, путник.'];
  document.getElementById('npcName').textContent=person.name;
  document.getElementById('npcPortrait').textContent=person.portrait;
  if(stage<lines.length){
   document.getElementById('npcText').textContent=lines[stage];
   button.hidden=false;button.textContent='Далее';
   button.onclick=()=>openNpc(person,stage+1);
+ }else if(teaching){
+  document.getElementById('npcText').textContent='Изучи первую боевую книгу своего класса.';
+  button.hidden=false;button.textContent='Умения';
+  button.onclick=showTraining;
+ }else if(onlineStory){
+  const objective=needsArden()?'Посмотреть умения у Ардена':q?.objective;
+  document.getElementById('npcText').textContent=objective??'Следующее задание у кузнеца ещё не перенесено.';
+  button.hidden=!owner||needsArden()||!!q?.mob;button.textContent='Завершить задание';
+  button.onclick=()=>completeQuest(person);
  }else{
   document.getElementById('npcText').textContent=owner?q.title+' — '+q.text+' ('+progress+'/'+q.goal+')':(q?'Текущее поручение: '+q.title+'. Обратись к '+q.npc+'.':'Ты помог жителям Пепельной долины. Возвращайся, когда появятся новые задания.');
   button.hidden=!owner;button.textContent='Завершить задание';
@@ -446,10 +479,32 @@ function openMerchant(){
  document.getElementById('npcPanel').hidden=false;
 }
 
-document.getElementById('npcPortrait').onclick=()=>{if(document.getElementById('npcName').textContent===merchant.name){const button=document.getElementById('npcContinue');button.dataset.merchantIndex=(Number(button.dataset.merchantIndex||0)+1)%merchant.wares.length;openMerchant();}};
+document.getElementById('npcPortrait').onclick=()=>{if(document.getElementById('npcName').textContent===merchant.name&&quests[state.quest]?.npc!==merchant.name){const button=document.getElementById('npcContinue');button.dataset.merchantIndex=(Number(button.dataset.merchantIndex||0)+1)%merchant.wares.length;openMerchant();}};
 document.getElementById('npcClose').onclick=()=>document.getElementById('npcPanel').hidden=true;
-function completeQuest(person){const q=quests[state.quest];if(!q||q.npc!==person.name)return;const progress=q.item?(state.inventory[q.item]||0):state.questKills;if(progress<q.goal){document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+progress+'/'+q.goal+')';return;}if(q.item){state.inventory[q.item]-=q.goal;if(!state.inventory[q.item])delete state.inventory[q.item];}state.gold+=q.rewardGold;state.xp+=q.rewardXp;while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.hp=100;}state.quest++;state.questKills=0;save();openNpc(person);}
-document.getElementById('questButton').onclick=()=>{const q=quests[state.quest];openNpc(q?([npc,...villagers].find(p=>p.name===q.npc)||npc):npc);};
+function completeQuest(person,showDialogue=true){
+ const q=quests[state.quest];if(!q||q.npc!==person.name||needsArden())return false;
+ const progress=q.item?(state.inventory[q.item]||0):state.questKills;
+ if(progress<q.goal){if(showDialogue)document.getElementById('npcText').textContent='Сначала выполни поручение: '+q.title+' ('+progress+'/'+q.goal+')';return false;}
+ const previous={inventory:state.inventory,quest:state.quest,questKills:state.questKills,gold:state.gold,xp:state.xp,hp:state.hp,level:state.level};
+ state.inventory={...state.inventory};
+ if(q.item){state.inventory[q.item]-=q.goal;if(!state.inventory[q.item])delete state.inventory[q.item];}
+ try{for(const [id,count] of Object.entries(q.items||{}))addItem(state.inventory,id,count);}
+ catch{Object.assign(state,previous);document.getElementById('status').textContent='Нет места для награды.';return false;}
+ state.gold+=q.rewardGold;state.xp+=q.rewardXp;levelUp();state.quest++;state.questKills=0;
+ if(!save()){Object.assign(state,previous);return false;}
+ document.getElementById('status').textContent='Награда: '+q.rewardGold+' золота · '+q.rewardXp+' опыта';
+ if(showDialogue){
+  if(onlineStory)document.getElementById('npcPanel').hidden=true;else openNpc(person);
+ }else if(!document.getElementById('npcPanel').hidden){
+  openNpc(person);
+ }
+ return true;
+}
+document.getElementById('questButton').onclick=()=>{
+ const q=quests[state.quest];
+ const person=needsArden()?villagers.find(p=>p.role==='mentor'):[npc,merchant,...villagers].find(p=>p.name===q?.npc);
+ openNpc(person||npc);
+};
 const mapPanel=document.getElementById('mapPanel'),mapDestinations=document.getElementById('mapDestinations');
 document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildren();for(const place of destinations){const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';row.textContent=place.name+' · '+(place.price?place.price+' золота':'бесплатно');row.onclick=()=>{if(state.gold<place.price){document.getElementById('status').textContent='Недостаточно золота для телепорта';return;}state.gold-=place.price;state.x=place.x;state.y=place.y;target=null;selectedMob=null;mapPanel.hidden=true;save();document.getElementById('status').textContent='Телепорт: '+place.name;};mapDestinations.append(row);}
  const heading=document.createElement('h4');heading.textContent='Локации охоты · из онлайн-версии';heading.style.margin='16px 0 8px';mapDestinations.append(heading);
@@ -497,6 +552,18 @@ function renderTraining(message=''){
    ' · КД '+(current.cooldown/1000).toLocaleString('ru-RU')+' с';
   const buy=document.createElement('button');
   buy.type='button';buy.dataset.train=def.id;
+  if(!skillAvailable(SKILLS[profile.heroClass].indexOf(def))){
+   title.textContent=def.name;
+   buy.textContent='Изучить бесплатно';buy.disabled=!needsArden();
+   buy.onclick=()=>{
+    if(!needsArden())return;
+    state.starterLearned=true;
+    if(!save()){delete state.starterLearned;renderTraining('Не удалось сохранить изучение.');return;}
+    renderTraining(def.name+' изучено.');
+   };
+   row.append(title,detail,buy);trainingList.append(row);
+   continue;
+  }
   buy.textContent=cost===null?'Максимальный ранг':'Улучшить за '+cost+' золота';
   buy.disabled=cost===null||state.gold<cost;
   buy.onclick=()=>{
@@ -513,10 +580,11 @@ function renderTraining(message=''){
   row.append(title,detail,buy);trainingList.append(row);
  }
 }
-document.getElementById('trainingOpen').onclick=()=>{
+function showTraining(){
  document.getElementById('npcPanel').hidden=true;renderTraining();
  if(!trainingPanel.open)trainingPanel.showModal();
-};
+}
+document.getElementById('trainingOpen').onclick=showTraining;
 document.getElementById('trainingClose').onclick=()=>trainingPanel.close();
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{

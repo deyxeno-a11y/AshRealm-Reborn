@@ -3,6 +3,8 @@ import {forestLoot,isPortedForest} from './solo-forest.js';
 export const ITEMS=Object.freeze({
  potion_small:{name:'Зелье здоровья (+40 HP)',type:'consumable',heal:40},
  potion_large:{name:'Большое зелье здоровья (+80 HP)',type:'consumable',heal:80},
+ recovery:{name:'Зелье восстановления',type:'consumable'},
+ 'return-scroll':{name:'Свиток возвращения',type:'scroll'},
  leather:{name:'Кожа',type:'material'},
  steel:{name:'Сталь',type:'material'},
  cloth:{name:'Ткань',type:'material'},

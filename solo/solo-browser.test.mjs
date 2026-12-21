@@ -80,7 +80,7 @@ try{
 // Cloudflare Pages canonicalizes .html URLs with HTTP 308; Chromium refuses
 // redirected SW responses for navigations using redirect mode "manual".
 await page.evaluate(async()=>{
- const cacheName=(await caches.keys()).find(key=>/^ashrealm-solo-shell-v\\d+$/.test(key));
+ const cacheName=(await caches.keys()).find(key=>/^ashrealm-solo-shell-v\d+$/.test(key));
  if(!cacheName)throw Error('Solo offline shell cache missing');
  const cache=await caches.open(cacheName);
  for(const file of ['index.html','world.html']){
@@ -239,7 +239,7 @@ console.log('Browser smoke: reloading offline');
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
   const saved=api.loadCharacter(profile.id).state;
-  api.saveCharacter(profile.id,{...saved,x:770,y:114,hp:100,autoFarm:false});
+  api.saveCharacter(profile.id,{...saved,x:1640,y:-564,hp:100,autoFarm:false});
  });
  await page.locator('a[href="./world.html"]').click();
  await page.waitForFunction(()=>{
@@ -252,7 +252,7 @@ console.log('Browser smoke: reloading offline');
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
   const saved=api.loadCharacter(profile.id).state;
-  api.saveCharacter(profile.id,{...saved,x:94,y:248,hp:100,autoFarm:false});
+  api.saveCharacter(profile.id,{...saved,x:-1064,y:-28,hp:100,autoFarm:false});
  });
  await page.locator('a[href="./world.html"]').click();
  await page.waitForFunction(()=>{
@@ -267,7 +267,7 @@ console.log('Browser smoke: reloading offline');
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
   const saved=api.loadCharacter(profile.id).state;
-  api.saveCharacter(profile.id,{...saved,x:315,y:248,hp:100,autoFarm:false});
+  api.saveCharacter(profile.id,{...saved,x:-180,y:-28,hp:100,autoFarm:false});
  });
  await page.locator('a[href="./world.html"]').click();
  await page.waitForFunction(()=>{
@@ -282,6 +282,62 @@ console.log('Browser smoke: reloading offline');
  for(const hunter of ['Костяной страж','Пепельный сектант','Кристальный полоз','Сумеречный призрак','Проклятый рыцарь','Хранитель древних рун']){
   await page.getByText(new RegExp(hunter+'.*Побед:')).waitFor();
  }
+ console.log('Browser smoke: playing the online prologue without network');
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  const profile=api.createProfile('OnlinePrologue','mage');
+  api.selectProfile(profile.id);
+  api.saveCharacter(profile.id,{version:1,x:480,y:340,level:1,xp:0,gold:0,hp:100,kills:0,autoFarm:false});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ const questTrack=page.locator('#questTracker');
+ const nextLine=page.locator('#npcContinue');
+ async function dialogue(title,person,firstLine){
+  await questTrack.getByText(title,{exact:false}).waitFor();
+  await page.locator('#questButton').click();
+  await page.locator('#npcName').getByText(person,{exact:true}).waitFor();
+  await page.locator('#npcText').getByText(firstLine,{exact:false}).waitFor();
+  await nextLine.click();
+  await nextLine.click();
+ }
+ await dialogue('Пробуждение','Элиана','Три ночи назад над Эшгардом');
+ await nextLine.click();
+ await dialogue('Печать без имени','Элиана','Не показывай печать стражникам');
+ await nextLine.click();
+ await dialogue('Первые припасы','Бакалейщик','Пепел помнит');
+ await nextLine.click();
+ const readStory=()=>page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage;
+  return api.loadCharacter(api.activeProfile().id).state;
+ });
+ let progress=await readStory();
+ if(progress.storyTrack!=='online'||progress.quest!==3||progress.gold!==400||progress.inventory.recovery!==50||progress.inventory['return-scroll']!==5)
+  throw Error('Prologue gold, supplies or progress did not persist');
+ await page.reload({waitUntil:'domcontentloaded'});
+ if(!await page.locator('#skillButtons button').first().isDisabled())throw Error('Starter skill should require Arden training');
+ await dialogue('Следы за стенами','Наставник Арден','Я обучаю воинов');
+ await nextLine.click();
+ const learn=page.getByRole('button',{name:'Изучить бесплатно'});
+ await learn.click();
+ await page.locator('#trainingClose').click();
+ progress=await readStory();
+ if(!progress.starterLearned||progress.gold!==400)throw Error('Arden should unlock the first book for free');
+ await dialogue('Следы за стенами','Элиана','он всё ещё помнит пароль');
+ await nextLine.click();
+ await questTrack.getByText(/Пепельный след.*0\/10/).waitFor();
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+  api.saveCharacter(id,{...saved,x:190,y:200,questKills:9,autoFarm:true});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await questTrack.getByText(/Голос из леса/).waitFor();
+ progress=await readStory();
+ if(progress.quest!==5||progress.questKills!==0||progress.bestiary.wolf!==1)throw Error('Tenth wolf must advance the quest exactly once');
+ await dialogue('Голос из леса','Элиана','Ты вернулся');
+ await nextLine.click();
+ await questTrack.getByText(/у кузнеца/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
