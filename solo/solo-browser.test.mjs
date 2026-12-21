@@ -106,7 +106,19 @@ console.log('Browser smoke: reloading offline');
  if(trained.gold!==25||trained.skillRanks.bolt!==2)throw Error('Skill cost or save incorrect');
  if(!await rank.isDisabled())throw Error('Unaffordable next rank still enabled');
  await page.locator('#trainingClose').click();
+ // The three restored UI surfaces must work on the mobile viewport.
+ const skillArtwork=await page.locator('#skillButtons .skill-glyph img').first().getAttribute('src');
+ if(!skillArtwork?.startsWith('data:image/svg+xml'))throw Error('Original class skill artwork missing from hotbar');
+ await page.locator('#inventoryToggle').click();
+ await page.locator('#inventoryPanel .solo-inventory-tabs button[data-category="material"]').click();
+ if(!await page.locator('#inventoryPanel').isVisible())throw Error('Inventory category tab closed the inventory');
+ await page.locator('#equipmentToggle').click();
+ if(await page.locator('#inventoryPanel').isVisible())throw Error('Equipment window overlaps inventory');
+ await page.locator('#equipmentPanel .solo-character-portrait canvas').waitFor();
  await page.locator('#craftToggle').click();
+ if(await page.locator('#equipmentPanel').isVisible())throw Error('Crafting window overlaps equipment');
+ if(!await page.locator('#craftPanel').isVisible())throw Error('Crafting window failed to open');
+
  await page.locator('[data-craft="travelerStaff"]').click();
  await page.locator('[data-wear="travelerStaff"]').click();
  await page.locator('[data-craft="travelerVest"]').click();
