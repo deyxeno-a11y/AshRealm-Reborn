@@ -1,5 +1,5 @@
 // Port of original AshRealm mage model, isolated from legacy game systems.
-export function drawLegacyMage(ctx,seconds,casting=false,dir=1,shot=null){
+export function drawLegacyMage(ctx,seconds,casting=false,dir=1,shot=null,vortex=null){
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,R=n=>Math.random()*n;
 const colors=['#ff8a33','#ff6c27','#78cfff','#d6a5ff'];
 const aim=dir>0?0:Math.PI;
@@ -30,7 +30,7 @@ function mage(){
  const i=action?action.i:lastSpell;
  const p=action?Math.min(1,(time-action.start)/action.duration):Math.max(0,1-(time-lastRelease)/.18);
  let {side,pitch,x,y,tilt,wind,reach}=pose(i,p);if(shot!==null){const t=Math.max(0,shot),a=t<.22?t/.22:t<.8?1:Math.max(0,1-(t-.8)/.25),e=a*a*(3-2*a);x=20+19*e;y=-14-5*e;tilt=.13+1.40*e;reach=e;wind=Math.sin(e*Math.PI)*.5;}
- const col=colors[i]||'#ff872c',gold='#e7ac54',silk='#b32d35',dark='#120c21',cream='#ffe6a4';
+ if(vortex!==null){const t=Math.max(0,vortex),a=t<.3?t/.3:t<.8?1:Math.max(0,1-(t-.8)/.25),e=a*a*(3-2*a);x=20+10*e;y=-14-17*e;tilt=.13-.28*e;reach=e;wind=Math.sin(e*Math.PI)*.4;}const col=colors[i]||'#ff872c',gold='#e7ac54',silk='#b32d35',dark='#120c21',cream='#ffe6a4';
  const sway=4*Math.sin(time*3)+wind*6;
  c.lineJoin='round';c.lineCap='round';
  at(0,22);c.scale(1,.46);glow(0,0,60,'#010410fc');c.beginPath();c.arc(0,0,49,0,tau);c.fillStyle='#ff45452b';c.fill();ring(0,0,49,'#ff555588',1.7);
