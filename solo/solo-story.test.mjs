@@ -1,7 +1,7 @@
 // Guard the offline storyline against missing NPCs, unreachable objectives and broken dialogue wiring.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {PROLOGUE,CHAPTER_TWO,STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
+import {PROLOGUE,CHAPTER_TWO,CHAPTER_THREE,STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {FORGE_MATERIALS,FORGE_RECIPES,nextForgeRecipe,craft,equip,maxHealth} from './solo-crafting.js';
 import {ITEMS} from './solo-inventory.js';
 const source=await readFile(new URL('./solo-world.js',import.meta.url),'utf8');
@@ -62,7 +62,8 @@ for(const heroClass of ['mage','warrior','archer','necromancer']){
  assert.equal(nextForgeRecipe(heroClass,3),null);
 }
 
-assert.equal(STORY.length,22);
+assert.equal(STORY.length,32);
+assert.equal(CHAPTER_TWO.length,13);
 assert.equal(CHAPTER_TWO[0].title,'Чужие имена');
 assert.equal(CHAPTER_TWO.at(-1).title,'Тот, кого не было');
 assert.deepEqual(CHAPTER_TWO.map(q=>[q.rewardGold,q.rewardXp]),[[275,200],[365,350],[265,240],[405,420],[285,280],[445,480],[305,320],[485,540],[325,360],[525,600],[345,400],[585,700],[425,640]]);
@@ -75,3 +76,11 @@ for(const [stage,q] of STORY.entries()){
  assert.equal(save.questKills,q.goal-1);
  assert.equal(countStoryDefeat(save,q.mob),true);
 }
+
+assert.equal(CHAPTER_THREE.length,10);
+assert.equal(CHAPTER_THREE[0].title,'Тень седьмого имени');
+assert.equal(CHAPTER_THREE.at(-1).title,'Клятва без свидетеля');
+assert.deepEqual(CHAPTER_THREE.map(q=>[q.rewardGold,q.rewardXp]),[[320,680],[480,760],[350,700],[360,720],[560,900],[400,780],[650,1050],[450,840],[720,1150],[550,1000]]);
+assert.deepEqual(CHAPTER_THREE.filter(q=>q.mob).map(q=>[q.mob,q.spot,q.goal]),[['spirit',3,14],['golem',4,10],['bear',6,12],['leprechaun',7,15]]);
+assert.match(CHAPTER_THREE[7].lines.at(-1),/к двадцатому уровню/i);
+assert.match(CHAPTER_THREE.at(-1).lines.at(-1),/новую область/i);

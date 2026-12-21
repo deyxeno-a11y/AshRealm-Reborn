@@ -397,7 +397,7 @@ const title=selectedTitle(state);
 document.getElementById('identity').textContent=(title?'«'+title+'» ':'')+profile.nickname+' · '+profile.heroClass;
 const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+(onlineStory
  ?(needsArden()?'Посмотреть умения у Ардена':quest.objective)+(quest.mob?' '+Math.min(progress,quest.goal)+'/'+quest.goal:'')
- :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава II завершена · следующая глава ещё не перенесена':'📜 Начальная цепочка завершена';
+ :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава III завершена · Затонувшее святилище ещё не перенесено':'📜 Начальная цепочка завершена';
 document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function takeMobDamage(amount,now,magic=false){
@@ -508,7 +508,7 @@ function openNpc(person=npc,stage=0){
   button.onclick=startForge;
  }else if(onlineStory){
   const objective=needsArden()?'Посмотреть умения у Ардена':q?.objective;
-  document.getElementById('npcText').textContent=objective??'Следующая глава ещё не перенесена.';
+  document.getElementById('npcText').textContent=objective??'Затонувшее святилище ещё не перенесено.';
   button.hidden=!owner||needsArden()||!!q?.mob;button.textContent='Завершить задание';
   button.onclick=()=>completeQuest(person);
  }else{

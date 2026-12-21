@@ -405,6 +405,33 @@ console.log('Browser smoke: reloading offline');
  progress=await readStory();
  if(progress.quest!==11||progress.questKills!==0||progress.bestiary.bandit<1||progress.gold<goldBeforeHunt+365)throw Error('Bandit quest did not grant its online reward');
 
+ // Seed only the checkpoint: test both chapter transitions and final rewards offline.
+ async function seedStoryStage(quest){
+  await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+  await page.evaluate(quest=>{
+   const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+   api.saveCharacter(id,{...saved,x:480,y:499,quest,questKills:0,autoFarm:false});
+  },quest);
+  await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ }
+ await seedStoryStage(21);
+ await dialogue('Тот, кого не было','Элиана','Семь имён');
+ await nextLine.click();
+ await nextLine.click();
+ await dialogue('Тень седьмого имени','Наставник Арден','Арден долго смотрит');
+ await nextLine.click();
+ await nextLine.click();
+ await questTrack.getByText(/Память до рождения.*0\/14/).waitFor();
+ await seedStoryStage(31);
+ const beforeSanctuary=await readStory();
+ await dialogue('Клятва без свидетеля','Элиана','врата можно не только открыть');
+ await nextLine.click();
+ await page.locator('#npcText').getByText(/путь в новую область/).waitFor();
+ await nextLine.click();
+ await nextLine.click();
+ await questTrack.getByText(/Глава III завершена/).waitFor();
+ progress=await readStory();
+ if(progress.quest!==32||progress.gold!==beforeSanctuary.gold+550)throw Error('Final story reward or sanctuary prerequisite was not saved');
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');
