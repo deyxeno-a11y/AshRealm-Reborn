@@ -92,3 +92,24 @@ export function castSecondWind(state,maxHp,now=Date.now()){
  state.archerSecondWindCooldownUntil=now+SECOND_WIND.cooldownMs;
  return {ok:true,hpCost,mp:state.mp};
 }
+
+export const SURVIVAL_INSTINCT=Object.freeze({id:'archer-survival-instinct',level:1,price:1500,cooldownMs:60000,durationMs:30000,dodgeBonus:.10});
+export function buySurvivalInstinct(state){
+ if(state.archerSurvivalInstinctLearned)return {ok:false,reason:'already-learned'};
+ if((state.level||1)<SURVIVAL_INSTINCT.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<SURVIVAL_INSTINCT.price)return {ok:false,reason:'gold'};
+ state.gold-=SURVIVAL_INSTINCT.price;state.archerSurvivalInstinctLearned=true;return {ok:true};
+}
+export function castSurvivalInstinct(state,now=Date.now()){
+ if(!state.archerSurvivalInstinctLearned)return {ok:false,reason:'unlearned'};
+ if(now<(state.archerSurvivalInstinctCooldownUntil||0))return {ok:false,reason:'cooldown'};
+ state.archerSurvivalInstinctUntil=now+SURVIVAL_INSTINCT.durationMs;
+ state.archerSurvivalInstinctCooldownUntil=now+SURVIVAL_INSTINCT.cooldownMs;
+ return {ok:true,until:state.archerSurvivalInstinctUntil};
+}
+export function survivalInstinctActive(state,now=Date.now()){
+ return !!state.archerSurvivalInstinctLearned&&now<(state.archerSurvivalInstinctUntil||0);
+}
+export function archerDodgesBasicAttack(state,roll=Math.random(),now=Date.now()){
+ return survivalInstinctActive(state,now)&&roll<SURVIVAL_INSTINCT.dodgeBonus;
+}
