@@ -100,7 +100,7 @@ async function tick(){
  try{
   const body={p_token:t,p_character_id:id,p_zone:zone};
   if(write)Object.assign(body,{p_x:pos.x,p_y:pos.y,p_dir:pos.dir,p_moving:pos.moving});
-  const r=await fetch(root+'/rest/v1/rpc/'+(write?'reborn_world_sync':'reborn_world_roster'),{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(7000)});
+  const r=await fetch(root+'/rest/v1/rpc/'+(write?'reborn_world_sync':'reborn_world_roster'),{method:'POST',headers:{apikey,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},body:JSON.stringify(body),signal:AbortSignal.timeout(7000)});
   const data=await r.json();if(!r.ok||data.error)throw Error(data.error||data.message||'HTTP '+r.status);
   if(id!==activeId||t!==activeToken||t!==token()||zone!==lastZone||id!==String(window.rebornCharacterId||'')||zone!==String(window.rebornWorldLocal?.zone||''))return;
   if(write)lastPosition=pos;
@@ -130,7 +130,7 @@ const apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 let context=null,busy=false;
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
 async function rpc(c,extra={}){
- const r=await fetch(url,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({p_token:c.token,p_character_id:c.id,...extra}),keepalive:true,signal:AbortSignal.timeout(7000)});
+ const r=await fetch(url,{method:'POST',headers:{apikey,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},body:JSON.stringify({p_token:c.token,p_character_id:c.id,...extra}),keepalive:true,signal:AbortSignal.timeout(7000)});
  const data=await r.json();
  if(!r.ok)throw Error(data.message||'HTTP '+r.status);
  return data;
