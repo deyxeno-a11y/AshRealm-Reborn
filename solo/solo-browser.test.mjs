@@ -39,7 +39,7 @@ try{
  // Seed only this disposable character before the world starts saving it.
  await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage, profile=api.activeProfile();
-  api.saveCharacter(profile.id,{version:1,x:480,y:340,level:1,xp:0,gold:50,hp:100,kills:0,autoFarm:false});
+  api.saveCharacter(profile.id,{version:1,x:480,y:340,level:1,xp:0,gold:50,hp:100,kills:0,autoFarm:false,inventory:{leather:30,wood:20,cloth:10}});
  });
  const worldLink=page.locator('a[href="./world.html"]');
  if(!await worldLink.isVisible())throw Error('World entry link missing');
@@ -54,7 +54,7 @@ try{
  await page.waitForTimeout(400);
  if(!await page.locator('#stats').textContent())throw Error('Saved world not restored');
  console.log('Browser smoke: waiting for offline cache');
- await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v4'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
+ await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(async reg=>{const keys=await caches.keys();if(!keys.includes('ashrealm-solo-shell-v5'))throw Error('Solo offline cache missing');return reg.scope;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timed out; cache install failed')),15000))]));
  console.log('Browser smoke: reloading offline');
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
@@ -71,10 +71,22 @@ try{
  if(trained.gold!==25||trained.skillRanks.bolt!==2)throw Error('Skill cost or save incorrect');
  if(!await rank.isDisabled())throw Error('Unaffordable next rank still enabled');
  await page.locator('#trainingClose').click();
+ await page.locator('#craftToggle').click();
+ await page.locator('[data-craft="travelerStaff"]').click();
+ await page.locator('[data-wear="travelerStaff"]').click();
+ await page.locator('[data-craft="travelerVest"]').click();
+ await page.locator('[data-wear="travelerVest"]').click();
+ await page.getByText('БМ 8 · Атака +5 · Защита +2',{exact:true}).waitFor();
+ await page.locator('[data-wear="travelerStaff"]').click();
+ await page.getByText('БМ 3 · Атака +0 · Защита +2',{exact:true}).waitFor();
+ await page.locator('[data-wear="travelerStaff"]').click();
  await page.goto(base+'/solo/world',{waitUntil:'domcontentloaded'});
  if(!await page.locator('#world').isVisible())throw Error('Extensionless offline world route failed');
  await page.locator('#trainingOpen').click();
  await page.getByRole('heading',{name:'Пепельная стрела · Ранг 2'}).waitFor();
+ await page.locator('#trainingClose').click();
+ await page.locator('#craftToggle').click();
+ await page.getByText('БМ 8 · Атака +5 · Защита +2',{exact:true}).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

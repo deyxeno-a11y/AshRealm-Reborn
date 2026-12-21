@@ -6,8 +6,8 @@ async function load(name){
  return import('data:text/javascript,'+encodeURIComponent(src));
 }
 const {grantLoot}=await load('./solo-inventory.js');
-const {craft,equip,equipmentPower,RECIPES}=await load('./solo-crafting.js');
-const {performAttack,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await load('./solo-combat.js');
+const {craft,equip,unequip,equipmentPower,equipmentStats,RECIPES}=await load('./solo-crafting.js');
+const {performAttack,receiveDamage,SKILLS,skillRank,skillUpgradeCost,upgradeSkill}=await load('./solo-combat.js');
 for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'],['scrapper','steel'],['weaver','cloth']]){
  const bag={};assert.equal(grantLoot(bag,type).id,id);assert.equal(bag[id],10);
 }
@@ -20,6 +20,23 @@ for(const [heroClass,weapon] of [['mage','travelerStaff'],['warrior','travelerSw
  assert.equal(craft(state,'travelerVest').ok,true);
  assert.equal(equip(state,'travelerVest',heroClass).ok,true);
  assert.equal(equipmentPower(state),8);
+ assert.deepEqual(equipmentStats(state,heroClass),{attack:5,defense:2});
+ assert.deepEqual(equipmentStats(state,'wrong-class'),{attack:0,defense:2});
+ const persisted=JSON.parse(JSON.stringify(state));
+ const geared=equipmentStats(persisted,heroClass);
+ const bare=performAttack({heroClass,skillIndex:0,mobs:[{x:0,y:0,hp:100}],hero:{x:0,y:0},now:0,cooldowns:{}});
+ const withGear=performAttack({heroClass,skillIndex:0,mobs:[{x:0,y:0,hp:100}],hero:{x:0,y:0},now:0,cooldowns:{},attackBonus:geared.attack});
+ assert.equal(withGear.hits[0].damage,bare.hits[0].damage+5);
+ assert.equal(receiveDamage(5,geared.defense),3);
+ assert.equal(receiveDamage(5,99),1);
+ assert.equal(unequip(persisted,'weapon').ok,true);
+ assert.deepEqual(equipmentStats(persisted,heroClass),{attack:0,defense:2});
+ assert.equal(persisted.items[weapon],1);
+ assert.equal(equip(persisted,weapon,heroClass).ok,true);
+ persisted.equipment.boots='travelerVest';
+ delete persisted.items[weapon];
+ assert.deepEqual(equipmentStats(persisted,heroClass),{attack:0,defense:2});
+
  const mob={type:'wolf',x:0,y:0,hp:18,max:18};
  const cooldowns={};
  const hit=performAttack({heroClass,skillIndex:0,mobs:[mob],hero:{x:0,y:0,hp:50},now:10000,cooldowns});

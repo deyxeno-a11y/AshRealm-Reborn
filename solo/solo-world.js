@@ -1,6 +1,6 @@
-import {RECIPES,craft,equip,equipmentPower} from './solo-crafting.js';
+import {RECIPES,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
-import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill} from './solo-combat.js';
+import {SKILLS,BASIC,nearestMob,performAttack,skillRank,skillStats,skillUpgradeCost,upgradeSkill,receiveDamage} from './solo-combat.js';
 import {drawLegacyMage} from '../legacy-mage.js';
 import {drawLegacyWarrior} from '../reborn-warrior.js';
 import {drawLegacyArcher} from '../reborn-archer.js';
@@ -31,7 +31,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';return true;}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;return false;}}
 function attack(now,skillIndex=-1){
  const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
- const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,hero:state,now,cooldowns});
+ const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
  for(const {mob:victim,damage} of result.hits){victim.aggroUntil=now+6500;effects.push({x:victim.x,y:victim.y,at:now,damage});}
@@ -59,20 +59,34 @@ function renderInventory(){
 }
 function renderCrafting(){
  const panel=document.getElementById('craftPanel');panel.replaceChildren();
- const power=document.createElement('div');power.textContent='Сила экипировки: '+equipmentPower(state);panel.append(power);
+ const power=document.createElement('div'), bonus=equipmentStats(state,profile.heroClass);
+ power.id='gearBonus';power.textContent='БМ '+equipmentPower(state)+' · Атака +'+bonus.attack+' · Защита +'+bonus.defense;
+ panel.append(power);
  for(const [id,recipe] of Object.entries(RECIPES)){
   const line=document.createElement('div');line.style.cssText='border-top:1px solid #766443;padding:6px 0';
   const label=document.createElement('div');
   label.textContent=recipe.name+' · '+recipe.category+' · '+Object.entries(recipe.materials).map(([m,n])=>ITEMS[m].name+' '+n).join(', ');
+  const modifier=recipe.attack?'Атака +'+recipe.attack:'Защита +'+recipe.defense;
+  label.textContent+=' · '+modifier;
   line.append(label);
-  const make=document.createElement('button');make.textContent='Создать';make.onclick=()=>{
+  const make=document.createElement('button');make.textContent='Создать';make.dataset.craft=id;make.onclick=()=>{
    const result=craft(state,id);
    document.getElementById('status').textContent=result.ok?'Создано: '+recipe.name:'Не хватает материалов';
    renderCrafting();save();
   };line.append(make);
   if((state.items?.[id]||0)>0){
-   const wear=document.createElement('button');wear.textContent=state.equipment?.[recipe.slot]===id?'Надето':'Надеть';wear.disabled=state.equipment?.[recipe.slot]===id;
-   wear.onclick=()=>{const result=equip(state,id,profile.heroClass);document.getElementById('status').textContent=result.ok?'Надето: '+recipe.name:'Не подходит классу';renderCrafting();if(result.ok)save();};
+   const wear=document.createElement('button'), worn=state.equipment?.[recipe.slot]===id;
+   wear.dataset.wear=id;wear.textContent=worn?'Снять':'Надеть';
+   wear.disabled=!worn&&!!recipe.heroClass&&recipe.heroClass!==profile.heroClass;
+   if(wear.disabled)wear.title='Предмет для другого класса';
+   wear.onclick=()=>{
+    const previous=state.equipment;
+    const result=worn?unequip(state,recipe.slot):equip(state,id,profile.heroClass);
+    if(!result.ok)return;
+    if(!save()){state.equipment=previous;return;}
+    document.getElementById('status').textContent=(worn?'Снято: ':'Надето: ')+recipe.name;
+    renderCrafting();
+   };
    line.append(wear);
   }
   panel.append(line);
@@ -145,7 +159,7 @@ for(const mob of mobs){
  else if(!chase){const elapsed=now/1000;const driftX=mob.homeX+Math.sin(elapsed*.47+mob.seed)*26,driftY=mob.homeY+Math.cos(elapsed*.39+mob.seed)*19;vx=(driftX-mob.x)*1.2;vy=(driftY-mob.y)*1.2;}
  mob.x=clamp(mob.x+vx*dt,38,922);mob.y=clamp(mob.y+vy*dt,38,642);
  if(mob.type==='wolf'&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
-  lastMobAttack=now;state.hp=Math.max(0,state.hp-5);damageFlash=now+220;
+  lastMobAttack=now;state.hp=Math.max(0,state.hp-receiveDamage(5,equipmentStats(state,profile.heroClass).defense));damageFlash=now+220;
   if(state.hp===0){state.hp=100;state.x=480;state.y=340;target=null;document.getElementById('status').textContent='Герой пал и возродился на поляне';save();}
  }
 }
@@ -226,8 +240,8 @@ function renderTraining(message=''){
   const row=document.createElement('section'), title=document.createElement('h3');
   title.textContent=def.name+' · Ранг '+rank;
   const detail=document.createElement('p');
-  const next=cost===null?null:skillStats(def,rank+1);
-  detail.textContent='Урон: '+current.damage+(next?' → '+next.damage:'')+
+  const next=cost===null?null:skillStats(def,rank+1), gear=equipmentStats(state,profile.heroClass).attack;
+  detail.textContent='Урон: '+(current.damage+gear)+(next?' → '+(next.damage+gear):'')+
    (current.heal?' · Лечение: '+current.heal+(next?' → '+next.heal:''):'')+
    ' · КД '+(current.cooldown/1000).toLocaleString('ru-RU')+' с';
   const buy=document.createElement('button');
