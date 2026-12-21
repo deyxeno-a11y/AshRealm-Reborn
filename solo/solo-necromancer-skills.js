@@ -58,7 +58,7 @@ export function tickNecroSummons(state,mobs,now=Date.now()){
  const dealt=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
  state.necroSummonAttackUntil=now+Math.round(2000/(state.necroTirelessLearned?1.15:1)/(now<(state.necroDeathLegionUntil||0)?1.15:1));
  if(target.hp===0&&state.necroSoulHarvestLearned){state.hp=Math.min(state.necroMaxHp||100,(state.hp||0)+Math.ceil((state.necroMaxHp||100)*.03));for(const summon of state.necroSummons||[])if(summon.hp>0)summon.hp=Math.min(summon.maxHp,summon.hp+Math.ceil(summon.maxHp*.05));}
- if(target.hp===0)target.respawn=now+(target.respawnMs??5000);
+ if(target.hp===0)target.respawn=(typeof performance!=='undefined'?performance.now():now)+(target.respawnMs??5000);
  return {hits:[{mob:target,damage:dealt}],killed:target.hp===0?[target]:[]};
 }
 
