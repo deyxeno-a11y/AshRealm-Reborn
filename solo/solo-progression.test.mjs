@@ -11,6 +11,16 @@ const {performAttack,receiveDamage,SKILLS,skillRank,skillUpgradeCost,upgradeSkil
 for(const [type,id] of [['wolf','leather'],['boar','leather'],['woodling','wood'],['scrapper','steel'],['weaver','cloth']]){
  const bag={};assert.equal(grantLoot(bag,type).id,id);assert.equal(bag[id],10);
 }
+// Target selection must override nearest-enemy ordering without bypassing range checks.
+{
+ const near={x:10,y:0,hp:100},selected={x:90,y:0,hp:100};
+ const hit=performAttack({heroClass:'mage',skillIndex:0,mobs:[near,selected],preferredTarget:selected,hero:{x:0,y:0},now:10000,cooldowns:{}});
+ assert.equal(hit.target,selected);
+ assert.equal(near.hp,100);
+ const far={x:999,y:0,hp:100};
+ const fallback=performAttack({heroClass:'mage',skillIndex:0,mobs:[near,far],preferredTarget:far,hero:{x:0,y:0},now:10000,cooldowns:{}});
+ assert.equal(fallback.target,near);
+}
 for(const [heroClass,weapon] of [['mage','travelerStaff'],['warrior','travelerSword'],['archer','travelerBow'],['necromancer','travelerScepter']]){
  const state={inventory:{leather:100,wood:100,steel:100,cloth:100},items:{},equipment:{}};
  assert.equal(craft(state,weapon).ok,true);
