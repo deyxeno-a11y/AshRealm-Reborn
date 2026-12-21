@@ -113,3 +113,16 @@ export function survivalInstinctActive(state,now=Date.now()){
 export function archerDodgesBasicAttack(state,roll=Math.random(),now=Date.now()){
  return survivalInstinctActive(state,now)&&roll<SURVIVAL_INSTINCT.dodgeBonus;
 }
+
+export const ARCHER_ORIGINAL_ATTACKS=Object.freeze({
+ 'Стрела ветра':Object.freeze({id:'wind-arrow',flag:'archerWindArrowLearned',level:1,price:100,index:2}),
+ 'Веер стрел':Object.freeze({id:'arrow-fan',flag:'archerArrowFanLearned',level:1,price:200,index:3})
+});
+export function buyArcherOriginalAttack(state,name){
+ const def=ARCHER_ORIGINAL_ATTACKS[name];
+ if(!def)return {ok:false,reason:'unknown-skill'};
+ if(state[def.flag])return {ok:false,reason:'already-learned'};
+ if((state.level||1)<def.level)return {ok:false,reason:'level'};
+ if(!Number.isSafeInteger(state.gold)||state.gold<def.price)return {ok:false,reason:'gold'};
+ state.gold-=def.price;state[def.flag]=true;return {ok:true,index:def.index};
+}
