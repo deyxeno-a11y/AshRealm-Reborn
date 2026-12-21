@@ -88,6 +88,11 @@ jobs:
           node solo-repo/solo/solo-inventory.test.mjs
           node solo-repo/solo/solo-progression.test.mjs
           node solo-repo/solo/solo-story.test.mjs
+          node solo-repo/solo/solo-dungeon.test.mjs
+          node solo-repo/solo/solo-warrior-skills.test.mjs
+          node solo-repo/solo/solo-archer-skills.test.mjs
+          node solo-repo/solo/solo-necromancer-skills.test.mjs
+          node -e "const fs=require('node:fs'); for(const file of ['solo-repo/story-chapters.json','solo-repo/solo/online-sources/story-chapters.json']) JSON.parse(fs.readFileSync(file,'utf8'))"
       - name: Fast-forward Solo with validated original updates
         if: env.changed == 'true'
         shell: bash
