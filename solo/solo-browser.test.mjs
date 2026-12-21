@@ -154,6 +154,7 @@ try{
  await page.getByText(/«Новобранец» SmokeHero/).waitFor();
  await page.locator('#achOpen').click();
  if(await page.locator('#achTitle').inputValue()!=='first')throw Error('Title did not survive offline reload');
+ await page.locator('#achClose').click();
  // Validate the entire entry -> world -> reload loop while disconnected.
  await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
  if(!await page.getByText('SmokeHero').count())throw Error('Offline character selection lost the saved hero');
@@ -169,7 +170,6 @@ try{
  });
  if(finalState.skillRanks?.bolt!==2||finalState.newcomer?.claimed!==1||finalState.equipment?.weapon!=='travelerStaff')
   throw Error('Offline entry-to-world cycle lost progression');
- await page.locator('#achClose').click();
  await page.locator('#bestiaryButton').click();
  await page.getByText(/Лесной волк.*Волчья чаща.*Кожа ×10 \(6%\)/).waitFor();
  await page.getByText(/Лесной кабан.*Кабанья низина.*Кожа ×10 \(8%\)/).waitFor();
