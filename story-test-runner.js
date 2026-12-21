@@ -9,11 +9,19 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fresh=()=>({status:'running',started:new Date().toISOString(),class:'mage',level:10,quests:0,kills:0,deaths:0,damageDealt:0,damageTaken:0,heals:0,seconds:0,errors:[],events:[],stage:0});
 function view(){
  if(panel)return panel;
- panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui';
+ panel=document.createElement('div');panel.id='rebornStoryTest';panel.style.cssText='position:fixed;inset:0;z-index:999999;background:#07121bee;display:flex;align-items:center;justify-content:center;padding:12px;color:#e9e3d2;font:14px system-ui;pointer-events:auto;touch-action:pan-y';
  panel.innerHTML='<div style="background:#142630;border:1px solid #7ba99d;border-radius:12px;width:min(600px,95vw);padding:16px;max-height:90vh;overflow:auto"><header style="display:flex;justify-content:space-between"><b>Маг · симуляция сюжетки</b><button id="rstClose">Закрыть</button></header><p style="color:#d1b980">Реальные HP, MP, атака, защита героя и характеристики монстров. Упрощённые формулы боя; сохранения не затрагиваются.</p><div id="rstStatus">Ожидает запуска</div><pre id="rstLog" style="white-space:pre-wrap;font:12px monospace;max-height:36vh;overflow:auto"></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rstStart">Начать симуляцию</button><button id="rstStop">Остановить</button><button id="rstExport">Сохранить отчёт</button></div></div>';
  document.body.appendChild(panel);
+ // Prevent the game's full-screen touch/mouse handlers from stealing taps.
+ for(const type of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click']){
+  panel.addEventListener(type,e=>{if(e.target.closest('button'))e.stopPropagation()},true);
+ }
+ for(const button of panel.querySelectorAll('button')){
+  button.type='button';
+  button.style.cssText='position:relative;z-index:1000001;pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:44px;padding:10px 14px';
+ }
  panel.querySelector('#rstClose').onclick=()=>{panel.remove();panel=null};
- panel.querySelector('#rstStart').onclick=run;
+ panel.querySelector('#rstStart').onclick=e=>{e.preventDefault();const status=panel.querySelector('#rstStatus');status.textContent='Запуск симуляции…';Promise.resolve().then(run).catch(err=>{status.textContent='Ошибка запуска: '+String(err?.message||err);console.error('[StoryTest]',err)})};
  panel.querySelector('#rstStop').onclick=()=>{if(current)current.cancel=true};
  panel.querySelector('#rstExport').onclick=()=>{if(!current)return;const blob=new Blob([JSON.stringify(current,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ashrealm-mage-story-test.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
  return panel;
@@ -24,7 +32,7 @@ async function run(){
  view();current=fresh();const x=current;
  const snapshot=window.rebornTestQuestData?.();
  if(!snapshot?.quests?.length){x.errors.push('Игровые данные заданий недоступны');x.status='error';display();return x}
- const balance=window.rebornTestBalanceData?.();if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[m.kind,m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
+ let balance;try{balance=window.rebornTestBalanceData?.()}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const player=balance.hero;const monsters=Object.fromEntries(balance.monsters.map(m=>[m.kind,m]));x.source='live-game-stat-snapshot';x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp;x.level=player.level;
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
