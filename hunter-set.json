@@ -1,0 +1,88 @@
+{
+  "id": "hunter",
+  "name": "Ловчий",
+  "rarity": "uncommon",
+  "classes": [
+    "archer"
+  ],
+  "pieces": [
+    {
+      "id": "hunter-helmet",
+      "slot": "helmet",
+      "name": "Шлем Ловчего",
+      "stats": {
+        "Защита": 2
+      },
+      "recipe": {
+        "leather": 30,
+        "cloth": 10
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
+    },
+    {
+      "id": "hunter-armor",
+      "slot": "armor",
+      "name": "Куртка Ловчего",
+      "stats": {
+        "Защита": 5
+      },
+      "recipe": {
+        "leather": 50,
+        "cloth": 20
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
+    },
+    {
+      "id": "hunter-pants",
+      "slot": "pants",
+      "name": "Штаны Ловчего",
+      "stats": {
+        "Защита": 3
+      },
+      "recipe": {
+        "leather": 40,
+        "cloth": 10
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
+    },
+    {
+      "id": "hunter-boots",
+      "slot": "boots",
+      "name": "Сапоги Ловчего",
+      "stats": {
+        "Защита": 2
+      },
+      "recipe": {
+        "leather": 20,
+        "cloth": 30
+      },
+      "craftSuccess": 1,
+      "criticalChance": 0.3,
+      "bound": true,
+      "criticalBound": false
+    }
+  ],
+  "bonuses": [
+    {
+      "pieces": 2,
+      "stats": {
+        "Ловкость": 2
+      }
+    },
+    {
+      "pieces": 4,
+      "stats": {
+        "Ловкость": 3
+      }
+    }
+  ]
+}
