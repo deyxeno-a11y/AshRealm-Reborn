@@ -461,11 +461,39 @@ function renderCrafting(){
     state.hp=Math.min(state.hp,maxHealth(state));
     if(!save()){Object.assign(state,previous);return;}
     document.getElementById('status').textContent=(worn?'Снято: ':'Надето: ')+recipe.name;
-    renderCrafting();
+    renderCrafting();if(!document.getElementById('equipmentPanel').hidden)renderEquipment();
    };
    line.append(wear);
   }
   panel.append(line);
+ }
+}
+function renderEquipment(){
+ const panel=document.getElementById('equipmentPanel');panel.replaceChildren();
+ const heading=document.createElement('header');heading.className='solo-panel-heading';
+ const title=document.createElement('strong');title.textContent='Экипировка';
+ const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Закрыть экипировку');close.onclick=()=>{panel.hidden=true;};
+ heading.append(title,close);panel.append(heading);
+ const bonus=equipmentStats(state,profile.heroClass);
+ const summary=document.createElement('div');summary.className='solo-panel-summary';
+ summary.textContent='БМ '+equipmentPower(state)+' · Атака +'+bonus.attack+' · Защита +'+bonus.defense;
+ panel.append(summary);
+ const grid=document.createElement('div');grid.className='solo-equipment-grid';panel.append(grid);
+ for(const [slot,label] of [['weapon','Оружие'],['armor','Броня'],['boots','Сапоги'],['gloves','Перчатки'],['ring','Кольцо']]){
+  const cell=document.createElement('div');cell.className='solo-equipment-slot';
+  const id=state.equipment?.[slot],recipe=id&&RECIPES[id];
+  if(recipe){const src=equipmentIcon(id);if(src){const icon=document.createElement('img');icon.className='solo-item-icon';icon.src=src;icon.alt='';cell.append(icon);}}
+  const info=document.createElement('div');info.className='solo-equipment-slot-info';
+  const name=document.createElement('strong');name.textContent=label;info.append(name);
+  const value=document.createElement('span');value.textContent=recipe?.name||'Пусто';info.append(value);
+  if(recipe){const remove=document.createElement('button');remove.type='button';remove.textContent='Снять';remove.onclick=()=>{
+   const previous={equipment:state.equipment,hp:state.hp};
+   if(!unequip(state,slot).ok)return;
+   state.hp=Math.min(state.hp,maxHealth(state));
+   if(!save()){Object.assign(state,previous);return;}
+   renderEquipment();if(!document.getElementById('craftPanel').hidden)renderCrafting();
+  };info.append(remove);}
+  cell.append(info);grid.append(cell);
  }
 }
 function renderSkills(now){
@@ -1013,6 +1041,7 @@ document.getElementById('targetButton').onclick=()=>{selectedMob=null;target=nul
 refreshFarmUI();
 document.getElementById('save').onclick=save;
 document.getElementById('craftToggle').onclick=()=>{const panel=document.getElementById('craftPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderCrafting();};
+document.getElementById('equipmentToggle').onclick=()=>{const panel=document.getElementById('equipmentPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderEquipment();};
 document.getElementById('inventoryToggle').onclick=()=>{const panel=document.getElementById('inventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderInventory();};
 requestAnimationFrame(frame);
 })();
