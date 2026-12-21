@@ -1107,8 +1107,16 @@ radiusButton.onclick=()=>{const options=[200,300,400,Infinity];farmRadius=option
 document.getElementById('targetButton').onclick=()=>{selectedMob=null;target=null;document.getElementById('status').textContent='Автоматический выбор цели';};
 refreshFarmUI();
 document.getElementById('save').onclick=save;
-document.getElementById('craftToggle').onclick=()=>{const panel=document.getElementById('craftPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderCrafting();};
-document.getElementById('equipmentToggle').onclick=()=>{const panel=document.getElementById('equipmentPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderEquipment();};
-document.getElementById('inventoryToggle').onclick=()=>{const panel=document.getElementById('inventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderInventory();};
+document.getElementById('craftToggle').onclick=()=>toggleSoloPanel('craftPanel',renderCrafting);
+const soloFloatingPanels=['inventoryPanel','equipmentPanel','craftPanel'];
+function toggleSoloPanel(id,render){
+ const panel=document.getElementById(id),opening=panel.hidden;
+ for(const otherId of soloFloatingPanels){if(otherId!==id)document.getElementById(otherId).hidden=true;}
+ panel.hidden=!opening;if(opening)render();
+}
+document.getElementById('equipmentToggle').onclick=()=>toggleSoloPanel('equipmentPanel',renderEquipment);
+document.getElementById('inventoryToggle').onclick=()=>toggleSoloPanel('inventoryPanel',renderInventory);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){for(const id of soloFloatingPanels)document.getElementById(id).hidden=true;}});
+
 requestAnimationFrame(frame);
 })();
