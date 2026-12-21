@@ -40,7 +40,8 @@ async function run(){
  let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const economy=window.rebornTestEconomyData?.();if(!economy?.rewards?.length||!economy.classes?.mage){x.errors.push('Данные цен и сюжетных наград недоступны');x.status='error';display();return x}
  const greenIds={mage:[0,1,2,3,4,5,6],necromancer:[0,1,2,3,4,5,6],warrior:[0,2,4,5,6,7,8],archer:[0,2,4,5,6,7,8]};
  const wallets=Object.fromEntries(Object.entries(greenIds).map(([klass,ids])=>[klass,{gold:0,learned:[],pending:ids.slice(),totalCost:ids.reduce((sum,i)=>sum+(economy.classes[klass]?.[i]?.price||0),0)}]));x.wallets=wallets;
- const player={...balance.hero,class:'mage',level:Math.max(1,Number(balance.hero.level)||1)};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='rebornOutgoing-base-hit-accuracy-critical-no-soul-charges-approximate';x.limitations=['Hero stats are a snapshot of the current character, not a fresh level-1 character','Skill coefficients, accuracy fallback, soul charges and defensive buffs remain approximated','Noncombat quest transitions are not executed'];x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
+ if(balance.hero.class!=='mage'){x.errors.push('Для теста мага войдите персонажем класса mage: сейчас '+String(balance.hero.class));x.status='blocked';display();return x}
+ const player={...balance.hero,level:Math.max(1,Number(balance.hero.level)||1)};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='rebornOutgoing-base-hit-accuracy-critical-no-soul-charges-approximate';x.limitations=['Hero stats are a snapshot of the current character, not a fresh level-1 character','Skill coefficients, accuracy fallback, soul charges and defensive buffs remain approximated','Noncombat quest transitions are not executed'];x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
@@ -58,7 +59,7 @@ async function run(){
      const factor=skill?Math.max(1,Number((skill.description.match(/([0-9]+)%/)||[])[1]||100)/100):1;
      // Base outgoing damage follows rebornOutgoing(): base hit 34, magic stat / 34,
      // accuracy miss and 1.5x critical. Skill coefficients remain estimated.
-     const accuracy=Math.min(100,Number(player.accuracy)||90);
+     const accuracy=Math.max(0,Math.min(100,Number.isFinite(Number(player.accuracy))?Number(player.accuracy):90));
      const hit=rand()*100<=accuracy;
      const critical=hit&&rand()*100<(Number(player.crit)||0);
      const dmg=hit?Math.max(1,Math.round((34*factor)*player.magic/34*(critical?1.5:1))):0;
@@ -102,7 +103,7 @@ async function run(){
   for(const [klass,wallet] of Object.entries(wallets)){
    wallet.gold+=reward.gold;
    // Deterministic purchase order: cheapest affordable green skill first; no real account changes.
-   const available=wallet.pending.map(i=>economy.classes[klass][i]).filter(k=>k&&k.level<=20&&k.price<=wallet.gold).sort((a,b)=>a.price-b.price||a.id-b.id);
+   const available=wallet.pending.map(i=>economy.classes[klass][i]).filter(k=>k&&k.level<=player.level&&k.price<=wallet.gold).sort((a,b)=>a.price-b.price||a.id-b.id);
    for(const skill of available){if(skill.price>wallet.gold)continue;wallet.gold-=skill.price;wallet.learned.push(skill.id);wallet.pending=wallet.pending.filter(i=>i!==skill.id);x.purchases.push({quest:x.quests+1,class:klass,skill:skill.name,price:skill.price,goldLeft:wallet.gold});if(klass==='mage'){const active=x.skillSnapshot.find(k=>k.id===skill.id);if(active)active.learned=true}}
   }
   x.quests++;
