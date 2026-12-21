@@ -30,7 +30,14 @@ for(const [,kind,level,count,drop,chance] of rows){
  assert.deepEqual(forestLoot(kind,()=>+chance-.0001),{id:drop,count:10});
  assert.equal(forestLoot(kind,()=>+chance),null);
 }
-assert.equal(isPortedForest('leprechaun'),false);
+assert.equal(isPortedForest('leprechaun'),true);
+assert.equal(isPortedForest('bear'),true);
+assert.equal(forestDefinition('bear').hp,500);
+assert.equal(forestDefinition('leprechaun').hp,580);
+assert.deepEqual(grantLoot({},'bear',()=>.1199),{id:'leather',count:10});
+assert.deepEqual(grantLoot({},'leprechaun',()=>.1199),{id:'cloth',count:10});
+assert.equal(grantLoot({},'bear',()=>.12),null);
+assert.equal(grantLoot({},'leprechaun',()=>.12),null);
 assert.equal(isPortedForest('bandit'),true);
 assert.equal(isPortedForest('spirit'),true);
 assert.equal(isPortedForest('golem'),true);

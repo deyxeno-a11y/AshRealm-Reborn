@@ -95,6 +95,7 @@ try{
  await page.locator('#craftToggle').click();
  await page.getByText('БМ 8 · Атака +5 · Защита +2',{exact:true}).waitFor();
  await page.locator('#craftToggle').click();
+ if(!/HP 100\b/.test(await page.locator('#stats').textContent()))throw Error('Forest mobs can damage the hero in town');
  await page.locator('#dungeonOpen').click();
  await page.locator('#dungeonEnter').click();
  await page.getByText('Склеп Пепла · Часовые 0/2',{exact:true}).waitFor();
@@ -109,7 +110,7 @@ try{
  await page.locator('#dungeonOpen').click();
  await page.locator('#dungeonEnter').click();
  await page.locator('#auto').click();
- await page.getByText('Склеп Пепла · зачищено',{exact:true}).waitFor({timeout:40000});
+ await page.getByText('Склеп Пепла · зачищено',{exact:true}).waitFor({timeout:40000}).catch(async error=>{console.error(await page.locator('#stats').textContent(),errors);throw error});
  await page.locator('#dungeonOpen').click();
  const victory=await page.evaluate(()=>{
   const api=window.AshRealmSoloStorage;
@@ -184,7 +185,9 @@ try{
  });
  await page.addInitScript(()=>{Math.random=()=>0;});
  await page.locator('a[href="./world.html"]').click();
+ await page.getByText(/«Новобранец» SmokeHero/).waitFor();
  await page.locator('#auto').click();
+ await page.getByRole('button',{name:'Авто: вкл.',exact:true}).waitFor();
  await page.waitForFunction(()=>{
   const api=window.AshRealmSoloStorage,profile=api.activeProfile();
   const saved=api.loadCharacter(profile.id)?.state;
@@ -235,6 +238,9 @@ try{
   const match=(document.querySelector('#stats')?.textContent||'').match(/HP (\d+)/);
   return !!match&&Number(match[1])<=89;
  },null,{timeout:10000});
+ await page.locator('#bestiaryButton').click();
+ await page.getByText(/Бурый медведь.*Медвежий овраг.*Кожа ×10 \(12%\).*Побед: 0/).waitFor();
+ await page.getByText(/Лесной лепрекон.*Золотая поляна.*Ткань ×10 \(12%\).*Побед: 0/).waitFor();
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

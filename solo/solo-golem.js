@@ -1,8 +1,9 @@
 // Model and slam rules from online index.html at 2e19bdffd28428596f37f19f76e1cd81036dc9b0.
 export const GOLEM_SLAM=Object.freeze({radius:100,castMs:800,cooldownMs:9000,damage:18,stunMs:1000});
+export const BEAR_SLAM=Object.freeze({...GOLEM_SLAM,damage:25,stunMs:1500});
 export function stepGolemSlam(enemy,hero,now,engaged,roll=Math.random){
  if(enemy.hp<=0||!engaged){enemy.slam=null;return null;}
- const rule=GOLEM_SLAM,distance=Math.hypot(hero.x-enemy.x,hero.y-enemy.y);
+ const rule=enemy.type==='bear'?BEAR_SLAM:GOLEM_SLAM,distance=Math.hypot(hero.x-enemy.x,hero.y-enemy.y);
  if(!enemy.slam&&distance<rule.radius&&now>=(enemy.nextSlam||0)){
   enemy.slam={start:now};enemy.nextSlam=now+rule.cooldownMs;
  }
