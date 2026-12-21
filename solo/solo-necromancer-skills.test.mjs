@@ -99,3 +99,15 @@ assert.equal(finishing.ok,true);
 assert.equal(finishing.hits.length,1);
 assert.equal(finishing.killed.length,1);
 assert.equal(lastEnemy.hp,0);
+
+const healArmy={hp:100,mp:100,necroLifeTransferLearned:true,necroSummons:[{kind:'warrior',hp:30,maxHp:40}],necroGhosts:[{kind:'ghost',hp:20,maxHp:35}],necroGolem:{kind:'golem',hp:100,maxHp:180}};
+const healing=castNecroSkill(healArmy,'Переливание жизни',{maxHp:100,now:1000});
+assert.equal(healing.ok,true);
+assert.ok(healArmy.necroSummons[0].hp>30);
+assert.ok(healArmy.necroGhosts[0].hp>20);
+assert.ok(healArmy.necroGolem.hp>100);
+const buffArmy={mp:100,necroExterminationLearned:true,necroLordOfDead3Learned:true,necroSummons:[{kind:'warrior',hp:40,maxHp:40}],necroGhosts:[{kind:'ghost',hp:35,maxHp:35}],necroGolem:{kind:'golem',hp:180,maxHp:180}};
+const buffTarget={x:100,y:0,hp:200};
+const buffHit=castNecroHeroic(buffArmy,'Приказ: истребление',{target:buffTarget,mobs:[buffTarget],now:1000});
+assert.equal(buffHit.ok,true);
+assert.ok(buffHit.hits[0].damage>=26);
