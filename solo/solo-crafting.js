@@ -13,7 +13,7 @@ export function nextForgeRecipe(heroClass,step){
  return [(heroClass==='mage'?'traveler-weapon':'traveler-weapon-'+heroClass),'traveler-armor','traveler-ring'][step]??null;
 }
 export function maxHealth(state){
- return 100+(FORGE_RECIPES[state.equipment?.ring]?.maxHp||0);
+ return Math.round((100+(FORGE_RECIPES[state.equipment?.ring]?.maxHp||0))*(state.warriorFortitudeLearned?1.1:1));
 }
 
 export const RECIPES=Object.freeze({
