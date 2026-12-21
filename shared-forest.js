@@ -29,14 +29,15 @@ async function rpc(c,action,extra={},retry=false){
 }
 async function refresh(){
  const c=context();if(!c||!zoneOk()){ready=false;return}
- if(c.id!==owner){owner=c.id;states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
+ if(c.id!==owner){owner=c.id;pendingHits.clear();states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
  if(busy||Date.now()-lastRefresh<300)return;
  busy=true;lastRefresh=Date.now();
  try{let r;try{r=await rpc(c,'snapshot')}catch(err){if(!/HTTP 404|PGRST202/i.test(err.message))throw err;r=await rpc(c,'snapshot_legacy',{p_action:'snapshot',p_mob_id:null,p_generation:null,p_hit_id:null,p_damage:null});}if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const impact of r.ascensionHits||[])applyImpact(c,impact);for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
  catch(e){if(same(c)){ready=false;window.rebornSharedCombatStatus=e.message}}
  finally{busy=false}
 }
-function canHit(e){const c=context();return managed(e)&&ready&&c?.id===owner&&states.get(e.id)?.hp>0}
+function hitState(e){return states.get(e.id)||window.rebornForestCatalog?.spawn?.(e.id)}
+function canHit(e){const c=context(),r=hitState(e);return managed(e)&&c&&c.id===owner&&r?.hp>0&&Number.isFinite(r.generation)}
 function combatError(message){window.rebornSharedCombatStatus=message;const now=Date.now();if(now-lastErrorNotice>8000){lastErrorNotice=now;window.rebornCombatText?.('miss',0);console.warn('Forest hit rejected:',message)}}
 function applyImpact(c,impact){
  if(!same(c)||!impact?.accepted||!impact.mob||typeof impact.id!=='string'||seenImpacts.has(impact.id))return;
@@ -60,7 +61,7 @@ function applyOath(c,proc){
 }
 function hit(e,d,proof){
  if(!canHit(e)){refresh();combatError('server_mob_not_ready');return false}if(!Number.isFinite(d)||d<=0)return false;
- const c=context(),row=states.get(e.id),id=e.id,damage=Math.min(10000000,Math.max(1,Math.round(d))),hitId=window.rebornForestRewards.newId();
+ const c=context(),row=hitState(e),id=e.id,damage=Math.min(10000000,Math.max(1,Math.round(d))),hitId=window.rebornForestRewards.newId();
  const x=e.x,y=e.y;
  // Never predict HP locally: a rejected/stale server hit otherwise looks like instant healing.
  pendingHits.set(id,(pendingHits.get(id)||0)+1);
