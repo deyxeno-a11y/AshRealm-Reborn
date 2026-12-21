@@ -22,7 +22,73 @@ const mobs=spots.flatMap((s,j)=>Array.from({length:12},(_,i)=>{
  const species=spotMix[j][(i*3+Math.floor(i/spotMix[j].length))%spotMix[j].length],angle=i*2.399963+j*.4,r=35+Math.sqrt((i+.5)/12)*s.r*.72;
  return {spot:j,species,x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,phase:i*2+j*5};
 }));
+// Bespoke articulated silhouettes for the first two valley beasts.
+function drawValleyBeast(m,now){
+ const def=valleySpecies[m.species],t=now/1000+m.phase,root=m.species===1;
+ const x=m.x+Math.sin(t*(root?.4:1.1))*5,y=m.y+Math.cos(t*(root?.4:1.1))*3;
+ const stride=Math.sin(t*(root?1.4:5.6)),breath=Math.sin(t*(root?1.2:2.1));
+ ctx.save();ctx.translate(x,y);ctx.scale(root?1.2:1.08,root?1.2:1.08);
+ const shape=(p,fill,stroke)=>{ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}};
+ const line=(pts,color,width)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+ const eye=(px,py,r,color)=>{ctx.shadowBlur=8;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();ctx.shadowBlur=0};
+ ctx.fillStyle='#08090eaa';ctx.beginPath();ctx.ellipse(0,8,root?40:47,8,0,0,7);ctx.fill();
+ if(!root){
+   // Side-on four-legged ash predator, anatomically separate neck, skull and articulated paws.
+   for(const [lx,far] of [[-31,true],[19,true],[-25,false],[28,false]]){
+     ctx.save();ctx.translate(lx,-17);ctx.rotate((far?-1:1)*stride*.21);
+     shape([[-8,-2],[9,-5],[11,12],[6,25],[-1,27],[-5,14]],far?'#423b3a':'#71635d','#29252a');
+     shape([[-5,23],[9,22],[16,28],[-7,29]],far?'#4b4140':'#554846');
+     for(let k=0;k<3;k++)line([[6+k*3,26],[8+k*3,31]],'#c7a78d',1.5);
+     ctx.restore();
+   }
+   // Narrow chest, high withers and sloping haunches.
+   const fur=ctx.createLinearGradient(0,-48,0,-9);fur.addColorStop(0,'#a69a8d');fur.addColorStop(.35,'#6e5f59');fur.addColorStop(1,'#332d30');
+   shape([[-47,-22],[-43,-42],[-28,-53],[-6,-47],[13,-55],[35,-42],[40,-20],[22,-12],[-15,-15],[-37,-9]],fur,'#251f24');
+   shape([[-40,-21],[-29,-38],[-21,-18],[-13,-14],[-29,-10]],'#3a3436');
+   // Individual tufts and broken dorsal armor.
+   for(let i=0;i<8;i++){const px=-33+i*8,py=-46-Math.sin(i*.7)*4;shape([[px-5,py+6],[px,py-7-(i%3)*3],[px+6,py+5]],i%2?'#665752':'#978779')}
+   line([[-43,-29],[-57,-38+stride*4],[-67,-33+stride*7],[-76,-40+stride*4]],'#5d4a46',7);
+   shape([[18,-46],[36,-57],[51,-56],[58,-43],[70,-38],[76,-27],[67,-22],[49,-26],[34,-23]],'#786861','#292429');
+   shape([[35,-55],[34,-73],[46,-61],[49,-56]],'#504344');
+   shape([[50,-56],[58,-72],[62,-49]],'#4c3c3e');
+   shape([[57,-36],[75,-34],[83,-29],[75,-25],[61,-27]],'#b2a092','#30292b');
+   shape([[72,-32],[82,-30],[80,-26],[73,-26]],'#29272a');
+   shape([[57,-26],[72,-25],[66,-19],[55,-21]],'#2b2528');
+   for(let k=0;k<4;k++)shape([[58+k*3,-24],[60+k*3,-19],[62+k*3,-24]],'#dfc8a7');
+   eye(57,-45,3,'#f7a468');eye(57,-45,1,'#2c1c18');
+   // Hairline fractures: intentionally subtle, not bright polygon outlines.
+   line([[-24,-37],[-16,-32],[-12,-38],[0,-32],[8,-36]],'#ba775b',1.5);
+   line([[4,-20],[12,-27],[18,-25]],'#c28b69',1);
+ }else{
+   // Low crawling blind root-beast: root-limbs, hollow log thorax and crooked antlers.
+   for(const [side,front] of [[-1,false],[1,false],[-1,true],[1,true]]){
+     const px=side*(front?23:34),py=front?-17:-9;
+     line([[px,py],[px+side*(11+stride*3),-2],[px+side*18,11]],front?'#594a39':'#3e382e',front?10:8);
+     for(let k=0;k<3;k++)line([[px+side*18,10],[px+side*(23+k*6),15+(k%2)*4]],'#8c7557',2.5);
+   }
+   const bark=ctx.createLinearGradient(-45,-55,45,-10);bark.addColorStop(0,'#88775e');bark.addColorStop(.45,'#534a3b');bark.addColorStop(1,'#272b28');
+   shape([[-45,-18],[-51,-34],[-34,-49],[-10,-55],[16,-51],[38,-37],[44,-18],[27,-9],[-14,-11]],bark,'#252822');
+   // Hollow thorax with layered wooden ribs, no humanoid face.
+   shape([[-24,-30],[-15,-44],[10,-45],[26,-31],[17,-19],[-12,-19]],'#191f1d','#9a8665');
+   for(let i=0;i<6;i++)line([[-17+i*7,-43],[-20+i*7,-30+Math.sin(i)*3],[-12+i*6,-21]],i%2?'#8b785c':'#5b5846',2.5);
+   shape([[15,-45],[27,-57],[45,-54],[52,-40],[43,-26],[28,-25]],'#5e5647','#302f2a');
+   // Split stump crown and forked antlers.
+   for(const [side,height] of [[-1,26],[1,38]]){
+     const px=side*28;
+     line([[px,-48],[px+side*9,-68],[px+side*12,-68-height]],'#4d4435',8);
+     line([[px+side*10,-69],[px+side*26,-83],[px+side*28,-91]],'#6b5a44',4);
+     line([[px+side*11,-81],[px-side*4,-98]],'#806a50',3);
+   }
+   // Blind, sealed eye sockets; warm fungi illuminate bark crevices.
+   shape([[35,-44],[46,-43],[44,-36],[33,-36]],'#252723');
+   for(const [px,py] of [[-29,-35],[-9,-51],[9,-26],[35,-29]]){eye(px,py,2,'#c9a16c');line([[px-4,py+3],[px+2,py+7]],'#a98a63',1)}
+   for(let i=0;i<7;i++)line([[-40+i*11,-17],[-35+i*10,-23-breath*1.5]],'#a38a65',1);
+ }
+ ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#141017';ctx.strokeText(def.name+' · '+def.level+' ур.',0,root?-112:-88);ctx.fillStyle='#f1d7b7';ctx.fillText(def.name+' · '+def.level+' ур.',0,root?-112:-88);
+ ctx.restore();
+}
 function drawValleyMob(m,now){
+ if(m.species===0||m.species===1)return drawValleyBeast(m,now);
  const def=valleySpecies[m.species],t=now/1000+m.phase;
  // Per-species movement: stalk, root-sway, glide, flower-breathe, limp, flutter, phase, lumber.
  const gait=[1.5,.45,.9,.24,.72,2.4,.38,.55][m.species];
