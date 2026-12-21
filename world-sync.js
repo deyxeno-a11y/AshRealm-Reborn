@@ -93,7 +93,8 @@ async function tick(){
  const live=channelReady(worldTopic(zone));
  const changed=!lastPosition||Math.hypot(local.x-lastPosition.x,local.y-lastPosition.y)>=5||local.dir!==lastPosition.dir||local.moving!==lastPosition.moving;
  const write=(!lastPosition&&now-lastWrite>=1500)||now-lastWrite>=(live?4000:1500)||(!!lastPosition&&changed&&now-lastWrite>=(live?400:750));
- const read=live&&((hint&&now-lastRead>=400)||now-lastRead>=4000);
+ // Poll the roster even when Realtime is unavailable (mobile networks, blocked WS).
+ const read=(hint&&now-lastRead>=(live?400:1000))||now-lastRead>=(live?4000:2000);
  if(!write&&!read)return;
  const pos={x:local.x,y:local.y,dir:local.dir,moving:local.moving};if(write)lastWrite=now;lastRead=now;hint=false;busy=true;
  try{
