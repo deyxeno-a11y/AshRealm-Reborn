@@ -20,6 +20,7 @@ on:
       - 'forest-rewards.js'
       - 'newcomer-rewards.js'
       - '.github/workflows/sync-solo-assets.yml'
+      - 'tests/solo-shared-contract.cjs'
   workflow_dispatch:
 permissions:
   contents: write
@@ -88,6 +89,7 @@ jobs:
             [ -f "$source" ] || continue
             node --check "$source"
           done
+          (cd solo-repo && node ../online-repo/tests/solo-shared-contract.cjs)
           node solo-repo/solo/solo-offline.test.mjs
           node solo-repo/solo/solo-storage.test.js
           node solo-repo/solo/solo-inventory.test.mjs
