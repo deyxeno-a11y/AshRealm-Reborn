@@ -39,7 +39,7 @@ async function run(){
  let balance;try{balance={hero:window.rebornTestHeroData?.(),monsters:window.rebornTestMonsterData?.()}}catch(err){x.errors.push('Ошибка чтения характеристик: '+String(err?.message||err));x.status='error';display();return x}if(!balance?.hero||!Array.isArray(balance.monsters)){x.errors.push('Характеристики из игры недоступны');x.status='error';display();return x}const economy=window.rebornTestEconomyData?.();if(!economy?.rewards?.length||!economy.classes?.mage){x.errors.push('Данные цен и сюжетных наград недоступны');x.status='error';display();return x}
  const greenIds={mage:[0,1,2,3,4,5,6],necromancer:[0,1,2,3,4,5,6],warrior:[0,2,4,5,6,7,8],archer:[0,2,4,5,6,7,8]};
  const wallets=Object.fromEntries(Object.entries(greenIds).map(([klass,ids])=>[klass,{gold:0,learned:[],pending:ids.slice(),totalCost:ids.reduce((sum,i)=>sum+(economy.classes[klass]?.[i]?.price||0),0)}]));x.wallets=wallets;
- const player={...balance.hero,class:'mage',level:Math.max(1,Number(balance.hero.level)||1)};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='stationary-auto-combat-1.8s-attack-interval-no-kiting-approximate';x.limitations=['Hero stats are a snapshot of the current character, not a fresh level-1 character','Damage and skill effects are approximated','Noncombat quest transitions are not executed'];x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
+ const player={...balance.hero,class:'mage',level:Math.max(1,Number(balance.hero.level)||1)};const monsters=Object.fromEntries(balance.monsters.map(m=>[String(m.kind||'').trim(),m]));x.source='stationary-auto-combat-1.8s-attack-interval-no-kiting-approximate';x.limitations=['Hero stats are a snapshot of the current character, not a fresh level-1 character','Outgoing damage, skill effects and defensive buffs are approximated','Noncombat quest transitions are not executed'];x.skillSnapshot=(economy.classes.mage||[]).map(k=>({...k,learned:false}));x.heroSnapshot=player;x.monsterSnapshot=balance.monsters;let hp=player.hp,mp=player.mp,potions=0;x.level=player.level;let simTime=0;const nextCast={};const skills=x.skillSnapshot.filter(k=>k.type==='Активное'&&k.mpCost>0&&/урон|цели|стрел|вихр|метеор|плам|взрыв|шторм|огнен|лед|молни/i.test(k.description+' '+k.name));
  for(const q of snapshot.quests){
   if(x.cancel){x.status='stopped';break}
   x.stage=q.stage;
@@ -64,9 +64,9 @@ async function run(){
      const regen=Math.min(player.mp-mp,dt*(4+((player.wis||11)*.5)));mp+=regen;x.manaRecovered+=regen;
      if(foe>0){
       while(enemyNextHit<=simTime){
-       const defense=mob.ranged?player.mdef:player.pdef;
+       // Match rebornIncoming(): magic attacks use mdef, physical attacks use pdef.\n       const magicAttack=!!mob.ranged||mob.kind==='spirit';\n       const defense=magicAttack?player.mdef:player.pdef;
        const evaded=rand()*100<Math.max(0,Number(player.evasion)||0);
-       const taken=evaded?0:Math.max(1,Math.round(mob.damage*100/(100+Math.max(0,defense||0))));
+       const taken=evaded?0:Math.max(1,Math.round(mob.damage*100/(100+Math.max(0,defense||0)))); // rebornIncoming base formula; buffs/shields remain unmodeled
        hp-=taken;x.damageTaken+=taken;enemyNextHit+=1.8;
       }
      }
