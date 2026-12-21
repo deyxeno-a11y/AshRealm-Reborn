@@ -24,6 +24,8 @@ jobs:
         run: node solo/solo-inventory.test.mjs
       - name: Combat, crafting and progression
         run: node solo/solo-progression.test.mjs
+      - name: Storyline and NPC dialogue regression
+        run: node solo/solo-story.test.mjs
       - name: Crypt progression and cooldown regression
         run: node solo/solo-dungeon.test.mjs
       - name: PWA offline asset checks
