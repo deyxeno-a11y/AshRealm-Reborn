@@ -21,7 +21,7 @@ function subscribe(topic){
 }
 function refreshTopics(zone){
  if(ws?.readyState!==1)return;
- const wanted=new Set([configTopic,worldTopic(zone)]);if(zone==='forest'&&window.rebornSharedCombat)wanted.add('realtime:reborn-combat:forest');
+ const wanted=new Set([configTopic,worldTopic(zone)]);if(['forest','sanctuary'].includes(zone)&&window.rebornSharedCombat)wanted.add('realtime:reborn-combat:forest');
  for(const [topic,state] of joined)if(!wanted.has(topic)){send(topic,'phx_leave',{},state.ref);joined.delete(topic)}
  for(const topic of wanted)subscribe(topic);
 }
