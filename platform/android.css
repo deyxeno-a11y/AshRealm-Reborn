@@ -56,3 +56,27 @@ html[data-ashrealm-platform="android-app"] body.reborn-playing .rh-location smal
 html[data-ashrealm-platform="android-app"] body.reborn-playing .rh-nav {
   top: 60px!important; right: 8px!important; z-index: 9998;
 }
+
+/* Live refinement: smaller map and less clutter above the skill bar. */
+html[data-ashrealm-platform="android-app"] body.reborn-playing #rhMiniMap {
+  width: 86px!important; top: 76px!important; right: 8px!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing #rhMiniMap span {
+  font-size: 9px!important; padding: 1px 0!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing #rhQuestTrack {
+  top: 178px!important; right: 8px!important; width: 118px!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing #weButton {
+  display: none!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing .apk-farm-panel {
+  right: 4px!important; bottom: calc(100% + 3px)!important;
+  padding: 3px 5px!important; gap: 4px!important; transform: scale(.82);
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing .apk-farm-panel select {
+  min-width: 52px!important; height: 25px!important;
+}
+html[data-ashrealm-platform="android-app"] body.reborn-playing #ashrealm-apk-editor-menu {
+  font-size: 10px!important;
+}
