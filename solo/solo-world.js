@@ -398,7 +398,15 @@ document.getElementById('identity').textContent=(title?'«'+title+'» ':'')+prof
 const quest=quests[state.quest];const tracker=document.getElementById('questTracker');if(crypt)tracker.textContent=crypt.complete?'Склеп Пепла · зачищено':crypt.wave===0?'Склеп Пепла · Часовые '+crypt.defeated.size+'/2':'Склеп Пепла · Страж пепельного алтаря';else if(quest){const progress=quest.item?(state.inventory[quest.item]||0):state.questKills;tracker.textContent='📜 '+quest.title+' · '+(onlineStory
  ?(needsArden()?'Посмотреть умения у Ардена':quest.objective)+(quest.mob?' '+Math.min(progress,quest.goal)+'/'+quest.goal:'')
  :Math.min(progress,quest.goal)+'/'+quest.goal+' · '+quest.npc);}else tracker.textContent=onlineStory?'📜 Глава III завершена · Затонувшее святилище ещё не перенесено':'📜 Начальная цепочка завершена';
-document.getElementById('stats').textContent='Ур. '+state.level+' · HP '+state.hp+' · XP '+state.xp+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
+const hpMax=Math.max(1,maxHealth(state));
+document.getElementById('hpFill').style.width=Math.max(0,Math.min(100,state.hp/hpMax*100))+'%';
+document.getElementById('hpText').textContent='HP '+state.hp+' / '+hpMax;
+const hasMp=Number.isFinite(state.mp)&&Number.isFinite(state.maxMp)&&state.maxMp>0;
+document.getElementById('mpFill').style.width=hasMp?Math.max(0,Math.min(100,state.mp/state.maxMp*100))+'%':'0%';
+document.getElementById('mpText').textContent=hasMp?'MP '+state.mp+' / '+state.maxMp:'MP · не используется';
+document.getElementById('xpFill').style.width='0%';
+document.getElementById('xpText').textContent='XP '+state.xp;
+document.getElementById('stats').textContent='Ур. '+state.level+' · Золото '+state.gold+' · Побед '+state.kills+' · БМ '+equipmentPower(state);
 }
 function takeMobDamage(amount,now,magic=false){
  state.hp=Math.max(0,state.hp-receiveDamage(amount,equipmentStats(state,profile.heroClass,magic).defense));
