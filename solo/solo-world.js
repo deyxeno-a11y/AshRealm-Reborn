@@ -883,6 +883,25 @@ if(!crypt){for(const v of onlineCityNpcs){if(v.role==='craft'){drawCrafterSolo(p
 for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i],age=performance.now()-p.at,duration=p.kind==='warrior'?180:420;if(age>duration){projectiles.splice(i,1);continue;}const progress=age/duration,x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.save();ctx.globalAlpha=1-progress*.35;ctx.strokeStyle=({mage:'#ff9c45',necromancer:'#9b69e0',archer:'#e9d3a1',warrior:'#e6e4c5'})[p.kind];ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=p.kind==='warrior'?5:3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.moveTo(x-(p.tx-p.x)*.045,y-(p.ty-p.y)*.045);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.arc(x,y,p.skill>=0?7:4,0,7);ctx.fill();ctx.restore();}
 for(let i=effects.length-1;i>=0;i--){const e=effects[i],age=performance.now()-e.at;if(age>700){effects.splice(i,1);continue;}ctx.globalAlpha=1-age/700;ctx.fillStyle='#ffcb78';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('−'+e.damage,e.x,e.y-34-age*.05);ctx.strokeStyle='#f8ad52';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,10+age*.07,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.textAlign='start';
 if(damageFlash>performance.now()){ctx.strokeStyle='#df5252';ctx.lineWidth=7;ctx.strokeRect(28,28,904,624);}
+if(profile.heroClass==='necromancer'){
+ const allies=[...(state.necroSummons||[]).filter(s=>s.hp>0),...(state.necroGhosts||[]).filter(s=>s.hp>0),...(state.necroGolem?.hp>0?[state.necroGolem]:[])];
+ allies.forEach((ally,index)=>{
+  const angle=index*Math.PI*2/Math.max(1,allies.length)+performance.now()/6500;
+  const radius=ally.kind==='golem'?70:48+index%2*16;
+  const x=state.x+Math.cos(angle)*radius,y=state.y+Math.sin(angle)*radius;
+  ctx.save();ctx.translate(x,y);
+  ctx.shadowColor=ally.kind==='ghost'?'#a5c9f5':'#b9a78b';ctx.shadowBlur=8;
+  ctx.fillStyle=ally.kind==='ghost'?'rgba(162,198,245,.65)':ally.kind==='golem'?'#8c8174':'#d8d2bd';
+  const scale=ally.kind==='golem'?1.5:ally.kind==='ghost'?.9:.7;
+  ctx.scale(scale,scale);
+  ctx.beginPath();ctx.ellipse(0,-24,10,13,0,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(-7,-12,14,24);
+  ctx.strokeStyle=ally.kind==='ghost'?'#a9dfff':'#d8d2bd';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(-6,-5);ctx.lineTo(-15,9);ctx.moveTo(6,-5);ctx.lineTo(15,9);ctx.moveTo(-4,12);ctx.lineTo(-9,27);ctx.moveTo(4,12);ctx.lineTo(9,27);ctx.stroke();
+  if(ally.kind==='archer'){ctx.strokeStyle='#b78a58';ctx.lineWidth=2;ctx.beginPath();ctx.arc(16,-4,10,-Math.PI/2,Math.PI/2);ctx.stroke();}
+  ctx.restore();
+ });
+}
 ctx.save();ctx.translate(state.x,state.y);ctx.scale(.72,.72);
 const seconds=performance.now()/1000,casting=performance.now()-attackAnimation<650,phase=Math.min(1,(performance.now()-attackAnimation)/650);
 try{
