@@ -1,6 +1,6 @@
 // Necromancer uses the exact mage silhouette and animation rig, recolored and re-equipped.
-export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,skill=-1,x=0,y=0,cityPose=null}={}){
- const pi=Math.PI,tau=2*pi,colors=['#79ffc0','#ffab7c','#b5a0ff','#9ae6c0'];
+export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,castProgress=null,skill=-1,x=0,y=0,cityPose=null}={}){
+ const pi=Math.PI,tau=2*pi,colors=['#79ffc0','#ffab7c','#b5a0ff','#9ae6c0'];const profile=i=>[0,7,15,21].includes(i)?'summon':[2,10,17].includes(i)?'curse':[1,9,16].includes(i)?'order':[5,19].includes(i)?'control':i===4?'heal':[6,18,22].includes(i)?'buff':'basic';
  const time=t,aim=-.22,action=cast>.025?{i:skill,start:0,duration:1}:null,lastSpell=skill,lastRelease=0;
  const at=(x,y,a=0)=>{c.save();c.translate(x,y);c.rotate(a)};
  const end=()=>c.restore();
@@ -10,15 +10,16 @@ export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,skill=-1,x=0,y=0
  const dot=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=col;c.fill()};
  const glow=(x,y,r,col)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'#79ffc000');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
  const rune=(r,n,col)=>{for(let j=0;j<n;j++){at(0,0,j*tau/n);c.translate(0,-r);line([-4,5,0,-6,4,5],col,1.4);line([-5,0,5,0],col,1);end()}};
- const pose=(i,p)=>{const side=1,pitch=-.22,wind=Math.sin(p*pi),reach=p*p*(3-2*p),sky=i===1,ice=i===2;const x=20+reach*(sky?-4:ice?4:9)-wind*5;const y=-14+Math.sin(time*3)*1.2+(sky?-18*reach:ice?13*reach-17*wind:13*Math.sin(pitch)*reach-6*wind);const tilt=.13+reach*(sky?-.21:ice?-.13:.65+.43*pitch)-.37*wind;return {side,pitch,x,y,tilt,wind,reach}};
+ const pose=(i,p)=>{const style=profile(i),phase=castProgress===null?null:Math.max(0,Math.min(1,castProgress)),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},envelope=phase===null?p:phase<.35?smooth(phase/.35):phase<.70?1:smooth((1-phase)/.30),reach=p>0?envelope:0,wind=phase===null?Math.sin(p*pi):Math.sin(phase*pi)*Math.min(1,p*4),pitch=-.22;const data={summon:[-2,-28,-.24,-15,-23],curse:[17,2,.96,17,-4],order:[19,-3,.67,22,2],control:[10,14,.73,-4,6],heal:[-6,-11,-.12,20,-20],buff:[-5,-31,-.28,-10,-26],basic:[12,1,.68,9,-2]}[style];return {side:1,pitch,x:20+reach*data[0]-wind*2,y:-14+Math.sin(time*3)*1.2+reach*data[1],tilt:.13+reach*data[2]-.12*wind,wind,reach,handX:data[3],handY:data[4],style}};
+
  c.save();c.translate(x,y);
  // Cast uses the mage's wind-up and follow-through, not a static staff rotation.
  const phase=Math.max(0,Math.min(1,cast));const gait=cityPose?.moving?Math.sin(cityPose.stride):0;const lastSpellPhase=phase;
  function mageRig(){
  const i=action?action.i:lastSpell;
  const p=action?phase:Math.max(0,Math.min(1,Math.abs(swing)));
- const {side,pitch,x,y,tilt,wind,reach}=pose(i,p);
- const col=colors[i]||'#74e9b4',gold='#819f8b',silk='#285447',dark='#0d1921',cream='#c9ffe0';
+ const {side,pitch,x,y,tilt,wind,reach,handX,handY,style}=pose(i,p);
+ const col=style==='curse'||style==='control'?'#b5a0ff':style==='heal'?'#b5f3b5':style==='order'?'#d6e0b0':style==='buff'?'#9ae6c0':'#79ffc0',gold='#819f8b',silk='#285447',dark='#0d1921',cream='#c9ffe0';
  const sway=4*Math.sin(time*3)+wind*6+gait*7;
  c.lineJoin='round';c.lineCap='round';
  at(0,22);c.scale(1,.46);glow(0,0,cityPose?35:60,'#010410fc');if(!cityPose){ring(0,0,49,col+'88',1.7);
@@ -55,10 +56,10 @@ export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,skill=-1,x=0,y=0
  line([s*10,-21,ex,ey,hx,hy],dark,11);line([s*10,-21,ex,ey],'#37664c',8);
  line([ex,ey,hx,hy],'#264c41',7);line([ex,ey-3,hx,hy-3],gold,1.5);
  dot(hx,hy,4.3,gold);dot(hx,hy,3,'#416b54')}
- const hx=-19+reach*(i===2?-11:14)+gait*4,hy=-8-22*wind+(i===1?-23:8)*reach;
+ const hx=-19+reach*handX+gait*4,hy=-8-8*wind+handY*reach;
  sleeve(-1,-18,-12,hx,hy);
- if(action){glow(hx,hy,17,col);dot(hx,hy,2+wind*2,cream)}
- sleeve(1,13+reach*3,-10-wind*5,x-gait*3,y+gait*2);
+ if(action){glow(hx,hy,10+reach*10,col);dot(hx,hy,2+wind*2,cream)}
+ sleeve(1,13+reach*6,-10-wind*5+reach*(style==='summon'||style==='buff'?-8:0),x-gait*3,y+gait*2);
  at(x-gait*3,y+gait*2,tilt+gait*.09);
  line([0,32,0,-29],dark,5);line([0,32,0,-29],gold,2.6);line([0,6,0,-5],'#2e5948',4);
  for(const s of [-1,1]){at(0,0);c.scale(s,1);
