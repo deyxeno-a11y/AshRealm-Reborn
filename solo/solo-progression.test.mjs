@@ -256,3 +256,54 @@ for(const damage of [18,19]){
  assert.equal(stepLateMelee(enemy,{x:76,y:0},3208,true),0);
 }
 console.log('Solo progression tests passed');
+
+// Original timing, one-player waves, cat and boss material receipts.
+{
+const {RIFT_WAVES,RIFT_MS,stepRift,riftHit,riftReward,riftId}=await import('./solo-rift.js');
+const riftState={riftNextAt:1000,inventory:{leather:1}};
+const riftSpots=[{x:900,y:800}];
+const tick=(now,extra={})=>stepRift(riftState,{now,spots:riftSpots,roll:()=>0,...extra});
+assert.deepEqual(tick(999),{});
+assert.match(tick(1000).notice,/появился Пепельный разлом/);
+let run=riftState.riftRun;
+assert.equal(run.end-run.start,RIFT_MS.end);
+assert.equal(run.bossAt-run.start,RIFT_MS.boss);
+assert.deepEqual(run.mobs.map(m=>[m.type,m.hp]),Array(4).fill(['wolf',160]));
+assert.equal(riftHit(run,run.mobs[0],()=>.011),false);
+assert.equal(riftHit(run,run.mobs[0],()=>.009),true);
+assert.equal(riftHit(run,run.mobs[1],()=>0),false);
+const cat=run.mobs.at(-1);
+assert.equal(riftId(cat),'rift:cat:ashcat');
+assert.equal(riftReward(riftState,cat),50);
+assert.deepEqual(riftState.inventory,{leather:51,steel:50,cloth:50,wood:50});
+run.mobs.filter(m=>m.role==='wave').forEach(m=>{m.hp=0;});
+tick(2000);
+assert.equal(run.next,4500);
+assert.match(tick(4500).notice,/Волна 2\/5/);
+assert.equal(run.mobs.filter(m=>m.type==='spirit').length,6);
+assert.match(tick(run.bossAt).notice,/Морграт/);
+const boss=run.mobs.find(m=>m.role==='boss');
+assert.equal(boss.hp,1800);
+assert.deepEqual(RIFT_WAVES.map(([,type])=>run.mobs.filter(m=>m.type===type&&m.role==='wave').length),[4,6,8,10,12]);
+const at=run.bossAt+1;
+boss.aggroUntil=20000;
+const hero={x:boss.x,y:boss.y};
+tick(at,{frameNow:10,hero});
+assert.equal(boss.fire.mode,'fire');
+assert.equal(tick(at+1200,{frameNow:1210,hero}).damage,24);
+boss.hp=1200;
+assert.match(tick(at+1300,{frameNow:1310,hero}).notice,/пробуждение/);
+assert.equal(run.mobs.filter(m=>m.role==='add').length,3);
+boss.hp=500;
+assert.match(tick(at+1400,{frameNow:1410,hero}).notice,/Ярость/);
+assert.equal(run.mobs.filter(m=>m.role==='add').length,5);
+assert.equal(riftReward(riftState,boss),30);
+boss.hp=0;
+assert.match(tick(at+1500).notice,/уничтожено/);
+assert.equal(riftState.riftRun,undefined);
+assert.equal(riftState.riftNextAt,at+1500+7200000);
+assert.match(tick(riftState.riftNextAt).notice,/разлом/);
+run=riftState.riftRun;
+assert.match(tick(run.end).notice,/исчезает/);
+assert.equal(riftState.riftRun,undefined);
+}

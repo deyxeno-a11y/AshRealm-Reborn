@@ -474,6 +474,46 @@ console.log('Browser smoke: reloading offline');
  await page.reload({waitUntil:'domcontentloaded'});
  await questTrack.getByText(/Расколотая корона/).waitFor();
  if(!(await readStory()).sanctuaryStory)throw Error('Sanctuary aftermath did not persist offline');
+ console.log('Browser smoke: world event and boss reward without network');
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+  api.saveCharacter(id,{...saved,x:-710,y:-285,autoFarm:false,riftNextAt:Date.now()-1});
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#riftNotice').getByText(/В лесу появился Пепельный разлом/).waitFor();
+ await page.locator('#riftHud').getByText(/Волна 1\/5 · Мобы: 4/).waitFor();
+ await page.locator('#mapButton').click();
+ await page.getByRole('button',{name:'Пепельный разлом · идти'}).waitFor();
+ await page.locator('#mapClose').click();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#riftHud').getByText(/Волна 1\/5/).waitFor();
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+  saved.riftRun.start=Date.now()-210001;saved.riftRun.bossAt=saved.riftRun.start+210000;
+  saved.riftRun.end=saved.riftRun.start+420000;api.saveCharacter(id,saved);
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#riftHud').getByText(/Морграт · фаза 1\/3 · \d+ \/ 1800/).waitFor().catch(async error=>{console.error(await page.locator('#riftHud').textContent(),errors);throw error;});
+ await page.goto(base+'/solo/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{
+  const api=window.AshRealmSoloStorage, id=api.activeProfile().id, saved=api.loadCharacter(id).state;
+  const boss=saved.riftRun.mobs.find(m=>m.role==='boss');
+  for(const mob of saved.riftRun.mobs)if(mob!==boss)mob.hp=0;
+  boss.hp=1;boss.homeX+=450;boss.x=boss.homeX;saved.x=boss.x;saved.y=boss.y+20;saved.autoFarm=false;
+  api.saveCharacter(id,saved);
+ });
+ await page.goto(base+'/solo/world.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#riftHud').getByText(/Морграт.* · 1 \/ 1800/).waitFor();
+ const beforeRiftReward=await readStory();
+ await page.locator('#attack').click();
+ await page.locator('#riftNotice').getByText(/Пепельное Сердце уничтожено/).waitFor();
+ progress=await readStory();
+ if(progress.riftRun||progress.bestiary['rift:boss:ashboss']!==1)throw Error('Rift victory did not update local bestiary and clear active event');
+ for(const item of ['leather','steel','cloth','wood']){
+  if(progress.inventory[item]!==30+(beforeRiftReward.inventory[item]||0))throw Error('Incorrect Rift boss material reward: '+item);
+ }
  if(remote.length)throw Error('Solo used remote endpoints: '+remote.join(' | '));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log('Solo browser and offline smoke passed');

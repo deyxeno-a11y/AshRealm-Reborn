@@ -9,6 +9,7 @@ import {ACHIEVEMENTS,achievementProgress,syncAchievements,selectedTitle,setTitle
 import {NEWCOMER_REWARDS,newcomerStatus,claimNewcomer} from './solo-newcomer.js';
 import {CRYPT,cryptAccess,beginCrypt,cryptWave,creditCryptDefeats} from './solo-dungeon.js';
 import {RECIPES,FORGE_RECIPES,FORGE_MATERIALS,nextForgeRecipe,maxHealth,craft,equip,unequip,equipmentPower,equipmentStats} from './solo-crafting.js';
+import {RIFT_WAVES,stepRift,riftHit,riftReward,riftId,riftAlive,drawRiftGround,drawRiftEnemy} from './solo-rift.js';
 import {SANCTUARY_GATE,SANCTUARY_SEALS,SANCTUARY_LOCKED,SANCTUARY_AFTERMATH,SEAL_DISTANCE,sanctuaryUnlocked,sealsAwake,awakenSeal,beginGuardian,guardianAction,drawSanctuarySeals} from './solo-sanctuary.js';
 import {STORY,HUNT_TRAVEL_LESSON,ARDEN_TUTORIAL,storyTrack,countStoryDefeat} from './solo-story.js';
 import {ITEMS,normalizeInventory,grantLoot,addItem} from './solo-inventory.js';
@@ -77,7 +78,47 @@ forestMobs.forEach((m,i)=>{
  }
  m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;
 });
+// The online event rolls among the first eight forest spots. Use their existing Solo projections.
+const riftSpots=FOREST.slice(0,8).map(def=>{
+ const residents=forestMobs.filter(m=>m.type===def.kind);
+ if(residents.length===0)return null;
+ if(def.kind==='wolf'||def.kind==='boar')return {x:residents[0].homeX,y:residents[0].homeY};
+ return {x:residents.reduce((sum,m)=>sum+m.homeX,0)/residents.length,y:residents.reduce((sum,m)=>sum+m.homeY,0)/residents.length};
+}).filter(Boolean);
+const initialRun=state.riftRun;
+if(initialRun){
+ if(!Array.isArray(initialRun.mobs)||!Number.isFinite(initialRun.end)||!Number.isFinite(initialRun.x)||!Number.isFinite(initialRun.y))delete state.riftRun;
+ else for(const mob of initialRun.mobs){mob.aggroUntil=0;mob.shot=null;mob.biteAt=0;}
+}
 let mobs=forestMobs, crypt=null, returnPoint=null;
+let nextRiftTick=0,riftNoticeUntil=0;
+const riftNotice=document.getElementById('riftNotice'),riftHud=document.getElementById('riftHud');
+function announceRift(text){
+ riftNotice.textContent=text;riftNotice.hidden=false;riftNoticeUntil=Date.now()+6000;
+}
+function showRiftHud(now){
+ if(!riftNotice.hidden&&now>=riftNoticeUntil)riftNotice.hidden=true;
+ const run=state.riftRun;
+ const nearby=run&&!crypt&&Math.hypot(state.x-run.x,state.y-run.y)<=600;
+ riftHud.hidden=!nearby;
+ if(!nearby)return;
+ const seconds=Math.max(0,Math.ceil((run.end-now)/1000)),alive=riftAlive(run),boss=alive.find(m=>m.role==='boss');
+ const time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ riftHud.textContent='Пепельный разлом · '+time+' · '+(boss?'Морграт · фаза '+(boss.phase||1)+'/3 · '+boss.hp+' / '+boss.max:('Волна '+run.wave+'/5 · Мобы: '+alive.filter(m=>m.role==='wave').length));
+}
+function updateRift(now){
+ if(now<nextRiftTick)return;
+ nextRiftTick=now+80;const at=Date.now();
+ const result=stepRift(state,{now:at,frameNow:now,spots:riftSpots,forest:forestMobs,hero:crypt?null:state});
+ if(!crypt){
+  mobs=state.riftRun?[...forestMobs,...riftAlive(state.riftRun)]:forestMobs;
+  if(selectedMob&&!mobs.includes(selectedMob))selectedMob=null;
+ }
+ if(result.notice)announceRift(result.notice);
+ if(result.changed)save();
+ if(result.damage&&!crypt)takeMobDamage(result.damage,now,true);
+ showRiftHud(at);
+}
 const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius==='infinite'||state.farmRadius===null?Infinity:([200,300,400].includes(state.farmRadius)?state.farmRadius:300),last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0,rootedUntil=0,stunnedUntil=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -99,7 +140,10 @@ function attack(now,skillIndex=-1){
  const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,preferredTarget:selectedMob,hero:state,now,cooldowns,attackBonus:equipmentStats(state,profile.heroClass).attack,maxHp:maxHealth(state)});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
- for(const {mob:victim,damage} of result.hits){victim.aggroUntil=now+6500;victim.hitAt=now;effects.push({x:victim.x,y:victim.y,at:now,damage});}
+ for(const {mob:victim,damage} of result.hits){
+  victim.aggroUntil=now+6500;victim.hitAt=now;effects.push({x:victim.x,y:victim.y,at:now,damage});
+  if(riftHit(state.riftRun,victim))announceRift('Появился пузатый кот-сокровищник!');
+ }
  projectiles.push({x:state.x,y:state.y-25,tx:result.target.x,ty:result.target.y,at:now,kind:profile.heroClass,skill:skillIndex});
  if(projectiles.length>18)projectiles.shift();
  if(effects.length>24)effects.splice(0,effects.length-24);
@@ -116,7 +160,17 @@ function attack(now,skillIndex=-1){
   }
   return result;
  }
- for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;if(onlineStory){
+ for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;
+   if(mob.rift){
+    const id=riftId(mob);state.bestiary[id]=(state.bestiary[id]||0)+1;state.kills++;
+    const qty=riftReward(state,mob);
+    if(qty){
+     announceRift((mob.role==='boss'?'Морграт':'Кот-сокровищник')+': по '+qty+' каждого материала!');
+     refreshInventoryIfOpen();
+    }
+    continue;
+   }
+   if(onlineStory){
     if(countStoryDefeat(state,mob.type))completeQuest(questPerson(quests[state.quest]),false);
    }else{const q=quests[state.quest];if(q?.mob&&(q.mob==='any'||q.mob===mob.type))state.questKills++;}
    state.bestiary[mob.type]=(state.bestiary[mob.type]||0)+1;state.kills++;state.gold+=mob.type==='leprechaun'?20:5;state.xp+=25;
@@ -313,7 +367,7 @@ function renderAchievements(){
   const desc=document.createElement('p');desc.textContent=def.desc;
   const bar=document.createElement('progress');bar.max=def.need;bar.value=count;bar.setAttribute('aria-label',def.name);
   const status=document.createElement('small');
-  status.textContent=unlocked?'Выполнено · титул «'+def.title+'»':count.toLocaleString('ru-RU')+' / '+def.need.toLocaleString('ru-RU')+(def.kind==='rift'?' · Пепельный разлом ещё не перенесён':'');
+  status.textContent=unlocked?'Выполнено · титул «'+def.title+'»':count.toLocaleString('ru-RU')+' / '+def.need.toLocaleString('ru-RU');
   row.append(heading,desc,bar,status);achList.append(row);
  }
 }
@@ -453,8 +507,14 @@ else if(Math.abs(SANCTUARY_GATE.x-(cam.x+480))<760&&Math.abs(SANCTUARY_GATE.y-(c
  ctx.beginPath();ctx.moveTo(-32,6);ctx.lineTo(-32,-46);ctx.quadraticCurveTo(0,-90,32,-46);ctx.lineTo(32,6);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillStyle='#e8ddc5';ctx.fillText('Древние врата',0,-82);ctx.restore();
 }
+if(!crypt&&state.riftRun&&Math.abs(state.riftRun.x-(cam.x+480))<760&&Math.abs(state.riftRun.y-(cam.y+340))<590)drawRiftGround(ctx,state.riftRun,Date.now());
 const nearbyLabelMobs=mobs.filter(m=>m.hp>0&&Math.abs(m.x-state.x)<520&&Math.abs(m.y-state.y)<390&&Math.hypot(m.x-state.x,m.y-state.y)<155).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y)).slice(0,2);
-for(const m of mobs){if(m.hp<=0||(!crypt&&m.x>=0&&m.x<=960&&m.y>=0&&m.y<=680)||Math.abs(m.x-(cam.x+480))>560||Math.abs(m.y-(cam.y+340))>410)continue;const showMobLabel=m===selectedMob||nearbyLabelMobs.includes(m);if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
+for(const m of mobs){if(m.hp<=0||(!crypt&&m.x>=0&&m.x<=960&&m.y>=0&&m.y<=680)||Math.abs(m.x-(cam.x+480))>560||Math.abs(m.y-(cam.y+340))>410)continue;const showMobLabel=m===selectedMob||nearbyLabelMobs.includes(m);if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}if(m.rift){
+ drawRiftEnemy(ctx,{...m,preview:true},t);
+ if(showMobLabel){ctx.textAlign='center';ctx.fillStyle='#ffc28c';ctx.font='13px Georgia';ctx.fillText(m.name,m.x,m.y-83);ctx.fillStyle='#422923';ctx.fillRect(m.x-25,m.y-78,50,5);ctx.fillStyle='#cf673e';ctx.fillRect(m.x-25,m.y-78,50*m.hp/m.max,5);}
+ continue;
+}
+if(LATE_FOREST.includes(m.type)||['bandit','spirit','golem','spider','bear','leprechaun'].includes(m.type)){
  const model={...m,kind:m.type,maxHp:m.max,preview:true,walking:true};
  if(LATE_FOREST.includes(m.type))drawHuntEnemy(ctx,model,t);else if(m.type==='bear')drawBear(ctx,model,t);else if(m.type==='leprechaun')drawLeprechaun(ctx,model,t);else if(m.type==='spider')drawSpider(ctx,model,t);else if(m.type==='golem')drawGolem(ctx,model,t);else if(m.type==='spirit')drawSpirit(ctx,model,t);else drawBandit(ctx,model,t);
  if(showMobLabel){ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillStyle='#ead3a7';
@@ -522,6 +582,7 @@ function takeMobDamage(amount,now,magic=false){
 }
 function frame(now){
 const dt=Math.min((now-last)/1000,.05);last=now;
+updateRift(now);
 if(trainingPanel.open||dungeonPanel.open||newcomerPanel.open||achPanel.open||sanctuaryPanel.open){keys.clear();render();renderSkills(now);requestAnimationFrame(frame);return;}
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
@@ -531,10 +592,10 @@ if(now<Math.max(rootedUntil,stunnedUntil))dx=dy=0;
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=crypt?clamp(state.x+dx/len*150*dt,35,925):worldX(state.x+dx/len*150*dt);state.y=crypt?clamp(state.y+dy/len*150*dt,35,645):worldY(state.y+dy/len*150*dt);}
 const safeZone=inTown();
 for(const mob of mobs){
- if(mob.hp<=0){if(!crypt&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
+ if(mob.hp<=0){if(!crypt&&!mob.rift&&now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;mob.rootCast=null;mob.nextRoot=0;mob.slam=null;mob.nextSlam=0;mob.hitAt=0;mob.shot=null;mob.biteAt=0;mob.biteHit=false;}continue;}
  const distance=Math.hypot(mob.x-state.x,mob.y-state.y);
  const late=LATE_FOREST.includes(mob.type),ranged=mob.type==='leprechaun'||(late&&forestDefinition(mob.type).ranged),lateMelee=late&&!ranged;
- const chase=!!crypt||!safeZone&&(ranged||lateMelee||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
+ const chase=!!crypt||!safeZone&&(ranged||lateMelee||mob.type==='ashboss'||['wolf','bandit','spirit','golem','spider','bear'].includes(mob.type))&&(distance<115||mob.aggroUntil>now)&&distance<(ranged?250:220);
  if(lateMelee){
   const hit=stepLateMelee(mob,state,now,chase);
   if(hit&&takeMobDamage(hit,now))break;
@@ -543,7 +604,7 @@ for(const mob of mobs){
   const shot=stepLeprechaunShot(mob,state,now,chase);
   if(shot&&takeMobDamage(shot,now,true))break;
  }
- if(mob.type==='spirit'){
+ if(mob.type==='spirit'&&!mob.rift){
   const spell=stepSpiritRoots(mob,state,now,chase);
   if(spell?.casting)continue;
   if(spell?.damage){
@@ -551,7 +612,7 @@ for(const mob of mobs){
    if(takeMobDamage(spell.damage,now,true))break;
   }
  }
- if(mob.type==='golem'||mob.type==='bear'){
+ if(!mob.rift&&(mob.type==='golem'||mob.type==='bear')){
   const slam=stepGolemSlam(mob,state,now,chase);
   if(slam?.casting)continue;
   if(slam?.damage){
@@ -569,7 +630,7 @@ for(const mob of mobs){
  mob.x=crypt?clamp(mob.x+vx*dt,38,922):worldX(mob.x+vx*dt);mob.y=crypt?clamp(mob.y+vy*dt,38,642):worldY(mob.y+vy*dt);
  if(chase&&!ranged&&!lateMelee&&Math.hypot(mob.x-state.x,mob.y-state.y)<48&&now-lastMobAttack>1700){
   lastMobAttack=now;if(['bandit','spirit','golem','spider','bear','leprechaun'].includes(mob.type))mob.biteAt=now;
-  if(takeMobDamage(mob.damage||5,now))break;
+  if(takeMobDamage(mob.damage??5,now))break;
  }
 }
 if(now-lastSave>10000){save();lastSave=now;}
@@ -721,6 +782,15 @@ document.getElementById('mapButton').onclick=()=>{mapDestinations.replaceChildre
   row.onclick=()=>{target=center;selectedMob=null;mapPanel.hidden=true;document.getElementById('status').textContent='Путь: '+def.territory;};
   mapDestinations.append(row);
  }
+ if(state.riftRun){
+  const row=document.createElement('button');row.style.cssText='display:block;width:100%;text-align:left;margin:7px 0';
+  row.textContent='Пепельный разлом · идти';
+  row.onclick=()=>{
+   const run=state.riftRun;if(!run)return;
+   target={x:run.x,y:run.y};selectedMob=null;mapPanel.hidden=true;
+  };
+  mapDestinations.prepend(row);
+ }
  mapPanel.hidden=false;};
 document.getElementById('mapClose').onclick=()=>mapPanel.hidden=true;
 const bestiaryPanel=document.getElementById('bestiaryPanel');
@@ -733,6 +803,10 @@ document.getElementById('bestiaryButton').onclick=()=>{
   const place=isPortedForest(def.kind)?' · Побед: '+(state.bestiary[def.kind]||0):' · Онлайн-версия монстра ещё не перенесена';
   add(def.name+' · Ур. '+def.level+' · '+def.territory+' · '+ITEMS[def.drop].name+' ×10 ('+chance+'%)'+place);
  }
+ const riftTitle=document.createElement('h4');riftTitle.textContent='Пепельный разлом';entries.append(riftTitle);
+ for(const [name,type] of RIFT_WAVES)add(name+' · Побед: '+(state.bestiary[riftId({type,role:'wave'})]||0));
+ for(const [name,type,role] of [['Морграт, Пожиратель Сердца','ashboss','boss'],['Пепельный прислужник','wolf','add'],['Пузатый кот-сокровищник','ashcat','cat']])
+  add(name+' · Побед: '+(state.bestiary[riftId({type,role})]||0));
  const legacy=document.createElement('h4');legacy.textContent='Прочие текущие противники Solo';entries.append(legacy);
  for(const [id,entry] of Object.entries(bestiaryTypes))add(entry.name+' · Убито: '+(state.bestiary[id]||0)+' · Добыча: '+entry.drop);
  bestiaryPanel.hidden=false;
