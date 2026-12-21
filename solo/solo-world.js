@@ -407,7 +407,12 @@ function renderSkills(now){
    const def=SKILLS[profile.heroClass][index];
    const remaining=Math.max(0,(cooldowns[def.id]||0)-now);
    button.disabled=remaining>0||!skillAvailable(index);
-   button.textContent=def.name+(!skillAvailable(index)?' · у Ардена':remaining?' ('+(remaining/1000).toFixed(1)+'с)':'');
+   const locked=!skillAvailable(index);
+   const label=def.name+(locked?' · у Ардена':'');
+   const timer=remaining?(remaining/1000).toFixed(1)+'с':'';
+   const labelNode=button.querySelector('.skill-name'),timerNode=button.querySelector('.skill-timer');
+   if(labelNode){labelNode.textContent=label;timerNode.textContent=timer;button.classList.toggle('cooling',remaining>0);button.classList.toggle('locked',locked);button.title=label+(timer?' · '+timer:'');}
+   else button.textContent=label+(timer?' ('+timer+')':'');
  }
 }
 
@@ -787,7 +792,11 @@ document.getElementById('trainingOpen').onclick=showTraining;
 document.getElementById('trainingClose').onclick=()=>trainingPanel.close();
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
- const button=document.createElement('button');button.type='button';button.dataset.skill=index;button.textContent=skill.name;
+ const button=document.createElement('button');button.type='button';button.dataset.skill=index;button.className='solo-skill';button.title=skill.name;
+ const glyph=document.createElement('span');glyph.className='skill-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent=['✦','✺','❖','☄'][index%4];
+ const label=document.createElement('span');label.className='skill-name';label.textContent=skill.name;
+ const timer=document.createElement('span');timer.className='skill-timer';
+ button.append(glyph,label,timer);
  button.onclick=()=>attack(performance.now(),index);skillButtons.append(button);
 });
 const autoButton=document.getElementById('auto'),radiusButton=document.getElementById('radius');
