@@ -15,19 +15,20 @@ const state=saved&&saved.version===1?saved:{version:1,x:480,y:340,level:1,xp:0,g
 state.inventory=normalizeInventory(state.inventory);
 const mobs=[{type:'wolf',x:190,y:200,hp:35,max:35},{type:'wolf',x:750,y:250,hp:35,max:35},{type:'wolf',x:260,y:570,hp:35,max:35},{type:'wolf',x:720,y:550,hp:35,max:35},{type:'woodling',x:470,y:135,hp:42,max:42},{type:'scrapper',x:840,y:430,hp:48,max:48},{type:'weaver',x:115,y:435,hp:40,max:40}];
 mobs.forEach((m,i)=>{m.homeX=m.x;m.homeY=m.y;m.seed=i*1.71+0.8;m.aggroUntil=0;});
-const cooldowns={};const keys=new Set();let target=null,auto=false,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
+const cooldowns={};const keys=new Set();let target=null,selectedMob=null,auto=state.autoFarm??true,farmRadius=state.farmRadius??300,last=performance.now(),lastAttack=0,lastSave=0,attackAnimation=0,facing=1,moving=false;
 const effects=[];const projectiles=[];let damageFlash=0,lastMobAttack=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function save(){try{api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;}}
+function save(){try{state.autoFarm=auto;state.farmRadius=farmRadius;api.saveCharacter(profile.id,{...state});document.getElementById('status').textContent='Сохранено локально';}catch(error){document.getElementById('status').textContent='Ошибка сохранения: '+error.message;}}
 function attack(now,skillIndex=-1){
- const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs,hero:state,now,cooldowns});
+ const combatMobs=selectedMob&&selectedMob.hp>0?[selectedMob,...mobs.filter(m=>m!==selectedMob)]:mobs;
+ const result=performAttack({heroClass:profile.heroClass,skillIndex,mobs:combatMobs,hero:state,now,cooldowns});
  if(!result.ok)return result;
  lastAttack=now;attackAnimation=now;
  for(const victim of result.victims){victim.aggroUntil=now+6500;effects.push({x:victim.x,y:victim.y,at:now,damage:(skillIndex<0?BASIC[profile.heroClass]:SKILLS[profile.heroClass][skillIndex]).damage});}
  projectiles.push({x:state.x,y:state.y-25,tx:result.target.x,ty:result.target.y,at:now,kind:profile.heroClass,skill:skillIndex});
  if(projectiles.length>18)projectiles.shift();
  if(effects.length>24)effects.splice(0,effects.length-24);
- for(const mob of result.killed){
+ for(const mob of result.killed){if(selectedMob===mob)selectedMob=null;
    state.kills++;state.gold+=5;state.xp+=25;
    const loot=grantLoot(state.inventory,mob.type);
    if(loot)document.getElementById('status').textContent='Добыча: '+ITEMS[loot.id].name+' ×'+loot.count;
@@ -89,7 +90,7 @@ ctx.strokeStyle='#827455';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(480,340,15
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=480+140*Math.cos(a),y=340+101*Math.sin(a);ctx.fillStyle='#b79b68';ctx.fillRect(x-3,y-3,6,6);}
 for(let i=0;i<24;i++){const x=42+(i*137%874),y=45+(i*239%580);if(Math.hypot(x-480,y-340)<190)continue;ctx.fillStyle='#222f27';ctx.beginPath();ctx.ellipse(x,y+14,26,10,0,0,7);ctx.fill();ctx.fillStyle='#4b5b3d';ctx.beginPath();ctx.arc(x,y-5,20+i%8,0,7);ctx.fill();ctx.fillStyle='#617047';ctx.beginPath();ctx.arc(x-7,y-13,11+i%4,0,7);ctx.fill();}
 ctx.strokeStyle='#aa8756';ctx.lineWidth=3;ctx.strokeRect(25,25,910,630);
-for(const m of mobs){if(m.hp<=0)continue;const bob=Math.sin(t*2+m.x)*2;ctx.save();ctx.translate(m.x,m.y+bob);ctx.fillStyle='#1b2924aa';ctx.beginPath();ctx.ellipse(0,10,25,8,0,0,7);ctx.fill();
+for(const m of mobs){if(m.hp<=0)continue;if(m===selectedMob){ctx.strokeStyle='#f5c56c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y+6,34,21,0,0,7);ctx.stroke();}const bob=Math.sin(t*2+m.x)*2;ctx.save();ctx.translate(m.x,m.y+bob);ctx.fillStyle='#1b2924aa';ctx.beginPath();ctx.ellipse(0,10,25,8,0,0,7);ctx.fill();
 if(m.type==='wolf'){ctx.fillStyle='#776d61';ctx.beginPath();ctx.ellipse(0,-1,21,12,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(23,-21);ctx.lineTo(25,-7);ctx.fill();ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(9,-23);ctx.lineTo(14,-8);ctx.fill();ctx.fillStyle='#a99b85';ctx.beginPath();ctx.ellipse(19,0,11,7,0,0,7);ctx.fill();ctx.fillStyle='#e3a658';ctx.fillRect(23,-4,3,3);ctx.strokeStyle='#776d61';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-27,-11);ctx.stroke();ctx.strokeStyle='#554b43';ctx.lineWidth=4;for(const x of [-12,11]){ctx.beginPath();ctx.moveTo(x,6);ctx.lineTo(x-2,17);ctx.stroke();}}
 else if(m.type==='woodling'){ctx.fillStyle='#624d34';ctx.fillRect(-10,-14,20,28);ctx.fillStyle='#497c46';for(const [x,y,r] of [[-10,-17,13],[9,-19,15],[0,-29,15]]){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}ctx.fillStyle='#e9c66e';ctx.fillRect(-6,-10,4,4);ctx.fillRect(5,-10,4,4);}
 else if(m.type==='scrapper'){ctx.fillStyle='#737d86';ctx.fillRect(-15,-16,30,30);ctx.fillStyle='#a4aab0';ctx.fillRect(-12,-23,24,12);ctx.fillStyle='#d9ad60';ctx.fillRect(-8,-12,5,4);ctx.fillRect(4,-12,5,4);ctx.strokeStyle='#a4aab0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-23,10);ctx.moveTo(14,0);ctx.lineTo(23,10);ctx.stroke();}
@@ -118,7 +119,7 @@ const dt=Math.min((now-last)/1000,.05);last=now;
 let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
 let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
 if(target&&!dx&&!dy){dx=target.x-state.x;dy=target.y-state.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0;}}
-if(auto&&!dx&&!dy){const mob=mobs.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y))[0];if(mob){dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
+if(auto&&!dx&&!dy){const candidates=mobs.filter(m=>m.hp>0&&Math.hypot(m.x-state.x,m.y-state.y)<=farmRadius).sort((a,b)=>Math.hypot(a.x-state.x,a.y-state.y)-Math.hypot(b.x-state.x,b.y-state.y));const mob=selectedMob&&candidates.includes(selectedMob)?selectedMob:candidates[0];if(mob){selectedMob=mob;dx=mob.x-state.x;dy=mob.y-state.y;if(Math.hypot(dx,dy)<BASIC[profile.heroClass].range*.75)dx=dy=0;const skill=SKILLS[profile.heroClass].findIndex(s=>now>=(cooldowns[s.id]||0)&&Math.hypot(mob.x-state.x,mob.y-state.y)<=s.range);if(skill>=0)attack(now,skill);else attack(now);}}
 const len=Math.hypot(dx,dy);moving=len>0;if(len){if(Math.abs(dx)>1)facing=dx>0?1:-1;state.x=clamp(state.x+dx/len*150*dt,35,925);state.y=clamp(state.y+dy/len*150*dt,35,645);}
 for(const mob of mobs){
  if(mob.hp<=0){if(now>=mob.respawn){mob.hp=mob.max;mob.x=mob.homeX;mob.y=mob.homeY;mob.aggroUntil=0;}continue;}
@@ -140,14 +141,22 @@ function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.ro
 addEventListener('resize',resize);resize();
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ')attack(performance.now());});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;target={x:clamp((x-(canvas.width-960*scale)/2)/scale,35,925),y:clamp((y-(canvas.height-680*scale)/2)/scale,35,645)};});
+canvas.addEventListener('pointerdown',e=>{const scale=Math.min(canvas.width/960,canvas.height/680);const x=e.offsetX*canvas.width/canvas.clientWidth,y=e.offsetY*canvas.height/canvas.clientHeight;const wx=clamp((x-(canvas.width-960*scale)/2)/scale,35,925),wy=clamp((y-(canvas.height-680*scale)/2)/scale,35,645);
+ const tapped=mobs.find(m=>m.hp>0&&Math.hypot(m.x-wx,m.y-wy)<38);
+ if(tapped){selectedMob=tapped;target=null;document.getElementById('status').textContent='Цель: '+({wolf:'Волк',woodling:'Лесовик',scrapper:'Сборщик',weaver:'Ткач'})[tapped.type];}
+ else{target={x:wx,y:wy};selectedMob=null;}});
 document.getElementById('attack').onclick=()=>attack(performance.now());
 const skillButtons=document.getElementById('skillButtons');
 SKILLS[profile.heroClass].forEach((skill,index)=>{
  const button=document.createElement('button');button.type='button';button.dataset.skill=index;button.textContent=skill.name;
  button.onclick=()=>attack(performance.now(),index);skillButtons.append(button);
 });
-document.getElementById('auto').onclick=()=>{auto=!auto;document.getElementById('auto').textContent='Авто: '+(auto?'вкл.':'выкл.');};
+const autoButton=document.getElementById('auto'),radiusButton=document.getElementById('radius');
+function refreshFarmUI(){autoButton.textContent='Авто: '+(auto?'вкл.':'выкл.');radiusButton.textContent='Радиус: '+(farmRadius===Infinity?'∞':farmRadius/10+'м');}
+autoButton.onclick=()=>{auto=!auto;refreshFarmUI();save();};
+radiusButton.onclick=()=>{const options=[200,300,400,Infinity];farmRadius=options[(options.indexOf(farmRadius)+1)%options.length];refreshFarmUI();save();};
+document.getElementById('targetButton').onclick=()=>{selectedMob=null;target=null;document.getElementById('status').textContent='Автоматический выбор цели';};
+refreshFarmUI();
 document.getElementById('save').onclick=save;
 document.getElementById('craftToggle').onclick=()=>{const panel=document.getElementById('craftPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderCrafting();};
 document.getElementById('inventoryToggle').onclick=()=>{const panel=document.getElementById('inventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden)renderInventory();};
