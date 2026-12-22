@@ -2084,10 +2084,12 @@ async function rebornFarmCheckpointSync(){
   const zone=String(window.rebornWorldLocal?.zone||'road').slice(0,60);
   const state=active?{zone,x:Math.max(-100000,Math.min(100000,hero.x)),y:Math.max(-100000,Math.min(100000,hero.y)),hp:Math.max(1,hero.hp),mp:Math.max(0,worldMP),radius:Math.max(1,Number(window.rebornFarmRadius)||30),background:document.hidden,deviceId:rebornLeaseDevice,clientAt:new Date().toISOString(),verifyError:String(window.rebornFarmVerificationError||'').slice(0,120),handoffError:String(window.rebornServerFarmHandoffError||'').slice(0,120),mirrorReady:rebornFarmMirrorOwner===id&&!!rebornFarmMirrorSignature}:{ };
   const updated=await call(rebornFarmCheckpointRevision,active,state);
+  window.rebornFarmCheckpointError='';
   if(id===window.rebornCharacterId)rebornFarmCheckpointRevision=Number(updated?.revision)||rebornFarmCheckpointRevision+1;
  }catch(error){
   // Revision conflicts and ownership changes must be re-read, never force-written.
   rebornFarmCheckpointRevision=null;
+  window.rebornFarmCheckpointError=String(error?.message||error);
   if(!String(error.message).includes('server_owned'))console.warn('Farm checkpoint:',error.message);
  }finally{rebornFarmCheckpointPending=false;if(rebornFarmCheckpointNeedsRetry){rebornFarmCheckpointNeedsRetry=false;queueMicrotask(rebornFarmCheckpointSync)}}
 }
@@ -2327,7 +2329,7 @@ setInterval(()=>{
  if(document.hidden||!document.body.classList.contains('reborn-playing')||!window.rebornAutoBattle){
   node?.remove();return;
  }
- const reason=window.rebornServerFarmHandoffError||window.rebornFarmVerificationError;
+ const reason=window.rebornServerFarmHandoffError||window.rebornFarmVerificationError||window.rebornFarmCheckpointError;
  if(!reason){node?.remove();return}
  if(!node){node=document.createElement('div');node.id=id;
   node.style.cssText='position:fixed;bottom:116px;right:10px;z-index:1400;max-width:240px;background:rgba(35,25,24,.93);color:#ffd9a4;border:1px solid #987350;border-radius:7px;padding:6px 8px;font:11px sans-serif;pointer-events:none';
