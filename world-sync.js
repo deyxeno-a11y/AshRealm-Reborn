@@ -75,7 +75,15 @@ function apply(data,id,zone){
  for(const p of data.players||[]){
   if(!p||p.id===id||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
   seen.add(p.id);const previous=remotes.get(p.id);
-  remotes.set(p.id,{...p,x:previous?.x??p.x,y:previous?.y??p.y,goalX:p.x,goalY:p.y});
+  const now=performance.now();
+  if(previous){
+   const elapsed=Math.max(0.15,(now-(previous.sampleAt||now))/1000);
+   const vx=(p.x-(previous.goalX??previous.x))/elapsed,vy=(p.y-(previous.goalY??previous.y))/elapsed;
+   const speed=Math.hypot(vx,vy),limit=260;
+   const scale=speed>limit?limit/speed:1;
+   remotes.set(p.id,{...p,x:previous.x,y:previous.y,goalX:p.x,goalY:p.y,
+    vx:p.moving?vx*scale:0,vy:p.moving?vy*scale:0,sampleAt:now});
+  }else remotes.set(p.id,{...p,goalX:p.x,goalY:p.y,vx:0,vy:0,sampleAt:now});
  }
  for(const key of remotes.keys())if(!seen.has(key))remotes.delete(key);
  window.rebornWorldSyncError='';
@@ -133,7 +141,19 @@ window.addEventListener('pagehide',()=>{flushFinalPosition();closeSocket()});
 let previous=performance.now();
 function animate(now){
  const dt=Math.max(0,Math.min((now-previous)/1000,.05));previous=now;const arr=[];
- for(const p of remotes.values()){const factor=Math.min(1,dt*12);p.x+=(p.goalX-p.x)*factor;p.y+=(p.goalY-p.y)*factor;arr.push(p)}
+ for(const p of remotes.values()){
+  // Interpolate network snapshots, then predict at most 350 ms of movement.
+  // Avoid snapping to each snapshot and standing still until the next poll.
+  const age=Math.max(0,(now-(p.sampleAt||now))/1000);
+  const lead=p.moving?Math.min(age,0.35):0;
+  const tx=p.goalX+p.vx*lead,ty=p.goalY+p.vy*lead;
+  const dx=tx-p.x,dy=ty-p.y,distance=Math.hypot(dx,dy);
+  const maxStep=300*dt;
+  const blend=1-Math.exp(-dt*7);
+  const step=Math.min(distance*blend,maxStep);
+  if(distance>0.01){p.x+=dx/distance*step;p.y+=dy/distance*step}
+  arr.push(p);
+ }
  window.rebornRemoteActors=arr;requestAnimationFrame(animate);
 }
 requestAnimationFrame(animate);
