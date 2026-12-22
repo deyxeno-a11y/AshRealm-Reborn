@@ -2221,6 +2221,7 @@ async function rebornServerFarmHandoffOnBackground(){
 // Keep a verified loadout and a recent runtime snapshot ready before Android suspends JS.
 const rebornFarmWriterId=(()=>{const key='reborn.farmWriter.v1';let id=localStorage.getItem(key);if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(id||'')){id=crypto.randomUUID();localStorage.setItem(key,id)}return id})();
 let rebornFarmMirrorRevision=null,rebornFarmRuntimeRevision=null,rebornFarmVerificationPending=false;
+let rebornFarmMirrorSignature='',rebornFarmMirrorAt=0,rebornFarmMirrorOwner=null;
 async function rebornFarmVerifyCombat(){
  if(rebornFarmVerificationPending||rebornLeaseLost||!window.rebornCharacterId||!window.rebornAutoBattle||
  !document.body.classList.contains('reborn-playing'))return false;
@@ -2248,13 +2249,18 @@ async function rebornFarmVerifyCombat(){
    potion:{hp:potionThreshold('hp'),mp:potionThreshold('mp'),auto:localStorage.getItem(potionAutoKey())!=='off',efficiency:Math.max(0,Number(window.rebornCollectionBonuses?.potionEfficiency)||0)},
    reported:{hp:q.hp,mp:q.mp,physical:q.physical,magic:q.magic,pdef:q.pdef,mdef:q.mdef,crit:q.crit,defense:q.defense,damageReduction:q.damageReduction,skillResistance:q.skillResistance,accuracy:q.accuracy,evasion:q.evasion,block:q.block,skillDamage:q.skillDamage,weaponDamage:q.weaponDamage,physicalDamage:q.physicalDamage,magicDamage:q.magicDamage,allDamage:q.allDamage,physicalAccuracy:q.physicalAccuracy,magicAccuracy:q.magicAccuracy,speed:q.speed,wis:q.v[3],vit:q.v[5],stunResist:q.stunResist,power:q.power,meleeDamage:q.meleeDamage,hpRegen:q.v[5]*.2+q.hpRegenBonus,mpRegen:q.v[3]*.5+q.mpRegenBonus,free:q.free,attackSpeed:q.attackSpeed,magicSpeed:q.magicSpeed}};
   const common={p_token:token,p_character_id:id,p_device_id:rebornLeaseDevice};
-  if(rebornFarmMirrorRevision===null){
-   const read=await rpc('reborn_loadout_mirror',{...common,p_revision:null,p_snapshot:null});
-   rebornFarmMirrorRevision=Number(read.revision)||0;
+  const signature=JSON.stringify(snapshot);
+  if(rebornFarmMirrorOwner!==id){rebornFarmMirrorRevision=null;rebornFarmRuntimeRevision=null;rebornFarmMirrorSignature='';rebornFarmMirrorOwner=id}
+  if(signature!==rebornFarmMirrorSignature||Date.now()-rebornFarmMirrorAt>30000){
+   if(rebornFarmMirrorRevision===null){
+    const read=await rpc('reborn_loadout_mirror',{...common,p_revision:null,p_snapshot:null});
+    rebornFarmMirrorRevision=Number(read.revision)||0;
+   }
+   const mirror=await rpc('reborn_loadout_mirror',{...common,p_revision:rebornFarmMirrorRevision,p_snapshot:snapshot});
+   rebornFarmMirrorRevision=Number(mirror.revision)||0;
+   if(!mirror.matches){window.rebornFarmVerificationError='stats_mismatch';return false}
+   rebornFarmMirrorSignature=signature;rebornFarmMirrorAt=Date.now();
   }
-  let mirror=await rpc('reborn_loadout_mirror',{...common,p_revision:rebornFarmMirrorRevision,p_snapshot:snapshot});
-  rebornFarmMirrorRevision=Number(mirror.revision)||0;
-  if(!mirror.matches){window.rebornFarmVerificationError='stats_mismatch';return false}
   if(rebornFarmRuntimeRevision===null){
    const read=await rpc('reborn_combat_runtime',{...common,p_writer_id:rebornFarmWriterId,p_expected_revision:null,p_state:null});
    rebornFarmRuntimeRevision=Number(read.revision)||0;
