@@ -559,6 +559,7 @@ function rebornLoadoutRpc(kind,value){
 }
 window.rebornLoadoutRpc=rebornLoadoutRpc;
 window.rebornLoadoutEnter=async function(id){
+ window.rebornLoadoutRestoreStatus='loading';
  const failed=[];
  const gearKey='reborn.gear.wipe20261221.'+id,skillsKey='reborn.story.wipe20261221.'+id+'.wallet';
  for(const [kind,key] of [['skills',skillsKey],['gear',gearKey],['enchant','reborn.enchant.wipe20261221.'+id]]){
@@ -571,6 +572,7 @@ window.rebornLoadoutEnter=async function(id){
    }else if(local&&Object.keys(kind==='skills'?local.learned||{}:local).length)await rebornLoadoutRpc(kind,local);
   }catch(e){console.warn('Loadout restore:',kind,e.message);failed.push(kind)}
  }
+ if(id!==window.rebornCharacterId)return false;
  window.rebornLoadoutRestoreStatus=failed.length?'error':'synced';
  if(failed.length){window.notify?.('Не удалось загрузить экипировку или умения с сервера. Повторяем загрузку.');return false}
  window.rebornRefreshLearned?.();window.refreshRebornStats?.();return true;
