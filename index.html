@@ -1502,12 +1502,14 @@ window.rebornRefineResources=async function(source,count){
  return result;
 };
 
+let rebornInventoryRestoreSerial=0;
 async function rebornInventoryEnter(id){
+ const serial=++rebornInventoryRestoreSerial;
  inventoryReadyId=null;inventoryPending=null;
  await inventoryWriteQueue.catch(()=>{});
  const key='reborn.materials.wipe20261221.'+id;
  try{
-  let result=await rebornInventoryRpc(id,null);if(window.rebornCharacterId!==id)return;
+  let result=await rebornInventoryRpc(id,null);if(window.rebornCharacterId!==id||serial!==rebornInventoryRestoreSerial)return;
   inventoryRevision=Number(result.revision)||0;
   if(Array.isArray(result.items)){
    // Never silently discard an older device's items: preserve a local backup for recovery.
@@ -1533,18 +1535,18 @@ async function rebornInventoryEnter(id){
     inventoryRevision=Number(result.revision)||0;
    }
   }
-  if(window.rebornCharacterId!==id)return;
+  if(window.rebornCharacterId!==id||serial!==rebornInventoryRestoreSerial)return;
   // Confirm hydration against the database before declaring this device ready.
   const confirmed=await rebornInventoryRpc(id,null);
   if(!Array.isArray(confirmed.items))throw Error('inventory_not_initialized');
-  if(window.rebornCharacterId!==id)return;
+  if(window.rebornCharacterId!==id||serial!==rebornInventoryRestoreSerial)return;
   inventoryRevision=Number(confirmed.revision)||0;
   localStorage.setItem(key,JSON.stringify(Array.isArray(confirmed.items)?confirmed.items:[]));
   window.rebornInventory=null;inventoryReadyId=id;
   window.rebornInventorySyncError=null;
   window.rebornInventoryLastSync=Date.now();
   window.rebornInventorySyncState='synced';
- }catch(e){console.warn('Inventory restore:',e.message);window.rebornInventorySyncError=e.message;window.rebornInventorySyncState='error';window.notify?.('Ошибка загрузки инвентаря с сервера: '+e.message);}
+ }catch(e){console.warn('Inventory restore:',e.message);if(id===window.rebornCharacterId&&serial===rebornInventoryRestoreSerial){window.rebornInventorySyncError=e.message;window.rebornInventorySyncState='error';window.notify?.('Ошибка загрузки инвентаря с сервера: '+e.message);}}
 }
 window.rebornInventoryEnter=rebornInventoryEnter;
 function rebornInventoryCanonical(value){
