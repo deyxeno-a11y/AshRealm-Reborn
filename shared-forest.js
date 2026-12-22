@@ -74,7 +74,7 @@ function hit(e,d,proof){
  rpc(c,calculated?'damage':'hit',{p_mob_id:id,p_generation:row.generation,p_hit_id:hitId,...(calculated?{p_hit:proof}:{p_damage:damage})},true).then(data=>{
   if(calculated&&same(c))window.rebornServerDamageStatus=data.calculatedDamage===damage?'matched':'corrected';
   if(!same(c))return;
-  if(data.mob)setState(data.mob);
+  if(data.mob)setState(data.mob);if(data.accepted)lastRefresh=0;
   if(!data.accepted){combatError(data.error||data.reason||'stale_generation');refresh()}
   if(data.accepted&&calculated)window.rebornCombatText?.(data.miss?'miss':proof.critical?'critical':'damage',data.miss?0:(data.calculatedDamage??damage),e.x,e.y);
   if(data.accepted&&data.killed){
@@ -92,7 +92,8 @@ if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('serv
  const panel=document.createElement('section');panel.style.cssText='position:fixed;left:8px;top:120px;z-index:99998;width:min(280px,calc(100vw - 16px));max-height:35vh;overflow:auto;white-space:pre-line;background:#152027ed;color:#f4e7d0;padding:9px;border:1px solid #9f8459;border-radius:7px;font:13px/1.4 Arial;pointer-events:none';panel.hidden=true;document.body.append(panel);
  setInterval(()=>{panel.hidden=!context()||!zoneOk();if(panel.hidden)return;const rows=shadowRows(),mine=rows.filter(r=>r.targetSelf);panel.textContent='Серверный бой · сравнение\nАктивных монстров: '+rows.length+' · Преследуют вас: '+mine.length+'\nHP игрока не изменяется этим тестом.\n'+mine.slice(0,8).map(r=>r.id+' · '+({chase:'Погоня',combat:'Бой',windup:'Замах',returning:'Возврат',blocked:'Препятствие'}[r.phase]||r.phase)+'\n'+Math.round(r.x)+', '+Math.round(r.y)+' · Атак: '+r.sequence+(r.damage==null?'':' · расчёт урона: '+r.damage)).join('\n')},500);
 }
-setInterval(()=>{if(Date.now()<oathPollUntil||Date.now()-lastRefresh>=950)refresh()},350);
+/* Adaptive near-real-time snapshots: foreground combat updates faster; background farming keeps syncing without a busy request loop. */
+setInterval(()=>{const interval=document.hidden?1800:700;if(Date.now()<oathPollUntil||Date.now()-lastRefresh>=interval)refresh()},200);
 window.addEventListener('online',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
