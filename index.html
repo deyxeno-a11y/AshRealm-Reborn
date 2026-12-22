@@ -1507,6 +1507,7 @@ async function rebornInventoryEnter(id){
  const serial=++rebornInventoryRestoreSerial;
  inventoryReadyId=null;inventoryPending=null;
  await inventoryWriteQueue.catch(()=>{});
+ if(window.rebornCharacterId!==id||serial!==rebornInventoryRestoreSerial)return;
  const key='reborn.materials.wipe20261221.'+id;
  try{
   let result=await rebornInventoryRpc(id,null);if(window.rebornCharacterId!==id||serial!==rebornInventoryRestoreSerial)return;
@@ -1528,10 +1529,12 @@ async function rebornInventoryEnter(id){
    if(Array.isArray(local)&&local.length>0){
     // Migrate only a nonempty local snapshot; an empty device must not claim a blank authoritative bag.
     result=await rebornInventoryRpc(id,local,inventoryRevision);
+    if(window.rebornCharacterId!==id||serial!==rebornInventoryRestoreSerial)return;
     inventoryRevision=Number(result.revision)||0;
    }else{
     // An uninitialized server inventory must be initialized explicitly before reporting success.
     result=await rebornInventoryRpc(id,[],inventoryRevision);
+    if(window.rebornCharacterId!==id||serial!==rebornInventoryRestoreSerial)return;
     inventoryRevision=Number(result.revision)||0;
    }
   }
