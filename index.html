@@ -2311,7 +2311,24 @@ window.rebornScheduleFarmVerify=(delay=180)=>{
   await rebornFarmVerifyCombat();
  },Math.max(0,delay));
 };
-setInterval(()=>{if(!document.hidden&&window.rebornAutoBattle&&!rebornFarmVerificationPending)rebornFarmVerifyCombat()},4000);
+setInterval(()=>{
+ if(document.hidden||!window.rebornAutoBattle||rebornFarmVerificationPending||!document.body.classList.contains('reborn-playing'))return;
+ rebornFarmVerifyCombat();
+},4000);
+// Expose a precise reason when Android cannot transfer combat to the server.
+setInterval(()=>{
+ const id='rebornFarmDiagnostic';
+ let node=document.getElementById(id);
+ if(document.hidden||!document.body.classList.contains('reborn-playing')||!window.rebornAutoBattle){
+  node?.remove();return;
+ }
+ const reason=window.rebornServerFarmHandoffError||window.rebornFarmVerificationError;
+ if(!reason){node?.remove();return}
+ if(!node){node=document.createElement('div');node.id=id;
+  node.style.cssText='position:fixed;bottom:116px;right:10px;z-index:1400;max-width:240px;background:rgba(35,25,24,.93);color:#ffd9a4;border:1px solid #987350;border-radius:7px;padding:6px 8px;font:11px sans-serif;pointer-events:none';
+  document.body.appendChild(node)}
+ node.textContent='Фоновый фарм: '+String(reason).slice(0,100);
+},5000);
 window.addEventListener('reborn:combat-changed',()=>window.rebornScheduleFarmVerify(120));
 window.addEventListener('reborn:loadout-changed',()=>window.rebornScheduleFarmVerify(180));
 
