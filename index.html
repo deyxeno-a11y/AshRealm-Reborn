@@ -2240,8 +2240,33 @@ function buildAshgardTestMap(){
  for(let i=0;i<16;i++){let a=i*Math.PI/8;line([[835+Math.cos(a)*120,605+Math.sin(a)*120],[835+Math.cos(a)*160,605+Math.sin(a)*160]],'#d1b179',4)}
  poly([[835,493],[858,580],[939,605],[858,629],[835,715],[812,629],[731,605],[812,580]],'#36535a','#e1c18a',5);
  circle(835,605,29,'#267c80','#8ef2e3',5);
+ // Test-map v2: stone craftsmanship, ceremonial arches and lived-in market details.
+ for(const side of [0,1]){
+  const flip=side===0?1:-1,base=side===0?85:1587;
+  for(let k=0;k<3;k++){
+   const x=base+flip*k*95,y=535+(k%2)*66;
+   poly([[x-34,y+15],[x-28,y-34],[x+28,y-34],[x+34,y+15]],'#354754','#c0a27a',3);
+   poly([[x-23,y-31],[x,y-51],[x+23,y-31]],'#263c51','#bda16d',2);
+   rect(x-24,y+16,48,7,'#a58e6d');
+   for(let q=0;q<3;q++)rect(x-18+q*14,y-17,8,15,q===1?'#f3bd74':'#89c4b6');
+  }
+ }
+ // Weathered stone seams, subtle moss and brass drain grates.
+ for(let i=0;i<110;i++){const x=310+rnd()*1050,y=485+rnd()*430;line([[x,y],[x+8+rnd()*20,y-2]],i%4===0?'#7c997044':'#182c3955',1+rnd());}
+ for(const [x,y] of [[470,810],[1200,810],[585,505],[1088,505]]){
+  poly([[x-29,y-10],[x+29,y-10],[x+23,y+10],[x-23,y+10]],'#263b45','#b49a6b',2);
+  for(let q=-2;q<=2;q++)line([[x+q*9,y-7],[x+q*9,y+7]],'#a98d66',2);
+ }
+ // Carved temple capitals, stained-glass windows and layered stair shadows.
+ for(let i=0;i<6;i++){const x=606+i*90;poly([[x-11,204],[x+12,204],[x+19,218],[x-18,218]],'#c0ad8b','#30434c',2);}
+ for(const x of [615,1038]){poly([[x-20,285],[x,251],[x+20,285],[x+20,338],[x-20,338]],'#24606b','#c5aa7e',3);line([[x,255],[x,337]],'#91ded5',2);}
+ for(let i=0;i<5;i++){const y=395+i*17;rect(665-i*12,y,342+i*24,4,'#24384677');}
+ // Brass inlay and eight compass jewels around the central seal.
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=835+Math.cos(a)*188,y=605+Math.sin(a)*188;
+  poly([[x,y-11],[x+8,y],[x,y+11],[x-8,y]],'#2e9e9b','#d9bd82',2);
+ }
  // Fine atmospheric detail.
- for(let i=0;i<145;i++){const x=rnd()*W,y=470+rnd()*471;circle(x,y,1+rnd()*1.6,i%5===0?'#70c8b660':'#e3c79a3b')}
+ for(let i=0;i<145;i++{const x=rnd()*W,y=470+rnd()*471;circle(x,y,1+rnd()*1.6,i%5===0?'#70c8b660':'#e3c79a3b')}
  const vignette=g.createRadialGradient(835,485,180,835,485,990);vignette.addColorStop(0,'#07131b00');vignette.addColorStop(1,'#08131b66');rect(0,0,W,H,vignette);
 }
 buildAshgardTestMap();
