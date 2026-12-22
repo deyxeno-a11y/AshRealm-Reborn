@@ -802,7 +802,7 @@ function startBastionNpcRoute(type){
  window.rebornStopAuto?.();window.rebornSelectTarget?.(null);farmMove=false;farmTarget=null;
  const action=()=>{
   const stage=Number(localStorage.getItem(questKey()+'.bastionStoryStage')||0);
-  if((type==='merchant'||type==='smith')&&(stage===1||stage===4||stage===5)){
+  if((type==='merchant'||type==='smith')&&(stage===1||stage===10||stage===4||stage===5)){
    const seenKey=questKey()+'.bastionServicesSeen';
    let seen={};try{seen=JSON.parse(localStorage.getItem(seenKey)||'{}')}catch{}
    const merchant=type==='merchant';
@@ -810,7 +810,8 @@ function startBastionNpcRoute(type){
     (stage===5?['Караван из Долины Угасших так и не вернулся. Последний возница говорил о странном свете возле старых врат.','Я передам тебе записи о караване. Расскажи обо всём Леди Серафиме.']:['Добро пожаловать в Кристальный бастион! Я снабжаю защитников города всем необходимым.','Кристаллы на востоке слабеют, а караваны приходят всё реже. Передай Серафиме, что припасы пока есть.']):
     (stage===4?['Я исследовал осколок второго ключа. Его руна совпадает с печатью, о которой говорила Серафима.','След ведёт к пропавшему каравану. Торговец может знать больше.']:['Я мастер Кристального бастиона. Наши печати питаются от кристального сердца под городом.','Последнее время оно угасает. Я проверю древние руны, пока ты выполняешь поручение Серафимы.']);
    showStory(merchant?'Торговец · Кристальный бастион':'Мастер · Кристальный бастион',false,lines,()=>{
-    if(stage===1){seen[merchant?'shop':'craft']=true;localStorage.setItem(seenKey,JSON.stringify(seen))}
+    if(stage===1&&merchant){seen.shop=true;localStorage.setItem(seenKey,JSON.stringify(seen));localStorage.setItem(questKey()+'.bastionStoryStage','9')}
+    if(stage===10&&!merchant){seen.craft=true;localStorage.setItem(seenKey,JSON.stringify(seen));localStorage.setItem(questKey()+'.bastionStoryStage','11')}
     if(stage===4&&!merchant)localStorage.setItem(questKey()+'.bastionStoryStage','5');
     if(stage===5&&merchant)localStorage.setItem(questKey()+'.bastionStoryStage','6');
     window.rebornStorySave?.();updateQuestHud();
@@ -832,14 +833,14 @@ function startQuestRoute(npc,action){if(hero.x>=BW||deathFx||teleportFx)return;w
  e.style.pointerEvents='auto';e.style.cursor='pointer';
  const ascReady=window.rebornAscensionOnline?.completed(1)===true;
  const bs=Number(localStorage.getItem(questKey()+'.bastionStoryStage')||0);let sv={};try{sv=JSON.parse(localStorage.getItem(questKey()+'.bastionServicesSeen')||'{}')}catch{}
- const objective=bastionModule?.inBastion(hero.x,hero.y)?(bs===1?(!sv.shop?'Поговорить с торговцем':!sv.craft?'Поговорить с мастером':'Вернуться к Леди Серафиме'):bs===0?'Поговорить с Леди Серафимой':bs===4?'Поговорить с мастером':bs===5?'Поговорить с торговцем':bs===7?'Поговорить с архивариусом':'Продолжить сюжет у Леди Серафимы'): 'Кристальный бастион';
+ const objective=bastionModule?.inBastion(hero.x,hero.y)?(bs===1?'Поговорить с торговцем':bs===9?'Вернуться к Леди Серафиме':bs===10?'Поговорить с мастером':bs===11?'Вернуться к Леди Серафиме':bs===0?'Поговорить с Леди Серафимой':bs===4?'Поговорить с мастером':bs===5?'Поговорить с торговцем':bs===7?'Поговорить с архивариусом':'Продолжить сюжет у Леди Серафимы'): 'Кристальный бастион';
  e.textContent=ascReady?'◆ Глава II · Поручение Элианы: '+objective:'◆ Путь в бастион · Прими первое Возвышение';
  e.onclick=async()=>{
   if(deathFx||teleportFx)return;
   if(bastionModule?.inBastion(hero.x,hero.y)){
    const stage=Number(localStorage.getItem(questKey()+'.bastionStoryStage')||0);
    let seen={};try{seen=JSON.parse(localStorage.getItem(questKey()+'.bastionServicesSeen')||'{}')}catch{}
-   const next=stage===1?(!seen.shop?'merchant':!seen.craft?'smith':'seraphina'):stage===4?'smith':stage===5?'merchant':stage===7?'archivist':'seraphina';
+   const next=stage===1?'merchant':stage===9?'seraphina':stage===10?'smith':stage===11?'seraphina':stage===4?'smith':stage===5?'merchant':stage===7?'archivist':'seraphina';
    startBastionNpcRoute(next);return;
   }
   const online=window.rebornAscensionOnline;
@@ -2936,7 +2937,7 @@ function open(k){if((k==='shop'||k==='craft')&&bastionModule?.inBastion(hero.x,h
 if(k==='bastion-story'){
  body.replaceChildren();clearTimeout(rhCloseTimer);panel.hidden=true;panel.classList.remove('rh-closing');rhCurrent=null;
  const key=questKey()+'.bastionStoryStage',seenKey=questKey()+'.bastionServicesSeen';
- let stage=Math.max(0,Math.min(8,Number(localStorage.getItem(key)||0))),seen={};
+ let stage=Math.max(0,Math.min(11,Number(localStorage.getItem(key)||0))),seen={};
  try{seen=JSON.parse(localStorage.getItem(seenKey)||'{}')}catch{}
  const introduction=[
  'Добро пожаловать в Кристальный бастион, путник. Я Серафина, хранительница его кристального сердца.',
@@ -2944,9 +2945,9 @@ if(k==='bastion-story'){
  'За стенами лежит Долина Угасших. Кристаллы, веками питавшие наши защитные печати, темнеют.',
  'Осмотрись в бастионе: поговори с торговцем и мастером. После возвращайся ко мне.'
  ];
- const dialogue=stage===0?introduction:stage===1?['Торговец и мастер помогут тебе подготовиться. Поговори с обоими, затем возвращайся ко мне.']:stage===2?['Ты познакомился с бастионом. Теперь я могу доверить тебе тайну нашего кристального сердца.']:stage===3?['Глава IV. Угасшее сердце. Кристалл под бастионом гаснет не от времени. Кто-то стирает имена хранителей из его памяти.','Семь имён поддерживали печать. Шесть ещё светятся. Седьмое — твоё, хотя ты никогда не был здесь.','Мастер бастиона нашёл на обломке старого ключа ту же руну, что ты принёс из Эшгарда. Поговори с ним.']:stage===4?['Мастер бастиона изучает печать второго ключа. Узнай, что ему удалось обнаружить.']:stage===5?['Торговец знает о пропавшем караване. Расспроси его о последнем путешествии через долину.']:stage===6?['Ты вернулся с известием о караване. Значит, врата откликнулись ещё до твоего появления.','Седьмое имя не принадлежит ни живому, ни мёртвому. Оно принадлежит тому, кто однажды отказался от клятвы.','Найди архивариуса Эйрена. Он хранит запретные летописи Бастиона.']:['Архивариус Эйрен поможет разобраться в тайне хранителей. Найди его в бастионе.'];
+ const dialogue=stage===0?introduction:stage===1?['Начни с торговца. Узнай, как обстоят дела с припасами и караванами, затем вернись ко мне.']:stage===9?['Ты поговорил с торговцем? Расскажи, что удалось узнать.','Значит, припасы пока есть, но караваны приходят всё реже… Дорога через Долину Угасших становится опасной.','Хорошо, что ты принёс эти вести. Теперь отправляйся к мастеру: он изучает кристальное сердце и защитные печати бастиона. Узнай, почему они ослабевают.']:stage===10?['Мастер ждёт тебя в кузнице. Поговори с ним и возвращайся с ответом.']:stage===11?['Ты вернулся от мастера. Что он рассказал о кристальном сердце?','Печати слабеют вместе с сердцем… Значит, это не просто нехватка кристаллов. Кто-то вмешивается в древнюю защиту бастиона.','Спасибо. Теперь ты знаешь, что происходит в городе. Я расскажу тебе о седьмом имени хранителей.']:stage===2?['Ты познакомился с бастионом. Теперь я могу доверить тебе тайну нашего кристального сердца.']:stage===3?['Глава IV. Угасшее сердце. Кристалл под бастионом гаснет не от времени. Кто-то стирает имена хранителей из его памяти.','Семь имён поддерживали печать. Шесть ещё светятся. Седьмое — твоё, хотя ты никогда не был здесь.','Мастер бастиона нашёл на обломке старого ключа ту же руну, что ты принёс из Эшгарда. Поговори с ним.']:stage===4?['Мастер бастиона изучает печать второго ключа. Узнай, что ему удалось обнаружить.']:stage===5?['Торговец знает о пропавшем караване. Расспроси его о последнем путешествии через долину.']:stage===6?['Ты вернулся с известием о караване. Значит, врата откликнулись ещё до твоего появления.','Седьмое имя не принадлежит ни живому, ни мёртвому. Оно принадлежит тому, кто однажды отказался от клятвы.','Найди архивариуса Эйрена. Он хранит запретные летописи Бастиона.']:['Архивариус Эйрен поможет разобраться в тайне хранителей. Найди его в бастионе.'];
  showStory('Леди Серафина · Хранительница бастиона',true,dialogue,()=>{
-  const next=stage===0?1:stage===1&&seen.shop&&seen.craft?2:stage===2?3:stage===3?4:stage===6?7:stage;
+  const next=stage===0?1:stage===9?10:stage===11?2:stage===2?3:stage===3?4:stage===6?7:stage;
   if(next!==stage){localStorage.setItem(key,String(next));window.rebornStorySave?.()}
  },-1);
  return; // Standard story dialogue owns the screen; do not reopen the empty side panel.
