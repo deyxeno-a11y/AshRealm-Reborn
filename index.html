@@ -569,7 +569,12 @@ window.rebornLoadoutEnter=async function(id){
    if(remote&&Object.keys(remote).length){
     // Server is authoritative: another device's stale local wallet must never overwrite it.
     localStorage.setItem(key,JSON.stringify(remote));
-   }else if(local&&Object.keys(kind==='skills'?local.learned||{}:local).length)await rebornLoadoutRpc(kind,local);
+   }else if(local&&Object.keys(kind==='skills'?local.learned||{}:local).length){
+    // First-device migration: confirm the server actually stored the legacy loadout.
+    await rebornLoadoutRpc(kind,local);
+    const confirmed=await rebornLoadoutRpc(kind,null);
+    if(JSON.stringify(confirmed)!==JSON.stringify(local))throw Error('loadout_verification_failed');
+   }
   }catch(e){console.warn('Loadout restore:',kind,e.message);failed.push(kind)}
  }
  if(id!==window.rebornCharacterId)return false;
