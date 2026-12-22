@@ -1,13 +1,13 @@
 // Hand-drawn Canvas NPC models for Crystal Bastion. No generated image assets.
 export const BASTION_NPCS=[
- {x:361,y:277,name:'Страж',type:'guard',seed:0},
- {x:436,y:306,name:'Страж',type:'guard',seed:1},
- {x:722,y:301,name:'Хранитель портала',type:'keeper'},
- {x:699,y:449,name:'Леди Серафина',type:'seraphina'},
- {x:1105,y:463,name:'Житель',type:'villager',seed:0},
- {x:1358,y:530,name:'Торговец',type:'merchant'},
- {x:1540,y:574,name:'Мастер',type:'smith'},
- {x:722,y:319,name:'Житель',type:'villager',seed:1}
+ {x:316,y:367,name:'Страж',type:'guard',seed:0},
+ {x:370,y:385,name:'Страж',type:'guard',seed:1},
+ {x:725,y:350,name:'Хранитель портала',type:'keeper'},
+ {x:550,y:480,name:'Леди Серафина',type:'seraphina'},
+ {x:568,y:400,name:'Житель',type:'villager',seed:0},
+ {x:1000,y:535,name:'Торговец',type:'merchant'},
+ {x:1125,y:563,name:'Мастер',type:'smith'},
+ {x:820,y:498,name:'Житель',type:'villager',seed:1}
 ];
 function path(g,pts,fill,stroke='#302b37',lw=2){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
 function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
