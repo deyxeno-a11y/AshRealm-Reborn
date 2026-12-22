@@ -26,7 +26,7 @@ function refreshTopics(zone){
  for(const topic of wanted)subscribe(topic);
 }
 function closeSocket(){
- const old=ws;ws=null;joined.clear();heartbeatRef=null;
+ const old=ws;ws=null;joined.clear();heartbeatRef=null;window.rebornRealtimeCombatConnected=false;
  if(old)try{old.close()}catch{}
  window.rebornRealtimeStatus='polling';
 }
@@ -58,7 +58,7 @@ function connect(zone){
     return;
    }
    if(m.event==='phx_close'||m.event==='phx_error'){closeSocket();retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2);return}
-   if(m.event==='system'&&m.payload?.extension==='postgres_changes'){const state=joined.get(m.topic);if(!state)return;if(m.payload.status==='ok'){state.ready=true;retryDelay=1000;hint=true;window.rebornRealtimeStatus='connected';if(m.topic===configTopic)configHint=true}else{closeSocket();retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2)}return}
+   if(m.event==='system'&&m.payload?.extension==='postgres_changes'){const state=joined.get(m.topic);if(!state)return;if(m.payload.status==='ok'){state.ready=true;retryDelay=1000;hint=true;window.rebornRealtimeStatus='connected';window.rebornRealtimeCombatConnected=channelReady('realtime:reborn-combat:forest');if(m.topic===configTopic)configHint=true}else{closeSocket();retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2)}return}
    if(m.event!=='postgres_changes'||!channelReady(m.topic)||m.payload?.data?.table!=='reborn_realtime_hints'||m.payload?.data?.record?.topic!==m.topic.slice('realtime:'.length))return;
    if(m.topic===worldTopic(String(window.rebornWorldLocal?.zone||'')))hint=true;
    if(m.topic===configTopic)configHint=true;
@@ -90,7 +90,7 @@ async function tick(){
  connect(zone);
  if(configHint&&!document.hidden&&now-lastConfig>=1000){configHint=false;lastConfig=now;window.rebornLiveUpdates?.refresh?.();window.rebornHotRuntime?.refresh?.()}
  if(busy)return;
- const live=channelReady(worldTopic(zone));
+ const live=channelReady(worldTopic(zone));window.rebornRealtimeCombatConnected=channelReady('realtime:reborn-combat:forest');
  const changed=!lastPosition||Math.hypot(local.x-lastPosition.x,local.y-lastPosition.y)>=5||local.dir!==lastPosition.dir||local.moving!==lastPosition.moving;
  const write=(!lastPosition&&now-lastWrite>=1500)||now-lastWrite>=(live?4000:1500)||(!!lastPosition&&changed&&now-lastWrite>=(live?400:750));
  // Poll the roster even when Realtime is unavailable (mobile networks, blocked WS).
