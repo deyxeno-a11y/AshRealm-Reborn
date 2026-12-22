@@ -4,25 +4,25 @@
  <rect x="790" y="183" width="882" height="337" fill="url(#unifiedWall)"/>
  <path d="M790 190H1672" stroke="#e4d5ae" stroke-width="11"/>
  <path d="M790 210H1672" stroke="#385a70" stroke-width="6"/>
- <path d="M775 190L843 115L911 190Z" fill="#2b4a60" stroke="#e7d7ae" stroke-width="7"/>
+ 
  <path d="M796 470V310Q843 236 890 310V470Z" fill="#26475e" stroke="#d9d3b8" stroke-width="6"/>
  <path d="M843 307l19 44-19 43-19-43Z" fill="#57d6d3" stroke="#c5fff2" stroke-width="3"/>
- <path d="M908 213V474" stroke="#577587" stroke-width="7"/><path d="M913 190L981 115L1049 190Z" fill="#2b4a60" stroke="#e7d7ae" stroke-width="7"/>
+ <path d="M908 213V474" stroke="#577587" stroke-width="7"/>
  <path d="M934 470V310Q981 236 1028 310V470Z" fill="#26475e" stroke="#d9d3b8" stroke-width="6"/>
  <path d="M981 307l19 44-19 43-19-43Z" fill="#57d6d3" stroke="#c5fff2" stroke-width="3"/>
- <path d="M1046 213V474" stroke="#577587" stroke-width="7"/><path d="M1051 190L1119 115L1187 190Z" fill="#2b4a60" stroke="#e7d7ae" stroke-width="7"/>
+ <path d="M1046 213V474" stroke="#577587" stroke-width="7"/>
  <path d="M1072 470V310Q1119 236 1166 310V470Z" fill="#26475e" stroke="#d9d3b8" stroke-width="6"/>
  <path d="M1119 307l19 44-19 43-19-43Z" fill="#57d6d3" stroke="#c5fff2" stroke-width="3"/>
- <path d="M1184 213V474" stroke="#577587" stroke-width="7"/><path d="M1189 190L1257 115L1325 190Z" fill="#2b4a60" stroke="#e7d7ae" stroke-width="7"/>
+ <path d="M1184 213V474" stroke="#577587" stroke-width="7"/>
  <path d="M1210 470V310Q1257 236 1304 310V470Z" fill="#26475e" stroke="#d9d3b8" stroke-width="6"/>
  <path d="M1257 307l19 44-19 43-19-43Z" fill="#57d6d3" stroke="#c5fff2" stroke-width="3"/>
- <path d="M1322 213V474" stroke="#577587" stroke-width="7"/><path d="M1327 190L1395 115L1463 190Z" fill="#2b4a60" stroke="#e7d7ae" stroke-width="7"/>
+ <path d="M1322 213V474" stroke="#577587" stroke-width="7"/>
  <path d="M1348 470V310Q1395 236 1442 310V470Z" fill="#26475e" stroke="#d9d3b8" stroke-width="6"/>
  <path d="M1395 307l19 44-19 43-19-43Z" fill="#57d6d3" stroke="#c5fff2" stroke-width="3"/>
- <path d="M1460 213V474" stroke="#577587" stroke-width="7"/><path d="M1465 190L1533 115L1601 190Z" fill="#2b4a60" stroke="#e7d7ae" stroke-width="7"/>
+ <path d="M1460 213V474" stroke="#577587" stroke-width="7"/>
  <path d="M1486 470V310Q1533 236 1580 310V470Z" fill="#26475e" stroke="#d9d3b8" stroke-width="6"/>
  <path d="M1533 307l19 44-19 43-19-43Z" fill="#57d6d3" stroke="#c5fff2" stroke-width="3"/>
- <path d="M1598 213V474" stroke="#577587" stroke-width="7"/><path d="M1603 190L1671 115L1739 190Z" fill="#2b4a60" stroke="#e7d7ae" stroke-width="7"/>
+ <path d="M1598 213V474" stroke="#577587" stroke-width="7"/>
  <path d="M1624 470V310Q1671 236 1718 310V470Z" fill="#26475e" stroke="#d9d3b8" stroke-width="6"/>
  <path d="M1671 307l19 44-19 43-19-43Z" fill="#57d6d3" stroke="#c5fff2" stroke-width="3"/>
  <path d="M1736 213V474" stroke="#577587" stroke-width="7"/><path d="M790 475H1672" stroke="#e5d5aa" stroke-width="10"/>
