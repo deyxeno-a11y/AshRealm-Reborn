@@ -1362,6 +1362,13 @@ async function rebornInventoryEnter(id){
   let result=await rebornInventoryRpc(id,null);if(window.rebornCharacterId!==id)return;
   inventoryRevision=Number(result.revision)||0;
   if(Array.isArray(result.items)){
+   // Never silently discard an older device's items: preserve a local backup for recovery.
+   const existing=localStorage.getItem(key);
+   if(existing&&existing!==JSON.stringify(result.items)){
+    try{const parsed=JSON.parse(existing);if(Array.isArray(parsed)&&parsed.length)
+      localStorage.setItem(key+'.backup.'+Date.now(),existing);
+    }catch{}
+   }
    localStorage.setItem(key,JSON.stringify(result.items));
   }else{
    let local=[];try{local=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
@@ -1400,6 +1407,15 @@ function rebornInventorySave(key,rows){
   }
  });
 }
+// Retry hydration if the first request failed (e.g. brief mobile network loss).
+let inventoryRetryBusy=false;
+setInterval(async()=>{
+ const id=window.rebornCharacterId;
+ if(!id||!document.body.classList.contains('reborn-playing')||inventoryRetryBusy)return;
+ if(inventoryReadyId===id)return;
+ inventoryRetryBusy=true;
+ try{await rebornInventoryEnter(id)}finally{inventoryRetryBusy=false}
+},15000);
 window.rebornInventoryFlush=()=>inventoryWriteQueue;
 window.rebornInventoryStatus=()=>({character:window.rebornCharacterId,ready:inventoryReadyId===window.rebornCharacterId,revision:inventoryRevision,lastSync:window.rebornInventoryLastSync||null,error:window.rebornInventorySyncError||null,state:window.rebornInventorySyncState||'loading'});
 window.rebornInventoryForceSync=async()=>{
