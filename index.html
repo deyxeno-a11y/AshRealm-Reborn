@@ -1503,10 +1503,13 @@ async function rebornInventoryEnter(id){
   if(Array.isArray(result.items)){
    // Never silently discard an older device's items: preserve a local backup for recovery.
    const existing=localStorage.getItem(key);
-   if(existing&&!rebornInventorySame(JSON.parse(existing),result.items)){
-    try{const parsed=JSON.parse(existing);if(Array.isArray(parsed)&&parsed.length)
+   if(existing){
+    // A malformed legacy local bag must not abort restoration of valid server items.
+    try{
+     const parsed=JSON.parse(existing);
+     if(Array.isArray(parsed)&&parsed.length&&!rebornInventorySame(parsed,result.items))
       localStorage.setItem(key+'.backup.'+Date.now(),existing);
-    }catch{}
+    }catch(e){console.warn('Invalid local inventory backup:',e.message)}
    }
    localStorage.setItem(key,JSON.stringify(result.items));
   }else{
