@@ -2266,7 +2266,7 @@ function buildAshgardTestMap(){
   poly([[x,y-11],[x+8,y],[x,y+11],[x-8,y]],'#2e9e9b','#d9bd82',2);
  }
  // Fine atmospheric detail.
- for(let i=0;i<145;i++{const x=rnd()*W,y=470+rnd()*471;circle(x,y,1+rnd()*1.6,i%5===0?'#70c8b660':'#e3c79a3b')}
+ for(let i=0;i<145;i++){const x=rnd()*W,y=470+rnd()*471;circle(x,y,1+rnd()*1.6,i%5===0?'#70c8b660':'#e3c79a3b')}
  const vignette=g.createRadialGradient(835,485,180,835,485,990);vignette.addColorStop(0,'#07131b00');vignette.addColorStop(1,'#08131b66');rect(0,0,W,H,vignette);
 }
 buildAshgardTestMap();
