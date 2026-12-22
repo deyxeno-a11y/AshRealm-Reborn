@@ -26,15 +26,20 @@ async function sync(){
  finally{busy=false}
 }
 
+let handoffBusy=false;
 async function handoff(){
- const c=context();if(!c||!document.hidden)return;
+ const c=context();if(!c||!document.hidden||handoffBusy)return;
+ handoffBusy=true;
  try{
+  await sync();
+  if(!same(c,context())||!document.hidden)return;
   const r=await fetch(url.replace('reborn_combat_runtime','reborn_server_farm_handoff'),{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({p_token:c.token,p_character_id:c.id,p_device_id:c.device}),keepalive:true});
-  const d=await r.json();window.rebornFarmHandoffStatus=d.ok?'server_owned':d.error;
+  const d=await r.json();window.rebornFarmHandoffStatus=d.ok?'server_owned':(d.error||'handoff_rejected');
   if(d.ok&&active)active.blocked=true;
  }catch(e){window.rebornFarmHandoffStatus=String(e.message)}
+ finally{handoffBusy=false}
 }
 window.rebornCombatRuntime={sync};
-setInterval(sync,2000);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{sync();if(document.hidden)setTimeout(handoff,300)});window.addEventListener('pagehide',sync);
+setInterval(sync,2000);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{sync();if(document.hidden)handoff()});window.addEventListener('pagehide',sync);
 sync();
 })();
