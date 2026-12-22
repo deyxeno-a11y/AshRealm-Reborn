@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const url='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_shared_forest',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
-const states=new Map();const pendingHits=new Map();const seenOaths=new Set(),seenImpacts=new Set();let oathPollUntil=0;let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,refreshQueued=false,lastRefresh=0,lastErrorNotice=0;
+const states=new Map();const pendingHits=new Map();const announcedDeaths=new Set();const seenOaths=new Set(),seenImpacts=new Set();let oathPollUntil=0;let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,refreshQueued=false,lastRefresh=0,lastErrorNotice=0;
 const counts={wolf:32,boar:28,bandit:26,spirit:24,golem:22,spider:24,bear:22,leprechaun:22,thorn:18,bog:18,crypt:16,cinder:16,crystal:16,wraith:16,knight:14,sentinel:14};
 const zoneOk=()=>['forest','sanctuary'].includes(window.rebornWorldLocal?.zone);
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
@@ -34,7 +34,7 @@ async function rpc(c,action,extra={},retry=false){
 }
 async function refresh(urgent=false){
  const c=context();if(!c||!zoneOk()){ready=false;return}
- if(c.id!==owner){owner=c.id;pendingHits.clear();states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();refreshQueued=false;lastRefresh=0}
+ if(c.id!==owner){owner=c.id;pendingHits.clear();announcedDeaths.clear();states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();refreshQueued=false;lastRefresh=0}
  if(busy){if(urgent)refreshQueued=true;return}
  if(Date.now()-lastRefresh<300){if(urgent)refreshQueued=true;return;}
  busy=true;lastRefresh=Date.now();
@@ -79,7 +79,12 @@ function hit(e,d,proof){
   if(!data.accepted){combatError(data.error||data.reason||'stale_generation');refresh(true)}
   if(data.accepted&&calculated)window.rebornCombatText?.(data.miss?'miss':proof.critical?'critical':'damage',data.miss?0:(data.calculatedDamage??damage),e.x,e.y);
   if(data.accepted&&data.killed){
-   window.rebornSharedMobKilled?.({id,kind:e.kind,hp:0,x,y,deathAt:performance.now()},data.reward);
+   const deathKey=id+':'+row.generation;
+   if(!announcedDeaths.has(deathKey)){
+    announcedDeaths.add(deathKey);if(announcedDeaths.size>2048)announcedDeaths.delete(announcedDeaths.values().next().value);
+    window.rebornSharedMobKilled?.({id,kind:e.kind,hp:0,x,y,deathAt:performance.now()},data.reward);
+   }
+   // Always forward server receipts: receipt IDs, not animation dedupe, control item delivery.
    window.rebornForestRewards.receive?.(c.id,data.reward?.receipt);
   }
   applyOath(c,data.ascension);
