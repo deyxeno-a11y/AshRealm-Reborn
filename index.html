@@ -800,7 +800,25 @@ function startBastionNpcRoute(type){
  const origin=bastionModule.BASTION_ORIGIN;
  const point={x:origin.x+npc.x,y:origin.y+npc.y};
  window.rebornStopAuto?.();window.rebornSelectTarget?.(null);farmMove=false;farmTarget=null;
- const action=()=>activateBastionNpc(npc);
+ const action=()=>{
+  const stage=Number(localStorage.getItem(questKey()+'.bastionStoryStage')||0);
+  if((type==='merchant'||type==='smith')&&(stage===1||stage===4||stage===5)){
+   const seenKey=questKey()+'.bastionServicesSeen';
+   let seen={};try{seen=JSON.parse(localStorage.getItem(seenKey)||'{}')}catch{}
+   const merchant=type==='merchant';
+   const lines=merchant?
+    (stage===5?['Караван из Долины Угасших так и не вернулся. Последний возница говорил о странном свете возле старых врат.','Я передам тебе записи о караване. Расскажи обо всём Леди Серафиме.']:['Добро пожаловать в Кристальный бастион! Я снабжаю защитников города всем необходимым.','Кристаллы на востоке слабеют, а караваны приходят всё реже. Передай Серафиме, что припасы пока есть.']):
+    (stage===4?['Я исследовал осколок второго ключа. Его руна совпадает с печатью, о которой говорила Серафима.','След ведёт к пропавшему каравану. Торговец может знать больше.']:['Я мастер Кристального бастиона. Наши печати питаются от кристального сердца под городом.','Последнее время оно угасает. Я проверю древние руны, пока ты выполняешь поручение Серафимы.']);
+   showStory(merchant?'Торговец · Кристальный бастион':'Мастер · Кристальный бастион',false,lines,()=>{
+    if(stage===1){seen[merchant?'shop':'craft']=true;localStorage.setItem(seenKey,JSON.stringify(seen))}
+    if(stage===4&&!merchant)localStorage.setItem(questKey()+'.bastionStoryStage','5');
+    if(stage===5&&merchant)localStorage.setItem(questKey()+'.bastionStoryStage','6');
+    window.rebornStorySave?.();updateQuestHud();
+   },-1);
+   return;
+  }
+  activateBastionNpc(npc);
+ };
  if(Math.hypot(hero.x-point.x,hero.y-point.y)<105){action();return true}
  const route=bastionFindRoute(hero,point);
  questRoute={npc:point,action,owner:window.rebornCharacterId,bastion:true,waypoints:route,index:0};
