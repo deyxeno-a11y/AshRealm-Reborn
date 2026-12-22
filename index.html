@@ -2191,6 +2191,14 @@ async function rebornServerFarmHandoffOnBackground(){
     await new Promise(resolve=>setTimeout(resolve,80));
   }
   if(rebornFarmCheckpointPending)return;
+  // Refresh verified combat state immediately before transferring ownership.
+  if(rebornFarmVerificationPending){
+   const until=Date.now()+1800;
+   while(rebornFarmVerificationPending&&Date.now()<until)
+    await new Promise(resolve=>setTimeout(resolve,60));
+  }
+  if(rebornFarmVerificationPending)return;
+  if(!await rebornFarmVerifyCombat())return;
   await rebornFarmCheckpointSync();
   if(!document.hidden||window.rebornCharacterId!==id||!window.rebornAutoBattle)return;
   const response=await fetch('https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_server_farm_handoff',{
