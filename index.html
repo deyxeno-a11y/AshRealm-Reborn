@@ -865,6 +865,14 @@ function startQuestRoute(npc,action){if(hero.x>=BW||deathFx||teleportFx)return;w
    const fresh=q.fixedCorridor?[[650,510],[700,525],[760,520],[850,520],[950,530],[1000,535]].filter(([x])=>x>hero.x-bastionModule.BASTION_ORIGIN.x+18).map(([x,y])=>({x:bastionModule.BASTION_ORIGIN.x+x,y:bastionModule.BASTION_ORIGIN.y+y})):bastionFindRoute(hero,q.npc);
    if(fresh.length){q.waypoints=fresh;q.index=0;}
    q.stuckCount=(q.stuckCount||0)+1;
+   // Never leave a storyline quest permanently blocked by Bastion scenery.
+   // If the character cannot leave a collision pocket, allow the NPC conversation.
+   if(q.stuckCount>=3){
+    questRoute=null;target=null;
+    window.notify?.('Проход перекрыт. Открываю разговор с персонажем задания.');
+    q.action();
+    return;
+   }
   }else q.stuckCount=0;
   q.lastPosition={x:hero.x,y:hero.y};q.lastCheck=now;
  }
