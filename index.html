@@ -663,7 +663,7 @@ window.rebornLoadoutEnter=async function(id){
  }
  if(id!==window.rebornCharacterId||serial!==rebornLoadoutRestoreSerial)return false;
  window.rebornLoadoutRestoreStatus=failed.length?'error':'synced';window.rebornLoadoutRestoreErrors=failed;
- if(failed.length){window.notify?.('Не удалось загрузить экипировку или умения с сервера. Повторяем загрузку.');return false}
+ if(failed.length){window.notify?.('Экипировка или умения пока не синхронизированы. Локальные данные сохранены, повторная загрузка будет выполнена автоматически.');return true}
  window.rebornRefreshLearned?.();window.refreshRebornStats?.();return true;
 };
 let rebornLoadoutRetryBusy=false;
