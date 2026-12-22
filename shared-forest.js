@@ -93,7 +93,7 @@ if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('serv
  setInterval(()=>{panel.hidden=!context()||!zoneOk();if(panel.hidden)return;const rows=shadowRows(),mine=rows.filter(r=>r.targetSelf);panel.textContent='Серверный бой · сравнение\nАктивных монстров: '+rows.length+' · Преследуют вас: '+mine.length+'\nHP игрока не изменяется этим тестом.\n'+mine.slice(0,8).map(r=>r.id+' · '+({chase:'Погоня',combat:'Бой',windup:'Замах',returning:'Возврат',blocked:'Препятствие'}[r.phase]||r.phase)+'\n'+Math.round(r.x)+', '+Math.round(r.y)+' · Атак: '+r.sequence+(r.damage==null?'':' · расчёт урона: '+r.damage)).join('\n')},500);
 }
 /* Adaptive near-real-time snapshots: foreground combat updates faster; background farming keeps syncing without a busy request loop. */
-setInterval(()=>{const interval=document.hidden?1800:700;if(Date.now()<oathPollUntil||Date.now()-lastRefresh>=interval)refresh()},200);
+setInterval(()=>{const interval=document.hidden?1800:window.rebornRealtimeCombatConnected?2500:700;if(Date.now()<oathPollUntil||Date.now()-lastRefresh>=interval)refresh()},200);
 window.addEventListener('online',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
