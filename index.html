@@ -611,7 +611,7 @@ window.rebornLoadoutEnter=async function(id){
     // Never resurrect stale equipment from a second device.
     if(typeof remote!=='object'||Array.isArray(remote))throw Error('invalid_server_loadout');
     localStorage.setItem(key,JSON.stringify(remote));
-   }else if(local&&Object.keys(kind==='skills'?local.learned||{}:local).length){
+   }else if(local&&typeof local==='object'&&!Array.isArray(local)&&(kind==='skills'?(Object.keys(local.learned||{}).length>0||Number(local.gold)>0||local.funded===true):Object.keys(local).length>0)){
     // First-device migration: confirm the server actually stored the legacy loadout.
     await rebornLoadoutRpc(kind,local);
     const confirmed=await rebornLoadoutRpc(kind,null);
