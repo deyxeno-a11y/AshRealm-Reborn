@@ -1373,7 +1373,9 @@ async function rebornInventoryEnter(id){
   if(window.rebornCharacterId!==id)return;
   window.rebornInventory=null;inventoryReadyId=id;
   window.rebornInventorySyncError=null;
- }catch(e){console.warn('Inventory restore:',e.message);window.rebornInventorySyncError=e.message;}
+  window.rebornInventoryLastSync=Date.now();
+  window.rebornInventorySyncState='synced';
+ }catch(e){console.warn('Inventory restore:',e.message);window.rebornInventorySyncError=e.message;window.rebornInventorySyncState='error';window.notify?.('Ошибка загрузки инвентаря с сервера: '+e.message);}
 }
 window.rebornInventoryEnter=rebornInventoryEnter;
 function rebornInventorySave(key,rows){
@@ -1387,10 +1389,10 @@ function rebornInventorySave(key,rows){
    const result=await rebornInventoryRpc(id,snapshot,inventoryRevision);
    inventoryRevision=Number(result.revision)||inventoryRevision+1;
    if(inventoryPending===snapshot)inventoryPending=null;
-   window.rebornInventorySyncError=null;
+   window.rebornInventorySyncError=null;window.rebornInventoryLastSync=Date.now();window.rebornInventorySyncState='synced';
   }catch(e){
-   window.rebornInventorySyncError=e.message;
-   console.warn('Inventory save:',e.message);
+   window.rebornInventorySyncError=e.message;window.rebornInventorySyncState='error';
+   console.warn('Inventory save:',e.message);window.notify?.('Инвентарь не сохранён на сервере: '+e.message);
    if(e.message==='inventory_conflict'){
     inventoryReadyId=null;
     window.notify?.('Инвентарь изменён на другом устройстве. Перезайди персонажем для синхронизации.');
@@ -1399,6 +1401,15 @@ function rebornInventorySave(key,rows){
  });
 }
 window.rebornInventoryFlush=()=>inventoryWriteQueue;
+window.rebornInventoryStatus=()=>({character:window.rebornCharacterId,ready:inventoryReadyId===window.rebornCharacterId,revision:inventoryRevision,lastSync:window.rebornInventoryLastSync||null,error:window.rebornInventorySyncError||null,state:window.rebornInventorySyncState||'loading'});
+window.rebornInventoryForceSync=async()=>{
+ const id=window.rebornCharacterId;if(!id)return false;
+ if(inventoryReadyId!==id){await rebornInventoryEnter(id);return inventoryReadyId===id;}
+ const bag=materialBag();persistMaterialBag(bag);await inventoryWriteQueue;return !window.rebornInventorySyncError;
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&inventoryReadyId===window.rebornCharacterId)window.rebornInventoryForceSync().catch(console.warn)});
+window.addEventListener('pagehide',()=>{if(inventoryReadyId===window.rebornCharacterId)window.rebornInventoryForceSync().catch(console.warn)});
+
 function materialBag(){const key='reborn.materials.wipe20261221.'+window.rebornCharacterId;if(!window.rebornInventory||window.rebornInventory.materialKey!==key){let items=[],receipts=new Map();try{const rows=JSON.parse(localStorage.getItem(key)||'[]');const meta=rows.find(q=>q.id==='__server_receipts_v1');if(Array.isArray(meta?.receipts))for(const pair of meta.receipts)if(Array.isArray(pair)&&typeof pair[0]==='string')receipts.set(pair[0],pair[1]===true);items=rows.map(q=>({...[...materialDefs,...travelerDefs,recoveryPotion,returnScroll,newcomerHastePotion,newcomerGiftBox,soulCharge,...enchantScrollDefs,...elixirDefs].find(d=>d.id===(q.craftCritical===true||String(q.id).startsWith('newcomer-bound-')?q.baseId:q.id)),quantity:q.quantity,...(String(q.id).startsWith('newcomer-bound-')?{id:q.id,baseId:q.baseId,name:({recovery:'Зелье восстановления',haste:'Зелье ускорения','return-scroll':'Свиток возвращения'})[q.baseId]+' · Привязано',description:'Непередаваемая награда новичка. Расходование ожидает серверного подключения.'}:{}),...(q.bound===true?{bound:true,tradeable:false,bindOn:'character'}:{}),...(q.craftCritical===true&&travelerDefs.some(d=>d.id===q.baseId)&&String(q.id).startsWith(q.baseId+'-crit-')?{id:q.id,baseId:q.baseId,craftCritical:true,bound:false,tradeable:true,bindOn:null}:{})})).filter(q=>q.name)}catch{}window.rebornInventory={capacity:80,diamonds:0,items,materialKey:key,receipts};}return window.rebornInventory;}
 function persistMaterialBag(bag){const rows=bag.items.map(x=>({id:x.id,quantity:x.quantity,...(x.baseId&&String(x.id).startsWith('newcomer-bound-')?{baseId:x.baseId}:{}),...(x.bound===true?{bound:true}:{}),...(x.craftCritical===true?{baseId:x.baseId,craftCritical:true}:{})}));if(bag.receipts?.size)rows.push({id:'__server_receipts_v1',receipts:[...bag.receipts]});localStorage.setItem(bag.materialKey,JSON.stringify(rows));rebornInventorySave(bag.materialKey,rows);}
 window.rebornApplyForestReceipt=(id,r)=>{if(String(window.rebornCharacterId)!==id||!r||typeof r.claim!=='string'||r.quantity!==10)return false;const def=materialDefs.find(d=>d.id===r.item);if(!def)return false;const bag=materialBag();if(bag.receipts.has(r.claim))return true;const item=bag.items.find(q=>q.id===def.id);const oldQuantity=item?.quantity;let added=null;if(item)item.quantity+=r.quantity;else if(bag.items.length<bag.capacity){added={...def,quantity:r.quantity};bag.items.push(added)}bag.receipts.set(r.claim,false);try{persistMaterialBag(bag);return true}catch(e){bag.receipts.delete(r.claim);if(item)item.quantity=oldQuantity;if(added)bag.items.splice(bag.items.indexOf(added),1);console.warn('Forest inventory save:',e.message);return false}};
