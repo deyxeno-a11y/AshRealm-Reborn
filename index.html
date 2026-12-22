@@ -2202,8 +2202,23 @@ async function rebornPositionEnter(id){
   }
   positionOwner=id;
   if(positionTimer===null)positionTimer=setInterval(()=>{rebornPositionSave().catch(()=>{});},5000);
- }catch(e){console.warn('Position restore:',e.message);}
+ }catch(e){
+  console.warn('Position restore:',e.message);
+  if(id===window.rebornCharacterId){
+   window.rebornPositionRestoreError=e.message;
+   // Do not enable writes until the original server position is read.
+   // Otherwise a temporary network failure could replace the saved spot with city spawn.
+  }
+ }
 }
+let rebornPositionRetryBusy=false;
+setInterval(async()=>{
+ const id=window.rebornCharacterId;
+ if(!id||positionOwner===id||rebornPositionRetryBusy||
+    !document.body.classList.contains('reborn-playing'))return;
+ rebornPositionRetryBusy=true;
+ try{await rebornPositionEnter(id)}finally{rebornPositionRetryBusy=false}
+},10000);
 window.rebornPositionEnter=rebornPositionEnter;window.rebornPositionSave=rebornPositionSave;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)rebornPositionSave().catch(()=>{});});
 window.addEventListener('pagehide',()=>{rebornPositionSave().catch(()=>{});});
