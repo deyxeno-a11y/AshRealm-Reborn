@@ -34,13 +34,13 @@ async function rpc(c,action,extra={},retry=false){
 }
 async function refresh(urgent=false){
  const c=context();if(!c||!zoneOk()){ready=false;return}
- if(c.id!==owner){owner=c.id;pendingHits.clear();states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
+ if(c.id!==owner){owner=c.id;pendingHits.clear();states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();refreshQueued=false;lastRefresh=0}
  if(busy){if(urgent)refreshQueued=true;return}
- if(Date.now()-lastRefresh<300)return;
+ if(Date.now()-lastRefresh<300){if(urgent)refreshQueued=true;return;}
  busy=true;lastRefresh=Date.now();
  try{let r;try{r=await rpc(c,'snapshot')}catch(err){if(!/HTTP 404|PGRST202/i.test(err.message))throw err;r=await rpc(c,'snapshot_legacy',{p_action:'snapshot',p_mob_id:null,p_generation:null,p_hit_id:null,p_damage:null});}if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const impact of r.ascensionHits||[])applyImpact(c,impact);for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
  catch(e){if(same(c)){ready=false;window.rebornSharedCombatStatus=e.message}}
- finally{busy=false;if(refreshQueued){refreshQueued=false;lastRefresh=0;setTimeout(()=>{if(context()&&zoneOk())refresh(true)},0)}}
+ finally{busy=false;if(refreshQueued){refreshQueued=false;const wait=Math.max(0,300-(Date.now()-lastRefresh));setTimeout(()=>{if(context()&&zoneOk())refresh(false)},wait)}}
 }
 function hitState(e){return states.get(e.id)||window.rebornForestCatalog?.spawn?.(e.id)}
 function canHit(e){const c=context(),r=hitState(e);return managed(e)&&c&&c.id===owner&&r?.hp>0&&Number.isFinite(r.generation)}
