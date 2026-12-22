@@ -2235,12 +2235,14 @@ function rebornPositionSave(keepalive=false){
  positionWritePromise=rebornPositionRpc(id,p,keepalive).then(()=>{if(id===positionOwner)positionLast=stamp}).catch(e=>{console.warn('Position save:',e.message);throw e}).finally(()=>{positionSaveBusy=false;positionWritePromise=null});
  return positionWritePromise;
 }
+let rebornPositionRestoreSerial=0;
 async function rebornPositionEnter(id){
+ const serial=++rebornPositionRestoreSerial;
  positionOwner=null;positionLast='';window.rebornWorldPositionRestored=false;
  window.rebornPositionReadyId=null;
  try{
   const p=await rebornPositionRpc(id,null);
-  if(window.rebornCharacterId!==id)return;
+  if(window.rebornCharacterId!==id||serial!==rebornPositionRestoreSerial)return;
   if(p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y))){
    window.rebornWorldPosition?.set(p);
    // A restored location is already persisted; avoid immediately writing it back.
@@ -2253,7 +2255,7 @@ async function rebornPositionEnter(id){
   if(positionTimer===null)positionTimer=setInterval(()=>{rebornPositionSave().catch(()=>{});},5000);
  }catch(e){
   console.warn('Position restore:',e.message);
-  if(id===window.rebornCharacterId){
+  if(id===window.rebornCharacterId&&serial===rebornPositionRestoreSerial){
    window.rebornPositionRestoreError=e.message;
    // Do not enable writes until the original server position is read.
    // Otherwise a temporary network failure could replace the saved spot with city spawn.
