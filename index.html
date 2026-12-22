@@ -824,9 +824,16 @@ function bastionSetStage(next){
    if(!result.duplicate){gainedXp+=Number(result.gained)||0;gainedGold+=Number(result.gold)||0;}
   }
   if(id!==window.rebornCharacterId)return;
-  if(gainedXp||gainedGold){window.rebornCombatText?.('xp',gainedXp);window.notify?.('Сюжет Бастиона: +'+gainedXp+' опыта, +'+gainedGold+' золота');}
-  await window.rebornSyncGold?.();
   await window.rebornProgressEnter?.(id);
+  if(id!==window.rebornCharacterId)return;
+  if(gainedXp||gainedGold){
+   window.rebornCombatText?.('xp',gainedXp);
+   const confirmedLevel=Number(document.getElementById('rhLevel')?.textContent)||0;
+   const progressBar=document.querySelector('.rh-xp');
+   const progress=progressBar?.getAttribute('aria-label')||'';
+   window.notify?.('Сюжет Бастиона: +'+gainedXp+' EXP, +'+gainedGold+' золота. Сервер: уровень '+confirmedLevel+(progress?' · '+progress:''));
+  }
+  await window.rebornSyncGold?.();
  }).catch(e=>{console.warn('Bastion quest reward:',e);window.notify?.('Ошибка награды Бастиона: '+e.message)});
 }
 function bastionResetQuests(){
