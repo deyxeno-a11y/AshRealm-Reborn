@@ -205,7 +205,7 @@ function specialNpc(g,n,t){
 }
 
 export function drawBastionNpc(g,n,t=0){
- if(['seraphina','merchant','smith','villager'].includes(n.type)){specialNpc(g,n,t);return;}
+ if(['seraphina','merchant','smith','villager','archivist'].includes(n.type)){specialNpc(g,n,t);return;}
  const bob=Math.sin(t*1.8+(n.seed||0))*1.1;
  g.save();g.translate(n.x,n.y+bob);
  const size=n.type==='seraphina'?1.18:n.type==='keeper'?1.1:1;
