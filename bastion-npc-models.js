@@ -47,16 +47,44 @@ function specialNpc(g,n,t){
   E(28,-77,7,10,'#8ff4fa');E(28,-77,3,6,'#ffffff');
   for(let i=0;i<7;i++){const a=t*.7+i*2.4;E(Math.sin(a)*31,-69+Math.cos(a)*30,1.5,2,'#d6ffff');}
  }else if(n.type==='archivist'){
-  // Elder archivist: blue robes, silver hair, glowing book and crystal monocle.
-  p([[-15,-58],[-29,-8],[-20,-2],[21,-2],[29,-8],[15,-58]],'#243c69','#b7a0d6');
-  p([[-11,-56],[-16,-6],[0,-2],[16,-6],[11,-56]],'#56749a','#c4d7f0');
-  p([[-12,-80],[-18,-96],[-9,-110],[8,-110],[18,-96],[12,-80]],'#d7d9e6','#8d98b3');
-  E(0,-84,13,17,'#d8b69e');E(-4,-86,1.5,2,'#39445d');E(5,-86,1.5,2,'#39445d');
-  g.strokeStyle='#9cf0ff';g.lineWidth=2;g.beginPath();g.arc(5,-86,6,0,Math.PI*2);g.stroke();
-  p([[-21,-44],[-2,-50],[1,-27],[-19,-23]],'#e8d5a3','#866e4e');
-  p([[1,-27],[3,-50],[23,-44],[20,-23]],'#f1e2b9','#866e4e');
-  g.strokeStyle='#b6edff';g.lineWidth=2;g.beginPath();g.moveTo(0,-51);g.lineTo(0,-25);g.stroke();
-  E(0,-38,4+Math.sin(t*2)*1,4,'#90e9ff');
+  // Eiren: elderly royal archivist, layered midnight-blue robes and a luminous codex.
+  g.scale(1.12,1.12);
+  const pulse=.65+.35*Math.sin(t*2);
+  E(0,-66,27,42,'#73b9da16');
+  p([[-14,-35],[-15,-2],[-3,-2],[0,-26],[3,-2],[15,-2],[14,-35]],'#242b3c','#141b2c');
+  p([[-18,-75],[-27,-56],[-31,-8],[-21,-3],[-9,-43],[0,-6],[9,-43],[21,-3],[31,-8],[27,-56],[18,-75]],'#253954','#9e9ab5');
+  p([[-13,-73],[0,-81],[13,-73],[18,-13],[0,-3],[-18,-13]],'#395776','#b8a578');
+  p([[-7,-70],[0,-74],[7,-70],[11,-14],[0,-9],[-11,-14]],'#617c99','#c2b58e');
+  p([[-19,-75],[-29,-61],[-24,-46],[-13,-55]],'#455e80','#c5b487');
+  p([[19,-75],[29,-61],[24,-46],[13,-55]],'#455e80','#c5b487');
+  g.strokeStyle='#b4a27a';g.lineWidth=1;g.beginPath();g.moveTo(-14,-65);g.lineTo(-18,-13);g.moveTo(14,-65);g.lineTo(18,-13);g.stroke();
+  for(let j=0;j<4;j++){E(0,-57+j*12,1.5,2,'#c7d8d7')}
+  // Collar and narrow neck.
+  p([[-9,-81],[0,-74],[9,-81],[6,-89],[-6,-89]],'#c7b59d','#a9967e');
+  E(0,-101,13,17,'#d2b49c');
+  E(-13,-100,2.5,5,'#bd9e88');E(13,-100,2.5,5,'#bd9e88');
+  // Silver hair, high forehead, deep-set eyes and short distinguished beard.
+  p([[-15,-103],[-14,-116],[-7,-123],[6,-123],[15,-116],[16,-104],[9,-114],[0,-117],[-10,-111]],'#c4c8cf','#707d8c');
+  p([[-15,-107],[-18,-96],[-13,-89],[-11,-107]],'#aeb6c0');
+  p([[15,-107],[18,-96],[13,-89],[11,-107]],'#aeb6c0');
+  g.strokeStyle='#8b786e';g.lineWidth=1.5;g.beginPath();g.moveTo(-10,-104);g.lineTo(-3,-105);g.moveTo(3,-105);g.lineTo(10,-104);g.stroke();
+  E(-5,-101,1.3,1.6,'#344153');E(5,-101,1.3,1.6,'#344153');
+  g.strokeStyle='#a17d6c';g.lineWidth=1;g.beginPath();g.moveTo(0,-100);g.lineTo(-2,-94);g.lineTo(2,-93);g.stroke();
+  p([[-10,-93],[-8,-86],[-3,-81],[3,-81],[8,-86],[10,-93],[5,-90],[0,-91],[-5,-90]],'#b2b4b7','#777e86');
+  // Gold-rimmed crystal monocle and chain.
+  g.strokeStyle='#d7c18b';g.lineWidth=1.4;g.beginPath();g.arc(5,-101,6,0,Math.PI*2);g.moveTo(11,-99);g.quadraticCurveTo(16,-87,13,-73);g.stroke();
+  E(5,-101,3,3,'#a4f2ff66');
+  // Open illuminated grimoire held with both hands.
+  p([[-25,-48],[-2,-52],[0,-25],[-24,-20]],'#d9c5a1','#7a664f');
+  p([[0,-25],[2,-52],[25,-48],[24,-20]],'#f2e5c7','#7a664f');
+  p([[-24,-48],[-4,-50],[-2,-28],[-22,-24]],'#e6d9ba',null);
+  p([[4,-50],[24,-48],[22,-24],[2,-28]],'#e9dfc6',null);
+  g.strokeStyle='#7d94a1';g.lineWidth=.8;g.beginPath();
+  for(let j=0;j<4;j++){g.moveTo(-19,-44+j*4);g.lineTo(-7,-45+j*4);g.moveTo(8,-45+j*4);g.lineTo(20,-44+j*4)}g.stroke();
+  g.strokeStyle='#90eaff';g.lineWidth=2;g.beginPath();g.moveTo(0,-52);g.lineTo(0,-24);g.stroke();
+  E(0,-39,4+pulse,4+pulse,'#9deaff');
+  E(-24,-29,4,5,'#c6a58d');E(24,-29,4,5,'#c6a58d');
+  for(let j=0;j<3;j++){const phase=t*.8+j*2.1;E(Math.sin(phase)*22,-49+Math.cos(phase)*13,1.2,1.8,'#c9f8ff')}
  }else if(n.type==='merchant'){
   // Travelling guild merchant: tailored long coat, layered leather, satchel, natural face.
   g.scale(1.04,1.04);
