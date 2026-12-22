@@ -612,6 +612,13 @@ window.rebornLoadoutEnter=async function(id){
     // Even an empty server object is authoritative (e.g. all gear was unequipped).
     // Never resurrect stale equipment from a second device.
     if(typeof remote!=='object'||Array.isArray(remote))throw Error('invalid_server_loadout');
+    // Preserve divergent legacy data for manual recovery; never merge it into
+    // authoritative server equipment or silently lose it on another device.
+    if(local&&typeof local==='object'&&!Array.isArray(local)&&
+       Object.keys(local).length&&!rebornLoadoutEqual(local,remote)){
+     try{localStorage.setItem(key+'.backup.'+Date.now(),JSON.stringify(local))}
+     catch(e){console.warn('Loadout backup:',e.message)}
+    }
     localStorage.setItem(key,JSON.stringify(remote));
    }else if(local&&typeof local==='object'&&!Array.isArray(local)&&(kind==='skills'?(Object.keys(local.learned||{}).length>0||Number(local.gold)>0||local.funded===true):Object.keys(local).length>0)){
     // First-device migration: confirm the server actually stored the legacy loadout.
