@@ -2242,6 +2242,29 @@ function buildAshgardTestMap(){
  // Blacksmith and market stalls on right, warehouse and library on left.
  const building=(x,y,w,h,roof)=>{rect(x,y,w,h,'#485968');poly([[x-18,y],[x+w*.5,y-68],[x+w+18,y]],roof,'#d0ad73',5);for(let i=0;i<3;i++){const px=x+20+i*(w-40)/3;rect(px,y+35,27,65,'#243644');rect(px+5,y+40,17,50,'#b88c50')}rect(x+8,y+h-23,w-16,12,'#ad9270')};
  building(42,278,330,205,'#23384c');building(1300,272,325,205,'#25465a');
+ // Warehouse quarter: a recognizable stone depot and loading yard rather than scattered miniature houses.
+ poly([[0,485],[420,485],[420,765],[0,878]],'#46535b','#9c896d',3);
+ for(let y=510;y<850;y+=46){line([[0,y],[Math.max(0,420-(y-485)*.18),y]],'#283c47',2);for(let x=30+(Math.floor(y/46)%2)*40;x<380;x+=90)line([[x,y],[x-9,y+45]],'#263945',2)}
+ // Heavy timber doors, iron hinges and a golden warehouse crest.
+ rect(106,353,113,127,'#1b2c39');rect(113,361,99,116,'#68503b');
+ for(let x=124;x<210;x+=21)rect(x,365,5,107,'#a17a50');
+ for(let y of [387,450])rect(112,y,101,6,'#253744');
+ circle(197,420,5,'#e0c48b');
+ poly([[240,340],[273,330],[306,340],[306,380],[273,395],[240,380]],'#263f4b','#c9aa74',3);
+ poly([[273,343],[287,361],[273,380],[259,361]],'#52c7bb','#e7d09b',2);
+ // Awning and loading dock, with stacked crates and rolled cargo.
+ poly([[55,470],[365,470],[390,498],[40,498]],'#8a765e','#d5b787',3);
+ for(const [x,y,w] of [[48,536,52],[115,550,58],[205,528,49],[276,562,62]]){
+  rect(x,y,w,w*.75,'#725b42');rect(x+5,y+5,w-10,w*.75-10,'#8c7150');
+  line([[x+6,y+6],[x+w-6,y+w*.75-6]],'#c0a075',3);
+  line([[x+w-6,y+6],[x+6,y+w*.75-6]],'#c0a075',3);
+ }
+ for(const [x,y] of [[68,682],[316,696]]){
+  circle(x,y,32,'#294f4a','#a48e6d',3);circle(x-8,y-9,25,'#367768');circle(x+14,y-17,19,'#3f8a76');
+ }
+ // Floor-mounted warm lamps and low stone border.
+ for(const x of [38,380]){rect(x,602,9,53,'#273943');circle(x+4,598,13,'#e5b86f','#f3d89a',2)}
+ line([[0,876],[420,762]],'#b9a079',5);
  // City banners and illuminated street lamps.
  for(const [x,y] of [[425,400],[1235,400],[340,610],[1340,600],[575,375],[1098,375]]){
   rect(x-5,y-55,10,67,'#2b323c');circle(x,y-56,15,'#d3a65f','#efce89',3);
