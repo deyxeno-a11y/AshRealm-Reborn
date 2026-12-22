@@ -13,10 +13,10 @@ function at(x,y,a=0,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)}
 function end(){c.restore()}
 function warrior(){
  const hot=time<rage,p=action?clamp((time-action.t)/action.d,0,1):0,i=action?.i,b=Number.isFinite(buffPhase)?clamp(buffPhase,0,1):0,raise=b>0&&b<1?Math.sin(Math.PI*b)**2:0;
- const spin=i===0,slam=i===1;
+ const basic=i===-1,spin=i===0,slam=i===1;
  const s=spin?aim+p*tau:aim,side=Math.cos(s)<0?-1:1;
  const walk=running?Math.sin(stride):0,wind=running?9:3;
- const swing=clamp((p-.28)/.45,0,1),cut=swing*swing*(3-2*swing);
+ const swing=clamp((p-(basic?.16:.28))/(basic?.46:.45),0,1),cut=swing*swing*(3-2*swing);
  const drive=Math.sin(pi*p),bob=running?Math.abs(walk)*4:Math.sin(time*3)*1.2;
  const gold='#e6ad55',dark='#090c17',silver='#9aaec1',red='#b51e29';
  at(hero.x,hero.y);c.lineJoin='round';c.lineCap='round';
@@ -64,7 +64,7 @@ function warrior(){
  let a=side>0?-.83:pi+.83;
  if(spin)a=s;
  else if(slam)a=aim+side*(-1.9+2.17*cut);
- else if(action)a=aim+combo*(-1.36+2.72*cut);
+ else if(action)a=aim+combo*(basic?(-1.85+3.25*cut):(-1.36+2.72*cut));
  if(action){const rest=side>0?-.83:pi+.83;const weight=Math.min(1,p*6,(1-p)*6);if(!spin)a=rest+weight*Math.atan2(Math.sin(a-rest),Math.cos(a-rest))}
  if(raise>0)a+=side*(-.65*raise);const extension=action?12+9*drive:13+7*raise;
  const hx=extension*Math.cos(a),hy=extension*Math.sin(a)-9;
@@ -83,7 +83,7 @@ function warrior(){
    for(let k=0;k<12;k++){
     const r=92-k*2;ring(0,0,r,hot?'#ff330b60':'#ff8c294a',3,-2.6+k*.18,0)
    }
-   ring(0,0,91,'#fff4c5',2.8,-1.72,0);ring(0,0,99,'#ff964d',1.4,-1.25,-.28)
+   ring(0,0,91,'#fff4c5',basic?3.8:2.8,-1.72,0);ring(0,0,99,'#ff964d',basic?2.4:1.4,-1.25,-.28)
   }end()
  }
  at(hx,hy,a);
