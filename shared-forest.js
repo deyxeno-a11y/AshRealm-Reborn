@@ -83,7 +83,7 @@ function hit(e,d,proof){
    window.rebornForestRewards.receive?.(c.id,data.reward?.receipt);
   }
   applyOath(c,data.ascension);
- }).catch(err=>{if(same(c)){combatError(err.message);refresh(true)}}).finally(()=>{pendingHits.set(id,Math.max(0,(pendingHits.get(id)||1)-1));if(!pendingHits.get(id)){pendingHits.delete(id);const latest=states.get(id);if(latest&&same(c))window.rebornApplySharedMob?.(latest)}})
+ }).catch(err=>{if(same(c)){combatError(err.message);refresh(true)}}).finally(()=>{if(!same(c))return;pendingHits.set(id,Math.max(0,(pendingHits.get(id)||1)-1));if(!pendingHits.get(id)){pendingHits.delete(id);const latest=states.get(id);if(latest)window.rebornApplySharedMob?.(latest)}})
  return true;
 }
 function shadowRows(){if(!ready||!zoneOk()||context()?.id!==owner)return [];return [...states.values()].filter(r=>visibleIds.has(r.id)&&r.hp>0&&r.shadow&&Number.isFinite(r.shadow.x)&&Number.isFinite(r.shadow.y)).map(r=>({id:r.id,kind:r.kind,generation:r.generation,...r.shadow}));}
