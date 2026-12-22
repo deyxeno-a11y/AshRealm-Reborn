@@ -598,13 +598,15 @@ window.rebornGearSave=async function(ids){
  }
 };
 
+let rebornLoadoutRestoreSerial=0;
 window.rebornLoadoutEnter=async function(id){
+ const serial=++rebornLoadoutRestoreSerial;
  window.rebornLoadoutRestoreStatus='loading';
  const failed=[];
  const gearKey='reborn.gear.wipe20261221.'+id,skillsKey='reborn.story.wipe20261221.'+id+'.wallet';
  for(const [kind,key] of [['skills',skillsKey],['gear',gearKey],['enchant','reborn.enchant.wipe20261221.'+id]]){
   try{
-   const remote=await rebornLoadoutRpc(kind,null);if(id!==window.rebornCharacterId)return;
+   const remote=await rebornLoadoutRpc(kind,null);if(id!==window.rebornCharacterId||serial!==rebornLoadoutRestoreSerial)return;
    let local=null;try{local=JSON.parse(localStorage.getItem(key)||'null')}catch{}
    if(remote!==null&&remote!==undefined){
     // Even an empty server object is authoritative (e.g. all gear was unequipped).
@@ -619,7 +621,7 @@ window.rebornLoadoutEnter=async function(id){
    }
   }catch(e){console.warn('Loadout restore:',kind,e.message);failed.push(kind+': '+e.message)}
  }
- if(id!==window.rebornCharacterId)return false;
+ if(id!==window.rebornCharacterId||serial!==rebornLoadoutRestoreSerial)return false;
  window.rebornLoadoutRestoreStatus=failed.length?'error':'synced';window.rebornLoadoutRestoreErrors=failed;
  if(failed.length){window.notify?.('Не удалось загрузить экипировку или умения с сервера. Повторяем загрузку.');return false}
  window.rebornRefreshLearned?.();window.refreshRebornStats?.();return true;
