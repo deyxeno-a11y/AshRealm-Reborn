@@ -2966,7 +2966,7 @@ function open(k){if((k==='shop'||k==='craft')&&bastionModule?.inBastion(hero.x,h
 if(k==='bastion-story'){
  body.replaceChildren();clearTimeout(rhCloseTimer);panel.hidden=true;panel.classList.remove('rh-closing');rhCurrent=null;
  const key=questKey()+'.bastionStoryStage',seenKey=questKey()+'.bastionServicesSeen';
- let stage=Math.max(0,Math.min(11,Number(localStorage.getItem(key)||0))),seen={};
+ let stage=Math.max(0,Math.min(14,Number(localStorage.getItem(key)||0))),seen={};
  try{seen=JSON.parse(localStorage.getItem(seenKey)||'{}')}catch{}
  const introduction=[
  'Добро пожаловать в Кристальный бастион, путник. Я Серафина, хранительница его кристального сердца.',
