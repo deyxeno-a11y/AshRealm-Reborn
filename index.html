@@ -1448,14 +1448,15 @@ async function rebornInventoryEnter(id){
     result=await rebornInventoryRpc(id,local,inventoryRevision);
     inventoryRevision=Number(result.revision)||0;
    }else{
-    // A fresh character can display an empty bag without writing an authoritative empty snapshot.
-    result={items:[],revision:inventoryRevision};
+    // An uninitialized server inventory must be initialized explicitly before reporting success.
+    result=await rebornInventoryRpc(id,[],inventoryRevision);
+    inventoryRevision=Number(result.revision)||0;
    }
   }
   if(window.rebornCharacterId!==id)return;
   // Confirm hydration against the database before declaring this device ready.
   const confirmed=await rebornInventoryRpc(id,null);
-  if(!Array.isArray(confirmed.items)&&!(result.items?.length===0&&confirmed.items==null))throw Error('inventory_not_initialized');
+  if(!Array.isArray(confirmed.items))throw Error('inventory_not_initialized');
   if(window.rebornCharacterId!==id)return;
   inventoryRevision=Number(confirmed.revision)||0;
   localStorage.setItem(key,JSON.stringify(Array.isArray(confirmed.items)?confirmed.items:[]));
