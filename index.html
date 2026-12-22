@@ -574,8 +574,11 @@ window.rebornGearSave=async function(ids){
  const key='reborn.gear.wipe20261221.'+id;
  const snapshot=JSON.stringify(ids);
  try{
-  const saved=await rebornLoadoutRpc('gear',ids);
+  const saved=await rebornLoadoutRpc('gear',ids,id);
   if(!rebornLoadoutEqual(saved,ids))throw Error('gear_save_mismatch');
+  // Confirm a durable read-back, not only the write RPC response.
+  const confirmed=await rebornLoadoutRpc('gear',null,id);
+  if(!rebornLoadoutEqual(confirmed,ids))throw Error('gear_verification_failed');
   if(id===window.rebornCharacterId)window.rebornGearSyncError=null;
   return saved;
  }catch(e){
@@ -585,7 +588,7 @@ window.rebornGearSave=async function(ids){
    // Restore only when no newer local equipment selection has superseded this save.
    if(localStorage.getItem(key)===snapshot){
     try{
-     const confirmed=await rebornLoadoutRpc('gear',null);
+     const confirmed=await rebornLoadoutRpc('gear',null,id);
      if(id===window.rebornCharacterId&&localStorage.getItem(key)===snapshot){
       localStorage.setItem(key,JSON.stringify(confirmed&&typeof confirmed==='object'?confirmed:{}));
       window.refreshRebornStats?.();
