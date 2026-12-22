@@ -297,7 +297,7 @@ el('authRegister').onclick=e=>{e.preventDefault();mode('register')};el('authLogi
 el('authForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const nickname=el('authNick').value.trim(),password=el('authPassword').value;action=window.rebornAuthMode||action;if(!/^[a-zа-яёіїєґ0-9_-]{3,18}$/i.test(nickname)||password.length<8||new TextEncoder().encode(password).length>72){msg('authMessage',errors.invalid_credentials);return}busy=true;el('authSubmit').disabled=true;msg('authMessage','Подключение…');try{const data=await rpc('reborn_auth',{action,nickname,password});if(!data.ok){msg('authMessage',errors[data.error]||('Ошибка авторизации: '+(data.error||'unknown')));return}session={token:data.token,nickname:data.nickname};localStorage.setItem(storage,JSON.stringify(session));el('authPassword').value='';await ready(data.nickname)}catch(err){msg('authMessage',err.message||'Ошибка соединения.')}finally{busy=false;el('authSubmit').disabled=false}});
 el('characterForm').addEventListener('submit',async e=>{e.preventDefault();const nickname=el('characterNick').value.trim();if(!/^[a-zа-яёіїєґ0-9_-]{3,18}$/i.test(nickname)){msg('characterMessage',errors.invalid_nickname);return}const button=el('characterForm').querySelector('button');button.disabled=true;try{const data=await rpc('reborn_character',{action:'create',nickname,classId:document.querySelector('input[name="classChoice"]:checked').value});if(!data.ok)throw Error(errors[data.error]||'Ошибка создания героя.');el('characterNick').value='';await listCharacters();await enter(data.character.id)}catch(err){msg('characterMessage',err.message)}finally{button.disabled=false}});
 el('rosterPlay').onclick=()=>{if(window.selectedRebornCharacter)enter(window.selectedRebornCharacter)};el('rosterChange').onclick=()=>{el('characterList').scrollIntoView({behavior:'smooth',block:'center'})};el('rosterLogout').onclick=()=>el('accountLogout').click();
-el('worldExit').onclick=()=>{window.rebornPositionSave?.();document.body.classList.remove('reborn-playing');el('accountName').textContent=session.nickname;listCharacters().catch(e=>msg('characterMessage',e.message))};
+el('worldExit').onclick=async()=>{window.rebornPositionSave?.();await window.rebornInventoryFlush?.().catch(e=>console.warn('Inventory flush:',e));document.body.classList.remove('reborn-playing');el('accountName').textContent=session.nickname;listCharacters().catch(e=>msg('characterMessage',e.message))};
 el('authHelp').textContent='Авторизация подключена · 20.12.26-8';el('accountLogout').onclick=async()=>{const token=session?.token;signedOut();if(token)try{await rpc('reborn_auth',{action:'logout',token})}catch{}};
 (async()=>{try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}if(!session?.token){mode('login');return}msg('authMessage','Восстанавливаем сессию…');try{const data=await rpc('reborn_auth',{action:'resume',token:session.token});if(!data.ok){signedOut();return}await ready(data.nickname)}catch(e){msg('authMessage','Не удалось подключиться: '+e.message)}})();
 })();
@@ -1407,6 +1407,23 @@ window.rebornInventoryForceSync=async()=>{
  if(inventoryReadyId!==id){await rebornInventoryEnter(id);return inventoryReadyId===id;}
  const bag=materialBag();persistMaterialBag(bag);await inventoryWriteQueue;return !window.rebornInventorySyncError;
 };
+function rebornInventorySyncIndicator(){
+ let btn=document.getElementById('rebornSyncButton');
+ if(!btn){
+  const badge=document.getElementById('accountBadge');if(!badge)return;
+  btn=document.createElement('button');btn.id='rebornSyncButton';btn.type='button';btn.style.cssText='font-size:12px;padding:5px 9px;max-width:125px';
+  btn.onclick=async()=>{btn.disabled=true;btn.textContent='Сохраняю…';try{
+   const ok=await window.rebornInventoryForceSync();
+   btn.textContent=ok?'✓ Сохранено':'⚠ Ошибка';
+  }catch(e){btn.textContent='⚠ Ошибка';window.rebornInventorySyncError=e.message}
+  finally{btn.disabled=false;setTimeout(rebornInventorySyncIndicator,3000)}};
+  badge.insertBefore(btn,badge.querySelector('#worldExit'));
+ }
+ const status=window.rebornInventoryStatus();
+ btn.textContent=status.error?'⚠ Инвентарь':status.ready?'✓ Инвентарь':'… Инвентарь';
+ btn.title=status.error?'Ошибка сервера: '+status.error:status.ready?'Инвентарь синхронизирован с сервером':'Синхронизация ещё не выполнена';
+}
+setInterval(()=>{if(document.body.classList.contains('reborn-playing'))rebornInventorySyncIndicator()},4000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inventoryReadyId===window.rebornCharacterId)window.rebornInventoryForceSync().catch(console.warn)});
 window.addEventListener('pagehide',()=>{if(inventoryReadyId===window.rebornCharacterId)window.rebornInventoryForceSync().catch(console.warn)});
 
