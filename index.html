@@ -849,8 +849,11 @@ function startBastionNpcRoute(type){
   activateBastionNpc(npc);
  };
  if(Math.hypot(hero.x-point.x,hero.y-point.y)<105){action();return true}
- const route=bastionFindRoute(hero,point);
- questRoute={npc:point,action,owner:window.rebornCharacterId,bastion:true,waypoints:route,index:0,startedAt:performance.now()};
+ // The market bridge is a narrow, known-safe corridor. Avoid A* hugging its railings.
+ const merchantCorridor=type==='merchant'&&hero.x<origin.x+950;
+ const corridor=merchantCorridor?[[650,510],[700,525],[760,520],[850,520],[950,530],[1000,535]].filter(([x])=>x>hero.x-origin.x+18).map(([x,y])=>({x:origin.x+x,y:origin.y+y})):[];
+ const route=corridor.length?corridor:bastionFindRoute(hero,point);
+ questRoute={npc:point,action,owner:window.rebornCharacterId,bastion:true,waypoints:route,index:0,startedAt:performance.now(),fixedCorridor:merchantCorridor};
  target=route.length?route[0]:walkable(point.x,point.y+45);
  return true;
 }
@@ -859,7 +862,7 @@ function startQuestRoute(npc,action){if(hero.x>=BW||deathFx||teleportFx)return;w
  if(!q.lastCheck||now-q.lastCheck>950){
   const moved=q.lastPosition?Math.hypot(hero.x-q.lastPosition.x,hero.y-q.lastPosition.y):Infinity;
   if(moved<7&&q.lastPosition&&now-q.startedAt>1300){
-   const fresh=bastionFindRoute(hero,q.npc);
+   const fresh=q.fixedCorridor?[[650,510],[700,525],[760,520],[850,520],[950,530],[1000,535]].filter(([x])=>x>hero.x-bastionModule.BASTION_ORIGIN.x+18).map(([x,y])=>({x:bastionModule.BASTION_ORIGIN.x+x,y:bastionModule.BASTION_ORIGIN.y+y})):bastionFindRoute(hero,q.npc);
    if(fresh.length){q.waypoints=fresh;q.index=0;}
    q.stuckCount=(q.stuckCount||0)+1;
   }else q.stuckCount=0;
