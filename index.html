@@ -1515,6 +1515,15 @@ window.rebornInventoryCheckRemote=async()=>{
 setInterval(()=>{if(document.body.classList.contains('reborn-playing')&&inventoryReadyId===window.rebornCharacterId)window.rebornInventoryCheckRemote().catch(console.warn)},30000);
 window.rebornInventoryFlush=()=>inventoryWriteQueue;
 window.rebornInventoryStatus=()=>({character:window.rebornCharacterId,ready:inventoryReadyId===window.rebornCharacterId,revision:inventoryRevision,lastSync:window.rebornInventoryLastSync||null,error:window.rebornInventorySyncError||null,state:window.rebornInventorySyncState||'loading'});
+window.rebornInventoryResolveConflict=async()=>{
+ const id=window.rebornCharacterId;
+ if(!id||window.rebornInventorySyncState!=='conflict')return false;
+ const key='reborn.materials.wipe20261221.'+id;
+ const local=localStorage.getItem(key);
+ if(local){try{localStorage.setItem(key+'.conflict-backup.'+Date.now(),local)}catch{}}
+ await rebornInventoryEnter(id);
+ return inventoryReadyId===id&&!window.rebornInventorySyncError;
+};
 window.rebornInventoryForceSync=async()=>{
  const id=window.rebornCharacterId;if(!id)return false;
  if(window.rebornInventorySyncState==='conflict')return false;
@@ -1526,16 +1535,16 @@ function rebornInventorySyncIndicator(){
  if(!btn){
   const badge=document.getElementById('accountBadge');if(!badge)return;
   btn=document.createElement('button');btn.id='rebornSyncButton';btn.type='button';btn.style.cssText='font-size:12px;padding:5px 9px;max-width:125px';
-  btn.onclick=async()=>{btn.disabled=true;btn.textContent='Сохраняю…';try{
-   const ok=await window.rebornInventoryForceSync();
+  btn.onclick=async()=>{btn.disabled=true;btn.textContent='Синхронизация…';try{
+   const ok=window.rebornInventorySyncState==='conflict'?await window.rebornInventoryResolveConflict():await window.rebornInventoryForceSync();
    btn.textContent=ok?'✓ Сохранено':'⚠ Ошибка';
   }catch(e){btn.textContent='⚠ Ошибка';window.rebornInventorySyncError=e.message}
   finally{btn.disabled=false;setTimeout(rebornInventorySyncIndicator,3000)}};
   badge.insertBefore(btn,badge.querySelector('#worldExit'));
  }
  const status=window.rebornInventoryStatus();
- btn.textContent=status.error?'⚠ Инвентарь':status.state==='pending'?'… Сохранение':status.ready&&status.lastSync?'✓ Инвентарь':'… Инвентарь';
- btn.title=status.error?'Ошибка сервера: '+status.error:status.state==='pending'?'Изменения ещё не подтверждены сервером':status.ready&&status.lastSync?'Сервер подтвердил инвентарь':'Синхронизация ещё не выполнена';
+ btn.textContent=status.state==='conflict'?'↻ Обновить':status.error?'⚠ Инвентарь':status.state==='pending'?'… Сохранение':status.ready&&status.lastSync?'✓ Инвентарь':'… Инвентарь';
+ btn.title=status.state==='conflict'?'Инвентарь изменён на другом устройстве. Нажмите для сохранения резервной копии и загрузки серверного состояния':status.error?'Ошибка сервера: '+status.error:status.state==='pending'?'Изменения ещё не подтверждены сервером':status.ready&&status.lastSync?'Сервер подтвердил инвентарь':'Синхронизация ещё не выполнена';
 }
 setInterval(()=>{if(document.body.classList.contains('reborn-playing'))rebornInventorySyncIndicator()},4000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inventoryReadyId===window.rebornCharacterId)window.rebornInventoryForceSync().catch(console.warn)});
