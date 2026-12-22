@@ -85,6 +85,9 @@ async function tick(){
  if(!document.body.classList.contains('reborn-playing')||!id||!local||!t||(document.hidden&&!window.rebornAutoBattle)){
   remotes.clear();window.rebornRemoteActors=[];activeId='';activeToken='';lastZone='';lastPosition=null;closeSocket();return;
  }
+ // Never publish the city spawn before the authenticated saved position is loaded.
+ // On a failed restore the retry loop in index.html will unlock sync later.
+ if(window.rebornPositionReadyId!==id)return;
  const zone=String(local.zone||'road'),now=Date.now();
  if(id!==activeId||t!==activeToken||zone!==lastZone){remotes.clear();window.rebornRemoteActors=[];activeId=id;activeToken=t;lastZone=zone;lastPosition=null;lastWrite=lastRead=0;hint=true}
  connect(zone);
@@ -115,7 +118,7 @@ window.addEventListener('online',()=>{retryAt=0;hint=true;tick()});
 // may not run again on mobile; keepalive allows the request to finish on unload.
 function flushFinalPosition(){
  const id=String(window.rebornCharacterId||''),local=window.rebornWorldLocal,t=token();
- if(!id||!t||!local||!document.body.classList.contains('reborn-playing'))return;
+ if(!id||!t||!local||window.rebornPositionReadyId!==id||!document.body.classList.contains('reborn-playing'))return;
  const x=Number(local.x),y=Number(local.y);
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
  const body={p_token:t,p_character_id:id,p_zone:String(local.zone||'road'),
