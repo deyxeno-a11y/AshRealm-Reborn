@@ -2138,10 +2138,11 @@ function drawBastionLife(now){
  for(const n of bastionNpcModule.BASTION_NPCS){
   const x=origin.x+n.x,y=origin.y+n.y;
   bastionNpcModule.drawBastionNpc(ctx,{...n,x,y},t);
-  ctx.font=n.type==='seraphina'?'bold 16px Georgia':'bold 13px Georgia';
-  ctx.lineWidth=3;ctx.strokeStyle='#142024';ctx.fillStyle=n.type==='seraphina'?'#f3d6ff':'#f4d9aa';
-  ctx.strokeText(n.name,x,y-(n.type==='seraphina'?151:119));
-  ctx.fillText(n.name,x,y-(n.type==='seraphina'?151:119));
+  ctx.font=n.type==='seraphina'?'600 15px Arial, sans-serif':'600 12px Arial, sans-serif';
+  ctx.lineJoin='round';ctx.lineWidth=2;ctx.strokeStyle='rgba(12,20,30,.92)';ctx.fillStyle=n.type==='seraphina'?'#f3d6ff':'#f4e4c6';
+  const npcLabelY=y-(n.type==='seraphina'?151:119);
+  ctx.strokeText(n.name,x,npcLabelY,175);
+  ctx.fillText(n.name,x,npcLabelY,175);
  }
  const px=origin.x+729,py=origin.y+327;
  ctx.strokeStyle='rgba(139,220,237,'+(.4+.3*Math.sin(t*1.6))+')';ctx.lineWidth=3;
