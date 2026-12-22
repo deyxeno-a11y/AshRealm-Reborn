@@ -2242,12 +2242,17 @@ const rebornFarmWriterId=(()=>{const key='reborn.farmWriter.v1';let id=localStor
 let rebornFarmMirrorRevision=null,rebornFarmRuntimeRevision=null,rebornFarmVerificationPending=false;
 let rebornFarmMirrorSignature='',rebornFarmMirrorAt=0,rebornFarmMirrorOwner=null;
 async function rebornFarmVerifyCombat(){
- if(rebornFarmVerificationPending||rebornLeaseLost||!window.rebornCharacterId||!window.rebornAutoBattle||
- !document.body.classList.contains('reborn-playing'))return false;
+ if(rebornFarmVerificationPending)return false;
+ if(rebornLeaseLost||!window.rebornCharacterId||!window.rebornAutoBattle||
+ !document.body.classList.contains('reborn-playing')){
+  window.rebornFarmVerificationError=rebornLeaseLost?'character_lease_lost':'combat_not_ready';return false;
+ }
  const id=window.rebornCharacterId,q=window.rebornStats;
- if(!q||!rebornLeaseDevice||!Number.isFinite(hero.hp)||!Number.isFinite(worldMP))return false;
- let token;try{token=JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return false}
- if(!token)return false;
+ if(!q||!rebornLeaseDevice||!Number.isFinite(hero.hp)||!Number.isFinite(worldMP)){
+  window.rebornFarmVerificationError=!q?'stats_not_initialized':!rebornLeaseDevice?'device_not_initialized':'combat_values_not_finite';return false;
+ }
+ let token;try{token=JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{window.rebornFarmVerificationError='session_invalid';return false}
+ if(!token){window.rebornFarmVerificationError='session_missing';return false;}
  rebornFarmVerificationPending=true;
  const endpoint='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
  const rpc=async(name,body)=>{
