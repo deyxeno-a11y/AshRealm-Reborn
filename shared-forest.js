@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const url='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_shared_forest',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
-const states=new Map();const pendingHits=new Map();const seenOaths=new Set(),seenImpacts=new Set();let oathPollUntil=0;let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,lastRefresh=0,lastErrorNotice=0;
+const states=new Map();const pendingHits=new Map();const seenOaths=new Set(),seenImpacts=new Set();let oathPollUntil=0;let visibleIds=new Set();let owner='',ready=false,disabledKinds=new Set(),busy=false,refreshQueued=false,lastRefresh=0,lastErrorNotice=0;
 const counts={wolf:32,boar:28,bandit:26,spirit:24,golem:22,spider:24,bear:22,leprechaun:22,thorn:18,bog:18,crypt:16,cinder:16,crystal:16,wraith:16,knight:14,sentinel:14};
 const zoneOk=()=>['forest','sanctuary'].includes(window.rebornWorldLocal?.zone);
 const token=()=>{try{return JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{return null}};
@@ -35,11 +35,12 @@ async function rpc(c,action,extra={},retry=false){
 async function refresh(){
  const c=context();if(!c||!zoneOk()){ready=false;return}
  if(c.id!==owner){owner=c.id;pendingHits.clear();states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
- if(busy||Date.now()-lastRefresh<300)return;
+ if(busy){refreshQueued=true;return}
+ if(Date.now()-lastRefresh<300)return;
  busy=true;lastRefresh=Date.now();
  try{let r;try{r=await rpc(c,'snapshot')}catch(err){if(!/HTTP 404|PGRST202/i.test(err.message))throw err;r=await rpc(c,'snapshot_legacy',{p_action:'snapshot',p_mob_id:null,p_generation:null,p_hit_id:null,p_damage:null});}if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const impact of r.ascensionHits||[])applyImpact(c,impact);for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
  catch(e){if(same(c)){ready=false;window.rebornSharedCombatStatus=e.message}}
- finally{busy=false}
+ finally{busy=false;if(refreshQueued){refreshQueued=false;lastRefresh=0;setTimeout(()=>{if(context()&&zoneOk())refresh()},0)}}
 }
 function hitState(e){return states.get(e.id)||window.rebornForestCatalog?.spawn?.(e.id)}
 function canHit(e){const c=context(),r=hitState(e);return managed(e)&&c&&c.id===owner&&r?.hp>0&&Number.isFinite(r.generation)}
