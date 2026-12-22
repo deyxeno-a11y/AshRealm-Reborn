@@ -7,7 +7,8 @@ export const BASTION_NPCS=[
  {x:568,y:400,name:'Житель',type:'villager',seed:0},
  {x:1000,y:535,name:'Торговец',type:'merchant'},
  {x:1125,y:563,name:'Мастер',type:'smith'},
- {x:820,y:498,name:'Житель',type:'villager',seed:1}
+ {x:820,y:498,name:'Житель',type:'villager',seed:1},
+ {x:845,y:390,name:'Эйрен · Архивариус',type:'archivist',seed:3}
 ];
 function path(g,pts,fill,stroke='#302b37',lw=2){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
 function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
@@ -45,6 +46,17 @@ function specialNpc(g,n,t){
   g.strokeStyle='#e6c48c';g.lineWidth=3;g.beginPath();g.moveTo(28,-68);g.lineTo(28,-4);g.stroke();
   E(28,-77,7,10,'#8ff4fa');E(28,-77,3,6,'#ffffff');
   for(let i=0;i<7;i++){const a=t*.7+i*2.4;E(Math.sin(a)*31,-69+Math.cos(a)*30,1.5,2,'#d6ffff');}
+ }else if(n.type==='archivist'){
+  // Elder archivist: blue robes, silver hair, glowing book and crystal monocle.
+  p([[-15,-58],[-29,-8],[-20,-2],[21,-2],[29,-8],[15,-58]],'#243c69','#b7a0d6');
+  p([[-11,-56],[-16,-6],[0,-2],[16,-6],[11,-56]],'#56749a','#c4d7f0');
+  p([[-12,-80],[-18,-96],[-9,-110],[8,-110],[18,-96],[12,-80]],'#d7d9e6','#8d98b3');
+  E(0,-84,13,17,'#d8b69e');E(-4,-86,1.5,2,'#39445d');E(5,-86,1.5,2,'#39445d');
+  g.strokeStyle='#9cf0ff';g.lineWidth=2;g.beginPath();g.arc(5,-86,6,0,Math.PI*2);g.stroke();
+  p([[-21,-44],[-2,-50],[1,-27],[-19,-23]],'#e8d5a3','#866e4e');
+  p([[1,-27],[3,-50],[23,-44],[20,-23]],'#f1e2b9','#866e4e');
+  g.strokeStyle='#b6edff';g.lineWidth=2;g.beginPath();g.moveTo(0,-51);g.lineTo(0,-25);g.stroke();
+  E(0,-38,4+Math.sin(t*2)*1,4,'#90e9ff');
  }else if(n.type==='merchant'){
   // broad, well-fed merchant in burgundy coat, gold chains and heavy bags
   p([[-13,-34],[-13,-3],[-3,-2],[0,-24],[4,-2],[14,-3],[12,-34]],'#3c3434');
