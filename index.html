@@ -2185,8 +2185,13 @@ let positionWritePromise=null;
 function rebornPositionSave(){
  const id=window.rebornCharacterId;
  if(!id||id!==positionOwner||!document.body.classList.contains('reborn-playing')||!window.rebornWorldPosition)return Promise.resolve();
- if(positionSaveBusy)return positionWritePromise||Promise.resolve();
- const loc=window.rebornWorldPosition.get();const p={x:Math.round(loc.x*10)/10,y:Math.round(loc.y*10)/10};
+ if(positionSaveBusy){
+  // Do not discard a newer exit position while an older write is in flight.
+  return (positionWritePromise||Promise.resolve()).catch(()=>{}).then(()=>rebornPositionSave());
+ }
+ const loc=window.rebornWorldPosition.get();
+ if(!Number.isFinite(loc?.x)||!Number.isFinite(loc?.y))return Promise.reject(Error('invalid_position'));
+ const p={x:Math.round(loc.x*10)/10,y:Math.round(loc.y*10)/10};
  const stamp=JSON.stringify(p);if(stamp===positionLast)return Promise.resolve();
  positionSaveBusy=true;
  positionWritePromise=rebornPositionRpc(id,p).then(()=>{if(id===positionOwner)positionLast=stamp}).catch(e=>{console.warn('Position save:',e.message);throw e}).finally(()=>{positionSaveBusy=false;positionWritePromise=null});
