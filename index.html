@@ -1415,6 +1415,20 @@ function rebornInventorySave(key,rows){
    window.rebornInventorySyncError=null;window.rebornInventoryLastSync=Date.now();
    window.rebornInventorySyncState=inventoryPending?'pending':'synced';
   }catch(e){
+   // The server may have committed a mobile write before the connection timed out.
+   if(e.message!=='inventory_conflict'&&id===window.rebornCharacterId){
+    try{
+     const remote=await rebornInventoryRpc(id,null);
+     if(JSON.stringify(remote.items)===JSON.stringify(snapshot)){
+      inventoryRevision=Number(remote.revision)||inventoryRevision;
+      if(inventoryPending===snapshot)inventoryPending=null;
+      window.rebornInventorySyncError=null;window.rebornInventoryLastSync=Date.now();
+      window.rebornInventorySyncState=inventoryPending?'pending':'synced';
+      return;
+     }
+     if(Number(remote.revision)!==inventoryRevision)e=Error('inventory_conflict');
+    }catch(checkError){if(checkError.message==='inventory_conflict')e=checkError}
+   }
    window.rebornInventorySyncError=e.message;window.rebornInventorySyncState='error';
    console.warn('Inventory save:',e.message);window.notify?.('Инвентарь не сохранён на сервере: '+e.message);
    if(e.message==='inventory_conflict'){
