@@ -23,6 +23,16 @@ panel.querySelector('#weSelect').after(controls);
 function selectedObject(){const id=panel.querySelector('#weSelect').value;return bastionNpc(id)||bridge.objects[id]}
 function showCoordinates(){const p=selectedObject();if(!p)return;controls.querySelector('#weX').value=Math.round(p.x);controls.querySelector('#weY').value=Math.round(p.y)}
 panel.querySelector('#weSelect').addEventListener('change',showCoordinates);
+const movePad=document.createElement('div');
+movePad.style.cssText='display:grid;grid-template-columns:repeat(3,46px);gap:4px;justify-content:center;margin:10px 0';
+for(const [symbol,dx,dy] of [['↖',-1,-1],['↑',0,-1],['↗',1,-1],['←',-1,0],['●',0,0],['→',1,0],['↙',-1,1],['↓',0,1],['↘',1,1]]){
+ const b=document.createElement('button');b.textContent=symbol;b.title='Подвинуть выбранного NPC';b.disabled=dx===0&&dy===0;
+ b.onclick=()=>{const p=selectedObject();if(!p)return;const isBastion=!!bastionNpc(panel.querySelector('#weSelect').value);p.x=Math.max(0,Math.min(isBastion?1298:1672,p.x+dx*12));p.y=Math.max(0,Math.min(isBastion?717:941,p.y+dy*12));dirty=true;showCoordinates();status('NPC сдвинут. Нажми «Сохранить».')};
+ movePad.append(b);
+}
+controls.after(movePad);
+const tip=document.createElement('small');tip.textContent='Выбери NPC и двигай стрелками — координаты знать не нужно.';movePad.after(tip);
+
 controls.querySelector('#weApply').onclick=()=>{const p=selectedObject();if(!p)return;const x=Number(controls.querySelector('#weX').value),y=Number(controls.querySelector('#weY').value);if(!Number.isFinite(x)||!Number.isFinite(y))return;const bastion=!!bastionNpc(panel.querySelector('#weSelect').value);p.x=Math.max(0,Math.min(bastion?1298:1672,x));p.y=Math.max(0,Math.min(bastion?717:941,y));dirty=true;status('Позиция изменена. Нажми «Сохранить».')};
 const status=t=>panel.querySelector('#weStatus').textContent=t;
 function refreshBastionOptions(){const select=panel.querySelector('#weSelect');for(const [id,n] of bastionEntries())if(![...select.options].some(o=>o.value===id)){const option=document.createElement('option');option.value=id;option.textContent='Бастион · '+n.name;select.append(option)}}
