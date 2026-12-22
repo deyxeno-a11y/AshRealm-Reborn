@@ -2293,8 +2293,13 @@ function rebornAttributesSave(id,spent){
     try{
      const confirmed=await rebornAttributesRpc(id,null);
      if(id===window.rebornCharacterId&&Array.isArray(confirmed)){
-      localStorage.setItem(key,JSON.stringify(confirmed));
-      window.refreshRebornStats?.();
+      // A newer point allocation may have happened during the recovery request.
+      // Never roll back that newer local selection.
+      let latest=null;try{latest=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+      if(JSON.stringify(latest)===JSON.stringify(snapshot)){
+       localStorage.setItem(key,JSON.stringify(confirmed));
+       window.refreshRebornStats?.();
+      }
      }
     }catch(readError){console.warn('Attributes recovery:',readError.message)}
    }
