@@ -25,7 +25,16 @@ async function sync(){
  }catch(e){if(same(a,context())&&a===active){a.revision=null;window.rebornCombatRuntimeStatus=e.message;}}
  finally{busy=false}
 }
+
+async function handoff(){
+ const c=context();if(!c||!document.hidden)return;
+ try{
+  const r=await fetch(url.replace('reborn_combat_runtime','reborn_server_farm_handoff'),{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({p_token:c.token,p_character_id:c.id,p_device_id:c.device}),keepalive:true});
+  const d=await r.json();window.rebornFarmHandoffStatus=d.ok?'server_owned':d.error;
+  if(d.ok&&active)active.blocked=true;
+ }catch(e){window.rebornFarmHandoffStatus=String(e.message)}
+}
 window.rebornCombatRuntime={sync};
-setInterval(sync,2000);window.addEventListener('online',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',sync);
+setInterval(sync,2000);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{sync();if(document.hidden)setTimeout(handoff,300)});window.addEventListener('pagehide',sync);
 sync();
 })();
