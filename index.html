@@ -574,13 +574,15 @@ window.rebornTestQuestData=()=>({quests:questTitles.map((title,i)=>({stage:i,tit
   try{await online.refresh(true)}catch{alert('Не удалось проверить Возвышение на сервере.');return}
   if(!online.completed(1)){window.rebornOpenAscensionSanctuary?.(online.next()||1);return}
   const key=questKey()+'.bastionCommission';
+  const travel=()=>{if(!bastionModule?.BASTION_SPAWN){alert('Кристальный бастион загружается. Повтори нажатие.');return}window.rebornStopAuto?.();target=null;worldCast=null;farmOrigin=null;farmTarget=null;farmDetour=null;farmMove=false;window.rebornSelectTarget(null);hero.x=bastionModule.BASTION_SPAWN.x;hero.y=bastionModule.BASTION_SPAWN.y;updateWorldZone();};
+  if(localStorage.getItem(key)==='1'){travel();return}
   const lines=[
    '«Ты вернулся другим, — произносит Элиана, заметив сияние печати. — Богиня приняла твою клятву. Теперь я могу доверить тебе то, что скрывала до этого дня».',
    '«Хранители Кристального бастиона прислали тревожное послание. Их кристальное сердце слабеет, а древние врата вновь откликаются на твоё имя».',
    '«Отправляйся на восток. В Роще шепчущих корней найдёшь след старой дороги, ведущей к затонувшему святилищу. За ним лежит бастион».',
    '«Покажи знак Возвышения стражам и найди леди Серафину. Я верю, что она поможет раскрыть тайну врат. Путь открыт — выбери Кристальный бастион на карте мира».'
   ];
-  showStory('Элиана · Поручение после Возвышения',true,lines,()=>{localStorage.setItem(key,'1');window.rebornStorySave?.();updateQuestHud()},-1);
+  showStory('Элиана · Поручение после Возвышения',true,lines,()=>{localStorage.setItem(key,'1');window.rebornStorySave?.();updateQuestHud();travel()},-1);
  };
 }else{
  e.textContent='◆ '+questTitles[n]+' · '+(training?'Посмотреть умения у Ардена':questObjectives[n])+(combat?' '+questProgress(n):'');
