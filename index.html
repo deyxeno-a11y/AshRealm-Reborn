@@ -2850,7 +2850,7 @@ const giftDefs=[recoveryPotion,newcomerHastePotion,returnScroll];
 const balances=data.balances||{};
 for(const def of giftDefs){const id='newcomer-bound-'+def.id,quantity=Math.max(0,Number(balances[def.id])||0);let item=bag.items.find(x=>x.id===id);if(quantity>0){if(item){item.quantity=quantity}else if(bag.items.length<bag.capacity){bag.items.push({...def,id,baseId:def.id,name:def.name+' · Привязано',quantity,bound:true,tradeable:false,bindOn:'character',description:(def.description||'')+' Нельзя продать или передать.'})}}else if(item)bag.items.splice(bag.items.indexOf(item),1)}
 persistMaterialBag(bag);const existing=bag.items.find(x=>x.id==='newcomer-gift-box');if(data.claimed&&!data.opened){if(!existing&&bag.items.length<bag.capacity){bag.items.push({...newcomerGiftBox,quantity:1});persistMaterialBag(bag)}}else if(existing){bag.items.splice(bag.items.indexOf(existing),1);persistMaterialBag(bag)}updateMailBadge()}catch(e){newcomerGiftState=null;newcomerGiftCharacter=id;console.warn('Newcomer gift status:',e.message)}}
-async function newcomerGiftAction(action){if(newcomerGiftBusy)return;newcomerGiftBusy=true;try{const result=await newcomerGiftRequest(action);await newcomerGiftRefresh();if(action==='open')alert('Подарок открыт!\\n300 × Зелье восстановления\\n150 × Зелье ускорения\\n30 × Свиток возвращения\\nНаграды сохранены на сервере и привязаны к персонажу.');else alert('Коробка с подарком новичка получена! Откройте её в инвентаре.');renderMail()}catch(e){alert('Подарок: '+e.message)}finally{newcomerGiftBusy=false}}
+async function newcomerGiftAction(action){if(newcomerGiftBusy)throw Error('Дождитесь завершения предыдущего действия');newcomerGiftBusy=true;try{const result=await newcomerGiftRequest(action);await newcomerGiftRefresh();if(action==='open'&&newcomerGiftState?.opened!==true)throw Error('Не удалось подтвердить открытие коробки на сервере');if(action==='open')alert('Подарок открыт!\\n300 × Зелье восстановления\\n150 × Зелье ускорения\\n30 × Свиток возвращения\\nНаграды сохранены на сервере и привязаны к персонажу.');else alert('Коробка с подарком новичка получена! Откройте её в инвентаре.');renderMail()}catch(e){alert('Подарок: '+e.message);throw e}finally{newcomerGiftBusy=false}}
 window.rebornConsumeNewcomer=async(itemId)=>{const id=window.rebornCharacterId;if(!['recovery','haste','return-scroll'].includes(itemId))throw Error('Неизвестный расходник');let token=null;try{token=JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null')?.token}catch{}if(!token||!id)throw Error('Нет игровой сессии');const res=await fetch('https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_newcomer_consume',{method:'POST',headers:{'content-type':'application/json','Content-Profile':'public','Accept-Profile':'public','apikey':newcomerGiftKey},body:JSON.stringify({p_token:token,p_character_id:id,p_item_id:itemId})});if(!res.ok)throw Error('Ошибка сервера '+res.status);const data=await res.json();if(!data.ok)throw Error(data.error==='cooldown'?'Предмет перезаряжается':data.error==='no_items'?'Предметы закончились':data.error||'Ошибка расходования');if(window.rebornCharacterId===id)await newcomerGiftRefresh();return data};
 let newcomerHasteUntil=0;
 window.rebornNewcomerHasteActive=()=>performance.now()<newcomerHasteUntil;
@@ -2915,9 +2915,8 @@ bulk.append(claimAll,deleteAll);body.append(bulk);if(mailAdminVerified){const ad
    giftOpen.disabled=true;giftOpen.textContent='Открываем...';
    try{
     await window.rebornOpenNewcomerGift();
+    if(window.rebornNewcomerGiftStatus?.opened!==true)throw Error('Сервер не подтвердил открытие коробки');
     d.close();
-    await window.rebornInventoryEnter?.(window.rebornCharacterId);
-    if(window.rebornInventorySyncState!=='synced')throw Error('Не удалось обновить инвентарь');
     open('bag');
    }catch(error){
     giftOpen.disabled=false;giftOpen.textContent='Открыть коробку';
