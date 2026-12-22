@@ -1387,7 +1387,7 @@ window.rebornApplyForestCatalog=(defs,rows)=>{
  for(const r of rows){const d=byKind.get(r.kind);if(!d||overridden(r.kind))continue;
   let e=existing.get(r.id);
   if(!e){e={id:r.id,kind:r.kind,x:r.x,y:r.y,homeX:r.x,homeY:r.y,hp:r.hp,maxHp:r.maxHp,sharedGeneration:r.generation,effects:[],dir:Number(r.id.split('-').pop())%2?1:-1,deathAt:r.hp<=0?performance.now():0};enemies.push(e)}
-  else if(e.homeX!==r.x||e.homeY!==r.y){e.x=e.homeX=r.x;e.y=e.homeY=r.y;e.aggro=false;e.returning=false}
+  else if(e.homeX!==r.x||e.homeY!==r.y){e.x=e.homeX=r.x;e.y=e.homeY=r.y;e.sharedMotion=null;e.roam=null;e.roamAt=0;e.aggro=false;e.returning=false}
   if(e.maxHp!==r.maxHp){e.hp=e.hp<=0?0:Math.max(1,Math.round(e.hp*r.maxHp/e.maxHp));e.maxHp=r.maxHp}
   Object.assign(e,{name:d.name,level:Number.isFinite(config?.mobs?.[d.kind]?.level)?Math.max(1,Math.min(100,Math.round(config.mobs[d.kind].level))):d.level,spot:d.index,catalogModel:d.model,catalogRanged:d.ranged,catalogMagic:d.magic,catalogDamage:d.damage,pdef:d.pdef,mdef:d.mdef,respawnDelay:d.respawn*1000});
  }
