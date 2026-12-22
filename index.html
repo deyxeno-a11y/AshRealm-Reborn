@@ -2215,7 +2215,7 @@ function rebornAttributesSave(id,spent){
    window.rebornAttributesSyncError=null;
   }
   return remote;
- }).catch(e=>{
+ }).catch(async e=>{
   console.warn('Attributes save:',e.message);
   if(id===window.rebornCharacterId){
    window.rebornAttributesSyncError=e.message;
