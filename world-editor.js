@@ -45,9 +45,69 @@ panel.querySelector('#weClose').onclick=()=>{editing=false;window.rebornWorldEdi
 panel.querySelector('#weSave').onclick=async()=>{if(!authorized())return;status('Сохранение…');try{const changes=Object.fromEntries(Object.entries(bridge.objects).map(([id,p])=>[id,{x:Math.round(p.x),y:Math.round(p.y)}]));const data=await rpc(changes);apply(data.positions);persistBastion();dirty=false;status('Город сохранён для всех. NPC Бастиона сохранены на этом устройстве')}catch(e){status('Ошибка сохранения: '+e.message)}};
 panel.querySelector('#weReset').onclick=()=>{const id=panel.querySelector('#weSelect').value;if(id.startsWith('bastion:')){const n=bastionNpc(id);if(n){const defaults={seraphina:[510,465],merchant:[1000,535],smith:[1125,563],archivist:[845,390],keeper:[725,350],guard:n.seed===1?[370,385]:[316,367],villager:n.seed===1?[820,498]:[568,400]};const pos=defaults[n.type];if(pos){n.x=pos[0];n.y=pos[1]}}}else Object.assign(bridge.objects[id],defaults[id]);dirty=true;showCoordinates();status('Позиция сброшена. Нажми «Сохранить».')};
 function pick(x,y){return Object.entries(bridge.objects).filter(([id,p])=>Math.abs(p.x-x)<(id==='developmentStatue'?90:55)&&y>p.y-(id==='developmentStatue'?320:125)&&y<p.y+25).sort((a,b)=>Math.abs(a[1].x-x)-Math.abs(b[1].x-x))[0]}
-bridge.canvas.addEventListener('pointerdown',e=>{if(!editing||!authorized()||!(bridge.isCity()||bridge.isBastion?.()))return;refreshBastionOptions();const {x,y}=bridge.toWorld(e.clientX,e.clientY);const origin=bridge.bastionOrigin?.();const hit=bridge.isBastion?.()&&origin?bastionEntries().filter(([id,n])=>Math.abs(origin.x+n.x-x)<85&&y>origin.y+n.y-175&&y<origin.y+n.y+25).sort((a,b)=>Math.abs(origin.x+a[1].x-x)-Math.abs(origin.x+b[1].x-x))[0]:pick(x,y);if(!hit)return;e.preventDefault();e.stopImmediatePropagation();drag={id:hit[0],dx:hit[1].x+(bridge.isBastion?.()?origin.x:0)-x,dy:hit[1].y+(bridge.isBastion?.()?origin.y:0)-y};panel.querySelector('#weSelect').value=drag.id;showCoordinates();bridge.canvas.setPointerCapture(e.pointerId)},true);
-bridge.canvas.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();e.stopImmediatePropagation();const p=bridge.toWorld(e.clientX,e.clientY),o=bastionNpc(drag.id)||bridge.objects[drag.id],origin=bastionNpc(drag.id)?bridge.bastionOrigin?.():null;o.x=Math.max(0,Math.min(origin?1298:1672,p.x+drag.dx-(origin?.x||0)));o.y=Math.max(0,Math.min(origin?717:941,p.y+drag.dy-(origin?.y||0)));dirty=true;showCoordinates();status((labels[drag.id]||o.name)+': '+Math.round(o.x)+', '+Math.round(o.y)+' — не сохранено')},true);
-for(const event of ['pointerup','pointercancel'])bridge.canvas.addEventListener(event,e=>{if(drag){e.preventDefault();e.stopImmediatePropagation();drag=null}},true);
+// Pointer events cover mouse, stylus and touch. Keep the active pointer isolated.
+let dragPointer=null;
+bridge.canvas.style.touchAction='none';
+function editorHit(clientX,clientY){
+ const {x,y}=bridge.toWorld(clientX,clientY),origin=bridge.bastionOrigin?.();
+ const hit=bridge.isBastion?.()&&origin
+  ?bastionEntries().filter(([id,n])=>Math.abs(origin.x+n.x-x)<85&&y>origin.y+n.y-175&&y<origin.y+n.y+25).sort((a,b)=>Math.abs(origin.x+a[1].x-x)-Math.abs(origin.x+b[1].x-x))[0]
+  :pick(x,y);
+ return {hit,x,y,origin};
+}
+function beginDrag(clientX,clientY,pointerId){
+ if(!editing||!authorized()||!(bridge.isCity()||bridge.isBastion?.()))return false;
+ refreshBastionOptions();
+ const {hit,x,y,origin}=editorHit(clientX,clientY);
+ if(!hit)return false;
+ drag={id:hit[0],dx:hit[1].x+(bridge.isBastion?.()?(origin?.x||0):0)-x,dy:hit[1].y+(bridge.isBastion?.()?(origin?.y||0):0)-y};
+ dragPointer=pointerId;
+ panel.querySelector('#weSelect').value=drag.id;showCoordinates();
+ status('Перемещай NPC и нажми «Сохранить».');
+ return true;
+}
+function moveDrag(clientX,clientY){
+ if(!drag)return;
+ const p=bridge.toWorld(clientX,clientY),o=bastionNpc(drag.id)||bridge.objects[drag.id],origin=bastionNpc(drag.id)?bridge.bastionOrigin?.():null;
+ if(!o)return;
+ o.x=Math.max(0,Math.min(origin?1298:1672,p.x+drag.dx-(origin?.x||0)));
+ o.y=Math.max(0,Math.min(origin?717:941,p.y+drag.dy-(origin?.y||0)));
+ dirty=true;showCoordinates();status((labels[drag.id]||o.name||drag.id)+': '+Math.round(o.x)+', '+Math.round(o.y)+' — не сохранено');
+}
+function finishDrag(){drag=null;dragPointer=null;}
+bridge.canvas.addEventListener('pointerdown',e=>{
+ if(!beginDrag(e.clientX,e.clientY,e.pointerId))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ try{bridge.canvas.setPointerCapture(e.pointerId)}catch{}
+},true);
+bridge.canvas.addEventListener('pointermove',e=>{
+ if(!drag||dragPointer!==e.pointerId)return;
+ e.preventDefault();e.stopImmediatePropagation();moveDrag(e.clientX,e.clientY);
+},true);
+for(const event of ['pointerup','pointercancel','lostpointercapture'])bridge.canvas.addEventListener(event,e=>{
+ if(!drag||dragPointer!==e.pointerId)return;
+ e.preventDefault();e.stopImmediatePropagation();finishDrag();
+},true);
+// Mobile fallback for browsers that cancel pointer gestures; touch listeners must be non-passive.
+let touchId=null;
+bridge.canvas.addEventListener('touchstart',e=>{
+ if(!editing||drag||touchId!==null||e.touches.length!==1)return;
+ const t=e.changedTouches[0];
+ if(beginDrag(t.clientX,t.clientY,'touch-'+t.identifier)){touchId=t.identifier;e.preventDefault();e.stopImmediatePropagation()}
+},{capture:true,passive:false});
+bridge.canvas.addEventListener('touchmove',e=>{
+ if(touchId===null)return;
+ const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);
+ if(!t)return;
+ e.preventDefault();e.stopImmediatePropagation();moveDrag(t.clientX,t.clientY);
+},{capture:true,passive:false});
+for(const event of ['touchend','touchcancel'])bridge.canvas.addEventListener(event,e=>{
+ if(touchId===null)return;
+ if(!Array.from(e.changedTouches).some(t=>t.identifier===touchId))return;
+ e.preventDefault();e.stopImmediatePropagation();touchId=null;finishDrag();
+},{capture:true,passive:false});
+// Suppress the synthetic click that follows a touch drag.
+bridge.canvas.addEventListener('click',e=>{if(editing&&authorized()){e.preventDefault();e.stopImmediatePropagation()}},true);
 async function load(){try{const data=await rpc(null);if(!dirty)apply(data.positions)}catch(e){console.warn('World layout unavailable:',e.message)}}
 load();setInterval(()=>{if(!editing&&!dirty)load()},60000);
 })();
