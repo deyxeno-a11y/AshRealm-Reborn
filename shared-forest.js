@@ -46,6 +46,7 @@ function hitState(e){return states.get(e.id)||window.rebornForestCatalog?.spawn?
 function canHit(e){const c=context(),r=hitState(e);return managed(e)&&c&&c.id===owner&&r?.hp>0&&Number.isFinite(r.generation)}
 function combatError(message){window.rebornSharedCombatStatus=message;const now=Date.now();if(now-lastErrorNotice>8000){lastErrorNotice=now;window.rebornCombatText?.('miss',0);console.warn('Forest hit rejected:',message)}}
 function announceDeath(mob,reward,x,y){
+ if(reward?.ok&&Number.isSafeInteger(reward.gold))window.rebornApplyServerGold?.(window.rebornCharacterId,reward.gold);
  if(!mob||typeof mob.id!=='string'||!Number.isFinite(mob.generation))return;
  const key=mob.id+':'+mob.generation;
  if(announcedDeaths.has(key))return;
