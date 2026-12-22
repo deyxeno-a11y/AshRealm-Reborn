@@ -2314,14 +2314,11 @@ async function rebornFarmVerifyCombat(){
   const data=await res.json();if(!res.ok||data?.error||!data?.ok)throw Error(data?.error||name+'_failed');return data;
  };
  try{
-  const k=window.rebornClass||'mage',lvl=Math.max(1,Number(document.getElementById('rhLevel')?.textContent)||1);
   // Capture through the public gameplay API: rebornGear and other helpers live
   // in a separate script scope and are not visible from this farm controller.
   const snapshot=window.rebornCaptureLoadout?.();
   const captured=window.rebornCaptureCombatRuntime?.();
   if(!snapshot||!captured)throw Error('combat_capture_unavailable');
-  const k=snapshot.class,lvl=snapshot.level,q=window.rebornStats;
-  const bag=Array.isArray(snapshot.inventory)?snapshot.inventory:[];
   const common={p_token:token,p_character_id:id,p_device_id:rebornLeaseDevice};
   const signature=JSON.stringify(snapshot);
   if(rebornFarmMirrorOwner!==id){rebornFarmMirrorRevision=null;rebornFarmRuntimeRevision=null;rebornFarmMirrorSignature='';rebornFarmMirrorOwner=id}
@@ -2340,7 +2337,6 @@ async function rebornFarmVerifyCombat(){
    const read=await rpc('reborn_combat_runtime',{...common,p_writer_id:rebornFarmWriterId,p_expected_revision:null,p_state:null});
    rebornFarmRuntimeRevision=Number(read.revision)||0;
   }
-  const count=key=>bag.filter(x=>x.id===key).reduce((sum,x)=>sum+Math.max(0,Number(x.quantity)||0),0);
   const state=captured;
   rebornFarmReportStage('runtime_write');
   const runtime=await rpc('reborn_combat_runtime',{...common,p_writer_id:rebornFarmWriterId,p_expected_revision:rebornFarmRuntimeRevision,p_state:state});
