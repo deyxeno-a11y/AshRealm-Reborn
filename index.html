@@ -1372,12 +1372,19 @@ async function rebornInventoryEnter(id){
    localStorage.setItem(key,JSON.stringify(result.items));
   }else{
    let local=[];try{local=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
-   if(Array.isArray(local)&&local.length){
+   if(Array.isArray(local)){
+    // Seed the server even for an empty bag so subsequent devices have a canonical snapshot.
     result=await rebornInventoryRpc(id,local,inventoryRevision);
     inventoryRevision=Number(result.revision)||0;
    }
   }
   if(window.rebornCharacterId!==id)return;
+  // Confirm hydration against the database before declaring this device ready.
+  const confirmed=await rebornInventoryRpc(id,null);
+  if(!Array.isArray(confirmed.items))throw Error('inventory_not_initialized');
+  if(window.rebornCharacterId!==id)return;
+  inventoryRevision=Number(confirmed.revision)||0;
+  localStorage.setItem(key,JSON.stringify(confirmed.items));
   window.rebornInventory=null;inventoryReadyId=id;
   window.rebornInventorySyncError=null;
   window.rebornInventoryLastSync=Date.now();
@@ -1395,6 +1402,10 @@ function rebornInventorySave(key,rows){
   try{
    const result=await rebornInventoryRpc(id,snapshot,inventoryRevision);
    inventoryRevision=Number(result.revision)||inventoryRevision+1;
+   // Verify the persisted server snapshot instead of treating a successful HTTP response as durable storage.
+   const check=await rebornInventoryRpc(id,null);
+   if(Number(check.revision)!==inventoryRevision||JSON.stringify(check.items)!==JSON.stringify(snapshot))
+     throw Error('inventory_verification_failed');
    if(inventoryPending===snapshot)inventoryPending=null;
    window.rebornInventorySyncError=null;window.rebornInventoryLastSync=Date.now();window.rebornInventorySyncState='synced';
   }catch(e){
