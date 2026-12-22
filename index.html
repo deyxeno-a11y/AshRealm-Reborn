@@ -2225,6 +2225,7 @@ function rebornPositionSave(keepalive=false){
 }
 async function rebornPositionEnter(id){
  positionOwner=null;positionLast='';window.rebornWorldPositionRestored=false;
+ window.rebornPositionReadyId=null;
  try{
   const p=await rebornPositionRpc(id,null);
   if(window.rebornCharacterId!==id)return;
@@ -2236,6 +2237,7 @@ async function rebornPositionEnter(id){
   }
   window.rebornPositionRestoreError=null;
   positionOwner=id;
+  window.rebornPositionReadyId=id;
   if(positionTimer===null)positionTimer=setInterval(()=>{rebornPositionSave().catch(()=>{});},5000);
  }catch(e){
   console.warn('Position restore:',e.message);
