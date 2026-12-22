@@ -1,7 +1,7 @@
 // Original AshRealm warrior rig adapted for Reborn without legacy combat dependencies.
 export function drawLegacyWarrior(ctx,seconds,casting=false,dir=1,moving=false,skill=1,phase=.4,buffPhase=null){
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const hero={x:0,y:0},aim=dir>=0?0:pi,running=moving,stride=time*9,rage=casting&&skill>=2?time+1:-1,action=casting&&skill<2?{i:skill,t:time-Math.max(0,Math.min(1,phase)),d:1}:null,combo=1;
+const hero={x:0,y:0},aim=dir>=0?0:pi,running=moving,stride=time*9,rage=casting&&skill>=2?time+1:-1,action=casting&&skill<2?{i:skill,t:time-Math.max(0,Math.min(1,phase)),d:1}:null,combo=casting&&skill===-1&&Math.floor((time-Math.max(0,Math.min(1,phase)))*2)%2!==0?-1:1;
 const specialization=()=>0;
 function path(p){c.beginPath();if(p.length<2)return;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
 function poly(p,col){path(p);c.fillStyle=col;c.fill()}
@@ -17,11 +17,11 @@ function warrior(){
  const s=spin?aim+p*tau:aim,side=Math.cos(s)<0?-1:1;
  const walk=running?Math.sin(stride):0,wind=running?9:3;
  const swing=clamp((p-(basic?.16:.28))/(basic?.46:.45),0,1),cut=swing*swing*(3-2*swing);
- const drive=Math.sin(pi*p),bob=running?Math.abs(walk)*4:Math.sin(time*3)*1.2;
+ const drive=Math.sin(pi*p),bob=running?Math.abs(walk)*4:Math.sin(time*3)*1.2,impact=basic?Math.max(0,1-Math.abs(p-.42)/.13):0;
  const gold='#e6ad55',dark='#090c17',silver='#9aaec1',red='#b51e29';
  at(hero.x,hero.y);c.lineJoin='round';c.lineCap='round';
  at(0,29);c.scale(1,.37);glow(0,0,48,'#030411fa');if(hot){ring(0,0,39,'#ff4e2c',2);glow(0,0,74,'#ff280d99')}end();
- if(hot&&skill===3){glow(0,-8,70,'#ffb35c');ring(0,12,48,'#ffe4a0',3);for(let j=0;j<12;j++){const q=j*tau/12+time;dot(Math.cos(q)*48,Math.sin(q)*20-10,2,'#fff1b8')}}
+ if(impact>.01){c.save();c.globalAlpha=impact*.75;at(22,-10);c.rotate(combo*.35);ring(0,0,27+impact*12,'#fff1be',2.5,-1.15,1.05);ring(0,0,38+impact*15,'#f6a54e',1.5,-1.1,.9);end();c.restore();} if(hot&&skill===3){glow(0,-8,70,'#ffb35c');ring(0,12,48,'#ffe4a0',3);for(let j=0;j<12;j++){const q=j*tau/12+time;dot(Math.cos(q)*48,Math.sin(q)*20-10,2,'#fff1b8')}}
  if(hot){
   glow(0,-8,57,'#ff310891');
   for(let j=0;j<22;j++){
