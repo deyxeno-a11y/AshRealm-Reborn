@@ -1443,8 +1443,8 @@ async function rebornInventoryEnter(id){
    localStorage.setItem(key,JSON.stringify(result.items));
   }else{
    let local=null;try{local=JSON.parse(localStorage.getItem(key)||'null')}catch{}
-   if(Array.isArray(local)){
-    // Migrate only an actual local snapshot; never let a fresh device claim an empty bag.
+   if(Array.isArray(local)&&local.length>0){
+    // Migrate only a nonempty local snapshot; an empty device must not claim a blank authoritative bag.
     result=await rebornInventoryRpc(id,local,inventoryRevision);
     inventoryRevision=Number(result.revision)||0;
    }else{
