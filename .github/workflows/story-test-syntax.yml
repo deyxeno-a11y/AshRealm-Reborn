@@ -38,8 +38,10 @@ jobs:
               if (!code.trim()) continue;
               checked++;
               try {
-                if (/\.mjs$/i.test(file)) {
-                  cp.execFileSync('node', ['--check', file], {stdio:'pipe'});
+                const moduleSyntax = /\.mjs$/i.test(file) || /(?:^|\n)\s*(?:import\s|export\s)/m.test(code) || /\btype\s*=\s*["']module/i.test(file.endsWith('.html') ? source.slice(0, 1000) : '');
+                if (moduleSyntax) {
+                  const result = cp.spawnSync('node', ['--input-type=module', '--check'], {input:code,encoding:'utf8'});
+                  if (result.status !== 0) throw Error(result.stderr.trim());
                 } else {
                   new vm.Script(code, {filename: file + ':line ' + offset});
                 }
