@@ -2653,6 +2653,26 @@ bulk.append(claimAll,deleteAll);body.append(bulk);if(mailAdminVerified){const ad
  if(item.category==='equipment'&&!recipe){const current=rebornGear()[item.slot];if(current?.id!==item.id){const comparison=section('Сравнение с экипировкой');row(comparison,'Сейчас надето',current?.name||'Пустая ячейка');const old=current?enchantedStats(current):{},next=enchantedStats(item);let changed=false;for(const label of new Set([...Object.keys(old),...Object.keys(next)])){const delta=(Number(next[label])||0)-(Number(old[label])||0);if(!delta)continue;changed=true;row(comparison,label,(delta>0?'+':'')+delta,delta>0?'item-positive':'item-negative')}const weights={'Физическая атака':window.rebornClass==='mage'||window.rebornClass==='necromancer'?0:3,'Магическая атака':window.rebornClass==='mage'||window.rebornClass==='necromancer'?3:0,'Максимальное HP':.3,'Максимальное MP':.1,'Физическая защита':1,'Магическая защита':1};const score=x=>Object.entries(x).reduce((sum,[k,v])=>sum+(weights[k]||0)*(Number(v)||0),0);const power=rebornStats().power;const delta=Math.round(power+score(next)-score(old))-power;row(comparison,'Боевая мощь',(delta>0?'+':'')+delta,delta>0?'item-positive':delta<0?'item-negative':'');if(!changed)row(comparison,'Характеристики','Без изменений');if((item.requiredLevel||1)>Number(document.getElementById('rhLevel').textContent)||item.requiredClass&&item.requiredClass!==window.rebornClass)row(comparison,'Надевание','Недоступно','item-negative')}} 
  const restrictions=section('Привязка и торговля');row(restrictions,'Привязка',bound?(recipe?'При создании':'К персонажу'):'Нет',bound?'item-no':'');row(restrictions,'Продажа на рынке',trade?'Разрешена':'Запрещена',trade?'item-positive':'item-no');row(restrictions,'Передача',trade?'Разрешена':'Запрещена',trade?'item-positive':'item-no');
  if(item.description){const note=document.createElement('p');note.className='item-detail-note';note.textContent=item.description;d.append(note)}
+ if(!recipe&&item.id==='newcomer-gift-box'){
+  const giftOpen=document.createElement('button');
+  giftOpen.type='button';giftOpen.className='item-detail-done';
+  giftOpen.textContent='Открыть коробку';
+  giftOpen.onclick=async()=>{
+   if(giftOpen.disabled)return;
+   giftOpen.disabled=true;giftOpen.textContent='Открываем...';
+   try{
+    await window.rebornOpenNewcomerGift();
+    d.close();
+    await window.rebornInventoryEnter?.(window.rebornCharacterId);
+    if(window.rebornInventorySyncState!=='synced')throw Error('Не удалось обновить инвентарь');
+    open('bag');
+   }catch(error){
+    giftOpen.disabled=false;giftOpen.textContent='Открыть коробку';
+    window.notify?.('Ошибка открытия подарка: '+error.message);
+   }
+  };
+  d.append(giftOpen);
+ }
  if(recipe&&item.recipe){const materials=section('Для изготовления');for(const [id,n] of Object.entries(item.recipe))row(materials,materialDefs.find(x=>x.id===id)?.name||id,String(n))}
  if(!recipe&&item.category==='equipment'&&materialBag().items.some(x=>x.id===item.id&&x.quantity>0)){const eq=document.createElement('button');eq.type='button';eq.className='item-detail-done';const worn=rebornGear()[item.slot]?.id===item.id;eq.textContent=worn?'Снять':'Надеть';eq.disabled=!worn&&(Number(document.getElementById('rhLevel').textContent)<(item.requiredLevel||1)||!!item.requiredClass&&item.requiredClass!==window.rebornClass);eq.onclick=()=>{if(eq.disabled)return;const ids=Object.fromEntries(Object.entries(rebornGear()).map(([slot,x])=>[slot,x.id]));if(worn)delete ids[item.slot];else ids[item.slot]=item.id;localStorage.setItem(rebornGearKey(),JSON.stringify(ids));window.rebornGearSave(ids).catch(()=>{});refreshRebornStats();d.close();if(rhCurrent==='hero')open('hero')};d.append(eq)}
  if(!recipe&&enchantCategory(item)&&materialBag().items.some(x=>x.id===item.id&&x.quantity>0)){const en=document.createElement('button');en.className='item-detail-done';en.textContent='Усилить';en.onclick=()=>{d.close();openEnchant(item)};d.append(en)}const done=document.createElement('button');done.type='button';done.className='item-detail-done';done.textContent='Закрыть';done.onclick=()=>d.close();d.append(done);d.addEventListener('close',()=>d.remove(),{once:true});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});document.body.append(d);d.showModal();
