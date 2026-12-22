@@ -558,6 +558,16 @@ function rebornLoadoutRpc(kind,value){
  return request;
 }
 window.rebornLoadoutRpc=rebornLoadoutRpc;
+// PostgreSQL jsonb normalizes object key order; compare loadouts structurally.
+function rebornLoadoutEqual(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
+ if(Array.isArray(a)!==Array.isArray(b))return false;
+ const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();
+ if(ak.length!==bk.length||ak.some((k,i)=>k!==bk[i]))return false;
+ return ak.every(k=>rebornLoadoutEqual(a[k],b[k]));
+}
+
 window.rebornGearSave=async function(ids){
  const id=window.rebornCharacterId;
  if(!id)throw Error('no_character');
@@ -565,7 +575,7 @@ window.rebornGearSave=async function(ids){
  const snapshot=JSON.stringify(ids);
  try{
   const saved=await rebornLoadoutRpc('gear',ids);
-  if(JSON.stringify(saved)!==snapshot)throw Error('gear_save_mismatch');
+  if(!rebornLoadoutEqual(saved,ids))throw Error('gear_save_mismatch');
   if(id===window.rebornCharacterId)window.rebornGearSyncError=null;
   return saved;
  }catch(e){
@@ -605,7 +615,7 @@ window.rebornLoadoutEnter=async function(id){
     // First-device migration: confirm the server actually stored the legacy loadout.
     await rebornLoadoutRpc(kind,local);
     const confirmed=await rebornLoadoutRpc(kind,null);
-    if(JSON.stringify(confirmed)!==JSON.stringify(local))throw Error('loadout_verification_failed');
+    if(!rebornLoadoutEqual(confirmed,local))throw Error('loadout_verification_failed');
    }
   }catch(e){console.warn('Loadout restore:',kind,e.message);failed.push(kind+': '+e.message)}
  }
