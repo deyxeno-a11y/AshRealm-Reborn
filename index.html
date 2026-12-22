@@ -596,8 +596,10 @@ window.rebornLoadoutEnter=async function(id){
   try{
    const remote=await rebornLoadoutRpc(kind,null);if(id!==window.rebornCharacterId)return;
    let local=null;try{local=JSON.parse(localStorage.getItem(key)||'null')}catch{}
-   if(remote&&Object.keys(remote).length){
-    // Server is authoritative: another device's stale local wallet must never overwrite it.
+   if(remote!==null&&remote!==undefined){
+    // Even an empty server object is authoritative (e.g. all gear was unequipped).
+    // Never resurrect stale equipment from a second device.
+    if(typeof remote!=='object'||Array.isArray(remote))throw Error('invalid_server_loadout');
     localStorage.setItem(key,JSON.stringify(remote));
    }else if(local&&Object.keys(kind==='skills'?local.learned||{}:local).length){
     // First-device migration: confirm the server actually stored the legacy loadout.
