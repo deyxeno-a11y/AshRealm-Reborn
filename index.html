@@ -2315,17 +2315,13 @@ async function rebornFarmVerifyCombat(){
  };
  try{
   const k=window.rebornClass||'mage',lvl=Math.max(1,Number(document.getElementById('rhLevel')?.textContent)||1);
-  const gear=rebornGear(),bonus=rebornGearBonus(gear);
-  const names={physical:'Физическая атака',magic:'Магическая атака',hp:'Максимальное HP',mp:'Максимальное MP',pdef:'Физическая защита',mdef:'Магическая защита',defense:'Защита',damageReduction:'Снижение урона',accuracy:'Точность',evasion:'Уклонение',block:'Блок',skillResistance:'Сопротивление умениям',skillDamage:'Увеличение урона умений',weaponDamage:'Увеличение урона от оружия',physicalDamage:'Физический урон',magicDamage:'Магический урон',allDamage:'Весь урон',physicalAccuracy:'Физическая точность',magicAccuracy:'Магическая точность',meleeDamage:'Урон в ближнем бою',hpRegen:'Восстановление HP',mpRegen:'Восстановление MP',stunResist:'Сопротивление оглушению',attackSpeed:'Скорость атаки',magicSpeed:'Скорость магии'};
-  const bonuses=Object.fromEntries(Object.entries(names).map(([key,name])=>[key,Math.max(0,Number(bonus(name))||0)]));
-  const wallet=skillWallet(),prefix=k==='mage'?'mage-v2':k;
-  const learned=Object.keys(wallet.learned||{}).filter(key=>key.startsWith(prefix+':')&&wallet.learned[key]).map(key=>Number(key.slice(prefix.length+1))).filter(Number.isInteger);
-  const bag=materialBag().items;
-  const snapshot={version:1,class:k,level:lvl,spent:q.spent,learned,bonuses,
-   inventory:bag.slice(0,80).map(item=>({id:item.id,quantity:item.quantity})),
-   equipment:Object.fromEntries(Object.entries(gear).filter(([,item])=>item&&item.id).map(([slot,item])=>[slot,{id:item.id,level:enchantLevel(item)}])),autoSkills:learned.filter(i=>window.rebornSkillAuto?.(i)),
-   potion:{hp:potionThreshold('hp'),mp:potionThreshold('mp'),auto:localStorage.getItem(potionAutoKey())!=='off',efficiency:Math.max(0,Number(window.rebornCollectionBonuses?.potionEfficiency)||0)},
-   reported:{hp:q.hp,mp:q.mp,physical:q.physical,magic:q.magic,pdef:q.pdef,mdef:q.mdef,crit:q.crit,defense:q.defense,damageReduction:q.damageReduction,skillResistance:q.skillResistance,accuracy:q.accuracy,evasion:q.evasion,block:q.block,skillDamage:q.skillDamage,weaponDamage:q.weaponDamage,physicalDamage:q.physicalDamage,magicDamage:q.magicDamage,allDamage:q.allDamage,physicalAccuracy:q.physicalAccuracy,magicAccuracy:q.magicAccuracy,speed:q.speed,wis:q.v[3],vit:q.v[5],stunResist:q.stunResist,power:q.power,meleeDamage:q.meleeDamage,hpRegen:q.v[5]*.2+q.hpRegenBonus,mpRegen:q.v[3]*.5+q.mpRegenBonus,free:q.free,attackSpeed:q.attackSpeed,magicSpeed:q.magicSpeed}};
+  // Capture through the public gameplay API: rebornGear and other helpers live
+  // in a separate script scope and are not visible from this farm controller.
+  const snapshot=window.rebornCaptureLoadout?.();
+  const captured=window.rebornCaptureCombatRuntime?.();
+  if(!snapshot||!captured)throw Error('combat_capture_unavailable');
+  const k=snapshot.class,lvl=snapshot.level,q=window.rebornStats;
+  const bag=Array.isArray(snapshot.inventory)?snapshot.inventory:[];
   const common={p_token:token,p_character_id:id,p_device_id:rebornLeaseDevice};
   const signature=JSON.stringify(snapshot);
   if(rebornFarmMirrorOwner!==id){rebornFarmMirrorRevision=null;rebornFarmRuntimeRevision=null;rebornFarmMirrorSignature='';rebornFarmMirrorOwner=id}
@@ -2345,11 +2341,7 @@ async function rebornFarmVerifyCombat(){
    rebornFarmRuntimeRevision=Number(read.revision)||0;
   }
   const count=key=>bag.filter(x=>x.id===key).reduce((sum,x)=>sum+Math.max(0,Number(x.quantity)||0),0);
-  const state={class:k,level:lvl,hp:Math.max(0,hero.hp),mp:Math.max(0,worldMP),maxHp:q.hp,maxMp:q.mp,
-   potions:count('recovery'),charges:count('soul-charge'),potionsUsed:0,chargesUsed:0,
-   potionNext:Math.max(0,Math.min(1000,potionNext-performance.now())),shield:0,buffs:{},cd:{},debuffs:{},
-   dead:!!deathFx||hero.hp<=0,autoPotion:localStorage.getItem(potionAutoKey())!=='off',
-   potionHp:potionThreshold('hp'),potionMp:potionThreshold('mp')};
+  const state=captured;
   rebornFarmReportStage('runtime_write');
   const runtime=await rpc('reborn_combat_runtime',{...common,p_writer_id:rebornFarmWriterId,p_expected_revision:rebornFarmRuntimeRevision,p_state:state});
   rebornFarmRuntimeRevision=Number(runtime.revision)||0;
