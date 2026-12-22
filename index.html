@@ -2244,7 +2244,8 @@ async function rebornFarmVerifyCombat(){
   const bag=materialBag().items;
   const snapshot={version:1,class:k,level:lvl,spent:q.spent,learned,bonuses,
    inventory:bag.slice(0,80).map(item=>({id:item.id,quantity:item.quantity})),
-   equipment:gear,autoSkills:learned.filter(i=>window.rebornSkillAuto?.(i)),
+   equipment:Object.fromEntries(Object.entries(gear).map(([slot,item])=>[slot,{id:item.id,level:enchantLevel(item)}])),autoSkills:learned.filter(i=>window.rebornSkillAuto?.(i)),
+   potion:{hp:potionThreshold('hp'),mp:potionThreshold('mp'),auto:localStorage.getItem(potionAutoKey())!=='off',efficiency:Math.max(0,Number(window.rebornCollectionBonuses?.potionEfficiency)||0)},
    reported:{hp:q.hp,mp:q.mp,physical:q.physical,magic:q.magic,pdef:q.pdef,mdef:q.mdef,crit:q.crit,defense:q.defense,damageReduction:q.damageReduction,skillResistance:q.skillResistance,accuracy:q.accuracy,evasion:q.evasion,block:q.block,skillDamage:q.skillDamage,weaponDamage:q.weaponDamage,physicalDamage:q.physicalDamage,magicDamage:q.magicDamage,allDamage:q.allDamage,physicalAccuracy:q.physicalAccuracy,magicAccuracy:q.magicAccuracy,speed:q.speed,wis:q.v[3],vit:q.v[5],stunResist:q.stunResist,power:q.power,meleeDamage:q.meleeDamage,hpRegen:q.v[5]*.2+q.hpRegenBonus,mpRegen:q.v[3]*.5+q.mpRegenBonus,free:q.free,attackSpeed:q.attackSpeed,magicSpeed:q.magicSpeed}};
   const common={p_token:token,p_character_id:id,p_device_id:rebornLeaseDevice};
   if(rebornFarmMirrorRevision===null){
