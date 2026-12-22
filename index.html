@@ -780,14 +780,14 @@ function bastionFindRoute(from,to){
  const mod=bastionModule,origin=mod?.BASTION_ORIGIN;
  if(!origin)return [];
  const step=18,cols=Math.ceil(mod.BASTION.width/step),rows=Math.ceil(mod.BASTION.height/step);
- const valid=(x,y)=>x>=0&&y>=0&&x<cols&&y<rows&&mod.bastionWalkable(x*step+step/2,y*step+step/2);
+ const valid=(x,y)=>x>=0&&y>=0&&x<cols&&y<rows&&mod.bastionWorldWalkable(origin.x+x*step+step/2,origin.y+y*step+step/2);
  const closest=(p)=>{let x=Math.floor((p.x-origin.x)/step),y=Math.floor((p.y-origin.y)/step);if(valid(x,y))return [x,y];for(let radius=1;radius<15;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(valid(x+dx,y+dy))return [x+dx,y+dy];return null};
  const start=closest(from),end=closest({x:to.x,y:to.y+40});if(!start||!end)return [];
  const id=(x,y)=>y*cols+x,goal=id(...end),first=id(...start);
  const open=[first],g=new Map([[first,0]]),parent=new Map(),closed=new Set();
  const h=(i)=>Math.hypot(i%cols-end[0],Math.floor(i/cols)-end[1]);
  const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
- while(open.length){open.sort((a,b)=>(g.get(b)+h(b))-(g.get(a)+h(a)));const cur=open.pop();if(cur===goal){const nodes=[];let p=cur;while(p!==first){nodes.push({x:origin.x+(p%cols+.5)*step,y:origin.y+(Math.floor(p/cols)+.5)*step});p=parent.get(p);if(p===undefined)return []}nodes.reverse();return nodes.filter((p,i)=>i===nodes.length-1||i%2===0)}
+ while(open.length){open.sort((a,b)=>(g.get(b)+h(b))-(g.get(a)+h(a)));const cur=open.pop();if(cur===goal){const nodes=[];let p=cur;while(p!==first){nodes.push({x:origin.x+(p%cols+.5)*step,y:origin.y+(Math.floor(p/cols)+.5)*step});p=parent.get(p);if(p===undefined)return []}nodes.reverse();return nodes}
  closed.add(cur);const x=cur%cols,y=Math.floor(cur/cols);
  for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy,ni=id(nx,ny);if(!valid(nx,ny)||closed.has(ni)||(dx&&dy&&(!valid(x+dx,y)||!valid(x,y+dy))))continue;const score=g.get(cur)+Math.hypot(dx,dy);if(score<(g.get(ni)??Infinity)){parent.set(ni,cur);g.set(ni,score);if(!open.includes(ni))open.push(ni)}}
  }
