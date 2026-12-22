@@ -1363,7 +1363,7 @@ async function rebornInventoryEnter(id){
   if(Array.isArray(result.items)){
    // Never silently discard an older device's items: preserve a local backup for recovery.
    const existing=localStorage.getItem(key);
-   if(existing&&existing!==JSON.stringify(result.items)){
+   if(existing&&!rebornInventorySame(JSON.parse(existing),result.items)){
     try{const parsed=JSON.parse(existing);if(Array.isArray(parsed)&&parsed.length)
       localStorage.setItem(key+'.backup.'+Date.now(),existing);
     }catch{}
@@ -1391,6 +1391,12 @@ async function rebornInventoryEnter(id){
  }catch(e){console.warn('Inventory restore:',e.message);window.rebornInventorySyncError=e.message;window.rebornInventorySyncState='error';window.notify?.('Ошибка загрузки инвентаря с сервера: '+e.message);}
 }
 window.rebornInventoryEnter=rebornInventoryEnter;
+function rebornInventoryCanonical(value){
+ if(Array.isArray(value))return value.map(rebornInventoryCanonical);
+ if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,rebornInventoryCanonical(value[k])]));
+ return value;
+}
+function rebornInventorySame(a,b){return JSON.stringify(rebornInventoryCanonical(a))===JSON.stringify(rebornInventoryCanonical(b))}
 function rebornInventorySave(key,rows){
  const id=window.rebornCharacterId;
  if(!id||inventoryReadyId!==id||key!=='reborn.materials.wipe20261221.'+id)return;
@@ -1403,7 +1409,7 @@ function rebornInventorySave(key,rows){
    inventoryRevision=Number(result.revision)||inventoryRevision+1;
    // Verify the persisted server snapshot instead of treating a successful HTTP response as durable storage.
    const check=await rebornInventoryRpc(id,null);
-   if(Number(check.revision)!==inventoryRevision||JSON.stringify(check.items)!==JSON.stringify(snapshot))
+   if(Number(check.revision)!==inventoryRevision||!rebornInventorySame(check.items,snapshot))
      throw Error('inventory_verification_failed');
    if(inventoryPending===snapshot)inventoryPending=null;
    window.rebornInventorySyncError=null;window.rebornInventoryLastSync=Date.now();
@@ -1425,7 +1431,7 @@ let inventoryRetryBusy=false;
 setInterval(async()=>{
  const id=window.rebornCharacterId;
  if(!id||!document.body.classList.contains('reborn-playing')||inventoryRetryBusy)return;
- if(inventoryReadyId===id)return;
+ if(inventoryReadyId===id||window.rebornInventorySyncState==='conflict')return;
  inventoryRetryBusy=true;
  try{await rebornInventoryEnter(id)}finally{inventoryRetryBusy=false}
 },15000);
@@ -1450,8 +1456,9 @@ window.rebornInventoryFlush=()=>inventoryWriteQueue;
 window.rebornInventoryStatus=()=>({character:window.rebornCharacterId,ready:inventoryReadyId===window.rebornCharacterId,revision:inventoryRevision,lastSync:window.rebornInventoryLastSync||null,error:window.rebornInventorySyncError||null,state:window.rebornInventorySyncState||'loading'});
 window.rebornInventoryForceSync=async()=>{
  const id=window.rebornCharacterId;if(!id)return false;
+ if(window.rebornInventorySyncState==='conflict')return false;
  if(inventoryReadyId!==id){await rebornInventoryEnter(id);return inventoryReadyId===id;}
- const bag=materialBag();persistMaterialBag(bag);await inventoryWriteQueue;return !window.rebornInventorySyncError&&inventoryReadyId===id&&inventoryPending===null;
+ await inventoryWriteQueue;return !window.rebornInventorySyncError&&inventoryReadyId===id&&inventoryPending===null;
 };
 function rebornInventorySyncIndicator(){
  let btn=document.getElementById('rebornSyncButton');
