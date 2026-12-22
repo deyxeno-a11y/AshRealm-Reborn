@@ -1412,8 +1412,10 @@ function rebornInventorySave(key,rows){
    window.rebornInventorySyncError=e.message;window.rebornInventorySyncState='error';
    console.warn('Inventory save:',e.message);window.notify?.('Инвентарь не сохранён на сервере: '+e.message);
    if(e.message==='inventory_conflict'){
+    // Freeze stale writes. A second device may have already spent the same materials.
     inventoryReadyId=null;
-    window.notify?.('Инвентарь изменён на другом устройстве. Перезайди персонажем для синхронизации.');
+    window.rebornInventorySyncState='conflict';
+    window.notify?.('Конфликт устройств: предметы на сервере изменились. Перезайди персонажем перед крафтом.');
    }
   }
  });
@@ -1427,6 +1429,23 @@ setInterval(async()=>{
  inventoryRetryBusy=true;
  try{await rebornInventoryEnter(id)}finally{inventoryRetryBusy=false}
 },15000);
+// Detect updates made on another device before allowing another local inventory transaction.
+window.rebornInventoryCheckRemote=async()=>{
+ const id=window.rebornCharacterId;
+ if(!id||inventoryReadyId!==id||inventoryPending)return false;
+ try{
+  const remote=await rebornInventoryRpc(id,null);
+  if(id!==window.rebornCharacterId||inventoryReadyId!==id)return false;
+  if(Number(remote.revision)!==inventoryRevision){
+   inventoryReadyId=null;window.rebornInventorySyncState='conflict';
+   window.rebornInventorySyncError='inventory_conflict';
+   window.notify?.('Инвентарь обновлён на другом устройстве. Перезайди персонажем, чтобы загрузить изменения.');
+   return false;
+  }
+  return true;
+ }catch(e){window.rebornInventorySyncError=e.message;return false}
+};
+setInterval(()=>{if(document.body.classList.contains('reborn-playing')&&inventoryReadyId===window.rebornCharacterId)window.rebornInventoryCheckRemote().catch(console.warn)},30000);
 window.rebornInventoryFlush=()=>inventoryWriteQueue;
 window.rebornInventoryStatus=()=>({character:window.rebornCharacterId,ready:inventoryReadyId===window.rebornCharacterId,revision:inventoryRevision,lastSync:window.rebornInventoryLastSync||null,error:window.rebornInventorySyncError||null,state:window.rebornInventorySyncState||'loading'});
 window.rebornInventoryForceSync=async()=>{
