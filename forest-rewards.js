@@ -44,7 +44,18 @@ async function rpc(c,action,extra={},retry=true){
 }
 async function deliver(c,receipt){
  if(!receipt||!current(c))return;
- if(window.rebornApplyForestReceipt?.(c.id,receipt)){await rpc(c,'ack',{p_claim_id:receipt.claim},false);window.rebornAckForestReceipt?.(c.id,receipt.claim)}
+ if(window.rebornApplyForestReceipt?.(c.id,receipt)){
+  // Never acknowledge a reward before the inventory write has reached the server.
+  const deadline=Date.now()+12000;
+  while(current(c)&&Date.now()<deadline){
+   if(window.rebornInventorySyncState==='synced')break;
+   if(['error','conflict'].includes(window.rebornInventorySyncState))throw Error('inventory_not_saved');
+   await new Promise(r=>setTimeout(r,180));
+  }
+  if(!current(c)||window.rebornInventorySyncState!=='synced')throw Error('inventory_sync_timeout');
+  await rpc(c,'ack',{p_claim_id:receipt.claim},false);
+  window.rebornAckForestReceipt?.(c.id,receipt.claim);
+ }
 }
 async function claim(e){
  const c=context();if(!c||!supports(e))throw Error('no_session');
@@ -62,5 +73,7 @@ async function reconcile(){
 window.rebornForestRewards={supports,claim,reconcile,deviceId,newId:uuid,receive:(id,receipt)=>{const c=context();if(c?.id===id)deliver(c,receipt).catch(e=>console.warn('Shared loot delivery:',e.message))}};
 setInterval(reconcile,15000);
 window.addEventListener('online',reconcile);
+setTimeout(reconcile,2500);
+setTimeout(reconcile,8500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcile()});
 })();
