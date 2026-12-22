@@ -2140,7 +2140,7 @@ function drawBastionLife(now){
   bastionNpcModule.drawBastionNpc(ctx,{...n,x,y},t);
   ctx.font=n.type==='seraphina'?'600 15px Arial, sans-serif':'600 12px Arial, sans-serif';
   ctx.lineJoin='round';ctx.lineWidth=2;ctx.strokeStyle='rgba(12,20,30,.92)';ctx.fillStyle=n.type==='seraphina'?'#f3d6ff':'#f4e4c6';
-  const npcLabelY=y-(n.type==='seraphina'?151:119);
+  const npcLabelY=y-(n.type==='seraphina'?171:n.type==='archivist'?158:145);
   ctx.strokeText(n.name,x,npcLabelY,175);
   ctx.fillText(n.name,x,npcLabelY,175);
  }
