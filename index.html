@@ -297,7 +297,7 @@ el('authRegister').onclick=e=>{e.preventDefault();mode('register')};el('authLogi
 el('authForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const nickname=el('authNick').value.trim(),password=el('authPassword').value;action=window.rebornAuthMode||action;if(!/^[a-zа-яёіїєґ0-9_-]{3,18}$/i.test(nickname)||password.length<8||new TextEncoder().encode(password).length>72){msg('authMessage',errors.invalid_credentials);return}busy=true;el('authSubmit').disabled=true;msg('authMessage','Подключение…');try{const data=await rpc('reborn_auth',{action,nickname,password});if(!data.ok){msg('authMessage',errors[data.error]||('Ошибка авторизации: '+(data.error||'unknown')));return}session={token:data.token,nickname:data.nickname};localStorage.setItem(storage,JSON.stringify(session));el('authPassword').value='';await ready(data.nickname)}catch(err){msg('authMessage',err.message||'Ошибка соединения.')}finally{busy=false;el('authSubmit').disabled=false}});
 el('characterForm').addEventListener('submit',async e=>{e.preventDefault();const nickname=el('characterNick').value.trim();if(!/^[a-zа-яёіїєґ0-9_-]{3,18}$/i.test(nickname)){msg('characterMessage',errors.invalid_nickname);return}const button=el('characterForm').querySelector('button');button.disabled=true;try{const data=await rpc('reborn_character',{action:'create',nickname,classId:document.querySelector('input[name="classChoice"]:checked').value});if(!data.ok)throw Error(errors[data.error]||'Ошибка создания героя.');el('characterNick').value='';await listCharacters();await enter(data.character.id)}catch(err){msg('characterMessage',err.message)}finally{button.disabled=false}});
 el('rosterPlay').onclick=()=>{if(window.selectedRebornCharacter)enter(window.selectedRebornCharacter)};el('rosterChange').onclick=()=>{el('characterList').scrollIntoView({behavior:'smooth',block:'center'})};el('rosterLogout').onclick=()=>el('accountLogout').click();
-el('worldExit').onclick=async()=>{window.rebornPositionSave?.();await window.rebornInventoryFlush?.().catch(e=>console.warn('Inventory flush:',e));document.body.classList.remove('reborn-playing');el('accountName').textContent=session.nickname;listCharacters().catch(e=>msg('characterMessage',e.message))};
+el('worldExit').onclick=async()=>{await window.rebornPositionSave?.().catch(e=>console.warn('Position flush:',e));await window.rebornInventoryFlush?.().catch(e=>console.warn('Inventory flush:',e));document.body.classList.remove('reborn-playing');el('accountName').textContent=session.nickname;listCharacters().catch(e=>msg('characterMessage',e.message))};
 el('authHelp').textContent='Авторизация подключена · 20.12.26-8';el('accountLogout').onclick=async()=>{const token=session?.token;signedOut();if(token)try{await rpc('reborn_auth',{action:'logout',token})}catch{}};
 (async()=>{try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}if(!session?.token){mode('login');return}msg('authMessage','Восстанавливаем сессию…');try{const data=await rpc('reborn_auth',{action:'resume',token:session.token});if(!data.ok){signedOut();return}await ready(data.nickname)}catch(e){msg('authMessage','Не удалось подключиться: '+e.message)}})();
 })();
@@ -2135,12 +2135,16 @@ async function rebornPositionRpc(id,position){
  body:JSON.stringify({p_token:token,p_character_id:id,p_position:position??null})});
  const result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||'position_sync_failed');return result.position;
 }
+let positionWritePromise=null;
 function rebornPositionSave(){
  const id=window.rebornCharacterId;
- if(!id||id!==positionOwner||positionSaveBusy||!document.body.classList.contains('reborn-playing')||!window.rebornWorldPosition)return;
+ if(!id||id!==positionOwner||!document.body.classList.contains('reborn-playing')||!window.rebornWorldPosition)return Promise.resolve();
+ if(positionSaveBusy)return positionWritePromise||Promise.resolve();
  const loc=window.rebornWorldPosition.get();const p={x:Math.round(loc.x*10)/10,y:Math.round(loc.y*10)/10};
- const stamp=JSON.stringify(p);if(stamp===positionLast)return;
- positionSaveBusy=true;rebornPositionRpc(id,p).then(()=>{if(id===positionOwner)positionLast=stamp}).catch(e=>console.warn('Position save:',e.message)).finally(()=>{positionSaveBusy=false});
+ const stamp=JSON.stringify(p);if(stamp===positionLast)return Promise.resolve();
+ positionSaveBusy=true;
+ positionWritePromise=rebornPositionRpc(id,p).then(()=>{if(id===positionOwner)positionLast=stamp}).catch(e=>{console.warn('Position save:',e.message);throw e}).finally(()=>{positionSaveBusy=false;positionWritePromise=null});
+ return positionWritePromise;
 }
 async function rebornPositionEnter(id){
  positionOwner=null;positionLast='';window.rebornWorldPositionRestored=false;
@@ -2151,12 +2155,12 @@ async function rebornPositionEnter(id){
    window.rebornWorldPosition?.set(p);
   }
   positionOwner=id;
-  if(positionTimer===null)positionTimer=setInterval(rebornPositionSave,5000);
+  if(positionTimer===null)positionTimer=setInterval(()=>{rebornPositionSave().catch(()=>{});},5000);
  }catch(e){console.warn('Position restore:',e.message);}
 }
 window.rebornPositionEnter=rebornPositionEnter;window.rebornPositionSave=rebornPositionSave;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)rebornPositionSave()});
-window.addEventListener('pagehide',rebornPositionSave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rebornPositionSave().catch(()=>{});});
+window.addEventListener('pagehide',()=>{rebornPositionSave().catch(()=>{});});
 // Server-owned attribute allocations, scoped to the current character.
 let statsHydratedId=null,statsSyncSerial=0;
 async function rebornAttributesRpc(id,spent){
