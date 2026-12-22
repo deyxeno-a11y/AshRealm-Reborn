@@ -650,7 +650,9 @@ window.rebornLoadoutEnter=async function(id){
      try{localStorage.setItem(key+'.backup.'+Date.now(),JSON.stringify(local))}
      catch(e){console.warn('Loadout backup:',e.message)}
     }
-    localStorage.setItem(key,JSON.stringify(remote));
+    if(kind==='skills'&&window.rebornSkillsPendingSync?.id===id&&window.rebornSkillsPendingSync?.key===key){
+     // Do not overwrite an unconfirmed local purchase with a stale server read.
+    }else localStorage.setItem(key,JSON.stringify(remote));
    }else if(local&&typeof local==='object'&&!Array.isArray(local)&&(kind==='skills'?(Object.keys(local.learned||{}).length>0||Number(local.gold)>0||local.funded===true):Object.keys(local).length>0)){
     // First-device migration: confirm the server actually stored the legacy loadout.
     await rebornLoadoutRpc(kind,local,id);
@@ -687,20 +689,25 @@ function skillWallet(){try{return JSON.parse(localStorage.getItem(skillWalletKey
   console.warn('Skills save:',e.message);
   if(id!==window.rebornCharacterId)return;
   window.rebornSkillsSyncError=e.message;
-  // A failed write must not leave locally purchased skills appearing permanent.
+  // Never roll back purchased skills to an older server snapshot after a transient error.
+  // Keep the unsynced local state and retry only while this character and snapshot remain current.
   if(localStorage.getItem(key)===snapshot){
-   try{
-    const confirmed=await rebornLoadoutRpc('skills',null);
-    if(id===window.rebornCharacterId&&localStorage.getItem(key)===snapshot&&confirmed&&typeof confirmed==='object'&&!Array.isArray(confirmed)){
-     localStorage.setItem(key,JSON.stringify(confirmed));
-     window.rebornRefreshLearned?.();
-     window.refreshRebornStats?.();
-    }
-   }catch(readError){console.warn('Skills recovery:',readError.message)}
+   window.rebornSkillsPendingSync={id,key,snapshot};
+   window.notify?.('Умения сохранены на устройстве. Повторяем синхронизацию с сервером.');
   }
-  window.notify?.('Не удалось сохранить умения на сервере. Проверь соединение.');
+  // Pending state is retained until a verified server write succeeds.
  });
-}const starterRecipe={wood:20,steel:50,leather:20,cloth:10};function starterSkill(){return ['archer','warrior'].includes(window.rebornClass)?2:0}function starterFree(i){return questStage()===3&&!localStorage.getItem(questKey()+'.mentorVisited')&&i===starterSkill()}function craftTraining(){return questStage()===6&&localStorage.getItem(questKey()+'.craftTraining')==='1'}function craftNext(){return travelerDefs.find(i=>i.slot===['weapon','armor','ring'][Number(localStorage.getItem(questKey()+'.craftStep')||0)]&&(!i.requiredClass||i.requiredClass===window.rebornClass))}function fundStarterSkills(){const w=skillWallet();if(questStage()>=3&&!w.funded){w.gold+=300;w.funded=true;saveSkillWallet(w)}}window.rebornGold=()=>skillWallet().gold;
+}setInterval(async()=>{
+ const pending=window.rebornSkillsPendingSync;
+ if(!pending||String(window.rebornCharacterId)!==String(pending.id)||document.hidden)return;
+ if(localStorage.getItem(pending.key)!==pending.snapshot){window.rebornSkillsPendingSync=null;return}
+ try{
+  const saved=await rebornLoadoutRpc('skills',JSON.parse(pending.snapshot),pending.id);
+  if(!rebornLoadoutEqual(saved,JSON.parse(pending.snapshot)))throw Error('skills_retry_mismatch');
+  if(window.rebornSkillsPendingSync===pending){window.rebornSkillsPendingSync=null;window.rebornSkillsSyncError=null}
+ }catch(e){console.warn('Skills retry:',e.message)}
+},12000);
+const starterRecipe={wood:20,steel:50,leather:20,cloth:10};function starterSkill(){return ['archer','warrior'].includes(window.rebornClass)?2:0}function starterFree(i){return questStage()===3&&!localStorage.getItem(questKey()+'.mentorVisited')&&i===starterSkill()}function craftTraining(){return questStage()===6&&localStorage.getItem(questKey()+'.craftTraining')==='1'}function craftNext(){return travelerDefs.find(i=>i.slot===['weapon','armor','ring'][Number(localStorage.getItem(questKey()+'.craftStep')||0)]&&(!i.requiredClass||i.requiredClass===window.rebornClass))}function fundStarterSkills(){const w=skillWallet();if(questStage()>=3&&!w.funded){w.gold+=300;w.funded=true;saveSkillWallet(w)}}window.rebornGold=()=>skillWallet().gold;
 window.rebornApplyServerGold=(characterId,gold)=>{
  if(String(window.rebornCharacterId)!==String(characterId)||!Number.isSafeInteger(Number(gold))||Number(gold)<0)return false;
  const w=skillWallet(),amount=Number(gold);
