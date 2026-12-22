@@ -1419,7 +1419,7 @@ function rebornInventorySave(key,rows){
    if(e.message!=='inventory_conflict'&&id===window.rebornCharacterId){
     try{
      const remote=await rebornInventoryRpc(id,null);
-     if(JSON.stringify(remote.items)===JSON.stringify(snapshot)){
+     if(rebornInventorySame(remote.items,snapshot)){
       inventoryRevision=Number(remote.revision)||inventoryRevision;
       if(inventoryPending===snapshot)inventoryPending=null;
       window.rebornInventorySyncError=null;window.rebornInventoryLastSync=Date.now();
