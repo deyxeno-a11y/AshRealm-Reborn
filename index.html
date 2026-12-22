@@ -2218,7 +2218,7 @@ async function rebornServerFarmHandoffOnBackground(){
    return;
   }
   await rebornFarmCheckpointSync();
-  if(rebornFarmCheckpointPending)return;
+  if(rebornFarmCheckpointPending||rebornFarmCheckpointRevision===null){window.rebornServerFarmHandoffError='checkpoint_not_confirmed';return;}
   if(!document.hidden||window.rebornCharacterId!==id||!window.rebornAutoBattle)return;
   const response=await fetch('https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_server_farm_handoff',{
    method:'POST',headers:{'Content-Type':'application/json','Content-Profile':'public',
@@ -2342,7 +2342,7 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 window.rebornServerFarmCheckReadiness=rebornServerFarmCheckReadiness;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)rebornServerFarmCheckReadiness()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rebornServerFarmCheckReadiness()});
 window.rebornServerFarmReclaimOnResume=rebornServerFarmReclaimOnResume;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rebornServerFarmReclaimOnResume()});
 window.rebornServerFarmStatusSync=rebornServerFarmStatusSync;
@@ -2350,8 +2350,8 @@ setInterval(rebornServerFarmStatusSync,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rebornServerFarmStatusSync()});
 
 setInterval(()=>{if(document.body.classList.contains('reborn-playing'))rebornFarmCheckpointSync()},15000);
-document.addEventListener('visibilitychange',()=>{rebornSaveFarmSession();rebornFarmCheckpointSync()});
-window.addEventListener('pagehide',()=>{rebornSaveFarmSession();rebornFarmCheckpointSync()});
+document.addEventListener('visibilitychange',()=>{rebornSaveFarmSession();if(!document.hidden)rebornFarmCheckpointSync()});
+window.addEventListener('pagehide',()=>{rebornSaveFarmSession()});
 const runtimeSpent=new Map();
 function runtimeCounters(){const id=String(window.rebornCharacterId||'');if(!runtimeSpent.has(id))runtimeSpent.set(id,{potions:0,charges:0});return runtimeSpent.get(id)}
 window.rebornRuntimeSpend=kind=>{if(window.rebornCharacterId&&['potions','charges'].includes(kind))runtimeCounters()[kind]++};
