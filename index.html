@@ -850,13 +850,25 @@ function startBastionNpcRoute(type){
  };
  if(Math.hypot(hero.x-point.x,hero.y-point.y)<105){action();return true}
  const route=bastionFindRoute(hero,point);
- questRoute={npc:point,action,owner:window.rebornCharacterId,bastion:true,waypoints:route,index:0};
+ questRoute={npc:point,action,owner:window.rebornCharacterId,bastion:true,waypoints:route,index:0,startedAt:performance.now()};
  target=route.length?route[0]:walkable(point.x,point.y+45);
  return true;
 }
-function startQuestRoute(npc,action){if(hero.x>=BW||deathFx||teleportFx)return;window.rebornStopAuto?.();window.rebornSelectTarget(null);farmMove=false;farmTarget=null;questRoute={npc,action,owner:window.rebornCharacterId};target=walkable(npc.x,npc.y+45)}function updateQuestRoute(){if(!questRoute)return;const q=questRoute;if(q.owner!==window.rebornCharacterId||deathFx||teleportFx||Math.hypot(joyX,joyY)>.05||Object.values(keys).some(Boolean)){questRoute=null;target=null;return}if(Math.hypot(hero.x-q.npc.x,hero.y-q.npc.y)<(q.bastion?105:75)){questRoute=null;target=null;q.action();return}if(q.bastion&&q.waypoints?.length){
- while(q.index<q.waypoints.length-1&&Math.hypot(hero.x-q.waypoints[q.index].x,hero.y-q.waypoints[q.index].y)<24)q.index++;
- target=q.waypoints[q.index];
+function startQuestRoute(npc,action){if(hero.x>=BW||deathFx||teleportFx)return;window.rebornStopAuto?.();window.rebornSelectTarget(null);farmMove=false;farmTarget=null;questRoute={npc,action,owner:window.rebornCharacterId};target=walkable(npc.x,npc.y+45)}function updateQuestRoute(){if(!questRoute)return;const q=questRoute;if(q.owner!==window.rebornCharacterId||deathFx||teleportFx||Math.hypot(joyX,joyY)>.05||Object.values(keys).some(Boolean)){questRoute=null;target=null;return}if(Math.hypot(hero.x-q.npc.x,hero.y-q.npc.y)<(q.bastion?105:75)){questRoute=null;target=null;q.action();return}if(q.bastion){
+ const now=performance.now();
+ if(!q.lastCheck||now-q.lastCheck>950){
+  const moved=q.lastPosition?Math.hypot(hero.x-q.lastPosition.x,hero.y-q.lastPosition.y):Infinity;
+  if(moved<7&&q.lastPosition&&now-q.startedAt>1300){
+   const fresh=bastionFindRoute(hero,q.npc);
+   if(fresh.length){q.waypoints=fresh;q.index=0;}
+   q.stuckCount=(q.stuckCount||0)+1;
+  }else q.stuckCount=0;
+  q.lastPosition={x:hero.x,y:hero.y};q.lastCheck=now;
+ }
+ if(q.waypoints?.length){
+  while(q.index<q.waypoints.length&&Math.hypot(hero.x-q.waypoints[q.index].x,hero.y-q.waypoints[q.index].y)<30)q.index++;
+  target=q.index<q.waypoints.length?q.waypoints[q.index]:walkable(q.npc.x,q.npc.y+45);
+ }else target=walkable(q.npc.x,q.npc.y+45);
  }else target=walkable(q.npc.x,q.npc.y+45)}function updateQuestHud(){const e=document.getElementById('rhQuestTrack');if(!e)return;const ascLevel=Number(document.getElementById('rhLevel')?.textContent)||1;let asc=document.getElementById('rhAscensionQuest');if(!asc){asc=document.createElement('button');asc.id='rhAscensionQuest';asc.style.cssText='display:block;width:100%;box-sizing:border-box;margin:0 0 5px;padding:7px 9px;text-align:left;color:#ff7777;background:#35141ce8;border:1px solid #c74650;border-radius:7px;font:inherit;font-weight:700;pointer-events:auto;cursor:pointer';asc.textContent='◆ Возвышение I';asc.title='Клятва Вечности — посетить Богиню';asc.setAttribute('aria-label','Возвышение I: Клятва Вечности');asc.onclick=()=>{if(deathFx||teleportFx)return;window.rebornStopAuto?.();questRoute=null;const next=window.rebornAscensionOnline?.next();if(next)window.rebornOpenAscensionSanctuary?.(next)};e.before(asc)}const ascNext=window.rebornAscensionOnline?.next()||0;asc.textContent='◆ Возвышение '+(['I','II','III','IV'][ascNext-1]||'');asc.style.display=ascNext?'block':'none';asc.style.position='absolute';asc.style.right=getComputedStyle(e).right;asc.style.top=getComputedStyle(e).top;asc.style.width=getComputedStyle(e).width;asc.style.fontSize=getComputedStyle(e).fontSize;asc.style.padding='5px 6px';asc.style.margin='0';asc.style.lineHeight='1.25';e.style.transform=ascNext?'translateY('+(asc.offsetHeight+5)+'px)':'';const n=questStage(),active=n<questTitles.length,combat=questCombat(n),training=n===3&&!localStorage.getItem(questKey()+'.mentorVisited');fundStarterSkills();const gold=document.querySelector('.rh-wallet span b');if(gold)gold.textContent=String(window.rebornGold());e.style.pointerEvents='auto';e.style.cursor='pointer';e.setAttribute('role','button');e.tabIndex=0;e.onclick=()=>{if(!active||deathFx||teleportFx)return;if(n===4){window.rebornStopAuto?.();questRoute=null;if(window.rebornTestWolfTP())window.rebornStartAuto?.();return}if(combat){const go=()=>{window.rebornStopAuto?.();questRoute=null;if(window.rebornQuestTeleport(combat.spot)){window.rebornTeleportPreview?.();window.rebornStartAuto?.()}};if(questTitles[n]==='Украденные записи'&&!localStorage.getItem(questKey()+'.teleportLesson')){showStory('Элиана · Хранительница Эшгарда',true,['Открой карту через мини-карту или главное меню. Выбери территорию, чтобы увидеть её обитателей и добычу.','Кнопка телепорта на карте переносит тебя к точке прибытия локации. По сюжетному заданию я перенесу тебя бесплатно прямо к нужным монстрам.'],()=>{localStorage.setItem(questKey()+'.teleportLesson','1');window.rebornStorySave?.();go()});return}go();return}const kind=training?'mentor':questNpcKind(n),npc=kind==='mentor'?mentor:kind==='grocer'?grocer:kind==='crafter'?crafter:eliana,action=kind==='mentor'?()=>window.openMentor?.():kind==='grocer'?()=>window.openGrocer?.():kind==='crafter'?()=>window.openCrafter?.():storyDialog;if(hero.x>=BW){window.rebornStopAuto?.();questRoute=null;target=null;worldCast=null;window.rebornSelectTarget(null);teleportFx={start:performance.now(),returnCity:true,questNpc:npc,questAction:action}}else startQuestRoute(npc,action)};if(!active){
  e.style.pointerEvents='auto';e.style.cursor='pointer';
  const ascReady=window.rebornAscensionOnline?.completed(1)===true;
