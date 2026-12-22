@@ -2235,11 +2235,10 @@ function buildAshgardTestMap(){
   const glow=g.createRadialGradient(x,y-56,3,x,y-56,105);glow.addColorStop(0,'#ffd58c80');glow.addColorStop(1,'#ffd58c00');circle(x,y-56,105,glow);
  }
  for(const x of [460,1180]){poly([[x,200],[x+56,200],[x+50,345],[x+28,326],[x+6,345]],'#164b58','#c7a568',3);poly([[x+28,220],[x+42,255],[x+28,290],[x+14,255]],'#4ce3d1','#d5bd79',2)}
- // Large decorative plaza sigil beneath quest NPC and player.
- circle(835,605,168,'#31434e','#b99a69',7);circle(835,605,145,'#3c505b','#57bcb1',3);circle(835,605,114,'#334957','#bd9b6d',4);
- for(let i=0;i<16;i++){let a=i*Math.PI/8;line([[835+Math.cos(a)*120,605+Math.sin(a)*120],[835+Math.cos(a)*160,605+Math.sin(a)*160]],'#d1b179',4)}
- poly([[835,493],[858,580],[939,605],[858,629],[835,715],[812,629],[731,605],[812,580]],'#36535a','#e1c18a',5);
- circle(835,605,29,'#267c80','#8ef2e3',5);
+ // Quiet stone medallion: small, subtle, and away from the quest NPC.
+ circle(835,605,65,'#394c57','#837b69',2);
+ circle(835,605,48,'#394c57','#668b89',1);
+ poly([[835,568],[847,593],[872,605],[847,617],[835,642],[823,617],[798,605],[823,593]],'#394c57','#9d967f',2);
  // Test-map v2: stone craftsmanship, ceremonial arches and lived-in market details.
  for(const side of [0,1]){
   const flip=side===0?1:-1,base=side===0?85:1587;
@@ -2284,7 +2283,7 @@ function drawAshgardTestDecor(g,time){
   g.restore();
  };
  // Magic inlaid into the existing stone plaza, behind the characters.
- rune(838,575,158);
+ // No oversized animated ring over the plaza or NPC.
  for(const [x,y] of [[495,710],[1150,690],[670,420],[1010,420]]){
   const glow=g.createRadialGradient(x,y,0,x,y,52);
   glow.addColorStop(0,'rgba(66,238,223,.28)');glow.addColorStop(1,'rgba(66,238,223,0)');
