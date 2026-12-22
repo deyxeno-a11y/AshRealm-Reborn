@@ -2138,7 +2138,7 @@ async function rebornServerFarmReclaimOnResume(){
      const combat=result.serverCombat;
      const hp=Number(combat.hp),mp=Number(combat.mp);
      if(Number.isFinite(hp))hero.hp=Math.max(0,Math.min(hero.maxHp||hp,hp));
-     if(Number.isFinite(mp))worldMP=Math.max(0,Math.min(worldMaxMP||mp,mp));
+     if(Number.isFinite(mp))worldMP=Math.max(0,Math.min(Number(combat.maxMp)||mp,mp));
     }
     window.dispatchEvent(new CustomEvent('reborn:server-farm-rehydrated',{detail:result}));
    }catch(refreshError){
