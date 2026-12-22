@@ -32,15 +32,15 @@ async function rpc(c,action,extra={},retry=false){
   try{const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},body,signal:AbortSignal.timeout(5000)});const data=await r.json();if(!r.ok||data.error){const e=Error(data.error||'HTTP '+r.status+(data.code?' '+data.code:''));e.permanent=r.ok&&data.error!=='rate_limited';throw e}return data}catch(e){error=e;if(e.permanent)throw e}
  }throw error;
 }
-async function refresh(){
+async function refresh(urgent=false){
  const c=context();if(!c||!zoneOk()){ready=false;return}
  if(c.id!==owner){owner=c.id;pendingHits.clear();states.clear();seenOaths.clear();seenImpacts.clear();oathPollUntil=0;visibleIds.clear();ready=false;disabledKinds.clear();lastRefresh=0}
- if(busy){refreshQueued=true;return}
+ if(busy){if(urgent)refreshQueued=true;return}
  if(Date.now()-lastRefresh<300)return;
  busy=true;lastRefresh=Date.now();
  try{let r;try{r=await rpc(c,'snapshot')}catch(err){if(!/HTTP 404|PGRST202/i.test(err.message))throw err;r=await rpc(c,'snapshot_legacy',{p_action:'snapshot',p_mob_id:null,p_generation:null,p_hit_id:null,p_damage:null});}if(!same(c))return;disabledKinds=new Set(r.disabledKinds||[]);visibleIds=new Set((r.mobs||[]).map(row=>row.id));for(const impact of r.ascensionHits||[])applyImpact(c,impact);for(const row of r.mobs||[])setState(row);ready=true;window.rebornSharedCombatStatus='synced'}
  catch(e){if(same(c)){ready=false;window.rebornSharedCombatStatus=e.message}}
- finally{busy=false;if(refreshQueued){refreshQueued=false;lastRefresh=0;setTimeout(()=>{if(context()&&zoneOk())refresh()},0)}}
+ finally{busy=false;if(refreshQueued){refreshQueued=false;lastRefresh=0;setTimeout(()=>{if(context()&&zoneOk())refresh(true)},0)}}
 }
 function hitState(e){return states.get(e.id)||window.rebornForestCatalog?.spawn?.(e.id)}
 function canHit(e){const c=context(),r=hitState(e);return managed(e)&&c&&c.id===owner&&r?.hp>0&&Number.isFinite(r.generation)}
@@ -76,25 +76,25 @@ function hit(e,d,proof){
   if(calculated&&same(c))window.rebornServerDamageStatus=data.calculatedDamage===damage?'matched':'corrected';
   if(!same(c))return;
   if(data.mob)setState(data.mob);if(data.accepted)lastRefresh=0;
-  if(!data.accepted){combatError(data.error||data.reason||'stale_generation');refresh()}
+  if(!data.accepted){combatError(data.error||data.reason||'stale_generation');refresh(true)}
   if(data.accepted&&calculated)window.rebornCombatText?.(data.miss?'miss':proof.critical?'critical':'damage',data.miss?0:(data.calculatedDamage??damage),e.x,e.y);
   if(data.accepted&&data.killed){
    window.rebornSharedMobKilled?.({id,kind:e.kind,hp:0,x,y,deathAt:performance.now()},data.reward);
    window.rebornForestRewards.receive?.(c.id,data.reward?.receipt);
   }
   applyOath(c,data.ascension);
- }).catch(err=>{if(same(c)){combatError(err.message);refresh()}}).finally(()=>{pendingHits.set(id,Math.max(0,(pendingHits.get(id)||1)-1));if(!pendingHits.get(id)){pendingHits.delete(id);const latest=states.get(id);if(latest&&same(c))window.rebornApplySharedMob?.(latest)}})
+ }).catch(err=>{if(same(c)){combatError(err.message);refresh(true)}}).finally(()=>{pendingHits.set(id,Math.max(0,(pendingHits.get(id)||1)-1));if(!pendingHits.get(id)){pendingHits.delete(id);const latest=states.get(id);if(latest&&same(c))window.rebornApplySharedMob?.(latest)}})
  return true;
 }
 function shadowRows(){if(!ready||!zoneOk()||context()?.id!==owner)return [];return [...states.values()].filter(r=>visibleIds.has(r.id)&&r.hp>0&&r.shadow&&Number.isFinite(r.shadow.x)&&Number.isFinite(r.shadow.y)).map(r=>({id:r.id,kind:r.kind,generation:r.generation,...r.shadow}));}
-window.rebornSharedCombat={managed,canHit,hit,refresh,shadowRows};
+window.rebornSharedCombat={managed,canHit,hit,refresh:()=>refresh(true),shadowRows};
 if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('server-combat-test')==='1'){
  window.rebornServerCombatDebug=true;
  const panel=document.createElement('section');panel.style.cssText='position:fixed;left:8px;top:120px;z-index:99998;width:min(280px,calc(100vw - 16px));max-height:35vh;overflow:auto;white-space:pre-line;background:#152027ed;color:#f4e7d0;padding:9px;border:1px solid #9f8459;border-radius:7px;font:13px/1.4 Arial;pointer-events:none';panel.hidden=true;document.body.append(panel);
  setInterval(()=>{panel.hidden=!context()||!zoneOk();if(panel.hidden)return;const rows=shadowRows(),mine=rows.filter(r=>r.targetSelf);panel.textContent='Серверный бой · сравнение\nАктивных монстров: '+rows.length+' · Преследуют вас: '+mine.length+'\nHP игрока не изменяется этим тестом.\n'+mine.slice(0,8).map(r=>r.id+' · '+({chase:'Погоня',combat:'Бой',windup:'Замах',returning:'Возврат',blocked:'Препятствие'}[r.phase]||r.phase)+'\n'+Math.round(r.x)+', '+Math.round(r.y)+' · Атак: '+r.sequence+(r.damage==null?'':' · расчёт урона: '+r.damage)).join('\n')},500);
 }
 /* Adaptive near-real-time snapshots: foreground combat updates faster; background farming keeps syncing without a busy request loop. */
-setInterval(()=>{const interval=document.hidden?1800:window.rebornRealtimeCombatConnected?2500:700;if(Date.now()<oathPollUntil||Date.now()-lastRefresh>=interval)refresh()},200);
+setInterval(()=>{const interval=document.hidden?1800:window.rebornRealtimeCombatConnected?2500:700;if(!busy&&(Date.now()<oathPollUntil||Date.now()-lastRefresh>=interval))refresh()},200);
 window.addEventListener('online',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
