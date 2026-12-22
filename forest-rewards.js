@@ -61,6 +61,7 @@ async function claim(e){
  const c=context();if(!c||!supports(e))throw Error('no_session');
  const id=uuid(),mobId=e.id;
  const data=await rpc(c,'kill',{p_claim_id:id,p_mob_id:mobId});
+ if(Number.isSafeInteger(Number(data.gold)))window.rebornApplyServerGold?.(c.id,Number(data.gold));
  deliver(c,data.receipt).catch(e=>console.warn('Forest receipt delivery:',e.message));
  return data;
 }
