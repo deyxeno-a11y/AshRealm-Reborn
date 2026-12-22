@@ -86,6 +86,34 @@ function specialNpc(g,n,t){
   // Folded scroll in hand.
   p([[-28,-39],[-36,-41],[-37,-19],[-28,-17]],'#d8c8a5','#927b5b');
   g.strokeStyle='#8b795e';g.lineWidth=1;g.beginPath();g.moveTo(-33,-38);g.lineTo(-33,-20);g.stroke();
+  // Tailored coat seams, embroidered guild insignia and realistic fabric folds.
+  g.strokeStyle='#8aa1a0';g.lineWidth=.85;g.beginPath();
+  g.moveTo(-18,-47);g.quadraticCurveTo(-19,-28,-15,-8);
+  g.moveTo(18,-47);g.quadraticCurveTo(20,-27,15,-8);
+  g.moveTo(-7,-29);g.lineTo(-10,-7);g.moveTo(7,-29);g.lineTo(10,-7);g.stroke();
+  p([[-14,-54],[-9,-56],[-7,-43],[-12,-41]],'#657c7c','#d3b37c',.65);
+  p([[14,-54],[9,-56],[7,-43],[12,-41]],'#657c7c','#d3b37c',.65);
+  for(let i=0;i<4;i++){E(3,-49+i*7,1.2,1.2,'#e5bd79')}
+  g.strokeStyle='#e0b878';g.lineWidth=1;g.beginPath();g.arc(-13,-45,4,0,Math.PI*2);g.stroke();
+  E(-13,-45,1.6,1.6,'#b5e5dd');
+  // Fine leatherwork on the satchel, with clasp and stitched edges.
+  g.strokeStyle='#b58b61';g.lineWidth=.8;g.setLineDash([2,2]);
+  g.beginPath();g.moveTo(20,-17);g.lineTo(30,-17);g.lineTo(30,-31);g.stroke();g.setLineDash([]);
+  p([[23,-31],[28,-31],[27,-25],[24,-25]],'#d3b47d','#795b3c',.6);
+  // Slight asymmetry in facial features, defined nose and short trimmed beard.
+  p([[-10,-83],[-8,-77],[-3,-74],[5,-75],[10,-80],[9,-77],[4,-71],[-4,-71],[-10,-77]],'#765347',null);
+  g.strokeStyle='#ab795f';g.lineWidth=.8;g.beginPath();g.moveTo(1,-90);g.lineTo(-1,-85);g.lineTo(2,-84);g.stroke();
+  E(-5,-90,1,1,'#282b2e');E(5,-90,1,1,'#282b2e');
+  g.strokeStyle='#bd8a70';g.beginPath();g.moveTo(-11,-85);g.lineTo(-8,-83);g.moveTo(8,-83);g.lineTo(11,-85);g.stroke();
+  g.strokeStyle='#c18b75';g.beginPath();g.moveTo(-3,-77);g.quadraticCurveTo(1,-76,4,-78);g.stroke();
+  // Individual hair locks and soft rim highlights.
+  p([[-12,-104],[-5,-113],[3,-113],[-4,-106]],'#695047',null);
+  p([[4,-112],[11,-108],[13,-101],[7,-105]],'#392d2d',null);
+  g.strokeStyle='#98745d';g.lineWidth=.7;g.beginPath();g.moveTo(-7,-110);g.lineTo(-2,-108);g.stroke();
+  // Gloved hand holding the scroll, animated with subtle idle breathing.
+  E(-26,-38+Math.sin(t*1.6)*.8,5,6,'#c49a7b');
+  p([[-38,-42],[-29,-43],[-28,-18],[-38,-17]],'#e3d4ae','#967e5d',1);
+  g.strokeStyle='#aa906b';g.lineWidth=.7;g.beginPath();g.moveTo(-35,-37);g.lineTo(-31,-37);g.moveTo(-35,-23);g.lineTo(-31,-23);g.stroke();
  }else if(n.type==='smith'){
   // heavy muscular blacksmith with leather apron, rolled sleeves, hammer
   p([[-14,-36],[-15,-3],[-3,-2],[0,-28],[4,-2],[16,-3],[13,-36]],'#32383f');
