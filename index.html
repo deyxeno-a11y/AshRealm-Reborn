@@ -2129,6 +2129,22 @@ async function rebornServerFarmReclaimOnResume(){
   if(window.rebornCharacterId===id){
    window.rebornServerFarmReclaimed=result;
    rebornFarmCheckpointRevision=null;
+   // Rehydrate server-authoritative rewards before allowing local inventory writes.
+   try{
+    await window.rebornInventoryEnter?.(id);
+    if(window.rebornInventorySyncState!=='synced')throw Error('inventory_refresh_failed');
+    await window.rebornProgressEnter?.(id,window.rebornProgressLevel?.(id,hero.level)||hero.level||1);
+    if(result.serverCombat&&typeof result.serverCombat==='object'){
+     const combat=result.serverCombat;
+     const hp=Number(combat.hp),mp=Number(combat.mp);
+     if(Number.isFinite(hp))hero.hp=Math.max(0,Math.min(hero.maxHp||hp,hp));
+     if(Number.isFinite(mp))worldMP=Math.max(0,Math.min(worldMaxMP||mp,mp));
+    }
+    window.dispatchEvent(new CustomEvent('reborn:server-farm-rehydrated',{detail:result}));
+   }catch(refreshError){
+    console.error('Server farm resume refresh:',refreshError);
+    window.notify?.('Фарм завершён, но данные не обновились. Перезайди в игру.');
+   }
    window.dispatchEvent(new CustomEvent('reborn:server-farm-reclaimed',{detail:result}));
    rebornServerFarmStatusSync();
   }
