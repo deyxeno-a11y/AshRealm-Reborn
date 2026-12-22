@@ -15,7 +15,11 @@ async function tick(){
   const json=JSON.stringify(snap);if(!saved.pending&&json===saved.last)return;
   if(saved.revision===null){const d=await rpc(c);if(!same(context(),saved)||ctx!==saved)return;if(!d.ok)throw Error(d.error||'loadout_read');saved.revision=d.revision}
   saved.pending=snap;const d=await rpc(c,{p_revision:saved.revision,p_snapshot:snap});if(!same(context(),saved)||ctx!==saved)return;
-  if(d.error==='revision_conflict'){saved.blocked=true;window.rebornLoadoutMirrorStatus='revision_conflict';return}
+  if(d.error==='revision_conflict'){
+   // A timed-out request may have committed on the server. Refresh the revision
+   // before retrying; never permanently disable diagnostics for this device.
+   saved.revision=null;saved.pending=snap;window.rebornLoadoutMirrorStatus='retry_pending';return
+  }
   if(!d.ok)throw Error(d.error||'loadout_write');
   saved.revision=d.revision;saved.last=json;saved.pending=null;window.rebornLoadoutMirrorStatus=d.matches?'matched':'stats_mismatch';
  }catch(e){if(ctx===saved)window.rebornLoadoutMirrorStatus=e.message}
