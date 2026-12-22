@@ -111,7 +111,22 @@ async function tick(){
 setInterval(tick,200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){hint=true;tick()}});
 window.addEventListener('online',()=>{retryAt=0;hint=true;tick()});
-window.addEventListener('pagehide',closeSocket);
+// Flush the final position before the browser suspends the page. A regular tick
+// may not run again on mobile; keepalive allows the request to finish on unload.
+function flushFinalPosition(){
+ const id=String(window.rebornCharacterId||''),local=window.rebornWorldLocal,t=token();
+ if(!id||!t||!local||!document.body.classList.contains('reborn-playing'))return;
+ const x=Number(local.x),y=Number(local.y);
+ if(!Number.isFinite(x)||!Number.isFinite(y))return;
+ const body={p_token:t,p_character_id:id,p_zone:String(local.zone||'road'),
+  p_x:x,p_y:y,p_dir:Number.isFinite(Number(local.dir))?Number(local.dir):0,
+  p_moving:false};
+ try{fetch(root+'/rest/v1/rpc/reborn_world_sync',{method:'POST',keepalive:true,
+  headers:{apikey,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},
+  body:JSON.stringify(body)}).catch(()=>{})}catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushFinalPosition()});
+window.addEventListener('pagehide',()=>{flushFinalPosition();closeSocket()});
 let previous=performance.now();
 function animate(now){
  const dt=Math.max(0,Math.min((now-previous)/1000,.05));previous=now;const arr=[];
