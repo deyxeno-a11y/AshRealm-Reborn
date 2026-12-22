@@ -25,7 +25,9 @@ async function tick(){
  }catch(e){if(ctx===saved)window.rebornLoadoutMirrorStatus=e.message}
  finally{busy=false}
 }
-setInterval(tick,5000);
+window.rebornLoadoutMirror={sync:tick};
+setInterval(tick,2000);
 window.addEventListener('online',tick);window.addEventListener('pagehide',tick);
 document.addEventListener('visibilitychange',tick);
+tick();
 })();
