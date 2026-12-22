@@ -2097,6 +2097,11 @@ async function rebornServerFarmStatusSync(){
   if(!response.ok||!data?.ok)throw Error(data?.error||'farm_status_failed');
   if(window.rebornCharacterId===id){
    window.rebornServerFarmStatus=data;
+   let badge=document.getElementById('rebornServerFarmBadge');
+   if(data.active&&data.mode==='server'){
+    if(!badge){badge=document.createElement('div');badge.id='rebornServerFarmBadge';badge.style.cssText='position:fixed;right:12px;bottom:88px;z-index:1400;padding:7px 10px;border:1px solid #7a6440;border-radius:8px;background:rgba(22,25,30,.9);color:#f4dba5;font:12px sans-serif;pointer-events:none';document.body.appendChild(badge)}
+    badge.textContent='Серверный фарм · убийств: '+(Number(data.kills)||0);
+   }else if(badge){badge.remove()}
    window.dispatchEvent(new CustomEvent('reborn:server-farm-status',{detail:data}));
   }
  }catch(error){console.warn('Server farm status:',error.message)}
