@@ -2537,4 +2537,4 @@ async function call(action,stage){const auth=reset();if(!auth)throw Error('Не�
 function refresh(force=false){if(!reset())return Promise.resolve(null);if(pending)return pending;if(!force&&Date.now()-last<12000)return Promise.resolve(state);const work=call('get').finally(()=>{if(pending===work)pending=null});pending=work;return work}
 window.rebornAscensionOnline={refresh,claim:stage=>call('claim',stage),completed:stage=>{reset();return !!state?.stages.some(s=>s.stage===stage)},next:()=>{reset();if(!state)return 0;return levels.findIndex((lv,i)=>state.level>=lv&&!state.stages.some(s=>s.stage===i+1))+1},level:()=>{reset();return state?.level||0},reward:()=>{reset();return state?.stages.find(s=>s.stage===1)?.reward_key||null}};
 setInterval(()=>refresh().catch(()=>{}),3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true).catch(()=>{})});
-})();</script></body></html>
+})();</script><script src="admin-teleport.js?v=1" defer></script></body></html>
