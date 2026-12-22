@@ -2219,7 +2219,20 @@ function buildAshgardTestMap(){
  rect(585,205,500,215,'#435360');for(let j=0;j<9;j++)rect(590+j*55,213,6,202,'#79838a');
  poly([[660,360],[682,177],[992,177],[1012,360]],'#162c3a','#c3a276',8);
  poly([[705,350],[717,205],[954,205],[966,350]],'#12525b','#6fd6c7',5);
- const portal=g.createRadialGradient(837,280,8,837,280,150);portal.addColorStop(0,'#bcfff4');portal.addColorStop(.22,'#55ebd7');portal.addColorStop(.55,'#0a8d92');portal.addColorStop(1,'#093d52');g.fillStyle=portal;g.beginPath();g.ellipse(836,284,113,133,0,0,7);g.fill();
+ // A recognizable arched gateway, not a floating turquoise egg.
+ const arch=()=>{g.beginPath();g.moveTo(737,357);g.lineTo(737,267);g.bezierCurveTo(737,191,780,161,836,161);g.bezierCurveTo(892,161,935,191,935,267);g.lineTo(935,357);g.closePath()};
+ arch();g.fillStyle='#101f30';g.fill();g.lineWidth=17;g.strokeStyle='#bba579';g.stroke();
+ g.save();arch();g.clip();
+ const portal=g.createRadialGradient(833,283,12,836,286,145);portal.addColorStop(0,'#8ff9e9');portal.addColorStop(.27,'#299ca7');portal.addColorStop(.7,'#174a69');portal.addColorStop(1,'#101c35');g.fillStyle=portal;g.fillRect(737,160,198,198);
+ for(let j=0;j<7;j++){g.beginPath();g.ellipse(836,283,22+j*12,44+j*10,-.25,Math.PI*.15,Math.PI*1.8);g.strokeStyle=j%2?'#87e8da55':'#d3c29388';g.lineWidth=j%2?3:2;g.stroke()}
+ for(let j=0;j<18;j++){const a=j*2.399,x=836+Math.cos(a)*(20+j*4),y=283+Math.sin(a)*(18+j*3);circle(x,y,1+j%3,'#a6fff1aa')}
+ g.restore();
+ arch();g.lineWidth=7;g.strokeStyle='#d9c28e';g.stroke();
+ for(const [x,y] of [[736,355],[936,355]]){rect(x-16,y-21,32,25,'#485666');rect(x-20,y-5,40,10,'#d1b483')}
+ // Keystone, engraved arch details and two lantern crystals.
+ poly([[821,168],[836,150],[851,168],[836,188]],'#d5b981','#283b4c',3);
+ for(const x of [706,966]){poly([[x,253],[x+12,272],[x,294],[x-12,272]],'#63dacf','#e0ca92',3)}
+
  for(let i=0;i<5;i++)line([[672-i*12,402+i*17],[1000+i*12,402+i*17]],'#b1a18a',10);
  // Plaza paving: new broad stone courtyard.
  poly([[0,462],[1672,462],[1672,941],[0,941]],'#485463','#192b36',8);
