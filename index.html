@@ -2183,7 +2183,14 @@ async function rebornAttributesEnter(id){
   let remote=await rebornAttributesRpc(id,null);
   if(serial!==statsSyncSerial||id!==window.rebornCharacterId)return;
   const sum=a=>Array.isArray(a)?a.reduce((v,x)=>v+(Number(x)||0),0):0;
-  if(sum(local)>sum(remote)){remote=await rebornAttributesRpc(id,local);}
+  if(sum(remote)===0&&sum(local)>0){
+   // Migrate legacy local allocations only when the server has no allocations.
+   // A stale device must never overwrite already allocated server points.
+   remote=await rebornAttributesRpc(id,local);
+   const confirmed=await rebornAttributesRpc(id,null);
+   if(JSON.stringify(confirmed)!==JSON.stringify(remote))throw Error('attributes_verification_failed');
+   remote=confirmed;
+  }
   if(serial!==statsSyncSerial||id!==window.rebornCharacterId)return;
   localStorage.setItem(key,JSON.stringify(remote));statsHydratedId=id;window.refreshRebornStats?.();
  }catch(e){console.warn('Attributes sync:',e.message);window.rebornAttributesSyncError=e.message;}
