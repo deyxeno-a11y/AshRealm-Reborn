@@ -2219,6 +2219,19 @@ function rebornAttributesSave(id,spent){
   console.warn('Attributes save:',e.message);
   if(id===window.rebornCharacterId){
    window.rebornAttributesSyncError=e.message;
+   // Do not leave unsaved allocated points looking permanent in the UI.
+   // Only restore when this failed request is still the latest local allocation.
+   const key='ashreborn.stats.wipe20261221.'+id;
+   let current=null;try{current=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+   if(JSON.stringify(current)===JSON.stringify(snapshot)){
+    try{
+     const confirmed=await rebornAttributesRpc(id,null);
+     if(id===window.rebornCharacterId&&Array.isArray(confirmed)){
+      localStorage.setItem(key,JSON.stringify(confirmed));
+      window.refreshRebornStats?.();
+     }
+    }catch(readError){console.warn('Attributes recovery:',readError.message)}
+   }
    window.notify?.('Не удалось сохранить характеристики на сервере. Проверь соединение.');
   }
   throw e;
