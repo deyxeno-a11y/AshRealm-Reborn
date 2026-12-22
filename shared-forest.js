@@ -45,11 +45,19 @@ async function refresh(urgent=false){
 function hitState(e){return states.get(e.id)||window.rebornForestCatalog?.spawn?.(e.id)}
 function canHit(e){const c=context(),r=hitState(e);return managed(e)&&c&&c.id===owner&&r?.hp>0&&Number.isFinite(r.generation)}
 function combatError(message){window.rebornSharedCombatStatus=message;const now=Date.now();if(now-lastErrorNotice>8000){lastErrorNotice=now;window.rebornCombatText?.('miss',0);console.warn('Forest hit rejected:',message)}}
+function announceDeath(mob,reward,x,y){
+ if(!mob||typeof mob.id!=='string'||!Number.isFinite(mob.generation))return;
+ const key=mob.id+':'+mob.generation;
+ if(announcedDeaths.has(key))return;
+ announcedDeaths.add(key);
+ if(announcedDeaths.size>2048)announcedDeaths.delete(announcedDeaths.values().next().value);
+ window.rebornSharedMobKilled?.({id:mob.id,kind:mob.kind,hp:0,x,y,deathAt:performance.now()},reward);
+}
 function applyImpact(c,impact){
  if(!same(c)||!impact?.accepted||!impact.mob||typeof impact.id!=='string'||seenImpacts.has(impact.id))return;
  seenImpacts.add(impact.id);if(seenImpacts.size>1024)seenImpacts.delete(seenImpacts.values().next().value);
  setState(impact.mob);
- if(impact.killed){window.rebornSharedMobKilled?.({id:impact.mob.id,kind:impact.mob.kind,hp:0,x:impact.x,y:impact.y,deathAt:performance.now()},impact.reward);window.rebornForestRewards.receive?.(c.id,impact.reward?.receipt)}
+ if(impact.killed){announceDeath(impact.mob,impact.reward,impact.x,impact.y);window.rebornForestRewards.receive?.(c.id,impact.reward?.receipt)}
  if(zoneOk())window.rebornCombatText?.('damage',impact.damage,impact.x,impact.y);
 }
 function applyOath(c,proc){
@@ -57,7 +65,7 @@ function applyOath(c,proc){
  seenOaths.add(proc.id);if(seenOaths.size>256)seenOaths.delete(seenOaths.values().next().value);
  for(const impact of proc.hits){
   setState(impact.mob);
-  if(impact.accepted&&impact.killed&&impact.mob){window.rebornSharedMobKilled?.({id:impact.mob.id,kind:impact.mob.kind,hp:0,x:impact.x,y:impact.y,deathAt:performance.now()},impact.reward);window.rebornForestRewards.receive?.(c.id,impact.reward?.receipt)}
+  if(impact.accepted&&impact.killed&&impact.mob){announceDeath(impact.mob,impact.reward,impact.x,impact.y);window.rebornForestRewards.receive?.(c.id,impact.reward?.receipt)}
  }
  if(proc.queued){oathPollUntil=Date.now()+3200;refresh();if(zoneOk())window.rebornPlayAscensionCombatFX?.(proc.class,proc.x,proc.y,proc.tx,proc.ty);return;}
  if(!zoneOk()||!proc.hits.length)return;
@@ -79,11 +87,7 @@ function hit(e,d,proof){
   if(!data.accepted){combatError(data.error||data.reason||'stale_generation');refresh(true)}
   if(data.accepted&&calculated)window.rebornCombatText?.(data.miss?'miss':proof.critical?'critical':'damage',data.miss?0:(data.calculatedDamage??damage),e.x,e.y);
   if(data.accepted&&data.killed){
-   const deathKey=id+':'+row.generation;
-   if(!announcedDeaths.has(deathKey)){
-    announcedDeaths.add(deathKey);if(announcedDeaths.size>2048)announcedDeaths.delete(announcedDeaths.values().next().value);
-    window.rebornSharedMobKilled?.({id,kind:e.kind,hp:0,x,y,deathAt:performance.now()},data.reward);
-   }
+   announceDeath(data.mob||{id,kind:e.kind,generation:row.generation},data.reward,x,y);
    // Always forward server receipts: receipt IDs, not animation dedupe, control item delivery.
    window.rebornForestRewards.receive?.(c.id,data.reward?.receipt);
   }
