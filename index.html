@@ -2284,10 +2284,24 @@ async function rebornAttributesEnter(id){
    remote=confirmed;
   }
   if(serial!==statsSyncSerial||id!==window.rebornCharacterId)return;
-  localStorage.setItem(key,JSON.stringify(remote));statsHydratedId=id;window.refreshRebornStats?.();
- }catch(e){console.warn('Attributes sync:',e.message);window.rebornAttributesSyncError=e.message;}
+  if(!Array.isArray(remote))throw Error('invalid_server_attributes');
+  localStorage.setItem(key,JSON.stringify(remote));statsHydratedId=id;
+  window.rebornAttributesSyncError=null;window.refreshRebornStats?.();
+ }catch(e){
+  console.warn('Attributes sync:',e.message);
+  if(id===window.rebornCharacterId&&serial===statsSyncSerial)window.rebornAttributesSyncError=e.message;
+ }
 }
 window.rebornAttributesEnter=rebornAttributesEnter;
+let rebornAttributesRetryBusy=false;
+setInterval(async()=>{
+ const id=window.rebornCharacterId;
+ if(!id||statsHydratedId===id||rebornAttributesRetryBusy||
+    !document.body.classList.contains('reborn-playing')||
+    rebornAttributeSaveQueues.has(id))return;
+ rebornAttributesRetryBusy=true;
+ try{await rebornAttributesEnter(id)}finally{rebornAttributesRetryBusy=false}
+},15000);
 const rebornAttributeSaveQueues=new Map();
 function rebornAttributesSave(id,spent){
  // Serialize rapid point allocations: older responses must not undo newer clicks.
