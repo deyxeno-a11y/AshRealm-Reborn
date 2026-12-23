@@ -592,7 +592,7 @@ window.rebornStorySync=async function(characterId){
  for(const [suffix,value] of Object.entries(details)){
   if(!/^\.(bastionCommission|bastionStoryStage|bastionServicesSeen|mentorVisited|craftTraining|craftStep|teleportLesson|history|wolves|kills\.\d{1,2})$/.test(suffix)||typeof value!=='string')continue;
   const key=questKey()+suffix,local=localStorage.getItem(key);
-  if(suffix==='.bastionStoryStage')localStorage.setItem(key,String(Math.max(Number(local)||0,Number(value)||0)));
+  if(suffix==='.bastionStoryStage')localStorage.setItem(key,String(Math.max(0,Math.min(14,Number(value)||0))));
   else if(suffix==='.bastionServicesSeen'){try{localStorage.setItem(key,JSON.stringify({...JSON.parse(local||'{}'),...JSON.parse(value)}))}catch(e){console.warn('Bastion services merge:',e.message)}}
   else if(local===null)localStorage.setItem(key,value);
   else if(/^\.(wolves|kills\.\d{1,2}|craftStep)$/.test(suffix))localStorage.setItem(key,value);
@@ -889,11 +889,11 @@ function bastionSetStage(next){
  }).catch(e=>{console.warn('Bastion quest reward:',e);window.notify?.('Ошибка награды Бастиона: '+e.message)});
 }
 function bastionResetQuests(){
- const key=questKey();
- localStorage.setItem(key+'.bastionStoryStage','0');
- localStorage.removeItem(key+'.bastionServicesSeen');
+ // Bastion checkpoints are monotonic and server-backed. A local-only reset would
+ // desynchronize the client, repeat dialogue and misrepresent saved progress.
+ window.notify?.('Сюжет Бастиона сохраняется на сервере. Сброс только в браузере недоступен.');
  updateQuestHud();
- window.notify?.('Задания Бастиона начаты заново. Основной сюжет и персонаж сохранены.');
+ return false;
 }
 function startBastionNpcRoute(type){
  if(!bastionModule?.inBastion(hero.x,hero.y)||!bastionNpcModule)return false;
