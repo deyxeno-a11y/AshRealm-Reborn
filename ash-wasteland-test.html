@@ -341,7 +341,17 @@ g.beginPath();g.arc(px,py,1.1+(1-q)*.9,0,Math.PI*2);g.fill()}g.restore();
 g.restore();
 // Foreground fists: uneven rock clusters that swing with gait.
 for(const side of [-1,1]){const swing=Math.sin(m.step+(side<0?0:Math.PI))*6*golemMove;g.save();g.translate(bodyLag*.6+side*Math.sin(m.step-.3)*2*golemMove,swing);
-if(attack){const raise=Math.sin(Math.min(1,progress/.5)*Math.PI*.5);g.translate(side*32,-25);g.rotate(side*(raise*.9-slam*1.45));g.translate(-side*32,25)}
+if(attack){
+// Bring both forearms inward and forward in front of the chest, then drive down together.
+const reach=Math.sin(Math.min(1,progress/.48)*Math.PI*.5);
+const drive=Math.max(0,Math.min(1,(progress-.48)/.33));
+const release=Math.max(0,Math.min(1,(progress-.88)/.27));
+const forward=reach*(1-release);
+g.translate(-side*19*forward,-17*forward+drive*22);
+g.translate(side*32,-25);
+g.rotate(side*(-.22*reach+.25*drive));
+g.translate(-side*32,25);
+}
 else g.rotate(side*Math.sin(m.step)*.045*golemMove);
 shard([[side*23,-32],[side*35,-35],[side*42,-22],[side*38,-11],[side*25,-12]],'#5d5660');
 shard([[side*29,-28],[side*38,-28],[side*39,-20],[side*28,-19]],'#9b8980');
