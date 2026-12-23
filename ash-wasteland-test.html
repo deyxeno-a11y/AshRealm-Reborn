@@ -215,7 +215,8 @@ const strikePhase=attack?Math.min(1,progress/.8):0;
 const windup=attack?Math.sin(Math.min(1,strikePhase/.28)*Math.PI*.5):0;
 const slash=attack?Math.max(0,Math.min(1,(strikePhase-.25)/.4)):0;
 const recover=attack?Math.max(0,Math.min(1,(strikePhase-.7)/.3)):0;
-const rightAngle=attack?.15+windup*.38+slash*1.05-recover*1.38:Math.sin(m.step)*.09*stepFactor;
+// Negative rotation sends the right hand toward the target (screen right), not across the chest.
+const rightAngle=attack?-.12-windup*.2-slash*.85+recover*1.17:Math.sin(m.step)*.09*stepFactor;
 // Left arm walks independently while the weapon arm rotates at the shoulder.
 {
 const shoulder=-14,elbow=-20+armSwing*.45,hand=-24+armSwing;
@@ -232,7 +233,7 @@ g.strokeStyle='#a38979';g.lineWidth=1.2;g.beginPath();g.moveTo(3,1);g.lineTo(8,1
 polygon([[5,23],[14,22],[16,29],[10,33],[4,29]],'#382d33');
 g.strokeStyle='#d18c69';g.lineWidth=1;g.beginPath();g.moveTo(6,28);g.lineTo(13,29);g.stroke();
 // Weapon is attached to the same wrist transform, so it cannot detach during a slash.
-g.save();g.translate(10,29);g.rotate(-.22);
+g.save();g.translate(10,29);g.rotate(attack?-.22-slash*.35:-.22);
 g.strokeStyle='#34282a';g.lineWidth=5;g.beginPath();g.moveTo(0,4);g.lineTo(5,-23);g.stroke();
 g.strokeStyle='#b48b75';g.lineWidth=1.2;g.beginPath();g.moveTo(1,3);g.lineTo(6,-22);g.stroke();
 g.fillStyle='#766d69';g.strokeStyle='#29262a';g.lineWidth=1.5;g.beginPath();g.moveTo(5,-23);g.quadraticCurveTo(18,-36,25,-27);g.quadraticCurveTo(24,-18,16,-14);g.quadraticCurveTo(21,-25,10,-25);g.closePath();g.fill();g.stroke();
@@ -261,7 +262,7 @@ g.shadowColor='#ff623b';g.shadowBlur=10;g.fillStyle='#ff794c';g.beginPath();g.el
 g.strokeStyle='#ef9b62';g.lineWidth=1.5;g.beginPath();g.moveTo(-2,-28);g.lineTo(2,-25);g.stroke();
 g.restore();
 // Embers glimmer through the open seams of the robe.
-if(attack){g.save();g.globalAlpha=strike*.85;g.strokeStyle='#ffb070';g.shadowColor='#f66a3a';g.shadowBlur=10;g.lineWidth=3;g.beginPath();g.arc(45,-13,20,-1.25,.3);g.stroke();g.restore()}
+if(attack){g.save();g.globalAlpha=strike*.85;g.strokeStyle='#ffb070';g.shadowColor='#f66a3a';g.shadowBlur=10;g.lineWidth=3;g.beginPath();g.arc(53,-17,19,-1.45,.1);g.stroke();g.restore()}
 if(hurt){g.save();g.globalAlpha=Math.max(0,1-progress/.55)*.55;g.fillStyle='#e76d4b';g.beginPath();g.ellipse(0,-19,24,32,0,0,Math.PI*2);g.fill();g.restore()}
 g.save();g.globalAlpha=emberPulse*.85;g.shadowColor='#ff6639';g.shadowBlur=9;g.fillStyle='#ff8b52';
 for(const [x,y] of [[-4,-15],[3,-7],[-1,3]]){g.beginPath();g.arc(x,y,1.6,0,Math.PI*2);g.fill()}g.restore();
