@@ -839,7 +839,7 @@ function bastionFindRoute(from,to){
  if(!origin)return [];
  const step=18,cols=Math.ceil(mod.BASTION.width/step),rows=Math.ceil(mod.BASTION.height/step);
  const valid=(x,y)=>x>=0&&y>=0&&x<cols&&y<rows&&mod.bastionWorldWalkable(origin.x+x*step+step/2,origin.y+y*step+step/2);
- const closest=(p)=>{let x=Math.floor((p.x-origin.x)/step),y=Math.floor((p.y-origin.y)/step);if(valid(x,y))return [x,y];for(let radius=1;radius<15;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(valid(x+dx,y+dy))return [x+dx,y+dy];return null};
+ const closest=(p)=>{const x=Math.floor((p.x-origin.x)/step),y=Math.floor((p.y-origin.y)/step);if(valid(x,y))return [x,y];for(let radius=1;radius<15;radius++){let best=null,bestDist=Infinity;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==radius||!valid(x+dx,y+dy))continue;const dist=dx*dx+dy*dy;if(dist<bestDist){best=[x+dx,y+dy];bestDist=dist}}if(best)return best}return null};
  const start=closest(from),end=closest({x:to.x,y:to.y+40});if(!start||!end)return [];
  const id=(x,y)=>y*cols+x,goal=id(...end),first=id(...start);
  const open=[first],g=new Map([[first,0]]),parent=new Map(),closed=new Set();
