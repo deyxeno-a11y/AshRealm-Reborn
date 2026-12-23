@@ -79,12 +79,23 @@ function polygon(points,fill,stroke='#0000',width=1){g.beginPath();points.forEac
 function drawMob(m){const stride=Math.sin(m.step),bob=(m.type===2?1.4:2.3)*Math.abs(stride);g.save();g.translate(m.x,m.y+bob);g.scale(Math.cos(m.heading)>=0?1:-1,1);g.rotate(stride*(m.type===2?.012:.028));g.fillStyle='#08070bb0';g.beginPath();g.ellipse(5,10,25,7,0,0,Math.PI*2);g.fill();
 if(m.type===0){ // armored ash hound, four legs, tail and muzzle
 g.strokeStyle='#2a2226';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-17,-10);g.lineTo(-31,-21);g.lineTo(-35,-31);g.stroke();
-for(const [i,x] of [-16,-5,13,22].entries()){const swing=Math.sin(m.step+(i%2?Math.PI:0))*(i<2?5:7),lift=Math.max(0,Math.cos(m.step+(i%2?Math.PI:0)))*5;polygon([[x-4,-5],[x+2,-6],[x+4+swing,8-lift],[x-2+swing,11-lift]],'#30272a')}
+// Four jointed legs with opposing diagonal gait, bent hocks and planted paws.
+function wolfLeg(x,phase,far=false){const cycle=m.step+phase,reach=Math.sin(cycle)*7,raise=Math.pow(Math.max(0,Math.cos(cycle)),1.5)*7;
+const hipY=-11,kneeX=x+reach*.43+(x<0?-3:3),kneeY=1-raise*.42;
+const pawX=x+reach,pawY=11-raise;
+g.save();g.globalAlpha=far?.72:1;
+g.strokeStyle=far?'#241d23':'#392c2c';g.lineWidth=far?5:7;g.lineCap='round';g.lineJoin='round';
+g.beginPath();g.moveTo(x,hipY);g.quadraticCurveTo(x+reach*.15,-3,kneeX,kneeY);g.lineTo(pawX,pawY-3);g.stroke();
+g.strokeStyle=far?'#574346':'#81615a';g.lineWidth=far?2:3;g.beginPath();g.moveTo(x-1,hipY+2);g.lineTo(kneeX-1,kneeY);g.stroke();
+g.fillStyle=far?'#302529':'#4b3634';g.beginPath();g.ellipse(pawX+3,pawY,7,3.4,-.08,0,Math.PI*2);g.fill();
+g.strokeStyle='#b49a88';g.lineWidth=1;for(let toe=0;toe<3;toe++){g.beginPath();g.moveTo(pawX+5+toe*1.5,pawY-1.5);g.lineTo(pawX+7+toe*1.5,pawY+.5);g.stroke()}g.restore()}
+wolfLeg(-8,Math.PI,true);wolfLeg(18,0,true);
 polygon([[-24,-17],[-12,-27],[10,-26],[24,-15],[15,-5],[-18,-5]],'#645254','#211b20',1.5);
 polygon([[-19,-18],[-4,-28],[12,-24],[7,-16]],'#9c786a');
 polygon([[8,-25],[20,-32],[29,-24],[33,-13],[19,-10],[9,-15]],'#76615b');
 polygon([[12,-28],[13,-45],[22,-32]],'#3d3035');polygon([[24,-29],[32,-42],[33,-22]],'#4d393b');
 polygon([[27,-18],[42,-16],[37,-10],[28,-10]],'#9e8273');
+wolfLeg(-18,0,false);wolfLeg(12,Math.PI,false);
 g.fillStyle='#ff643c';g.fillRect(23,-23,4,3);g.fillStyle='#efe0b4';g.fillRect(36,-11,3,4);
 }else if(m.type===1){ // burnt wanderer: cloak, hood, arms, glowing seams
 polygon([[-14,-26],[-22,8],[21,8],[12,-27]],'#282329','#141016',2);
