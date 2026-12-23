@@ -84,7 +84,7 @@ if(wolf){const lunge=attack?Math.sin(Math.min(1,progress/.62)*Math.PI)*15:0;
 g.translate(lunge,dead?Math.min(1,progress/.85)*15:0);
 g.rotate(dead?-Math.min(1,progress/.85)*1.15:hurt?Math.sin(progress*28)*.13:attack?-.12*Math.sin(Math.min(1,progress/.62)*Math.PI):stride*.028);
 if(dead)g.globalAlpha=Math.max(.22,1-Math.max(0,progress-1.1)*.8);
-}else if(wanderer){const swing=attack?Math.sin(Math.min(1,progress/.8)*Math.PI):0;g.translate(swing*7,dead?Math.min(1,progress/.9)*18:0);g.rotate(dead?-Math.min(1,progress/.9)*1.4:hurt?Math.sin(progress*31)*.11:attack?-swing*.16:stride*.028);if(dead)g.globalAlpha=Math.max(.15,1-Math.max(0,progress-1.2)*.9)}else g.rotate(stride*(m.type===2?.012:.028));g.fillStyle='#08070bb0';g.beginPath();g.ellipse(5,10,25,7,0,0,Math.PI*2);g.fill();
+}else if(wanderer){const swing=attack?Math.sin(Math.min(1,progress/.8)*Math.PI):0;g.translate(swing*7+Math.sin(m.step)*1.5,dead?Math.min(1,progress/.9)*18:0);g.rotate(dead?-Math.min(1,progress/.9)*1.4:hurt?Math.sin(progress*31)*.11:attack?-swing*.22:stride*.045);if(dead)g.globalAlpha=Math.max(.15,1-Math.max(0,progress-1.2)*.9)}else g.rotate(stride*(m.type===2?.012:.028));g.fillStyle='#08070bb0';g.beginPath();g.ellipse(5,10,25,7,0,0,Math.PI*2);g.fill();
 if(m.type===0){ // armored ash hound, four legs, tail and muzzle
 const breath=Math.sin(time*2.15+m.phase)*1.1;
 const walkFactor=dead?0:attack?.25:hurt?.12:1;
@@ -163,13 +163,15 @@ polygon([[9,-11],[16,-5],[20,-11],[23,-7],[26,-14]],'#392b31');
 wolfLeg(-18,0,false);wolfLeg(12,Math.PI,false);
 
 }else if(m.type===1){ // burnt wanderer: animated layered cloak and ember-filled mask
-const sway=Math.sin(m.step)*3,cloth=Math.sin(time*2.4+m.phase)*(dead?.4:3),strike=attack?Math.sin(Math.min(1,progress/.8)*Math.PI):0;
+const sway=Math.sin(m.step)*3,cloth=Math.sin(time*2.4+m.phase)*(dead?.4:3),strike=attack?Math.sin(Math.min(1,progress/.8)*Math.PI):0,stepFactor=dead?0:attack?.2:hurt?.15:1;
 const emberPulse=.65+.35*Math.sin(time*3+m.phase);
 // Two visible walking legs beneath the shredded robe.
-for(const side of [-1,1]){const kick=Math.sin(m.step+(side===-1?0:Math.PI))*4;
-polygon([[side*5,-3],[side*13,-3],[side*13+kick,12],[side*5+kick,13]],side<0?'#322930':'#4d3b3b','#1a171e',1);
-polygon([[side*5+kick,10],[side*13+kick,10],[side*17+kick,14],[side*3+kick,15]],'#251f27')}
+for(const side of [-1,1]){const kick=Math.sin(m.step+(side===-1?0:Math.PI))*5*stepFactor,footLift=Math.max(0,Math.cos(m.step+(side===-1?0:Math.PI)))*3*stepFactor;
+polygon([[side*5,-3],[side*13,-3],[side*13+kick,12-footLift],[side*5+kick,13-footLift]],side<0?'#322930':'#4d3b3b','#1a171e',1);
+polygon([[side*5+kick,10-footLift],[side*13+kick,10-footLift],[side*17+kick,14-footLift],[side*3+kick,15-footLift]],'#251f27')}
 
+// The robe follows a separate torso pivot, lagging behind the legs.
+g.save();g.translate(Math.sin(m.step)*1.2*stepFactor,Math.abs(Math.sin(m.step))*1.1*stepFactor);g.rotate(Math.sin(m.step)*.024*stepFactor);
 const cloak=g.createLinearGradient(-22,-36,20,12);cloak.addColorStop(0,'#9c7770');cloak.addColorStop(.35,'#514149');cloak.addColorStop(1,'#211e29');
 g.fillStyle=cloak;g.strokeStyle='#1c1821';g.lineWidth=2;
 g.beginPath();g.moveTo(-13,-27);g.lineTo(-20,-14);g.lineTo(-26+cloth,8);g.lineTo(-13+cloth,4);g.lineTo(-5,11);g.lineTo(7,5);g.lineTo(19-cloth,10);g.lineTo(22,-11);g.lineTo(12,-28);g.closePath();g.fill();g.stroke();
@@ -189,7 +191,7 @@ g.strokeStyle='rgba(226,150,109,.6)';g.lineWidth=1;
 g.beginPath();g.moveTo(-13,-20);g.lineTo(-16,-6);g.moveTo(12,-19);g.lineTo(16,-3);g.stroke();
 
 g.strokeStyle='#b04d3b';g.lineWidth=1.7;g.beginPath();g.moveTo(-6,-17);g.lineTo(0,-10);g.lineTo(-3,1);g.lineTo(4,6);g.stroke();
-const armSwing=Math.sin(m.step)*(dead?0:attack?1:6);
+const armSwing=Math.sin(m.step)*6*stepFactor;
 g.strokeStyle='#2b242d';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-13,-24);g.lineTo(-21+armSwing,-9);g.lineTo(-25+armSwing,1);g.moveTo(12,-23);g.lineTo(20-armSwing,-10);g.lineTo(23-armSwing,0);g.stroke();
 g.strokeStyle='#97736a';g.lineWidth=3;g.beginPath();g.moveTo(-13,-24);g.lineTo(-20+armSwing,-11);g.moveTo(12,-23);g.lineTo(19-armSwing,-11);g.stroke();
 // Scorched shoulder plates, cracked and asymmetrical.
@@ -212,7 +214,7 @@ polygon([[-10,-37],[-3,-40],[5,-39],[10,-36],[7,-31],[-7,-31]],'#100e16');
 g.shadowColor='#ff623b';g.shadowBlur=10;g.fillStyle='#ff794c';g.beginPath();g.ellipse(-4,-35,3,1.7,0,0,7);g.ellipse(5,-35,3,1.7,0,0,7);g.fill();g.shadowBlur=0;
 g.strokeStyle='#ef9b62';g.lineWidth=1.5;g.beginPath();g.moveTo(-2,-28);g.lineTo(2,-25);g.stroke();
 // Hooked, corroded scavenger blade carried in the right hand.
-g.save();g.translate(23-armSwing,2);g.rotate(attack?-strike*1.55:Math.sin(m.step)*.10);
+g.save();g.translate(23-armSwing,2);g.rotate(attack?-strike*1.85:Math.sin(m.step)*.14*stepFactor);
 g.strokeStyle='#34282a';g.lineWidth=5;g.beginPath();g.moveTo(0,5);g.lineTo(5,-23);g.stroke();
 g.strokeStyle='#b48b75';g.lineWidth=1.2;g.beginPath();g.moveTo(1,3);g.lineTo(6,-22);g.stroke();
 g.fillStyle='#766d69';g.strokeStyle='#29262a';g.lineWidth=1.5;g.beginPath();g.moveTo(5,-23);g.quadraticCurveTo(18,-36,25,-27);g.quadraticCurveTo(24,-18,16,-14);g.quadraticCurveTo(21,-25,10,-25);g.closePath();g.fill();g.stroke();
@@ -228,6 +230,7 @@ g.save();g.globalAlpha=emberPulse*.85;g.shadowColor='#ff6639';g.shadowBlur=9;g.f
 for(const [x,y] of [[-4,-15],[3,-7],[-1,3]]){g.beginPath();g.arc(x,y,1.6,0,Math.PI*2);g.fill()}g.restore();
 // A few drifting cinders around the hood reinforce the burnt silhouette.
 g.save();for(let j=0;j<4;j++){const q=(time*(.22+j*.035)+j*.27+m.phase*.11)%1;g.globalAlpha=(1-q)*.55;g.fillStyle=j%2?'#ffb37a':'#e46a42';g.beginPath();g.arc(Math.sin(j*11+time)*12,-27-q*29,1.1+(1-q)*.6,0,Math.PI*2);g.fill()}g.restore();
+g.restore();
 }else if(m.type===2){ // Colossal fractured basalt golem, articulated slabs and molten core.
 const stomp=Math.sin(m.step),liftL=Math.max(0,stomp)*4,liftR=Math.max(0,-stomp)*4;
 const pulse=.65+.35*Math.sin(time*2.6+m.phase);
