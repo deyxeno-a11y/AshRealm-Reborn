@@ -84,7 +84,7 @@ function ranger(){
  }
  line([grip,-5,grip,5],'#603521',4);
  if(action&&p<.75){
-  if(action.i===0)for(const sign of [-1,1])arrow(nock+40,sign*8,sign*.19,col,41);
+  // Basic bow shot draws exactly one nocked arrow; skill effects are handled separately.
   const shaft=action.i===2?49:41;arrow(nock+shaft,0,0,col,shaft)
  }
  end();end()
