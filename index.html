@@ -546,7 +546,7 @@ let storyHydratedCharacter=null;
 const storyPendingHydration=new Set();
 function storyCheckpointDetails(){
  const details={};
- for(const key of ['.bastionCommission','.mentorVisited','.craftTraining','.craftStep','.teleportLesson','.history','.wolves']){
+ for(const key of ['.bastionCommission','.bastionStoryStage','.bastionServicesSeen','.mentorVisited','.craftTraining','.craftStep','.teleportLesson','.history','.wolves']){
   const v=localStorage.getItem(questKey()+key);if(v!==null)details[key]=v;
  }
  for(let i=0;i<32;i++){const v=localStorage.getItem(questKey()+'.kills.'+i);if(v!==null)details['.kills.'+i]=v}
@@ -589,9 +589,11 @@ window.rebornStorySync=async function(characterId){
  for(const suffix of ['.wolves','.craftStep','.bastionCommission','.mentorVisited','.craftTraining','.teleportLesson'])if(!Object.prototype.hasOwnProperty.call(details,suffix))localStorage.removeItem(questKey()+suffix);
  for(let i=0;i<32;i++)if(!Object.prototype.hasOwnProperty.call(details,'.kills.'+i))localStorage.removeItem(questKey()+'.kills.'+i);
  for(const [suffix,value] of Object.entries(details)){
-  if(!/^\.(bastionCommission|mentorVisited|craftTraining|craftStep|teleportLesson|history|wolves|kills\.\d{1,2})$/.test(suffix)||typeof value!=='string')continue;
+  if(!/^\.(bastionCommission|bastionStoryStage|bastionServicesSeen|mentorVisited|craftTraining|craftStep|teleportLesson|history|wolves|kills\.\d{1,2})$/.test(suffix)||typeof value!=='string')continue;
   const key=questKey()+suffix,local=localStorage.getItem(key);
-  if(local===null)localStorage.setItem(key,value);
+  if(suffix==='.bastionStoryStage')localStorage.setItem(key,String(Math.max(Number(local)||0,Number(value)||0)));
+  else if(suffix==='.bastionServicesSeen'){try{localStorage.setItem(key,JSON.stringify({...JSON.parse(local||'{}'),...JSON.parse(value)}))}catch(e){console.warn('Bastion services merge:',e.message)}}
+  else if(local===null)localStorage.setItem(key,value);
   else if(/^\.(wolves|kills\.\d{1,2}|craftStep)$/.test(suffix))localStorage.setItem(key,value);
   else if(['.bastionCommission','.mentorVisited','.craftTraining','.teleportLesson'].includes(suffix)&&value==='1')localStorage.setItem(key,'1');
   else if(suffix==='.history'){try{localStorage.setItem(key,JSON.stringify({...JSON.parse(value),...JSON.parse(local)}))}catch(e){console.warn('Story history merge:',e.message)}}
@@ -855,6 +857,7 @@ function bastionSetStage(next){
  if(!Number.isInteger(next)||next<0||next>14||next<previous)return;
  if(previous===next)return;
  localStorage.setItem(key,String(next));
+ window.rebornStorySave?.();
  const index=bastionRewardStages.indexOf(next);
  if(index<0)return;
  const id=window.rebornCharacterId;
