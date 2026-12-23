@@ -513,7 +513,7 @@ valleyGateUI.type='button';valleyGateUI.id='reborn-valley-portal';
 valleyGateUI.style.cssText='position:fixed;bottom:108px;left:50%;transform:translateX(-50%);z-index:1100;padding:9px 14px;max-width:68vw;text-align:center;border:1px solid #d3b87d;border-radius:12px;background:#17252bea;color:#ffe3a6;font:bold 15px Georgia;box-shadow:0 4px 20px #0009;cursor:pointer;display:none';
 document.body.append(valleyGateUI);
 let valleyGateBusy=false;
-function valleyGateNear(){return document.body.classList.contains('reborn-playing')&&Math.abs(hero.x-(hero.x<VALLEY_X?VALLEY_X-120:VALLEY_X+120))<130&&Math.abs(hero.y-700)<145}
+function valleyGateNear(){return document.body.classList.contains('reborn-playing')&&Math.abs(hero.x-(hero.x<VALLEY_X?VALLEY_X-180:VALLEY_X+180))<155&&Math.abs(hero.y-625)<145}
 function updateValleyGate(){if(valleyGateBusy||!valleyGateNear()){valleyGateUI.style.display='none';return}valleyGateUI.style.display='block';valleyGateUI.textContent=hero.x<VALLEY_X?'✦ Перейти в Долину Угасших':'✦ Вернуться в Рощу шепчущих корней'}
 valleyGateUI.onclick=async()=>{if(valleyGateBusy||!valleyGateNear())return;valleyGateBusy=true;valleyGateUI.style.display='none';
  const veil=document.createElement('div');veil.style.cssText='position:fixed;inset:0;z-index:2100;background:#090b13;opacity:0;transition:opacity .38s ease;pointer-events:all';document.body.append(veil);
@@ -521,7 +521,7 @@ valleyGateUI.onclick=async()=>{if(valleyGateBusy||!valleyGateNear())return;valle
  await new Promise(resolve=>setTimeout(resolve,430));
  const goingToValley=hero.x<VALLEY_X;
  window.rebornStopAuto?.();farmMove=false;farmTarget=null;
- hero.x=goingToValley?VALLEY_X+135:VALLEY_X-135;hero.y=700;farmOrigin=null;farmTarget=null;target=null;window.rebornSelectTarget(null);
+ hero.x=goingToValley?VALLEY_X+180:VALLEY_X-180;hero.y=625;farmOrigin=null;farmTarget=null;target=null;window.rebornSelectTarget(null);
  updateWorldZone();
  await window.rebornSavePosition?.();
  veil.style.opacity='0';setTimeout(()=>veil.remove(),420);valleyGateBusy=false;
@@ -2110,6 +2110,17 @@ function activateBastionNpc(n){
  if(typeof window.rebornOpenGamePanel==='function')window.rebornOpenGamePanel(role);
  else console.error('Bastion NPC panel unavailable:',role);
 }
+// Tap the portal artwork itself on mobile or click it on desktop.
+function rebornPortalPointer(e){
+ if(!document.body.classList.contains('reborn-playing')||window.rebornWorldEditorActive||valleyGateBusy)return;
+ const x=(e.clientX-ox)/scale,y=(e.clientY-oy)/scale;
+ const gateX=hero.x<VALLEY_X?VALLEY_X-180:VALLEY_X+180;
+ if(Math.abs(x-gateX)>62||Math.abs(y-585)>85)return;
+ e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
+ if(valleyGateNear())valleyGateUI.click();
+ else {target=walkable(gateX,625);farmMove=false;window.notify?.('Подойдите к порталу для перехода');}
+}
+canvas.addEventListener('pointerdown',rebornPortalPointer,true);
 canvas.addEventListener('pointerdown',e=>{
  if(!document.body.classList.contains('reborn-playing')||window.rebornWorldEditorActive)return;
  const n=bastionNpcAt((e.clientX-ox)/scale,(e.clientY-oy)/scale);
@@ -2453,7 +2464,7 @@ if(hero.x<VALLEY_X){
  ctx.drawImage(valleyWorldTile,VALLEY_X-BW,0,BW,WORLD_H);
 }
 // Visible magical gateway at the entrance.
-const gateX=hero.x<VALLEY_X?VALLEY_X-120:VALLEY_X+120,gateY=700;
+const gateX=hero.x<VALLEY_X?VALLEY_X-180:VALLEY_X+180,gateY=625;
 ctx.save();ctx.translate(gateX,gateY);const pulse=1+.08*Math.sin(now/440);
 ctx.shadowColor='#8ddde0';ctx.shadowBlur=24;ctx.strokeStyle='#a5e8db';ctx.lineWidth=6;
 ctx.beginPath();ctx.ellipse(0,-38,25*pulse,48*pulse,0,0,Math.PI*2);ctx.stroke();
