@@ -167,10 +167,15 @@ const sway=Math.sin(m.step)*3,cloth=Math.sin(time*2.4+m.phase)*(dead?.4:3),strik
 const emberPulse=.65+.35*Math.sin(time*3+m.phase);
 const breathe=Math.sin(time*1.65+m.phase),look=Math.sin(time*.85+m.phase)*1.8;
 const scarfFlutter=Math.sin(time*3.1+m.phase)*3.5*(dead?.2:1);
-// Two visible walking legs beneath the shredded robe.
-for(const side of [-1,1]){const kick=Math.sin(m.step+(side===-1?0:Math.PI))*5*stepFactor,footLift=Math.max(0,Math.cos(m.step+(side===-1?0:Math.PI)))*3*stepFactor;
-polygon([[side*5,-3],[side*13,-3],[side*13+kick,12-footLift],[side*5+kick,13-footLift]],side<0?'#322930':'#4d3b3b','#1a171e',1);
-polygon([[side*5+kick,10-footLift],[side*13+kick,10-footLift],[side*17+kick,14-footLift],[side*3+kick,15-footLift]],'#251f27')}
+// Jointed shins and heavy boots: alternating steps have visible knee bends.
+for(const side of [-1,1]){
+const phase=m.step+(side===-1?0:Math.PI),kick=Math.sin(phase)*5*stepFactor,lift=Math.max(0,Math.cos(phase))*3.5*stepFactor;
+const hip=side*8,knee=hip+kick*.45,ankle=hip+kick;
+polygon([[hip-5,-7],[hip+5,-7],[knee+5,3],[knee-5,3]],side<0?'#3e3035':'#554045','#211b22',1.2);
+polygon([[knee-4,1],[knee+5,1],[ankle+5,11-lift],[ankle-5,12-lift]],side<0?'#322a31':'#44343b','#211b22',1);
+polygon([[ankle-5,9-lift],[ankle+6,9-lift],[ankle+9,14-lift],[ankle-7,15-lift]],'#2a242c','#16141b',1.2);
+g.strokeStyle='#947a6b';g.lineWidth=1;g.beginPath();g.moveTo(knee-3,3);g.lineTo(knee+4,3);g.moveTo(ankle-4,11-lift);g.lineTo(ankle+4,11-lift);g.stroke();
+}
 
 // The robe follows a separate torso pivot, lagging behind the legs.
 g.save();g.translate(Math.sin(m.step)*1.2*stepFactor,Math.abs(Math.sin(m.step))*1.1*stepFactor);g.rotate(Math.sin(m.step)*.024*stepFactor);
@@ -196,13 +201,23 @@ polygon([[-13,-29],[-23,-25],[-28-scarfFlutter*.6,-16],[-21-scarfFlutter*.6,-19]
 polygon([[-23,1],[-18,-6],[-13,7],[-18+cloth,15],[-24+cloth,11]],'#3c3038');
 polygon([[-6,1],[0,5],[5,2],[3-cloth*.4,16],[-3,10]],'#5b4244');
 polygon([[13,-3],[20,-10],[23-cloth,11],[17-cloth,16],[11,8]],'#29232d');
+// Inner folds add depth, rather than a single flat cape silhouette.
+polygon([[-18,-8],[-11,-4],[-9,10],[-14+cloth*.4,8]],'#291f2a');
+polygon([[4,-5],[11,-7],[14,8],[7,11]],'#695053');
+g.strokeStyle='#aa8275';g.lineWidth=.8;g.beginPath();g.moveTo(-9,-4);g.lineTo(-11,8);g.moveTo(10,-6);g.lineTo(13,7);g.stroke();
 g.strokeStyle='rgba(226,150,109,.6)';g.lineWidth=1;
 g.beginPath();g.moveTo(-13,-20);g.lineTo(-16,-6);g.moveTo(12,-19);g.lineTo(16,-3);g.stroke();
 
 g.strokeStyle='#b04d3b';g.lineWidth=1.7;g.beginPath();g.moveTo(-6,-17);g.lineTo(0,-10);g.lineTo(-3,1);g.lineTo(4,6);g.stroke();
 const armSwing=Math.sin(m.step)*6*stepFactor;
-g.strokeStyle='#2b242d';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-13,-24);g.lineTo(-21+armSwing,-9);g.lineTo(-25+armSwing,1);g.moveTo(12,-23);g.lineTo(20-armSwing,-10);g.lineTo(23-armSwing,0);g.stroke();
-g.strokeStyle='#97736a';g.lineWidth=3;g.beginPath();g.moveTo(-13,-24);g.lineTo(-20+armSwing,-11);g.moveTo(12,-23);g.lineTo(19-armSwing,-11);g.stroke();
+// Segmented sleeves with elbows, gauntlets and a narrow reflected edge.
+for(const side of [-1,1]){
+const shoulder=side*14,elbow=side*20-side*armSwing*.45,hand=side*24-side*armSwing;
+polygon([[shoulder-5,-26],[shoulder+5,-25],[elbow+5,-10],[elbow-5,-11]],side<0?'#56434a':'#42333e','#231d26',1.2);
+polygon([[elbow-5,-12],[elbow+5,-11],[hand+5,1],[hand-5,2]],side<0?'#3c313a':'#584047','#231d26',1.2);
+polygon([[elbow-5,-12],[elbow+4,-12],[elbow+6,-8],[elbow-5,-8]],'#76605c');
+g.strokeStyle='#a38979';g.lineWidth=1.2;g.beginPath();g.moveTo(shoulder+side*2,-23);g.lineTo(elbow+side*2,-13);g.stroke();
+}
 // Scorched shoulder plates, cracked and asymmetrical.
 polygon([[-17,-31],[-26,-27],[-25,-19],[-14,-20],[-10,-27]],'#76605c','#241d25',1.2);
 polygon([[12,-29],[22,-32],[27,-23],[18,-17],[10,-23]],'#55474d','#241d25',1.2);
