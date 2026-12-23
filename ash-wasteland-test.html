@@ -95,6 +95,9 @@ g.strokeStyle='#a47a6b';g.lineWidth=2;g.beginPath();g.moveTo(-26,-16);g.quadrati
 // Charred tail tip and individual coarse fur strands.
 polygon([[-42,-29+tailWag],[-49,-33+tailWag],[-46,-22+tailWag],[-40,-19]],'#4a3638');
 g.strokeStyle='#b79a85';g.lineWidth=.8;for(let j=0;j<4;j++){g.beginPath();g.moveTo(-35-j*2,-22-j*.8+tailWag*.4);g.lineTo(-39-j*2,-25-j*.8+tailWag*.6);g.stroke()}
+// Uneven dorsal silhouette: ash-spiked fur, raised hackles and a rugged back.
+g.fillStyle='#3a2c33';g.beginPath();g.moveTo(-26,-17);g.lineTo(-25,-27);g.lineTo(-21,-25);g.lineTo(-18,-35);g.lineTo(-12,-29);g.lineTo(-7,-38);g.lineTo(-2,-30);g.lineTo(4,-39);g.lineTo(10,-31);g.lineTo(15,-37);g.lineTo(19,-27);g.lineTo(17,-18);g.closePath();g.fill();
+g.strokeStyle='#c09a81';g.lineWidth=1;g.beginPath();g.moveTo(-20,-27);g.lineTo(-18,-32);g.moveTo(-9,-31);g.lineTo(-7,-35);g.moveTo(4,-32);g.lineTo(5,-36);g.stroke();
 // Four jointed legs with opposing diagonal gait, bent hocks and planted paws.
 function wolfLeg(x,phase,far=false){const cycle=m.step+phase,reach=Math.sin(cycle)*7*walkFactor,raise=Math.pow(Math.max(0,Math.cos(cycle)),1.5)*7*walkFactor;
 const hipY=-11,kneeX=x+reach*.43+(x<0?-3:3),kneeY=1-raise*.42;
@@ -121,6 +124,7 @@ polygon([[13,-27],[21,-34],[29,-29],[23,-24]],'#b08b76');
 polygon([[17,-34],[16,-47],[25,-40],[27,-33]],'#29242d','#17151d',1);
 polygon([[27,-33],[36,-46],[37,-27],[32,-22]],'#3b2d33','#17151d',1);
 polygon([[20,-40],[19,-44],[24,-40]],'#a66a60');
+g.strokeStyle='#d6a38c';g.lineWidth=1;g.beginPath();g.moveTo(20,-41);g.lineTo(23,-39);g.stroke();
 polygon([[32,-39],[35,-42],[35,-35]],'#a66a60');
 // Neck ruff: several overlapping tufts give the head a distinct wolf silhouette.
 polygon([[11,-31],[8,-39],[18,-35],[22,-40],[27,-31],[23,-19],[15,-17]],'#765b57','#29232a',1);
@@ -131,6 +135,8 @@ g.save();g.translate(0,biteOpen*.25);
 polygon([[28,-14],[36,-13],[43,-12],[40,-9+biteOpen],[30,-9+biteOpen]],'#5c3b3a','#241a22',1.2);
 polygon([[31,-11],[41,-10],[39,-7+biteOpen],[33,-7+biteOpen]],'#160f17');
 polygon([[34,-9],[37,-8],[36,-5+biteOpen]],'#e8d7b6');
+// Tongue and inner mouth are only visible during the bite.
+if(biteOpen>1.5){g.fillStyle='#a94f51';g.beginPath();g.ellipse(36,-9+biteOpen*.65,4,1.5,.1,0,Math.PI*2);g.fill()}
 polygon([[40,-9],[42,-9],[41,-6+biteOpen]],'#e8d7b6');
 g.restore();
 // Upper muzzle stays fixed while the lower jaw articulates below it.
@@ -145,7 +151,11 @@ polygon([[23,-30],[30,-32],[36,-25],[30,-24]],'#a88976');
 g.strokeStyle='#37272b';g.lineWidth=2;g.beginPath();g.moveTo(25,-27);g.lineTo(32,-26);g.stroke();
 g.strokeStyle='#d9a187';g.lineWidth=1.1;g.beginPath();g.moveTo(26,-29);g.lineTo(33,-28);g.stroke();
 // Charcoal armor plates fused into the shoulder, with ember fractures.
+// Offset armored scales and leather seams follow the shoulder contour.
+polygon([[-20,-25],[-13,-32],[-4,-29],[-8,-21],[-18,-19]],'#514047','#241d25',1.2);
 polygon([[-14,-29],[-3,-34],[8,-28],[5,-21],[-11,-21]],'#39323a','#a48778',1);
+polygon([[2,-31],[11,-34],[18,-27],[13,-23],[6,-25]],'#514149','#29232b',1);
+g.strokeStyle='#b08a76';g.lineWidth=1;g.beginPath();g.moveTo(-12,-29);g.lineTo(-7,-27);g.moveTo(8,-31);g.lineTo(12,-28);g.stroke();
 g.strokeStyle='#e87348';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-32);g.lineTo(-1,-27);g.lineTo(4,-25);g.stroke();
 // Raised shoulder ridge and a ragged under-chest silhouette.
 polygon([[-11,-28],[-7,-36],[0,-31],[6,-36],[11,-27],[4,-25]],'#69515a');
