@@ -324,7 +324,7 @@ g.beginPath();g.arc(px,py,1.1+(1-q)*.9,0,Math.PI*2);g.fill()}g.restore();
 g.restore();
 // Foreground fists: uneven rock clusters that swing with gait.
 for(const side of [-1,1]){const swing=Math.sin(m.step+(side<0?0:Math.PI))*4*golemMove;g.save();g.translate(side*Math.sin(m.step)*1.5*golemMove,swing);
-if(attack&&side===1){const raise=Math.sin(Math.min(1,progress/.5)*Math.PI*.5);g.translate(32,-25);g.rotate(-raise*.95+slam*1.55);g.translate(-32,25)}
+if(attack){const raise=Math.sin(Math.min(1,progress/.5)*Math.PI*.5);g.translate(side*32,-25);g.rotate(side*(raise*.9-slam*1.45));g.translate(-side*32,25)}
 else g.rotate(side*Math.sin(m.step)*.045*golemMove);
 shard([[side*23,-32],[side*35,-35],[side*42,-22],[side*38,-11],[side*25,-12]],'#5d5660');
 shard([[side*29,-28],[side*38,-28],[side*39,-20],[side*28,-19]],'#9b8980');
@@ -333,7 +333,24 @@ shard([[side*34,-12],[side*43,-13],[side*45,-7],[side*35,-6]],'#85746f');
 shard([[side*33,-7],[side*39,-8],[side*42,-3],[side*36,0]],'#a08c80');
 g.strokeStyle='#d77a51';g.lineWidth=1.2;g.beginPath();g.moveTo(side*30,-23);g.lineTo(side*35,-19);g.lineTo(side*33,-14);g.stroke();
 g.restore()}
-if(attack&&impact>.08){g.save();g.globalAlpha=impact*.7;g.strokeStyle='#ffb06a';g.lineWidth=3;g.beginPath();g.ellipse(32,17,16+impact*32,5+impact*8,0,0,Math.PI*2);g.stroke();g.restore()}
+if(attack&&impact>.03){
+g.save();g.globalAlpha=impact*.8;g.strokeStyle='#ffb06a';g.lineWidth=3;
+for(let k=0;k<2;k++){g.beginPath();g.ellipse(0,18,22+impact*(25+k*20),5+impact*(5+k*4),0,0,Math.PI*2);g.stroke()}
+g.restore();
+// Deterministic rock splinters burst out from both impact points.
+for(let j=0;j<9;j++){const a=j*Math.PI*2/9,spread=(1-impact)*35+8;
+const x=Math.cos(a)*spread,y=15+Math.sin(a)*spread*.45-impact*15;
+g.save();g.globalAlpha=impact*.9;g.translate(x,y);g.rotate(a+progress*3);
+shard([[-3,-3],[2,-5],[5,1],[0,4],[-4,2]],j%2?'#82756f':'#4b444c');g.restore()}
+}
+if(dead){const crumble=Math.min(1,progress/1.25);
+for(let j=0;j<12;j++){const a=j*2.39996+m.phase,travel=crumble*(14+(j%4)*8);
+g.save();g.globalAlpha=Math.max(0,(1-crumble*.65)*.85);
+g.translate(Math.cos(a)*travel,-22+Math.sin(a)*travel*.65+crumble*30);
+g.rotate(a+crumble*(j%2?1:-1));
+shard([[-4,-3],[2,-6],[6,0],[1,5],[-5,2]],j%3?'#625861':'#99877b');g.restore()}
+g.save();g.globalAlpha=(1-crumble)*.6;g.fillStyle='#c5a18b';g.beginPath();g.ellipse(0,18,25+crumble*45,5+crumble*12,0,0,Math.PI*2);g.fill();g.restore()
+}
 if(hurt){g.save();g.globalAlpha=Math.max(0,1-progress/.65)*.38;g.fillStyle='#ff995f';g.beginPath();g.ellipse(0,-26,39,44,0,0,Math.PI*2);g.fill();g.restore()}
 }else{ // forgotten armored sentinel
 polygon([[-15,-22],[-18,7],[18,7],[15,-22]],'#403941');
