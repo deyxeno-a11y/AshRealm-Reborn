@@ -3,7 +3,7 @@ export function drawLegacyArcher(ctx,seconds,casting=false,dir=1,moving=false,sk
 const c=ctx,time=seconds,pi=Math.PI,tau=2*pi,R=n=>Math.random()*n;
 const aim=dir>=0?0:pi,portrait=false,cityPose={moving,stride:time*9};
 const action=casting?{i:skill,start:time-Math.max(0,Math.min(1,phase)),duration:1}:null;
-const lastRelease=casting&&phase>.72?time-(phase-.72):time-5,lastColor='#ffd27c',colors=['#ffd27c','#70f5e0','#9cecff','#e9aaff'];
+const lastRelease=casting&&phase>=.72?time-(phase-.72)*.43:time-5,lastColor='#ffd27c',colors=['#ffd27c','#70f5e0','#9cecff','#e9aaff'];
 function path(p){c.beginPath();if(p.length<2)return;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
 function poly(p,col){path(p);c.fillStyle=col;c.fill()}
 function line(p,col,w=1){path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
@@ -25,10 +25,10 @@ function arrow(x,y,a,col,len=34){
 }
 function ranger(){
  const p=action?Math.min(1,(time-action.start)/action.duration):0;
- const drawPower=Math.sin(Math.PI*.5*Math.min(1,p/.65))*(p>.72?Math.max(0,(1-p)/.28):1),recoil=Math.max(0,1-(time-lastRelease)*8.5);
+ const drawPower=action?(p<.18?0:p<.67?Math.sin(Math.PI*.5*(p-.18)/.49):p<.72?1:Math.max(0,1-(p-.72)/.075)):0,recoil=action&&p>=.72?Math.exp(-(p-.72)*22)*4:0;
  const b=Number.isFinite(buffPhase)?Math.max(0,Math.min(1,buffPhase)):0,raise=b>0&&b<1?Math.sin(Math.PI*b)**2:0;const facing=Math.cos(aim)<0?-1:1,angle=raise>0?-1.2*raise:action&&action.i===1?-1.12*Math.min(1,p*5,(1-p)*6):Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
  const col=action?(colors[action.i]||'#ffd27c'):lastColor;
- const wind=4*Math.sin(time*4)+recoil*5,bob=1.4*Math.sin(time*3)-drawPower;
+ const wind=4*Math.sin(time*4)+recoil*1.5,bob=1.4*Math.sin(time*3)-drawPower;
  const brass='#dea760',trim='#ffe1a0',shade='#080d17';
  at(0,0);c.scale(1,.55);if(!portrait&&!cityPose){glow(0,0,79,'#2acbc435');ring(0,0,64,'#65ebe057',1.3);
  at(0,0,time*.23);rune(55,14,'#7edcd577');end()}glow(0,26,cityPose?33:47,'#03040bfa');end();
@@ -66,7 +66,7 @@ function ranger(){
  line([-11,8,2,11,12,6],'#41a494',2);end();end();
  // Bow, articulated arms and moving nock in the aiming plane
  at(0,-4*raise,angle);
- const grip=26+5*drawPower-4*recoil+5*raise,nock=grip-10-25*drawPower+3*recoil;
+ const grip=26+5*drawPower-recoil*2+5*raise,nock=grip-10-25*drawPower+recoil*2;
  const elbow=nock-14,ey=11+4*drawPower;
  function arm(x,y,u,v,w,z){
  line([x,y,u,v,w,z],shade,10);line([x,y,u,v],'#22666b',7);
@@ -83,9 +83,17 @@ function ranger(){
  poly([grip,7,grip+6,12,grip+1,18,grip-2,12],col);end()
  }
  line([grip,-5,grip,5],'#603521',4);
- if(action&&p<.75){
-  // Basic bow shot draws exactly one nocked arrow; skill effects are handled separately.
-  const shaft=action.i===2?49:41;arrow(nock+shaft,0,0,col,shaft)
+ if(action&&p<.72){
+  // One arrow is taken from the quiver, placed on the string, then drawn back.
+  const pickup=Math.min(1,p/.18),shaft=41;
+  const arrowX=p<.18?(-26+(nock+shaft+26)*pickup):nock+shaft;
+  const arrowY=p<.18?(-13*(1-pickup)):0;
+  arrow(arrowX,arrowY,0,col,shaft);
+ }
+ if(action&&p>=.72&&p<.93){
+  // The bowstring snaps forward and the bow arm absorbs the recoil.
+  const snap=Math.exp(-(p-.72)*30);
+  line([grip-8,-27,grip-8+snap*4,0,grip-8,27],'#f8ebcc',1.1);
  }
  end();end()
 }
