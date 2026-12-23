@@ -270,7 +270,8 @@ for(const [x,y] of [[-4,-15],[3,-7],[-1,3]]){g.beginPath();g.arc(x,y,1.6,0,Math.
 g.save();for(let j=0;j<4;j++){const q=(time*(.22+j*.035)+j*.27+m.phase*.11)%1;g.globalAlpha=(1-q)*.55;g.fillStyle=j%2?'#ffb37a':'#e46a42';g.beginPath();g.arc(Math.sin(j*11+time)*12,-27-q*29,1.1+(1-q)*.6,0,Math.PI*2);g.fill()}g.restore();
 g.restore();
 }else if(m.type===2){ // Colossal fractured basalt golem, articulated slabs and molten core.
-const golemMove=dead?0:attack?.08:hurt?.12:1,stomp=Math.sin(m.step)*golemMove,liftL=Math.max(0,stomp)*4,liftR=Math.max(0,-stomp)*4;
+const golemMove=dead?0:attack?.08:hurt?.12:1,stomp=Math.sin(m.step)*golemMove,liftL=Math.max(0,stomp)*6,liftR=Math.max(0,-stomp)*6;
+const weightShift=Math.sin(m.step)*3.2*golemMove,bodyLag=Math.sin(m.step-.55)*2.3*golemMove;
 const pulse=.65+.35*Math.sin(time*2.6+m.phase);
 const slam=attack?Math.max(0,Math.min(1,(progress-.45)/.35)):0,impact=attack?Math.exp(-Math.pow((progress-.83)/.1,2)):0;const footImpact=Math.max(Math.pow(Math.max(0,Math.cos(m.step*2)),12)*golemMove,impact);
 g.save();g.globalAlpha=.16+footImpact*.20;g.fillStyle='#d1ac91';g.beginPath();g.ellipse(0,17,37+footImpact*10,7+footImpact*3,0,0,Math.PI*2);g.fill();g.restore();
@@ -288,7 +289,7 @@ shard([[19,-42],[31,-54],[44,-47],[52,-33],[43,-27],[29,-34]],'#46414d','#201e27
 shard([[31,-50],[44,-44],[47,-35],[36,-39]],'#98877f');
 g.strokeStyle='#f18c54';g.lineWidth=1.3;g.beginPath();g.moveTo(-36,-43);g.lineTo(-32,-39);g.lineTo(-35,-34);g.moveTo(38,-45);g.lineTo(34,-40);g.stroke();
 // Massive independent stepping stone feet.
-for(const [side,lift] of [[-1,liftL],[1,liftR]]){const off=side*stomp*3;g.save();g.translate(off,-lift);
+for(const [side,lift] of [[-1,liftL],[1,liftR]]){const off=side*stomp*4+weightShift*.35;g.save();g.translate(off,-lift);g.rotate(side*lift*.008);
 shard([[side*5,-6],[side*22,-9],[side*26,6],[side*23,17],[side*6,16]],side<0?'#4b454f':'#55505a');
 shard([[side*8,-4],[side*20,-7],[side*23,8],[side*11,10]],'#82736e');
 shard([[side*6,13],[side*24,12],[side*31,17],[side*28,20],[side*5,20]],'#302c36');
@@ -296,7 +297,7 @@ g.strokeStyle='#b79c86';g.lineWidth=1;g.beginPath();g.moveTo(side*8,13);g.lineTo
 shard([[side*8,15],[side*16,12],[side*19,18],[side*10,20]],'#746765');
 g.restore()}
 // The stone torso lags behind the feet, shifting weight on each heavy stride.
-g.save();g.translate(Math.sin(m.step)*1.7*golemMove,-Math.abs(Math.sin(m.step))*.9*golemMove-(attack?Math.sin(Math.min(1,progress/1.1)*Math.PI)*4:0));g.rotate(Math.sin(m.step)*.022*golemMove);
+g.save();g.translate(bodyLag,-Math.abs(Math.sin(m.step))*1.8*golemMove-(attack?Math.sin(Math.min(1,progress/1.1)*Math.PI)*7:0)+impact*5);g.rotate(Math.sin(m.step-.4)*.045*golemMove+(attack?Math.sin(Math.min(1,progress/1.2)*Math.PI)*.07:0));
 // Deep silhouette of torso with chipped asymmetrical outer contour.
 shard([[-28,-27],[-20,-43],[-9,-49],[5,-46],[20,-42],[29,-27],[25,-7],[13,4],[-14,3],[-27,-10]],'#25232d','#14131a',3);
 const stone=g.createLinearGradient(-26,-47,28,5);stone.addColorStop(0,'#afa095');stone.addColorStop(.28,'#776b6e');stone.addColorStop(.7,'#4e4854');stone.addColorStop(1,'#302d38');
@@ -339,7 +340,7 @@ g.globalAlpha=(1-q)*(.25+pulse*.25);g.fillStyle=j%2?'#ffb16b':'#ff7040';
 g.beginPath();g.arc(px,py,1.1+(1-q)*.9,0,Math.PI*2);g.fill()}g.restore();
 g.restore();
 // Foreground fists: uneven rock clusters that swing with gait.
-for(const side of [-1,1]){const swing=Math.sin(m.step+(side<0?0:Math.PI))*4*golemMove;g.save();g.translate(side*Math.sin(m.step)*1.5*golemMove,swing);
+for(const side of [-1,1]){const swing=Math.sin(m.step+(side<0?0:Math.PI))*6*golemMove;g.save();g.translate(bodyLag*.6+side*Math.sin(m.step-.3)*2*golemMove,swing);
 if(attack){const raise=Math.sin(Math.min(1,progress/.5)*Math.PI*.5);g.translate(side*32,-25);g.rotate(side*(raise*.9-slam*1.45));g.translate(-side*32,25)}
 else g.rotate(side*Math.sin(m.step)*.045*golemMove);
 shard([[side*23,-32],[side*35,-35],[side*42,-22],[side*38,-11],[side*25,-12]],'#5d5660');
@@ -371,6 +372,11 @@ g.rotate(a+crumble*(j%2?1:-1));
 shard([[-4,-3],[2,-6],[6,0],[1,5],[-5,2]],j%3?'#625861':'#99877b');g.restore()}
 g.save();g.globalAlpha=(1-crumble)*.6;g.fillStyle='#c5a18b';g.beginPath();g.ellipse(0,18,25+crumble*45,5+crumble*12,0,0,Math.PI*2);g.fill();g.restore()
 }
+// Each planted step kicks up a short-lived dust puff at the grounded foot.
+if(!attack&&!dead&&golemMove>.5){for(const side of [-1,1]){
+const plant=Math.pow(Math.max(0,Math.cos(m.step+(side<0?0:Math.PI))),16);
+if(plant>.03){g.save();g.globalAlpha=plant*.22;g.fillStyle='#c6a999';g.beginPath();
+g.ellipse(side*19+weightShift*.35,18,13+plant*10,3+plant*3,0,0,Math.PI*2);g.fill();g.restore()}}}
 if(hurt){g.save();g.globalAlpha=Math.max(0,1-progress/.65)*.38;g.fillStyle='#ff995f';g.beginPath();g.ellipse(0,-26,39,44,0,0,Math.PI*2);g.fill();g.restore()}
 }else{ // forgotten armored sentinel
 polygon([[-15,-22],[-18,7],[18,7],[15,-22]],'#403941');
