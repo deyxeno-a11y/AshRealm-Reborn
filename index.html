@@ -596,10 +596,11 @@ window.rebornStorySync=async function(characterId){
   else if(suffix==='.bastionServicesSeen'){try{localStorage.setItem(key,JSON.stringify({...JSON.parse(local||'{}'),...JSON.parse(value)}))}catch(e){console.warn('Bastion services merge:',e.message)}}
   else if(local===null)localStorage.setItem(key,value);
   else if(/^\.(wolves|kills\.\d{1,2}|craftStep)$/.test(suffix))localStorage.setItem(key,value);
-  else if(['.bastionCommission','.mentorVisited','.craftTraining','.teleportLesson'].includes(suffix)&&value==='1')localStorage.setItem(key,'1');
+  else if(['.bastionCommission','.mentorVisited','.craftTraining','.teleportLesson'].includes(suffix))localStorage.setItem(key,value);
   else if(suffix==='.history'){try{localStorage.setItem(key,JSON.stringify({...JSON.parse(value),...JSON.parse(local)}))}catch(e){console.warn('Story history merge:',e.message)}}
  }
- storyHydratedCharacter=characterId;
+ // A claim-only fallback is read-only: do not upload incomplete quest details.
+ if(hasStorySnapshot)storyHydratedCharacter=characterId;
  updateQuestHud();
  if(hasStorySnapshot&&(Object.keys(details).length===0||storyPendingHydration.delete(characterId)))window.rebornStorySave();
  return true;
