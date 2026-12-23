@@ -150,7 +150,11 @@ for(const [side,lift] of [[-1,liftL],[1,liftR]]){const off=side*stomp*3;g.save()
 shard([[side*5,-6],[side*22,-9],[side*26,6],[side*23,17],[side*6,16]],side<0?'#4b454f':'#55505a');
 shard([[side*8,-4],[side*20,-7],[side*23,8],[side*11,10]],'#82736e');
 shard([[side*6,13],[side*24,12],[side*31,17],[side*28,20],[side*5,20]],'#302c36');
-g.strokeStyle='#b79c86';g.lineWidth=1;g.beginPath();g.moveTo(side*8,13);g.lineTo(side*22,13);g.stroke();g.restore()}
+g.strokeStyle='#b79c86';g.lineWidth=1;g.beginPath();g.moveTo(side*8,13);g.lineTo(side*22,13);g.stroke();
+shard([[side*8,15],[side*16,12],[side*19,18],[side*10,20]],'#746765');
+g.restore()}
+// The stone torso lags behind the feet, shifting weight on each heavy stride.
+g.save();g.translate(Math.sin(m.step)*1.7,-Math.abs(Math.sin(m.step))*.9);g.rotate(Math.sin(m.step)*.022);
 // Deep silhouette of torso with chipped asymmetrical outer contour.
 shard([[-28,-27],[-20,-43],[-9,-49],[5,-46],[20,-42],[29,-27],[25,-7],[13,4],[-14,3],[-27,-10]],'#25232d','#14131a',3);
 const stone=g.createLinearGradient(-26,-47,28,5);stone.addColorStop(0,'#afa095');stone.addColorStop(.28,'#776b6e');stone.addColorStop(.7,'#4e4854');stone.addColorStop(1,'#302d38');
@@ -181,12 +185,16 @@ g.save();for(let j=0;j<5;j++){const q=(time*(.25+j*.035)+j*.193+m.phase*.1)%1;
 const px=Math.sin(j*17.3+time*.6)*12,py=-23-q*33;
 g.globalAlpha=(1-q)*(.25+pulse*.25);g.fillStyle=j%2?'#ffb16b':'#ff7040';
 g.beginPath();g.arc(px,py,1.1+(1-q)*.9,0,Math.PI*2);g.fill()}g.restore();
+g.restore();
 // Foreground fists: uneven rock clusters that swing with gait.
-for(const side of [-1,1]){const swing=Math.sin(m.step+(side<0?0:Math.PI))*3;g.save();g.translate(0,swing);
+for(const side of [-1,1]){const swing=Math.sin(m.step+(side<0?0:Math.PI))*4;g.save();g.translate(side*Math.sin(m.step)*1.5,swing);g.rotate(side*Math.sin(m.step)*.045);
 shard([[side*23,-32],[side*35,-35],[side*42,-22],[side*38,-11],[side*25,-12]],'#5d5660');
 shard([[side*29,-28],[side*38,-28],[side*39,-20],[side*28,-19]],'#9b8980');
 shard([[side*31,-13],[side*44,-16],[side*49,-6],[side*43,2],[side*29,0]],'#403a46');
-shard([[side*34,-12],[side*43,-13],[side*45,-7],[side*35,-6]],'#85746f');g.restore()}
+shard([[side*34,-12],[side*43,-13],[side*45,-7],[side*35,-6]],'#85746f');
+shard([[side*33,-7],[side*39,-8],[side*42,-3],[side*36,0]],'#a08c80');
+g.strokeStyle='#d77a51';g.lineWidth=1.2;g.beginPath();g.moveTo(side*30,-23);g.lineTo(side*35,-19);g.lineTo(side*33,-14);g.stroke();
+g.restore()}
 }else{ // forgotten armored sentinel
 polygon([[-15,-22],[-18,7],[18,7],[15,-22]],'#403941');
 polygon([[-17,-28],[0,-36],[17,-28],[13,-6],[-13,-6]],'#83726a','#302a31',2);
