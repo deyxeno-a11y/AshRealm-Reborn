@@ -1,1 +1,0 @@
-insert into reborn_internal.craft_recipes(item_id,materials,critical_chance) select id,'{"steel":30}'::jsonb,0.30 from unnest(array['green-ring-ember','green-ring-ether','green-ring-hunter','green-ring-warden','green-ring-sage']) id on conflict do nothing;

@@ -1,1 +1,0 @@
-create table if not exists reborn_internal.craft_results(character_id uuid not null references public.reborn_characters(id) on delete cascade,craft_id uuid not null,item_id text not null,critical boolean not null,created_at timestamptz not null default now(),primary key(character_id,craft_id)); revoke all on reborn_internal.craft_results from public,anon,authenticated;

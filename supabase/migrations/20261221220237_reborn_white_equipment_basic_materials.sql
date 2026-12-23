@@ -1,1 +1,0 @@
-update reborn_internal.craft_recipes c set materials=(select jsonb_object_agg(regexp_replace(key,'^refined-',''),value) from jsonb_each(c.materials)) where item_id like 'traveler-%' or item_id in ('mercenary-mail','wanderer-robe');
