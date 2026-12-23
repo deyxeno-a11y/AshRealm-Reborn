@@ -602,7 +602,8 @@ window.rebornStorySync=async function(characterId){
  // A claim-only fallback is read-only: do not upload incomplete quest details.
  if(hasStorySnapshot)storyHydratedCharacter=characterId;
  updateQuestHud();
- if(hasStorySnapshot&&(Object.keys(details).length===0||storyPendingHydration.delete(characterId)))window.rebornStorySave();
+ const hadPendingStorySave=storyPendingHydration.delete(characterId);
+ if(hasStorySnapshot&&(Object.keys(details).length===0||hadPendingStorySave))window.rebornStorySave();
  return true;
 };
 // Periodic and background checkpoints also catch quest flags changed by older UI handlers.
