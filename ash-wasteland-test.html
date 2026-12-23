@@ -400,7 +400,12 @@ g.ellipse(side*19+weightShift*.35,18,13+plant*10,3+plant*3,0,0,Math.PI*2);g.fill
 if(hurt){g.save();g.globalAlpha=Math.max(0,1-progress/.65)*.38;g.fillStyle='#ff995f';g.beginPath();g.ellipse(0,-26,39,44,0,0,Math.PI*2);g.fill();g.restore()}
 }else{ // Forgotten armored sentinel: layered rusted plate, glowing visor and polearm.
 const pace=dead?0:attack?.1:hurt?.2:1,walk=Math.sin(m.step)*pace;
-const thrust=attack?Math.sin(Math.min(1,progress/.95)*Math.PI):0;
+const attackPhase=attack?Math.min(1,progress/1.05):0;
+const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+const windup=attack?ease(attackPhase/.28):0;
+const strike=attack?ease((attackPhase-.28)/.23):0;
+const recover=attack?ease((attackPhase-.58)/.42):0;
+const thrust=attack?Math.max(0,strike-recover):0;
 const stagger=hurt?Math.sin(progress*28)*3:0;
 g.save();g.translate(thrust*5+stagger,dead?Math.min(1,progress/1.1)*18:0);
 g.rotate(dead?-Math.min(1,progress/1.1)*1.25:attack?-.07*thrust:walk*.022);
@@ -430,11 +435,13 @@ polygon([[-36,-20],[-25,-25],[-16,-17],[-18,4],[-27,13],[-36,1]],'#524952','#252
 polygon([[-32,-15],[-26,-20],[-20,-14],[-23,3],[-28,7]],'#9d897d');
 g.strokeStyle='#f18b59';g.lineWidth=1.5;g.beginPath();g.moveTo(-27,-14);g.lineTo(-26,4);g.stroke();
 // Right arm and polearm move as one unit during a forward thrust.
-g.save();g.translate(19,-26);g.rotate(attack?-.38*thrust:walk*.04);
+g.save();g.translate(19,-26);
+// Weapon hand stays joined to the shoulder while winding back and extending.
+g.rotate(attack?.12*windup-.3*thrust:walk*.04);
 polygon([[-4,-2],[7,-3],[11,12],[2,16]],'#5c5057','#252029',1.7);
 polygon([[2,12],[11,10],[15,27],[6,30]],'#827276','#302832',1.5);
 polygon([[5,25],[16,24],[17,32],[7,34]],'#42373e');
-g.translate(12,29);g.rotate(attack?-.2*thrust:0);
+g.translate(12,29);g.rotate(attack?-.32*windup-.65*thrust:0);
 g.strokeStyle='#342c33';g.lineWidth=7;g.beginPath();g.moveTo(0,13);g.lineTo(6,-51);g.stroke();
 g.strokeStyle='#c3aa94';g.lineWidth=2;g.beginPath();g.moveTo(1,10);g.lineTo(7,-50);g.stroke();
 polygon([[6,-51],[-2,-45],[4,-69],[11,-79],[17,-68],[13,-46]],'#a79b91','#39353d',2);
@@ -447,7 +454,7 @@ polygon([[-15,-42],[15,-42],[10,-36],[-11,-36]],'#29232c');
 g.shadowColor='#ff6938';g.shadowBlur=11;g.fillStyle='#ff9a59';g.fillRect(-9,-43,18,3);g.shadowBlur=0;
 polygon([[-3,-61],[0,-70],[4,-61]],'#bca795');
 g.restore();
-if(attack&&thrust>.1){g.save();g.globalAlpha=thrust*.65;g.strokeStyle='#ffb16f';g.lineWidth=3;g.beginPath();g.arc(41,-37,15,-1.25,.35);g.stroke();g.restore()}
+if(attack&&thrust>.08){g.save();g.globalAlpha=thrust*.65;g.strokeStyle='#ffb16f';g.shadowColor='#ff6b39';g.shadowBlur=10;g.lineWidth=2.5;g.beginPath();g.moveTo(35,-61);g.lineTo(46+thrust*13,-75);g.stroke();g.restore()}
 if(hurt){g.save();g.globalAlpha=(1-Math.min(1,progress/.65))*.4;g.fillStyle='#ff774e';g.beginPath();g.ellipse(0,-25,28,39,0,0,Math.PI*2);g.fill();g.restore()}
 }
 if(wolf&&attack){g.save();g.globalAlpha=.65;g.strokeStyle='#ff9a6c';g.lineWidth=2.4;g.beginPath();const slash=Math.min(1,progress/.62);g.arc(39,-15,13+slash*10,-1.15,1.05);g.stroke();g.restore()}
