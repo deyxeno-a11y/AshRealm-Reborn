@@ -572,8 +572,9 @@ window.rebornStorySync=async function(characterId){
  storyHydratedCharacter=null;
  await storySaveQueue.catch(()=>{});
  if(characterId!==window.rebornCharacterId||generation!==storySyncGeneration)return false;
- let result;
+ let result,hasStorySnapshot=true;
  try{result=await storyRpc(characterId,'get')}catch(e){
+  hasStorySnapshot=false;
   console.warn('Story snapshot unavailable, using verified server claims:',e.message);
   const session=JSON.parse(localStorage.getItem('ashreborn.session.v1')||'null');
   const response=await fetch('https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_story_progress_get',{
@@ -586,8 +587,8 @@ window.rebornStorySync=async function(characterId){
  if(serverStage!==localStage){localStorage.setItem(questKey(),String(serverStage))}
  const details=result.details||{};
  // A fresh server snapshot is authoritative: discard stale local kill counters and flags.
- for(const suffix of ['.wolves','.craftStep','.bastionCommission','.mentorVisited','.craftTraining','.teleportLesson'])if(!Object.prototype.hasOwnProperty.call(details,suffix))localStorage.removeItem(questKey()+suffix);
- for(let i=0;i<32;i++)if(!Object.prototype.hasOwnProperty.call(details,'.kills.'+i))localStorage.removeItem(questKey()+'.kills.'+i);
+ for(const suffix of ['.wolves','.craftStep','.bastionCommission','.mentorVisited','.craftTraining','.teleportLesson'])if(hasStorySnapshot&&!Object.prototype.hasOwnProperty.call(details,suffix))localStorage.removeItem(questKey()+suffix);
+ for(let i=0;i<32;i++)if(hasStorySnapshot&&!Object.prototype.hasOwnProperty.call(details,'.kills.'+i))localStorage.removeItem(questKey()+'.kills.'+i);
  for(const [suffix,value] of Object.entries(details)){
   if(!/^\.(bastionCommission|bastionStoryStage|bastionServicesSeen|mentorVisited|craftTraining|craftStep|teleportLesson|history|wolves|kills\.\d{1,2})$/.test(suffix)||typeof value!=='string')continue;
   const key=questKey()+suffix,local=localStorage.getItem(key);
@@ -600,7 +601,7 @@ window.rebornStorySync=async function(characterId){
  }
  storyHydratedCharacter=characterId;
  updateQuestHud();
- if(Object.keys(details).length===0||storyPendingHydration.delete(characterId))window.rebornStorySave();
+ if(hasStorySnapshot&&(Object.keys(details).length===0||storyPendingHydration.delete(characterId)))window.rebornStorySave();
  return true;
 };
 // Periodic and background checkpoints also catch quest flags changed by older UI handlers.
