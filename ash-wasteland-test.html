@@ -116,15 +116,23 @@ polygon([[-14,-29],[-3,-34],[8,-28],[5,-21],[-11,-21]],'#39323a','#a48778',1);
 g.strokeStyle='#e87348';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-32);g.lineTo(-1,-27);g.lineTo(4,-25);g.stroke();
 wolfLeg(-18,0,false);wolfLeg(12,Math.PI,false);
 
-}else if(m.type===1){ // burnt wanderer: cloak, hood, arms, glowing seams
-polygon([[-14,-26],[-22,8],[21,8],[12,-27]],'#282329','#141016',2);
-polygon([[-11,-25],[-17,4],[0,8],[3,-23]],'#5c4849');
-g.fillStyle='#1b1920';g.beginPath();g.ellipse(0,-32,14,17,0,0,7);g.fill();
-polygon([[-12,-39],[0,-51],[13,-39],[8,-24],[-9,-25]],'#5d5055');
-g.fillStyle='#0c0a10';g.beginPath();g.ellipse(0,-32,9,11,0,0,7);g.fill();
-g.strokeStyle='#b04c36';g.lineWidth=2;g.beginPath();g.moveTo(-3,-12);g.lineTo(2,-3);g.lineTo(-2,3);g.stroke();
-const armSwing=Math.sin(m.step)*5;g.strokeStyle='#43363c';g.lineWidth=7;g.beginPath();g.moveTo(-12,-20);g.lineTo(-23+armSwing,-4);g.moveTo(12,-20);g.lineTo(22-armSwing,-3);g.stroke();
-g.fillStyle='#ff6d3c';g.fillRect(-7,-34,5,2);g.fillRect(3,-34,5,2);
+}else if(m.type===1){ // burnt wanderer: animated layered cloak and ember-filled mask
+const sway=Math.sin(m.step)*3,cloth=Math.sin(time*2.4+m.phase)*3;
+const cloak=g.createLinearGradient(-22,-36,20,12);cloak.addColorStop(0,'#9c7770');cloak.addColorStop(.35,'#514149');cloak.addColorStop(1,'#211e29');
+g.fillStyle=cloak;g.strokeStyle='#1c1821';g.lineWidth=2;
+g.beginPath();g.moveTo(-13,-27);g.lineTo(-20,-14);g.lineTo(-26+cloth,8);g.lineTo(-13+cloth,4);g.lineTo(-5,11);g.lineTo(7,5);g.lineTo(19-cloth,10);g.lineTo(22,-11);g.lineTo(12,-28);g.closePath();g.fill();g.stroke();
+polygon([[-15,-22],[-11,-5],[-15+cloth,6],[-5,9],[0,-22]],'#6e5353');
+polygon([[9,-24],[16,-7],[14-cloth,7],[4,4]],'#392e38');
+g.strokeStyle='#b04d3b';g.lineWidth=1.7;g.beginPath();g.moveTo(-6,-17);g.lineTo(0,-10);g.lineTo(-3,1);g.lineTo(4,6);g.stroke();
+const armSwing=Math.sin(m.step)*6;
+g.strokeStyle='#2b242d';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-13,-24);g.lineTo(-21+armSwing,-9);g.lineTo(-25+armSwing,1);g.moveTo(12,-23);g.lineTo(20-armSwing,-10);g.lineTo(23-armSwing,0);g.stroke();
+g.strokeStyle='#97736a';g.lineWidth=3;g.beginPath();g.moveTo(-13,-24);g.lineTo(-20+armSwing,-11);g.moveTo(12,-23);g.lineTo(19-armSwing,-11);g.stroke();
+for(const side of [-1,1]){const x=side===-1?-25+armSwing:23-armSwing;polygon([[x-4,-2],[x+4,-3],[x+5,5],[x,8],[x-5,4]],'#382d33');g.strokeStyle='#d18c69';g.lineWidth=1;g.beginPath();g.moveTo(x-3,3);g.lineTo(x+3,4);g.stroke()}
+polygon([[-14,-35],[-11,-44],[-3,-51],[5,-51],[13,-43],[15,-33],[10,-25],[-10,-25]],'#67545a','#1e1b23',2);
+polygon([[-10,-37],[-3,-43],[6,-43],[11,-36],[7,-27],[-7,-27]],'#15131c');
+polygon([[-12,-42],[-4,-51],[5,-49],[13,-41],[8,-37],[0,-43],[-8,-37]],'#a07b6f');
+g.shadowColor='#ff623b';g.shadowBlur=10;g.fillStyle='#ff794c';g.beginPath();g.ellipse(-4,-35,3,1.7,0,0,7);g.ellipse(5,-35,3,1.7,0,0,7);g.fill();g.shadowBlur=0;
+g.strokeStyle='#ef9b62';g.lineWidth=1.5;g.beginPath();g.moveTo(-2,-28);g.lineTo(2,-25);g.stroke();
 }else if(m.type===2){ // stone golem: layered rocky silhouette
 polygon([[-22,-23],[-12,-42],[13,-43],[25,-22],[19,1],[-17,3]],'#625960','#25242d',2);
 polygon([[-15,-35],[1,-47],[16,-34],[10,-19],[-8,-18]],'#85716a');
