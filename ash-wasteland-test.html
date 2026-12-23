@@ -347,9 +347,16 @@ const reach=Math.sin(Math.min(1,progress/.48)*Math.PI*.5);
 const drive=Math.max(0,Math.min(1,(progress-.48)/.33));
 const release=Math.max(0,Math.min(1,(progress-.88)/.27));
 const forward=reach*(1-release);
-g.translate(-side*19*forward,-17*forward+drive*22);
+// Keep shoulder, upper arm and fist connected throughout the strike.
+const dx=-side*11*forward,dy=-10*forward+drive*12;
+g.save();
+g.strokeStyle='#514a55';g.lineWidth=19;g.lineCap='round';
+g.beginPath();g.moveTo(side*29,-27);g.lineTo(side*29+dx,-27+dy);g.stroke();
+g.strokeStyle='#84756f';g.lineWidth=5;g.beginPath();
+g.moveTo(side*31,-30);g.lineTo(side*31+dx,-30+dy);g.stroke();g.restore();
+g.translate(dx,dy);
 g.translate(side*32,-25);
-g.rotate(side*(-.22*reach+.25*drive));
+g.rotate(side*(-.12*reach+.13*drive));
 g.translate(-side*32,25);
 }
 else g.rotate(side*Math.sin(m.step)*.045*golemMove);
