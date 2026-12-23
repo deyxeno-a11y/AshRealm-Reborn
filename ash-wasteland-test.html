@@ -136,6 +136,9 @@ g.strokeStyle='#ef9b62';g.lineWidth=1.5;g.beginPath();g.moveTo(-2,-28);g.lineTo(
 }else if(m.type===2){ // Colossal fractured basalt golem, articulated slabs and molten core.
 const stomp=Math.sin(m.step),liftL=Math.max(0,stomp)*4,liftR=Math.max(0,-stomp)*4;
 const pulse=.65+.35*Math.sin(time*2.6+m.phase);
+const footImpact=Math.pow(Math.max(0,Math.cos(m.step*2)),12);
+g.save();g.globalAlpha=.16+footImpact*.20;g.fillStyle='#d1ac91';g.beginPath();g.ellipse(0,17,37+footImpact*10,7+footImpact*3,0,0,Math.PI*2);g.fill();g.restore();
+
 function shard(points,base,edge='#171720',width=1.5){polygon(points,base,edge,width)}
 // Far arm and rear boulder shoulder.
 shard([[-17,-31],[-31,-38],[-41,-26],[-38,-9],[-26,-3],[-19,-17]],'#383640');
@@ -160,6 +163,11 @@ g.save();g.shadowColor='#ff6c2c';g.shadowBlur=17;g.fillStyle='rgba(255,112,46,'+
 shard([[-17,-37],[-4,-42],[0,-32],[-7,-25],[-19,-27]],'#786b6c');
 shard([[7,-42],[18,-35],[14,-22],[6,-27],[2,-33]],'#62545b');
 g.strokeStyle='#ff9654';g.lineWidth=1.7;g.shadowColor='#ff5b2e';g.shadowBlur=9;g.beginPath();g.moveTo(-18,-18);g.lineTo(-9,-14);g.lineTo(-3,-19);g.lineTo(4,-10);g.lineTo(12,-14);g.moveTo(7,-32);g.lineTo(12,-27);g.stroke();g.shadowBlur=0;
+// Radiating fractures: pulsing light is visible between the moving plates.
+g.save();g.strokeStyle='rgba(255,142,74,'+(.35+pulse*.45)+')';g.lineWidth=1.5;g.shadowColor='#ff6b32';g.shadowBlur=8;g.beginPath();
+g.moveTo(-17,-33);g.lineTo(-12,-26);g.lineTo(-15,-18);g.lineTo(-9,-12);
+g.moveTo(16,-33);g.lineTo(12,-28);g.lineTo(17,-21);g.lineTo(11,-16);
+g.moveTo(-3,-9);g.lineTo(2,-5);g.lineTo(7,-8);g.stroke();g.restore();
 // Floating crag head with bright slit eyes and cracked brow.
 const headBob=Math.sin(time*1.8+m.phase)*1.3;g.save();g.translate(0,headBob);
 shard([[-17,-43],[-12,-58],[0,-64],[13,-59],[20,-46],[12,-37],[-12,-37]],'#514b55','#1b1a22',2.5);
@@ -168,6 +176,11 @@ shard([[8,-60],[17,-51],[13,-41],[6,-47]],'#3a3540');
 g.fillStyle='#1d1820';g.fillRect(-11,-47,23,7);
 g.shadowColor='#ff743b';g.shadowBlur=12;g.fillStyle='#ffad5c';g.fillRect(-9,-46,7,2.7);g.fillRect(4,-46,7,2.7);g.shadowBlur=0;
 g.strokeStyle='#e17a4b';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-59);g.lineTo(2,-53);g.lineTo(-1,-49);g.stroke();g.restore();
+// Ash motes escaping from the molten core; deterministic motion without allocations.
+g.save();for(let j=0;j<5;j++){const q=(time*(.25+j*.035)+j*.193+m.phase*.1)%1;
+const px=Math.sin(j*17.3+time*.6)*12,py=-23-q*33;
+g.globalAlpha=(1-q)*(.25+pulse*.25);g.fillStyle=j%2?'#ffb16b':'#ff7040';
+g.beginPath();g.arc(px,py,1.1+(1-q)*.9,0,Math.PI*2);g.fill()}g.restore();
 // Foreground fists: uneven rock clusters that swing with gait.
 for(const side of [-1,1]){const swing=Math.sin(m.step+(side<0?0:Math.PI))*3;g.save();g.translate(0,swing);
 shard([[side*23,-32],[side*35,-35],[side*42,-22],[side*38,-11],[side*25,-12]],'#5d5660');
