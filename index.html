@@ -484,8 +484,13 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Both arms share the same timing and do not affect damage or skill cooldowns.
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
-   const armSwing=run*step*.28,castRaise=channel?(isMeteor?.85:isStorm?.62:isFlash?.15:.45):0,attackRaise=attacking?Math.sin(t*12)*.3:0;
-   ctx.save();ctx.translate(female?-26:-29,-81);
+   // Smooth the casting gesture in and out instead of snapping the overlay arm.
+   const castWindow=world&&mageCastUntil>t&&mageCastStart<=t;
+   const castPhase=castWindow?Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration))):(t*.72)%1;
+   const smooth01=v=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)};
+   const gesture=channel?smooth01(castPhase/.23)*(1-smooth01((castPhase-.76)/.24)):0;
+   const armSwing=run*step*.28,castRaise=gesture*(isMeteor?.85:isStorm?.62:isFlash?.15:.45),attackRaise=attacking?Math.sin(t*12)*.3:0;
+   ctx.save();ctx.globalAlpha=channel?(.45+.55*gesture):.8;ctx.translate(female?-26:-29,-81);
    ctx.rotate(-armSwing-castRaise-attackRaise);
    const sleeve=ctx.createLinearGradient(-6,0,8,32);
    sleeve.addColorStop(0,female?'#7ca1a4':'#788b99');sleeve.addColorStop(1,'#233c50');
@@ -526,10 +531,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      // Gameplay cast timings remain authoritative elsewhere.
      // Match the real cast window instead of assuming every spell lasts 0.48 seconds.
      // A generic casting flag without an active window uses a looping visual preview.
-     const hasCastWindow=world&&mageCastUntil>t&&mageCastStart<=t;
-     const phase=hasCastWindow
-       ?Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))
-       :(t*.72)%1;
+     const phase=castPhase;
      const charge=phase<.55?phase/.55:phase<.75?1:Math.max(0,1-(phase-.75)/.25);
      const burst=phase>.55&&phase<.84?Math.sin((phase-.55)/.29*Math.PI):0;
      const pulse=.6+.4*Math.sin(t*9),radius=12+charge*15+burst*11;
