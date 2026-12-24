@@ -440,13 +440,15 @@ function enemySprite(m,x,y,t){if(m.type==='moon-wisp'||m.type==='lunar-stag'||m.
 // Six discrete animation poses per species, keyed to actual movement and combat state.
 const frame=dying?Math.min(5,Math.floor(deathProgress*6)):m.hurtAnim>0?5:m.attackAnim>0?Math.min(5,Math.floor((1-m.attackAnim/.3)*6)):m.walking?Math.floor((m.walkPhase||0)*.85)%6:Math.floor(t*2+(m.x%7))%6;
 const pose=[0,.5,.87,1,.87,.5][frame],footPhase=[0,1,.7,0,-.7,-1][frame];
-if(!dying){const gait=m.walking?footPhase:0;
- if(kind==='wolf'||kind==='fox'){g.translate(0,-Math.abs(gait)*1.8);g.rotate(gait*.014)}
- else if(kind==='boar'){g.translate(0,-Math.abs(gait)*1.2);g.rotate(gait*.008)}
- else if(kind==='spider'){g.translate(0,-Math.abs(gait)*.9);g.rotate(gait*.025)}
+if(!dying){const gait=m.walking?Math.sin(m.walkPhase||0):0, idle=Math.sin(t*2.1+(m.x%17));
+ // Species-specific body movement, continuous with the existing articulated legs.
+ if(kind==='wolf'){g.translate(0,-Math.abs(gait)*2.5+idle*.35);g.rotate(gait*.022)}
+ else if(kind==='fox'){g.translate(gait*1.3,-Math.abs(gait)*3+idle*.45);g.rotate(gait*.033)}
+ else if(kind==='boar'){g.translate(0,-Math.abs(gait)*1.4+idle*.3);g.rotate(gait*.012)}
+ else if(kind==='spider'){g.translate(gait*.8,-Math.abs(gait)*1.6+idle*.25);g.rotate(gait*.032)}
  else if(kind==='beetle'){g.translate(0,-Math.abs(gait)*1.1);g.rotate(gait*.02)}
  else if(kind==='golem'){g.translate(0,-Math.abs(gait)*2.5);g.rotate(gait*.013)}
- else if(kind==='snake'){g.rotate(gait*.025)}
+ else if(kind==='snake'){g.translate(gait*1.8,idle*.45);g.rotate(gait*.045)}
  if(m.attackAnim>0){g.translate((kind==='golem'?3:kind==='snake'?9:6)*pose,-(kind==='snake'?5:2)*pose)}
  if(m.hurtAnim>0){g.rotate(Math.sin((1-m.hurtAnim/.3)*Math.PI)*-.09)}
 }
