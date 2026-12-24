@@ -691,14 +691,24 @@ function drawFireSorceressCostume(ctx,t,channel,step){
  ctx.lineTo(0,-59);ctx.lineTo(-6,-67);ctx.closePath();ctx.fill();
  ctx.fillStyle='#fff0b5';ctx.beginPath();ctx.moveTo(0,-73);ctx.lineTo(3,-67);
  ctx.lineTo(0,-62);ctx.lineTo(-3,-67);ctx.closePath();ctx.fill();
- // Light curved pauldrons, visually separate from the heavier male armor.
+ // Sculpted layered phoenix pauldrons: curved metal plates, engraved feather seams.
  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
- ctx.fillStyle='#a63232';ctx.strokeStyle='#ffcc79';ctx.lineWidth=1.6;
- ctx.beginPath();ctx.moveTo(10,-91);ctx.quadraticCurveTo(19,-101,28,-91);
- ctx.quadraticCurveTo(29,-84,19,-80);ctx.lineTo(12,-84);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#ffb65d';ctx.beginPath();ctx.moveTo(23,-92);
- ctx.quadraticCurveTo(27,-101,25,-106);ctx.quadraticCurveTo(34,-96,27,-87);ctx.fill();
- ctx.restore()}
+ const metal=ctx.createLinearGradient(12,-101,31,-78);
+ metal.addColorStop(0,'#ffcc80');metal.addColorStop(.24,'#d56b37');
+ metal.addColorStop(.58,'#8d2930');metal.addColorStop(1,'#491d29');
+ ctx.fillStyle=metal;ctx.strokeStyle='#f6bd73';ctx.lineWidth=1.7;
+ ctx.beginPath();ctx.moveTo(11,-91);ctx.quadraticCurveTo(20,-102,28,-95);
+ ctx.quadraticCurveTo(35,-89,29,-82);ctx.quadraticCurveTo(20,-77,13,-84);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#772632';ctx.beginPath();ctx.moveTo(15,-87);
+ ctx.quadraticCurveTo(24,-94,30,-87);ctx.quadraticCurveTo(26,-81,18,-83);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#ffd58b';ctx.lineWidth=1.4;ctx.beginPath();
+ ctx.moveTo(16,-92);ctx.quadraticCurveTo(24,-96,29,-89);
+ ctx.moveTo(19,-84);ctx.quadraticCurveTo(25,-85,29,-88);ctx.stroke();
+ ctx.fillStyle='#ffac4c';ctx.beginPath();ctx.moveTo(27,-94);
+ ctx.quadraticCurveTo(31,-100,29,-104);ctx.quadraticCurveTo(36,-96,31,-90);
+ ctx.closePath();ctx.fill();ctx.restore()}
  // Waist chain and dangling ornament.
  ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();
  ctx.moveTo(-14,-46);ctx.quadraticCurveTo(0,-39,14,-46);ctx.stroke();
@@ -851,20 +861,22 @@ function drawFireAscensionEyes(ctx,t,female,channel){
  ctx.restore();
 }
 function drawFireAscensionHead(ctx,t,female,channel){
- // Slim open-faced phoenix circlet: no oversized spikes or face-covering crown.
- ctx.save();
- const shimmer=.7+.3*Math.sin(t*4.5);
- ctx.strokeStyle='#ffd38b';ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(-16,-127);ctx.quadraticCurveTo(0,-134,16,-127);ctx.stroke();
- ctx.strokeStyle='#ad3824';ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(-14,-128);ctx.quadraticCurveTo(0,-134,14,-128);ctx.stroke();
- ctx.strokeStyle='#ffda8c';ctx.lineWidth=1.2;
- ctx.beginPath();ctx.moveTo(-14,-129);ctx.quadraticCurveTo(0,-135,14,-129);ctx.stroke();
- ctx.fillStyle='#f77b2c';ctx.strokeStyle='#ffe5a0';ctx.lineWidth=1;
- ctx.beginPath();ctx.moveTo(0,-136);ctx.lineTo(4,-131);ctx.lineTo(0,-125);ctx.lineTo(-4,-131);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.globalAlpha=shimmer;ctx.fillStyle='#fff0b5';ctx.beginPath();ctx.arc(0,-131,1.7,0,Math.PI*2);ctx.fill();
- for(const side of [-1,1]){ctx.globalAlpha=1;ctx.fillStyle='#e39a4d';
- ctx.beginPath();ctx.arc(side*13,-129,1.7,0,Math.PI*2);ctx.fill();}
+ // Phoenix browpiece follows the forehead rather than hovering above the hair.
+ ctx.save();const pulse=.5+.5*Math.sin(t*5.1);
+ ctx.strokeStyle='#6b2025';ctx.lineWidth=3.2;ctx.beginPath();
+ ctx.moveTo(-15,-120);ctx.quadraticCurveTo(0,-128,15,-120);ctx.stroke();
+ ctx.strokeStyle='#ffd078';ctx.lineWidth=1.5;ctx.beginPath();
+ ctx.moveTo(-15,-121);ctx.quadraticCurveTo(0,-129,15,-121);ctx.stroke();
+ for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
+ ctx.fillStyle='#c64c28';ctx.strokeStyle='#ffcf7b';ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(4,-126);ctx.quadraticCurveTo(10,-130,15,-124);
+ ctx.lineTo(11,-121);ctx.lineTo(6,-123);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+ ctx.fillStyle='#ef6126';ctx.strokeStyle='#ffe4a0';ctx.lineWidth=1.1;
+ ctx.beginPath();ctx.moveTo(0,-134);ctx.bezierCurveTo(-7,-126,-5,-122,0,-118);
+ ctx.bezierCurveTo(5,-122,7,-126,0,-134);ctx.fill();ctx.stroke();
+ ctx.globalAlpha=.7+.3*pulse;ctx.fillStyle='#fff1ae';ctx.beginPath();
+ ctx.moveTo(0,-129);ctx.quadraticCurveTo(-3,-124,0,-122);
+ ctx.quadraticCurveTo(3,-124,0,-129);ctx.fill();
  ctx.restore();
 }
 function drawFireAscensionBoots(ctx,t,step,moveBlend){
