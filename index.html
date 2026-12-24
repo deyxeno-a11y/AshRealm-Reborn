@@ -580,7 +580,20 @@ async function switchBackgroundFarm(active){
 }
 document.addEventListener('visibilitychange',()=>{if(ready)switchBackgroundFarm(document.hidden)});
 window.addEventListener('pagehide',()=>{if(ready&&!document.hidden)switchBackgroundFarm(true)});
-async function choose(c){ready=false;character=c;const local=localStorage.getItem(key),owner=localStorage.getItem(ownerKey),active=sessionStorage.getItem(selectedKey);
+async function choose(c){
+ ready=false;character=c;
+ // Settle any background session before loading the server-authoritative character.
+ // Otherwise a closed app can reopen on an old snapshot and erase the offline rewards.
+ try{
+  const {data:result,error:farmError}=await sb.rpc('forest_farm_status',{p_character_id:c.id,p_active:false});
+  if(farmError)throw farmError;
+  const {data:fresh,error:refreshError}=await sb.from('forest_characters').select('progress').eq('id',c.id).eq('user_id',user.id).single();
+  if(refreshError||!fresh)throw refreshError||Error('Не удалось загрузить прогресс');
+  c={...c,progress:fresh.progress};
+  character=c;
+  if(Number(result?.kills)>0)message('☁ Фоновый фарм: +'+result.xp+' опыта, +'+result.gold+' золота');
+ }catch(e){message('⚠ Не удалось синхронизировать фоновый фарм: '+e.message);return}
+const local=localStorage.getItem(key),owner=localStorage.getItem(ownerKey),active=sessionStorage.getItem(selectedKey);
 let progress=c.progress&&Object.keys(c.progress).length?c.progress:null;
 
 if(!progress)progress={heroClass:c.class_id,level:1,xp:0,gold:0,kills:0,learnedSkills:['skill','power'],waveNumber:0};
