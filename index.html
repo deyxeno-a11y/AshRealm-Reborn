@@ -498,6 +498,24 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.fillStyle='#a6b5ad';ctx.fillRect(-7,4,14,3);ctx.fillRect(-6,24,12,3);
    ctx.fillStyle='#d1a17e';ctx.beginPath();ctx.ellipse(0,32,4.8,6.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
  }
+ // Sculpted shoulder guards and flowing fabric give each character a recognizable silhouette.
+ for(const side of [-1,1]){
+  ctx.save();ctx.translate(side*(female?15:22),-85);ctx.scale(side,1);
+  const metal=ctx.createLinearGradient(0,-8,17,18);
+  metal.addColorStop(0,'#c2d6d1');metal.addColorStop(.4,female?'#668d91':'#6c818b');metal.addColorStop(1,'#263f4b');
+  ctx.fillStyle=metal;ctx.strokeStyle='#d6c59a';ctx.lineWidth=1.4;ctx.beginPath();
+  ctx.moveTo(-5,-7);ctx.quadraticCurveTo(8,-13,female?13:19,-3);
+  ctx.quadraticCurveTo(female?18:22,9,8,15);ctx.lineTo(-5,8);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#d9c58f';ctx.beginPath();ctx.arc(7,1,2.5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+ // Side ribbons react to the run cycle rather than remaining rigid.
+ for(const side of [-1,1]){
+  ctx.strokeStyle=female?'#84a5a5':'#718d92';ctx.lineWidth=female?3:4;
+  ctx.beginPath();ctx.moveTo(side*(waist+2),-48);
+  ctx.bezierCurveTo(side*(waist+9),-34,side*(hem+6+step*4),-22,side*(hem+3+step*6),-8);
+  ctx.stroke();
+ }
  // Separate face proportions, jaw and hair framing.
  ctx.fillStyle='#d5a785';ctx.beginPath();ctx.moveTo(- (female?11:14),-117);
  ctx.quadraticCurveTo(0,-126,female?11:14,-117);ctx.lineTo(female?10:13,-103);
@@ -512,6 +530,11 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.fillStyle='#302b2a';ctx.fillRect(-14,-117,5,11);ctx.fillRect(9,-117,5,11);
    ctx.strokeStyle='#4b3830';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-110);ctx.lineTo(-4,-111);ctx.moveTo(4,-111);ctx.lineTo(10,-110);ctx.stroke();
  }
+ // Hair highlights and layered bangs remain readable in the character selector.
+ ctx.strokeStyle=female?'#9c7771':'#78645a';ctx.lineWidth=1.8;ctx.globalAlpha=.72;
+ ctx.beginPath();ctx.moveTo(-10,-124);ctx.quadraticCurveTo(-4,-130,1,-126);ctx.moveTo(3,-128);ctx.quadraticCurveTo(9,-125,11,-120);ctx.stroke();
+ if(female){for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*14,-116);ctx.quadraticCurveTo(side*18,-97,side*(14+sway),-82);ctx.stroke()}}
+ ctx.globalAlpha=1;
  ctx.fillStyle='#263c43';ctx.fillRect(-8,-107,4,2);ctx.fillRect(5,-107,4,2);
  ctx.fillStyle='#f3d3ae';ctx.fillRect(-7,-106,2,1);ctx.fillRect(6,-106,2,1);
  ctx.fillStyle='#ad7c64';ctx.fillRect(-1,-103,2,3);
