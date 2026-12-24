@@ -321,26 +321,60 @@ const prologueScenes=[
 ['ПЕРВОЕ ИСПЫТАНИЕ','«За стенами Эшгарда пробуждается тьма. Возьми своё оружие. Сначала научись слышать мир — потом сражаться».','Взять оружие'],
 ['НАЧАЛО ПУТИ','«Иди в Эшгард, путник. Там тебя ждут ответы. А теперь — твоя история начинается».','Начать путешествие']
 ];
+const prologueArtStyles=document.createElement('style');
+prologueArtStyles.textContent=`
+#ashrealm-prologue{overflow:auto}#ashrealm-prologue section{position:relative;overflow:hidden;animation:ashIntro .8s ease-out}
+#ashrealm-prologue-art{position:relative;height:clamp(170px,32vh,280px);margin:-12px -12px 16px;overflow:hidden;border-radius:12px;background:linear-gradient(#07101c,#152a31 65%,#0c1619)}
+#ashrealm-prologue-art canvas{width:100%;height:100%;display:block}
+#ashrealm-prologue-text{animation:ashText .6s ease-out}
+@keyframes ashIntro{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@keyframes ashText{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#ashrealm-prologue section,#ashrealm-prologue-text{animation:none}}
+`;
+document.head.append(prologueArtStyles);
+function prologueAnimation(canvas,getStep){
+ const ctx=canvas.getContext('2d');if(!ctx)return()=>{};
+ let active=true,frame=0;
+ const paint=()=>{if(!active)return;const w=canvas.clientWidth||500,h=canvas.clientHeight||240,dpr=Math.min(devicePixelRatio||1,2);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);const s=getStep(),t=frame++/60;
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,s===0?'#1a0f23':'#081421');sky.addColorStop(.75,'#26333b');sky.addColorStop(1,'#101719');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ const cx=w*.52,cy=h*.55;const glow=ctx.createRadialGradient(cx,cy,2,cx,cy,w*.38);glow.addColorStop(0,s===0?'#9e6b43a0':'#4ee0b355');glow.addColorStop(1,'#1b293000');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#0a141b';for(let i=0;i<14;i++){const x=i*w/13;const height=(.12+(i*7%9)/65)*h;ctx.fillRect(x,h*.64-height,w/22,height+h*.4);ctx.beginPath();ctx.moveTo(x-w/45,h*.64-height);ctx.lineTo(x+w/44,h*.64-height-h*.12);ctx.lineTo(x+w/16,h*.64-height);ctx.fill()}
+ ctx.fillStyle='#0b191c';ctx.beginPath();ctx.moveTo(0,h*.83);ctx.quadraticCurveTo(w*.35,h*.64,w*.6,h*.8);ctx.quadraticCurveTo(w*.85,h*.72,w,h*.8);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
+ const altarX=w*.52,altarY=h*.75;
+ ctx.fillStyle='#293c3c';ctx.beginPath();ctx.moveTo(altarX-38,altarY+22);ctx.lineTo(altarX-29,altarY-12);ctx.lineTo(altarX+28,altarY-12);ctx.lineTo(altarX+39,altarY+22);ctx.fill();
+ ctx.fillStyle='#536c65';ctx.fillRect(altarX-19,altarY-27,38,15);ctx.fillStyle='#58dfb8';ctx.shadowColor='#58ffce';ctx.shadowBlur=15+Math.sin(t*3)*7;ctx.beginPath();ctx.moveTo(altarX,altarY-62);ctx.lineTo(altarX+13,altarY-42);ctx.lineTo(altarX,altarY-28);ctx.lineTo(altarX-13,altarY-42);ctx.fill();ctx.shadowBlur=0;
+ const figure=(x,y,color,scale)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-27*scale,6*scale,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x-7*scale,y-20*scale);ctx.lineTo(x+8*scale,y-20*scale);ctx.lineTo(x+13*scale,y+12*scale);ctx.lineTo(x-13*scale,y+12*scale);ctx.fill()};
+ if(s>=1)figure(w*.27,h*.84,'#10161c',1.25);
+ if(s>=2){ctx.shadowColor='#9fffe0';ctx.shadowBlur=15;figure(w*.78,h*.8,'#aec9b9',1.12);ctx.shadowBlur=0}
+ if(s>=3){ctx.strokeStyle='#d3b979';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w*.27,h*.72);ctx.lineTo(w*.3,h*.49);ctx.stroke()}
+ if(s===4){ctx.fillStyle='#e8c58a';ctx.font='bold 24px Georgia';ctx.textAlign='center';ctx.fillText('ASHREALM',w/2,h*.25)}
+ for(let i=0;i<46;i++){const seed=i*73.17,x=(seed*11.3+Math.sin(t*.6+i)*16)%w,y=((i*41.7-t*(8+i%5*3))%h+h)%h;ctx.globalAlpha=.22+(i%5)*.1;ctx.fillStyle=i%3?'#c2aa79':'#6df0c8';ctx.beginPath();ctx.arc(x,y,1+i%3*.45,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ requestAnimationFrame(paint)};requestAnimationFrame(paint);return()=>{active=false};
+}
 let prologueBusy=false;
-async function runPrologue(progress){
+async function runPrologue(progress,preview=false){
  const initial=Number.isInteger(progress.prologueStep)?progress.prologueStep:0;
- if(progress.prologueComplete||initial>=prologueScenes.length||Number(progress.level)>2)return;
+ if(!preview&&(progress.prologueComplete||initial>=prologueScenes.length||Number(progress.level)>2))return;
  window.__ashrealmPrologueActive=true;
- let step=Math.max(0,initial);
+ let step=preview?0:Math.max(0,initial);
  const overlay=document.createElement('div');overlay.id='ashrealm-prologue';
  overlay.style.cssText='position:fixed;inset:0;z-index:12000;background:radial-gradient(ellipse at 50% 22%,#29443c,#080d17 76%);display:flex;align-items:center;justify-content:center;padding:18px;color:#f4e5c5;font-family:Georgia,serif';
- overlay.innerHTML='<section style="width:min(540px,100%);border:1px solid #b79a60;border-radius:18px;padding:clamp(22px,6vw,42px);background:linear-gradient(160deg,#1b292c,#0b151b);box-shadow:0 20px 90px #000b;text-align:center"><div style="font-size:38px;color:#d4b06c;margin-bottom:14px">✧</div><div id="ashrealm-prologue-counter" style="color:#b7a37b;font:12px system-ui;letter-spacing:2px"></div><h2 id="ashrealm-prologue-title" style="color:#e9c886;font-size:clamp(22px,5vw,31px);letter-spacing:1px"></h2><p id="ashrealm-prologue-text" style="line-height:1.75;font-size:17px;min-height:110px"></p><button id="ashrealm-prologue-next" style="width:100%;padding:14px;margin-top:12px;background:#4d3b24;color:#fff1d0;border:1px solid #c7a56d;border-radius:10px;font-size:16px"></button><button id="ashrealm-prologue-skip" style="margin-top:15px;background:none;border:0;color:#a7a8a4;font-size:13px">Пропустить вступление</button><div id="ashrealm-prologue-error" style="color:#ffb8a8;font:12px system-ui;margin-top:10px"></div></section>';
+ overlay.innerHTML='<section style="width:min(540px,100%);border:1px solid #b79a60;border-radius:18px;padding:clamp(22px,6vw,42px);background:linear-gradient(160deg,#1b292c,#0b151b);box-shadow:0 20px 90px #000b;text-align:center"><div id="ashrealm-prologue-art"><canvas id="ashrealm-prologue-canvas"></canvas></div><div id="ashrealm-prologue-counter" style="color:#b7a37b;font:12px system-ui;letter-spacing:2px"></div><h2 id="ashrealm-prologue-title" style="color:#e9c886;font-size:clamp(22px,5vw,31px);letter-spacing:1px"></h2><p id="ashrealm-prologue-text" style="line-height:1.75;font-size:17px;min-height:110px"></p><button id="ashrealm-prologue-next" style="width:100%;padding:14px;margin-top:12px;background:#4d3b24;color:#fff1d0;border:1px solid #c7a56d;border-radius:10px;font-size:16px"></button><button id="ashrealm-prologue-skip" style="margin-top:15px;background:none;border:0;color:#a7a8a4;font-size:13px">Пропустить вступление</button><div id="ashrealm-prologue-error" style="color:#ffb8a8;font:12px system-ui;margin-top:10px"></div></section>';
  document.body.append(overlay);
+ const stopAnimation=prologueAnimation(overlay.querySelector('#ashrealm-prologue-canvas'),()=>step);
  const render=()=>{const scene=prologueScenes[step];overlay.querySelector('#ashrealm-prologue-counter').textContent='ASHREALM · '+(step+1)+' / '+prologueScenes.length;overlay.querySelector('#ashrealm-prologue-title').textContent=scene[0];overlay.querySelector('#ashrealm-prologue-text').textContent=scene[1];overlay.querySelector('#ashrealm-prologue-next').textContent=scene[2]};
  const advance=async(skip=false)=>{if(prologueBusy)return;prologueBusy=true;const next=skip?prologueScenes.length:step+1;const finished=next>=prologueScenes.length;const button=overlay.querySelector('#ashrealm-prologue-next');button.disabled=true;overlay.querySelector('#ashrealm-prologue-error').textContent='';
  try{
+  if(preview){if(finished){stopAnimation();overlay.remove();window.__ashrealmPrologueActive=false}else{step=next;render()}return}
   const current=JSON.parse(localStorage.getItem(key)||'{}');
   const updated={...current,prologueStep:next,prologueComplete:finished};
   const {error}=await sb.from('forest_characters').update({progress:updated,updated_at:new Date().toISOString()}).eq('id',character.id).eq('user_id',user.id);
   if(error)throw error;
   localStorage.setItem(key,JSON.stringify(updated));localStorage.setItem(characterCachePrefix+character.id,JSON.stringify(updated));
   character.progress=updated;
-  if(finished){overlay.remove();window.__ashrealmPrologueActive=false;message('☁ Пролог завершён · '+character.nickname)}else{step=next;render()}
+  if(finished){stopAnimation();overlay.remove();window.__ashrealmPrologueActive=false;message('☁ Пролог завершён · '+character.nickname)}else{step=next;render()}
  }catch(e){overlay.querySelector('#ashrealm-prologue-error').textContent='Не удалось сохранить вступление: '+e.message}
  finally{prologueBusy=false;button.disabled=false}};
  overlay.querySelector('#ashrealm-prologue-next').onclick=()=>advance();
@@ -363,7 +397,7 @@ sessionStorage.setItem(selectedKey,c.id);
 localStorage.setItem(ownerKey,user.id);
 const bootKey='ashrealm_boot_character';const booted=sessionStorage.getItem(bootKey)===c.id;
 if(local!==json||!booted){localStorage.setItem(characterCachePrefix+c.id,json);localStorage.setItem(key,json);sessionStorage.setItem(bootKey,c.id);location.reload();return}
-ready=true;gate.style.display='none';message('☁ '+c.nickname+' · онлайн');$('online-summary').textContent='☁ '+c.nickname;if(!progress.prologueComplete&&Number(progress.level)<=2)runPrologue(progress).catch(e=>message('Ошибка пролога: '+e.message));
+ready=true;gate.style.display='none';message('☁ '+c.nickname+' · онлайн');$('online-summary').textContent='☁ '+c.nickname;if(!progress.prologueComplete&&Number(progress.level)<=2)runPrologue(progress).catch(e=>message('Ошибка пролога: '+e.message));if(!$('ashrealm-replay-prologue')){const replay=document.createElement('button');replay.id='ashrealm-replay-prologue';replay.textContent='▶ Пролог';replay.title='Посмотреть вступление без изменения прогресса';replay.style.cssText='position:fixed;bottom:72px;left:12px;z-index:1001;padding:8px 12px;border-radius:9px;background:#17292bdc;color:#e9c886;border:1px solid #967e51;font:12px system-ui';replay.onclick=()=>{if(!window.__ashrealmPrologueActive)runPrologue(character.progress||{},true)};document.body.append(replay)}
 }
 let realmArcherRenderer=null;import('./reborn-archer.js?v=bow-release-8946372').then(m=>{realmArcherRenderer=m.drawLegacyArcher;previewAvatar()}).catch(e=>console.warn('Character preview model unavailable',e));
 function avatar(canvas,classId){if(!canvas)return;let el=canvas;if(el.tagName!=='CANVAS'){el=document.createElement('canvas');el.id=canvas.id;el.style.cssText=canvas.style.cssText;canvas.replaceWith(el)}el.width=176;el.height=196;el.style.width=el.id==='realm-avatar-preview'?'132px':'65px';el.style.height=el.id==='realm-avatar-preview'?'147px':'73px';const c=el.getContext('2d');if(!c)return;const bg=c.createRadialGradient(88,70,6,88,105,142);bg.addColorStop(0,classId==='mage'?'#343d64':'#244e4d');bg.addColorStop(1,'#0a1821');c.fillStyle=bg;c.fillRect(0,0,176,196);
