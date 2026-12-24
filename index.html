@@ -415,6 +415,29 @@ for(const side of [-1,1]){
  ctx.scale(side,1);
  ctx.rotate(-wingPulse-wingSpread-wingStride);
 ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
+ // Astral Prism: articulated floating crystal blades instead of feather-shaped wings.
+ if(wingVariant==='prism'){
+  const pulse=.82+.18*Math.sin(t*2.1);
+  for(let blade=0;blade<5;blade++){
+   const a=-1.12+blade*.53,reach=34+(blade%2)*9,rootX=7+blade*1.8,rootY=-2+blade*1.6;
+   const tipX=rootX+Math.cos(a)*reach,tipY=rootY+Math.sin(a)*reach;
+   const sideX=Math.sin(a)*5,sideY=-Math.cos(a)*5;
+   const grad=ctx.createLinearGradient(rootX,rootY,tipX,tipY);
+   grad.addColorStop(0,'rgba(135,112,255,.92)');
+   grad.addColorStop(.55,'rgba(95,226,255,.88)');
+   grad.addColorStop(1,'rgba(226,252,255,.55)');
+   ctx.globalAlpha=pulse;
+   ctx.fillStyle=grad;ctx.strokeStyle='rgba(206,249,255,.9)';ctx.lineWidth=1.15;
+   ctx.beginPath();ctx.moveTo(rootX,rootY);ctx.lineTo(rootX+sideX*1.4,rootY+sideY*1.4);
+   ctx.lineTo(tipX,tipY);ctx.lineTo(rootX-sideX,rootY-sideY);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.strokeStyle='rgba(250,255,255,.65)';ctx.lineWidth=.7;
+   ctx.beginPath();ctx.moveTo(rootX,rootY);ctx.lineTo(tipX,tipY);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#bdfaff';ctx.beginPath();ctx.arc(4,0,3,0,Math.PI*2);ctx.fill();
+  ctx.restore();continue;
+ }
+
  if(wingVariant==='ember'){ctx.scale(1.1,1.05);ctx.rotate(-.09)}else if(wingVariant==='verdant'){ctx.scale(1.17,.94);ctx.rotate(.07)}
  const wingFill=ctx.createLinearGradient(0,-24,44,26);
  wingFill.addColorStop(0,wingVariant==='ember'?'rgba(255,231,172,.95)':wingVariant==='verdant'?'rgba(220,255,190,.95)':'rgba(227,245,255,.85)');
@@ -1288,6 +1311,9 @@ refresh();
 @media(prefers-reduced-motion:reduce){.wings-preview .wing-left,.wings-preview .wing-right{animation:none}}
 
 /* Compact wing collection with selection-aware artwork and mobile layout */
+.wings-preview.is-prism{background:radial-gradient(ellipse,#394b87,#1d234c 55%,#121525);border-color:#81dcf7}.wings-preview.is-prism svg{filter:hue-rotate(60deg) saturate(1.8) drop-shadow(0 0 15px #8defffaa)}
+.wings-item-art.prism{background:radial-gradient(ellipse,#4bbddc77,transparent 72%);color:#b3f4ff;text-shadow:0 0 18px #5eeaff,0 0 30px #937bff;font-size:68px}
+
 .wings-preview.is-verdant{background:radial-gradient(ellipse,#386b53,#1a3a3d 58%,#111d29);border-color:#75cba0}.wings-preview.is-verdant svg{filter:sepia(.7) saturate(2.6) hue-rotate(67deg) drop-shadow(0 0 13px #75efb088)}
 .wings-item-art.verdant{background:radial-gradient(ellipse,#5cc99577,transparent 72%);filter:sepia(.6) saturate(1.8) hue-rotate(60deg);text-shadow:0 0 20px #8cffa9}
 .wings-collection .wings-card small{display:block;color:#b7b2cb;font-size:11px;line-height:1.45;margin-bottom:10px}
@@ -1309,19 +1335,19 @@ refresh();
 </style>
 <div id="wings-modal" hidden><section id="wings-panel" role="dialog" aria-modal="true" aria-labelledby="wings-heading">
 <button id="wings-close" type="button" aria-label="Закрыть крылья">×</button>
-<h2 id="wings-heading">🪽 Крылья</h2><div class="wings-sub">КОЛЛЕКЦИЯ КРЫЛЬЕВ · 3 ВАРИАНТА</div>
+<h2 id="wings-heading">🪽 Крылья</h2><div class="wings-sub">КОЛЛЕКЦИЯ КРЫЛЬЕВ · 4 ВАРИАНТА</div>
 <div class="wings-preview" id="wings-active-preview" aria-label="Предпросмотр выбранных крыльев"><svg viewBox="0 0 360 190" role="img" aria-label="Серебристо-голубые лунные крылья"><defs><linearGradient id="wing-ui-grad" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f1faff" stop-opacity=".95"/><stop offset=".55" stop-color="#a9c9fa" stop-opacity=".8"/><stop offset="1" stop-color="#7564ca" stop-opacity=".35"/></linearGradient></defs>
 <g class="wing-left"><path d="M180 106 Q122 21 36 19 Q53 62 92 78 Q36 72 21 103 Q67 125 113 113 Q75 145 92 170 Q150 154 180 106Z" fill="url(#wing-ui-grad)" stroke="#e6f4ff" stroke-width="2"/><path d="M180 106 Q106 45 36 19 M180 106 Q80 93 21 103 M180 106 Q110 139 92 170" fill="none" stroke="#f3faff" stroke-opacity=".65"/></g>
 <g class="wing-right"><path d="M180 106 Q238 21 324 19 Q307 62 268 78 Q324 72 339 103 Q293 125 247 113 Q285 145 268 170 Q210 154 180 106Z" fill="url(#wing-ui-grad)" stroke="#e6f4ff" stroke-width="2"/><path d="M180 106 Q254 45 324 19 M180 106 Q280 93 339 103 M180 106 Q250 139 268 170" fill="none" stroke="#f3faff" stroke-opacity=".65"/></g><circle cx="180" cy="106" r="7" fill="#c7f4ff"/></svg></div>
 <div class="wings-collection"><div class="wings-card" data-wing-card="lunar"><div class="wings-item-art lunar" aria-hidden="true">🪽</div><span class="wings-tag">Лунные</span><strong>✦ Лунные крылья</strong><p>Сотканы из холодного света ночного неба. Тонкие серебряные прожилки мерцают при каждом взмахе, словно отражая далёкие звёзды.</p><small>Стихия: лунный свет · Эффект: серебристое сияние</small><button id="wings-try-lunar" class="wings-equip" type="button">Примерить</button></div>
-<div class="wings-card" data-wing-card="ember"><div class="wings-item-art ember" aria-hidden="true">🪽</div><span class="wings-tag">Новинка</span><strong>🔥 Крылья Пепельного Феникса</strong><p>Рождённые из пепла древнего феникса, эти крылья хранят жар угасшего пламени. На концах перьев вспыхивают золотые искры.</p><small>Стихия: пламя · Эффект: тлеющие искры</small><button id="wings-try-ember" class="wings-equip" type="button">Примерить</button></div><div class="wings-card" data-wing-card="verdant"><div class="wings-item-art verdant" aria-hidden="true">🪽</div><span class="wings-tag">Новые</span><strong>🌿 Крылья Изумрудной Рощи</strong><p>По легенде, их подарил хранитель древнего леса. Полупрозрачные зелёные перья переливаются, как листья после дождя.</p><small>Стихия: природа · Эффект: изумрудное мерцание</small><button id="wings-try-verdant" class="wings-equip" type="button">Примерить</button></div></div><div class="wings-status" id="wings-selection-status" role="status"></div><p class="wings-note">Примерка меняет только внешность магички в этом браузере. Слот и характеристики появятся после подключения серверного хранения.</p>
+<div class="wings-card" data-wing-card="ember"><div class="wings-item-art ember" aria-hidden="true">🪽</div><span class="wings-tag">Новинка</span><strong>🔥 Крылья Пепельного Феникса</strong><p>Рождённые из пепла древнего феникса, эти крылья хранят жар угасшего пламени. На концах перьев вспыхивают золотые искры.</p><small>Стихия: пламя · Эффект: тлеющие искры</small><button id="wings-try-ember" class="wings-equip" type="button">Примерить</button></div><div class="wings-card" data-wing-card="verdant"><div class="wings-item-art verdant" aria-hidden="true">🪽</div><span class="wings-tag">Новые</span><strong>🌿 Крылья Изумрудной Рощи</strong><p>По легенде, их подарил хранитель древнего леса. Полупрозрачные зелёные перья переливаются, как листья после дождя.</p><small>Стихия: природа · Эффект: изумрудное мерцание</small><button id="wings-try-verdant" class="wings-equip" type="button">Примерить</button></div><div class="wings-card" data-wing-card="prism"><div class="wings-item-art prism" aria-hidden="true">✧</div><span class="wings-tag">Особая форма</span><strong>💠 Крылья Астрального Разлома</strong><p>Не перья, а десять парящих кристаллических лезвий, удерживаемых магией. Они расходятся веером за спиной и мерцают холодной энергией.</p><small>Форма: кристаллы · Эффект: призматическое свечение</small><button id="wings-try-prism" class="wings-equip" type="button">Примерить</button></div></div><div class="wings-status" id="wings-selection-status" role="status"></div><p class="wings-note">Примерка меняет только внешность магички в этом браузере. Слот и характеристики появятся после подключения серверного хранения.</p>
 </section></div>
 <script id="wings-ui-script">
 (()=>{const modal=document.getElementById('wings-modal'),open=document.getElementById('wings-open'),close=document.getElementById('wings-close');if(!modal||!close)return;
 const hide=()=>{modal.hidden=true};const show=()=>{modal.hidden=false;renderSelection();close.focus()};
-try{window.ashrealmWingPreview=(['ember','verdant'].includes(localStorage.getItem('ashrealm_wing_preview_v1'))?localStorage.getItem('ashrealm_wing_preview_v1'):'lunar')}catch{window.ashrealmWingPreview='lunar'}
-const renderSelection=()=>{const v=window.ashrealmWingPreview||'lunar';document.getElementById('wings-active-preview').classList.toggle('is-ember',v==='ember');document.getElementById('wings-active-preview').classList.toggle('is-verdant',v==='verdant');document.getElementById('wings-selection-status').textContent=v==='ember'?'🔥 На магичке: Крылья Пепельного Феникса':v==='verdant'?'🌿 На магичке: Крылья Изумрудной Рощи':'✦ На магичке: Лунные крылья';for(const variant of ['lunar','ember','verdant']){const card=document.querySelector('[data-wing-card="'+variant+'"]');card.classList.toggle('is-selected',variant===v);const btn=document.getElementById('wings-try-'+variant);btn.textContent=variant===v?'✓ Выбраны':'Примерить';btn.setAttribute('aria-pressed',String(variant===v));}};
-for(const [id,variant] of [['wings-try-ember','ember'],['wings-try-lunar','lunar'],['wings-try-verdant','verdant']]){const button=document.getElementById(id);if(button)button.onclick=()=>{window.ashrealmWingPreview=variant;try{localStorage.setItem('ashrealm_wing_preview_v1',variant)}catch{};renderSelection();}}renderSelection();
+try{window.ashrealmWingPreview=(['ember','verdant','prism'].includes(localStorage.getItem('ashrealm_wing_preview_v1'))?localStorage.getItem('ashrealm_wing_preview_v1'):'lunar')}catch{window.ashrealmWingPreview='lunar'}
+const renderSelection=()=>{const v=window.ashrealmWingPreview||'lunar';document.getElementById('wings-active-preview').classList.toggle('is-ember',v==='ember');document.getElementById('wings-active-preview').classList.toggle('is-verdant',v==='verdant');document.getElementById('wings-active-preview').classList.toggle('is-prism',v==='prism');document.getElementById('wings-selection-status').textContent=v==='ember'?'🔥 На магичке: Крылья Пепельного Феникса':v==='verdant'?'🌿 На магичке: Крылья Изумрудной Рощи':v==='prism'?'💠 На магичке: Крылья Астрального Разлома':'✦ На магичке: Лунные крылья';for(const variant of ['lunar','ember','verdant','prism']){const card=document.querySelector('[data-wing-card="'+variant+'"]');card.classList.toggle('is-selected',variant===v);const btn=document.getElementById('wings-try-'+variant);btn.textContent=variant===v?'✓ Выбраны':'Примерить';btn.setAttribute('aria-pressed',String(variant===v));}};
+for(const [id,variant] of [['wings-try-ember','ember'],['wings-try-lunar','lunar'],['wings-try-verdant','verdant'],['wings-try-prism','prism']]){const button=document.getElementById(id);if(button)button.onclick=()=>{window.ashrealmWingPreview=variant;try{localStorage.setItem('ashrealm_wing_preview_v1',variant)}catch{};renderSelection();}}renderSelection();
 window.addEventListener('ashrealm:open-wings',show);if(open)open.onclick=show;close.onclick=hide;modal.addEventListener('click',e=>{if(e.target===modal)hide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide()});
 })();
