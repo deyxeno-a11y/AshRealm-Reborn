@@ -591,6 +591,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // elbow, then let the forearm settle after the staff reaches its arc.
    const shoulderDrive=attacking?smooth01((attackPhase-.10)/.26)*(1-smooth01((attackPhase-.58)/.29)):castGesture;
    const elbowDrive=attacking?smooth01((attackPhase-.19)/.24)*(1-smooth01((attackPhase-.64)/.25)):castGesture;
+   // The grip lags the elbow slightly, giving the staff a natural wrist flick.
+   const wristDrive=attacking?smooth01((attackPhase-.25)/.22)*(1-smooth01((attackPhase-.68)/.24)):castGesture;
    const upperAngle=step*.075*(1-gesture*.8)+rightBreath*.009+windup*.24+shoulderDrive*(isMeteor?-.32:isStorm?-.38:-.44)+followThrough*.10;
    const elbowBend=rightBreath*.012+windup*.19+elbowDrive*(isMeteor?-.48:isStorm?-.55:isFlash?-.61:-.56)+followThrough*.15;
    const elbowX=90,elbowY=82,gripX=88,gripY=101;
@@ -610,7 +612,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      // Aim forward during the strike and return to the resting angle.
      // Counter-rotate at the grip so the stronger arm motion preserves
      // the established rightward staff direction rather than over-spinning.
-     ctx.rotate(.13-windup*.20+elbowDrive*(isMeteor?1.13:isStorm?1.28:1.42)+followThrough*.12);
+     ctx.rotate(.13-windup*.20+wristDrive*(isMeteor?1.13:isStorm?1.28:1.42)+followThrough*.12);
      ctx.translate(-(gripX-rightShoulder)*scaleX,-(gripY-58)*scaleY);
      ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
      ctx.restore();
