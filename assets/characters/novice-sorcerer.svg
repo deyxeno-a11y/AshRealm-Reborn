@@ -27,8 +27,12 @@
 <path d="M54 53.3 Q60 57.2 67 53" fill="none" stroke="#a67466" stroke-width=".75" opacity=".5"/>
 <path d="M45.5 43 Q47 47 50 48 M73 48 Q76 46 76.5 43" fill="none" stroke="#a96e60" stroke-width=".8" opacity=".48"/>
 <path d="M48 28 Q53 25 58 27 M65 27 Q71 25 75 28" fill="none" stroke="#fff0d6" stroke-width="1" opacity=".35"/>
-<path d="M40 34 Q36 14 52 11 Q67 4 79 15 Q84 24 80 37 L74 26 Q61 30 53 24 Q51 31 40 34Z" fill="url(#hair)" stroke="#c39a87" stroke-width="1.1"/>
-<path d="M48 15 Q56 12 60 18 M67 14 Q77 19 75 26" stroke="#caa59b" stroke-width="1.6" fill="none"/>
+<!-- masculine swept-back layered cut, shorter sides and distinct crown volume -->
+<path d="M41 34 Q36 25 42 17 Q47 10 55 11 Q65 5 75 12 Q84 17 81 31 L78 38 L75 27 Q69 27 63 23 Q54 30 42 34Z" fill="url(#hair)" stroke="#b89587" stroke-width="1.1"/>
+<path d="M43 28 Q48 18 58 17 Q66 10 75 17 Q69 17 64 21 Q57 26 43 30Z" fill="#7b626c" opacity=".75"/>
+<path d="M44 20 Q50 13 56 14 M58 12 Q67 10 73 15 M73 17 Q79 20 79 28" fill="none" stroke="#c5a092" stroke-width="1.35" stroke-linecap="round" opacity=".85"/>
+<path d="M42 32 Q40 39 43 43 M78 32 Q80 39 77 44" fill="none" stroke="#51404c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M49 24 Q56 22 62 18 M63 19 Q69 18 74 21" fill="none" stroke="#d5afa1" stroke-width=".85" opacity=".6"/>
 <!-- tiara -->
 <path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
 </svg>
