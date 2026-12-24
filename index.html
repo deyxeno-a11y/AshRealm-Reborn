@@ -552,6 +552,19 @@ function queueSave(){if(!ready||window.__ashrealmPrologueActive)return;dirty=tru
 window.addEventListener('ashrealm-progress-saved',queueSave);
 window.addEventListener('online',()=>{if(ready&&dirty){clearTimeout(timer);timer=setTimeout(save,300)}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ready){dirty=true;clearTimeout(timer);save()}});
+// Heartbeats arm the server session while playing. If Android kills the page,
+// heartbeats stop and the server clock continues without relying on pagehide.
+let farmHeartbeatBusy=false;
+async function heartbeatBackgroundFarm(){
+ if(!ready||!character||document.hidden||window.__ashrealmPrologueActive||farmHeartbeatBusy)return;
+ farmHeartbeatBusy=true;
+ try{
+  const {error}=await sb.rpc('forest_farm_heartbeat',{p_character_id:character.id});
+  if(error)throw error;
+ }catch(e){console.warn('Background farm heartbeat failed',e)}
+ finally{farmHeartbeatBusy=false}
+}
+setInterval(heartbeatBackgroundFarm,15000);
 // Server-side background farming is settled on resume; no animation timers run in the background.
 let farmTransition=Promise.resolve();
 async function switchBackgroundFarm(active){
@@ -579,7 +592,7 @@ async function switchBackgroundFarm(active){
  return farmTransition;
 }
 document.addEventListener('visibilitychange',()=>{if(ready)switchBackgroundFarm(document.hidden)});
-window.addEventListener('pagehide',()=>{if(ready&&!document.hidden)switchBackgroundFarm(true)});
+// No pagehide request is required: the armed server session survives a killed tab.
 async function choose(c){
  ready=false;character=c;
  // Settle any background session before loading the server-authoritative character.
@@ -603,7 +616,7 @@ sessionStorage.setItem(selectedKey,c.id);
 localStorage.setItem(ownerKey,user.id);
 const bootKey='ashrealm_boot_character';const booted=sessionStorage.getItem(bootKey)===c.id;
 if(local!==json||!booted){localStorage.setItem(characterCachePrefix+c.id,json);localStorage.setItem(key,json);sessionStorage.setItem(bootKey,c.id);location.reload();return}
-ready=true;gate.style.display='none';message('☁ '+c.nickname+' · онлайн');$('online-summary').textContent='☁ '+c.nickname;if(!progress.prologueComplete&&Number(progress.level)<=2)runPrologue(progress).catch(e=>message('Ошибка пролога: '+e.message));if(!$('ashrealm-replay-prologue')){const replay=document.createElement('button');replay.id='ashrealm-replay-prologue';replay.textContent='▶ Пролог';replay.title='Посмотреть вступление без изменения прогресса';replay.style.cssText='position:fixed;bottom:72px;left:12px;z-index:1001;padding:8px 12px;border-radius:9px;background:#17292bdc;color:#e9c886;border:1px solid #967e51;font:12px system-ui';replay.onclick=()=>{if(!window.__ashrealmPrologueActive)runPrologue(character.progress||{},true)};document.body.append(replay)}
+ready=true;gate.style.display='none';heartbeatBackgroundFarm();message('☁ '+c.nickname+' · онлайн');$('online-summary').textContent='☁ '+c.nickname;if(!progress.prologueComplete&&Number(progress.level)<=2)runPrologue(progress).catch(e=>message('Ошибка пролога: '+e.message));if(!$('ashrealm-replay-prologue')){const replay=document.createElement('button');replay.id='ashrealm-replay-prologue';replay.textContent='▶ Пролог';replay.title='Посмотреть вступление без изменения прогресса';replay.style.cssText='position:fixed;bottom:72px;left:12px;z-index:1001;padding:8px 12px;border-radius:9px;background:#17292bdc;color:#e9c886;border:1px solid #967e51;font:12px system-ui';replay.onclick=()=>{if(!window.__ashrealmPrologueActive)runPrologue(character.progress||{},true)};document.body.append(replay)}
 }
 let realmArcherRenderer=null;import('./reborn-archer.js?v=bow-release-8946372').then(m=>{realmArcherRenderer=m.drawLegacyArcher;previewAvatar()}).catch(e=>console.warn('Character preview model unavailable',e));
 function avatar(canvas,classId){if(!canvas)return;let el=canvas;if(el.tagName!=='CANVAS'){el=document.createElement('canvas');el.id=canvas.id;el.style.cssText=canvas.style.cssText;canvas.replaceWith(el)}el.width=176;el.height=196;el.style.width=el.id==='realm-avatar-preview'?'132px':'65px';el.style.height=el.id==='realm-avatar-preview'?'147px':'73px';const c=el.getContext('2d');if(!c)return;const bg=c.createRadialGradient(88,70,6,88,105,142);bg.addColorStop(0,classId==='mage'?'#343d64':'#244e4d');bg.addColorStop(1,'#0a1821');c.fillStyle=bg;c.fillRect(0,0,176,196);
