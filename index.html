@@ -461,8 +461,6 @@ const noviceSorceressSprite=new Image();
 noviceSorceressSprite.src='assets/characters/novice-sorceress.svg';
 const noviceSorcererSprite=new Image();
 noviceSorcererSprite.src='assets/characters/novice-sorcerer.svg';
-const noviceSorcererSprite=new Image();
-noviceSorcererSprite.src='assets/characters/novice-sorcerer.svg';
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',step=world?Math.sin(t*10)*Math.min(1,heroRunBlend):moving?Math.sin(t*10):0;
@@ -475,10 +473,31 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.translate(0,-sway*1.1-stride*3);
    if(hurt){ctx.translate(Math.sin(t*22)*2.5,0);ctx.rotate(-.07)}
    if(attacking){ctx.rotate(Math.sin(t*12)*.055)}
-   // Small breathing/weight-shift cycle; sprite silhouette stays sharp at mobile scale.
-   ctx.save();ctx.translate(Math.sin(t*2.2)*.45,-1);
-   ctx.rotate(step*.014);
-   ctx.drawImage(illustratedSprite,-53,-142,106,142);
+   // Split the illustrated sprite into independently animated regions, with no asset duplication.
+   // SVG source uses a fixed 120x160 viewBox; regions are sampled in native coordinates.
+   const run=Math.min(1,Math.abs(step)),breath=Math.sin(t*2.2);
+   const castMotion=channel?Math.sin(t*7)*.065:0;
+   const drawPart=(sx,sy,sw,sh,dx,dy,dw,dh)=>ctx.drawImage(illustratedSprite,sx,sy,sw,sh,dx,dy,dw,dh);
+   ctx.save();ctx.translate(breath*.35,-1);
+   // Cloak and boots: lateral swish while running, gentle drift while idle.
+   ctx.save();ctx.translate(step*2.4,Math.abs(step)*1.1);
+   ctx.transform(1,0,step*.015,1,0,0);
+   drawPart(0,90,120,70,-53,-62,106,62);
+   ctx.restore();
+   // Torso follows the step rhythm and slightly leans into casting.
+   ctx.save();ctx.translate(step*.65,0);ctx.rotate(step*.012+castMotion*.5);
+   drawPart(0,48,120,44,-53,-99,106,39);
+   ctx.restore();
+   // Face remains stable and readable while the lower costume moves.
+   ctx.save();ctx.translate(0,breath*.4);drawPart(0,0,120,48,-53,-142,106,43);ctx.restore();
+   // Hand and staff swing around the grip during attacks and spells.
+   if(channel||attacking){
+     const staffAngle=(attacking?Math.sin(t*12)*.15:Math.sin(t*7)*.09);
+     ctx.save();ctx.translate(39,-119);ctx.rotate(staffAngle);ctx.translate(-39,119);
+     // Overlay staff tip from the source to accentuate the action without changing collision.
+     drawPart(90,12,30,34,26,-131,27,30);
+     ctx.restore();
+   }
    ctx.restore();
    if(channel){
      ctx.save();ctx.globalCompositeOperation='screen';
