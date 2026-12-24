@@ -490,10 +490,16 @@ async function runPrologue(progress,preview=false){
  const advance=async(skip=false)=>{if(prologueBusy)return;prologueBusy=true;const next=skip?prologueScenes.length:step+1;const finished=next>=prologueScenes.length;const button=overlay.querySelector('#ashrealm-prologue-next');button.disabled=true;overlay.querySelector('#ashrealm-prologue-error').textContent='';
  try{
   if(preview){if(finished){stopAnimation();overlay.style.transition='opacity .55s ease';overlay.style.opacity='0';setTimeout(()=>overlay.remove(),550);window.__ashrealmPrologueActive=false}else{step=next;render()}return}
-  const current=JSON.parse(localStorage.getItem(key)||'{}');
-  const updated={...current,prologueStep:next,prologueComplete:finished};
-  const {error}=await sb.from('forest_characters').update({progress:updated,updated_at:new Date().toISOString()}).eq('id',character.id).eq('user_id',user.id);
+  // Read authoritative character state before changing the cinematic checkpoint.
+  // Never base a server write on an older browser cache from another session.
+  const {data:serverRow,error:readError}=await sb.from('forest_characters').select('progress').eq('id',character.id).eq('user_id',user.id).single();
+  if(readError||!serverRow)throw readError||Error('Персонаж не найден на сервере');
+  const current=serverRow.progress&&typeof serverRow.progress==='object'?serverRow.progress:{};
+  const savedStep=Number.isInteger(current.prologueStep)?current.prologueStep:0;
+  const updated={...current,prologueStep:Math.max(savedStep,next),prologueComplete:Boolean(current.prologueComplete||finished)};
+  const {data:savedRow,error}=await sb.from('forest_characters').update({progress:updated,updated_at:new Date().toISOString()}).eq('id',character.id).eq('user_id',user.id).select('id').single();
   if(error)throw error;
+  if(!savedRow)throw Error('Сервер не подтвердил сохранение пролога');
   localStorage.setItem(key,JSON.stringify(updated));localStorage.setItem(characterCachePrefix+character.id,JSON.stringify(updated));
   character.progress=updated;
   if(finished){stopAnimation();overlay.style.transition='opacity .55s ease';overlay.style.opacity='0';setTimeout(()=>overlay.remove(),550);window.__ashrealmPrologueActive=false;message('☁ Пролог завершён · '+character.nickname)}else{step=next;render()}
