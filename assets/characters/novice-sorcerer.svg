@@ -22,8 +22,8 @@
 <path d="M44 34 Q39 41 41 54 L47 58 M76 34 Q81 41 79 54 L73 58" fill="url(#hair)" stroke="#b18b81"/>
 <path d="M54 46 L53 57 Q60 65 67 57 L66 46" fill="url(#skin)"/>
 <!-- refined portrait: defined cheekbones, angular jaw, focused grey-green eyes -->
-<path d="M40 25 Q60 13 80 25 L79 43 Q77 51 70 55 L64 59 L56 59 L49 55 Q42 51 41 43Z" fill="url(#skin)" stroke="#986657" stroke-width=".9"/>
-<path d="M43 33 Q49 29 56 31 M65 31 Q72 29 78 33" fill="none" stroke="#4b3741" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M43 25 Q60 15 77 25 L77 43 Q75 51 68 55 Q60 59 52 55 Q45 51 43 43Z" fill="url(#skin)" stroke="#986657" stroke-width=".9"/>
+<path d="M43 33 Q49 29 56 31 M65 31 Q72 29 78 33" fill="none" stroke="#4b3741" stroke-width="2.15" stroke-linecap="round"/>
 <path d="M45 39 Q50 36.5 56 39.5 Q51 42.5 45 39Z M65 39.5 Q71 36.5 76 39 Q71 42.5 65 39.5Z" fill="#e9e2d5" stroke="#493f45" stroke-width="1"/>
 <ellipse cx="51" cy="39.5" rx="2.1" ry="2.35" fill="#5c8478"/><ellipse cx="70.5" cy="39.5" rx="2.1" ry="2.35" fill="#5c8478"/>
 <circle cx="51.3" cy="39.5" r="1.1" fill="#202f34"/><circle cx="70.8" cy="39.5" r="1.1" fill="#202f34"/>
@@ -35,9 +35,9 @@
 <path d="M45.5 43 Q47 47 50 48 M73 48 Q76 46 76.5 43" fill="none" stroke="#a96e60" stroke-width=".8" opacity=".48"/>
 <path d="M48 28 Q53 25 58 27 M65 27 Q71 25 75 28" fill="none" stroke="#fff0d6" stroke-width="1" opacity=".35"/>
 <path d="M45 45 Q47 49 51 50 M70 50 Q75 48 77 45" stroke="#8e655a" stroke-width="1.2" opacity=".55" fill="none"/>
-<path d="M54 55 Q60 57 67 55" stroke="#6f4b49" stroke-width="1.2" opacity=".65" fill="none"/>
+<path d="M55 54 Q60 55.5 66 54" stroke="#6f4b49" stroke-width="1.2" opacity=".65" fill="none"/>
 <!-- masculine swept-back layered cut, shorter sides and distinct crown volume -->
-<path d="M41 34 Q36 25 42 17 Q47 10 55 11 Q65 5 75 12 Q84 17 81 31 L78 38 L75 27 Q69 27 63 23 Q54 30 42 34Z" fill="url(#hair)" stroke="#b89587" stroke-width="1.1"/>
+<path d="M41 33 Q37 24 44 16 Q51 9 60 11 Q69 7 77 14 Q83 19 80 30 L78 36 L75 27 Q67 28 61 23 Q53 30 42 33Z" fill="url(#hair)" stroke="#b89587" stroke-width="1.1"/>
 <path d="M43 28 Q48 18 58 17 Q66 10 75 17 Q69 17 64 21 Q57 26 43 30Z" fill="#7b626c" opacity=".75"/>
 <path d="M44 20 Q50 13 56 14 M58 12 Q67 10 73 15 M73 17 Q79 20 79 28" fill="none" stroke="#c5a092" stroke-width="1.35" stroke-linecap="round" opacity=".85"/>
 <path d="M42 32 Q40 39 43 43 M78 32 Q80 39 77 44" fill="none" stroke="#51404c" stroke-width="2.5" stroke-linecap="round"/>
