@@ -676,6 +676,16 @@ function drawFireSorceressCostume(ctx,t,channel,step){
   ctx.quadraticCurveTo(23+sway*side,-16,28+sway*side,-23);
   ctx.quadraticCurveTo(39+sway*side,-13,34+sway*side,-3);ctx.fill();
   ctx.restore()}
+ // Phoenix collar joins the portrait neck to the bodice; no exposed old blue neckline.
+ ctx.fillStyle='#631e2a';ctx.strokeStyle='#ffd08a';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(-13,-91);ctx.quadraticCurveTo(-10,-101,-6,-103);
+ ctx.quadraticCurveTo(0,-97,6,-103);ctx.quadraticCurveTo(10,-101,13,-91);
+ ctx.quadraticCurveTo(0,-85,-13,-91);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#b84332';ctx.beginPath();ctx.moveTo(-8,-97);
+ ctx.quadraticCurveTo(0,-92,8,-97);ctx.lineTo(5,-88);
+ ctx.quadraticCurveTo(0,-85,-5,-88);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#ffb968';ctx.lineWidth=1.5;ctx.beginPath();
+ ctx.moveTo(-12,-91);ctx.lineTo(-16,-96);ctx.moveTo(12,-91);ctx.lineTo(16,-96);ctx.stroke();
  // Sculpted corset-like breastplate with curved golden ribs.
  ctx.fillStyle='#8b2630';ctx.strokeStyle=gold;ctx.lineWidth=1.6;
  ctx.beginPath();ctx.moveTo(-13,-89);ctx.quadraticCurveTo(0,-83,13,-89);
