@@ -1298,7 +1298,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide(
 #settings-fps{position:fixed;top:9px;left:9px;z-index:70;padding:5px 9px;border:1px solid #78a4a4;border-radius:7px;background:#071921d9;color:#aaf5d7;font:12px monospace;pointer-events:none}
 #settings-fps[hidden]{display:none}
 </style>
-<div id="settings-modal" hidden><section id="settings-panel" role="dialog" aria-modal="true" aria-label="Настройки игры">
+<button id="settings-open" type="button" hidden aria-label="Открыть настройки"></button><div id="settings-modal" hidden><section id="settings-panel" role="dialog" aria-modal="true" aria-label="Настройки игры">
 <div class="settings-head"><div><h2>⚙️ Настройки</h2><small>ASHREALM · ПАРАМЕТРЫ ИГРЫ</small></div><button id="settings-close" aria-label="Закрыть настройки" type="button">×</button></div>
 <nav class="settings-tabs" aria-label="Категории настроек">
 <button type="button" data-settings-tab="graphics" aria-selected="true">✦ Графика</button><button type="button" data-settings-tab="performance" aria-selected="false">⚡ FPS</button><button type="button" data-settings-tab="audio" aria-selected="false">♫ Звук</button><button type="button" data-settings-tab="interface" aria-selected="false">◈ Интерфейс</button><button type="button" data-settings-tab="network" aria-selected="false">◎ Сеть</button>
