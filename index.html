@@ -494,7 +494,9 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Weight shift, gait and casting overlays use the same movement intensity.
    const run=moveBlend,breath=Math.sin(t*2.2);
    ctx.save();ctx.translate(step*.7,breath*.55);
-   // First true rig layer: the cape swings behind the body, never over its limbs.
+   // All layers inherit the same torso lean; the cape adds its own trailing motion.
+   const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
+   ctx.rotate(step*.012+castLean*.035);
    const capeSprite=female?noviceSorceressCape:noviceSorcererCape;
    if(capeSprite.complete&&capeSprite.naturalWidth>0){
      ctx.save();
@@ -503,9 +505,6 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.drawImage(capeSprite,-53,-51,106,142);
      ctx.restore();
    }
-   // Gentle whole-body casting lean; keep the painted staff and hands attached.
-   const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
-   ctx.rotate(step*.012+castLean*.035);
    ctx.drawImage(illustratedSprite,-53,-142,106,142);
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
