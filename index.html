@@ -327,7 +327,8 @@ if(!progress)progress={heroClass:c.class_id,level:1,xp:0,gold:0,kills:0,learnedS
 const json=JSON.stringify(progress);
 sessionStorage.setItem(selectedKey,c.id);
 localStorage.setItem(ownerKey,user.id);
-if(local!==json){localStorage.setItem(key,json);location.reload();return}
+const bootKey='ashrealm_boot_character';const booted=sessionStorage.getItem(bootKey)===c.id;
+if(!booted){localStorage.setItem(key,json);sessionStorage.setItem(bootKey,c.id);location.reload();return}
 ready=true;gate.style.display='none';message('☁ '+c.nickname+' · онлайн');$('online-summary').textContent='☁ '+c.nickname;
 }
 let realmArcherRenderer=null;import('./reborn-archer.js?v=bow-release-8946372').then(m=>{realmArcherRenderer=m.drawLegacyArcher;previewAvatar()}).catch(e=>console.warn('Character preview model unavailable',e));
