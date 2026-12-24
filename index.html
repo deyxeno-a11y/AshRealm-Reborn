@@ -502,35 +502,74 @@ for(const gender of ['sorceress','sorcerer']){
   }
  }
 }
-function drawFireAscensionStaff(ctx,t,channel){
- // Drawn in the original 120x160 staff asset coordinates, within the same wrist pivot.
- ctx.save();
- ctx.lineCap='round';ctx.lineJoin='round';
- // Dark-red lacquered shaft with a gold spine.
- ctx.strokeStyle='#6c261f';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(103,139);ctx.lineTo(104,30);ctx.stroke();
- ctx.strokeStyle='#e7a34e';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(101.5,135);ctx.lineTo(102.5,32);ctx.stroke();
- for(let i=0;i<5;i++){const y=49+i*17;ctx.strokeStyle='#ffc875';ctx.lineWidth=1.5;
+function drawFireAscensionStaff(ctx,t,channel,castProgress=0){
+ // Animated phoenix staff in the original 120x160 SVG coordinate space.
+ // All effects inherit the wrist pivot, so the flames follow the casting gesture.
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const beat=.5+.5*Math.sin(t*(channel?17:6));
+ const charge=channel?(.65+.35*Math.sin(Math.PI*Math.max(0,Math.min(1,castProgress)))):.28;
+ const surge=channel?(castProgress>.54&&castProgress<.82?1:.55):.12;
+ // Heat spirals around the shaft during casting, without expensive blur filters.
+ if(channel)for(let i=0;i<3;i++){
+  const phase=t*6+i*Math.PI*2/3;
+  ctx.globalAlpha=.32+.22*beat;ctx.strokeStyle=i===1?'#ffdb79':'#f66b29';ctx.lineWidth=1.6;
+  ctx.beginPath();for(let j=0;j<=12;j++){
+   const y=118-j*7.4,x=103+Math.sin(phase+j*.8)*7*(.45+j/22);
+   if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+ // Forged shaft, golden spine and engraved runes.
+ ctx.strokeStyle='#67231d';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(103,139);ctx.lineTo(104,30);ctx.stroke();
+ ctx.strokeStyle='#efad53';ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(101,135);ctx.lineTo(102,31);ctx.stroke();
+ for(let i=0;i<5;i++){const y=48+i*17;ctx.strokeStyle=channel&&i%2?'#fff0a2':'#ffc875';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(100,y);ctx.lineTo(106,y-4);ctx.stroke();}
- // Forged phoenix prongs embrace the fire crystal.
+ // Three-pronged phoenix crown around the molten core.
  ctx.fillStyle='#a63222';ctx.strokeStyle='#ffcf77';ctx.lineWidth=1.7;
  ctx.beginPath();ctx.moveTo(96,39);ctx.lineTo(91,25);ctx.lineTo(97,12);
  ctx.lineTo(104,19);ctx.lineTo(111,12);ctx.lineTo(117,25);ctx.lineTo(112,39);
  ctx.lineTo(106,32);ctx.lineTo(102,32);ctx.closePath();ctx.fill();ctx.stroke();
- const pulse=.7+.3*Math.sin(t*(channel?13:5));
- ctx.globalAlpha=.23+.16*pulse;ctx.fillStyle='#ff7327';ctx.beginPath();ctx.arc(104,24,14+3*pulse,0,Math.PI*2);ctx.fill();
+ // Layered corona pulses and blooms on spell release.
+ for(let ring=2;ring>=0;ring--){
+  ctx.globalAlpha=(.08+charge*.13)*(3-ring)/3;
+  ctx.fillStyle=ring===0?'#ffe28a':ring===1?'#ffab38':'#f65b1d';
+  ctx.beginPath();ctx.arc(104,24,11+ring*8+beat*3+surge*5,0,Math.PI*2);ctx.fill();
+ }
  ctx.globalAlpha=1;
- ctx.fillStyle='#ff862b';ctx.strokeStyle='#ffe39b';ctx.lineWidth=1.5;
+ ctx.fillStyle='#ff7925';ctx.strokeStyle='#ffe5a1';ctx.lineWidth=1.7;
  ctx.beginPath();ctx.moveTo(104,10);ctx.lineTo(113,24);ctx.lineTo(104,36);ctx.lineTo(95,24);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#fff2b2';ctx.beginPath();ctx.moveTo(104,16);ctx.lineTo(108,24);ctx.lineTo(104,31);ctx.lineTo(100,24);ctx.closePath();ctx.fill();
- // Living flame is attached to the staff, so it follows attack and casting gestures.
- const flame=channel?1.4:1;
- for(let i=0;i<3;i++){const dx=(i-1)*5,wave=Math.sin(t*(channel?11:7)+i*2)*3;
-  ctx.fillStyle=i===1?'#ffd166':'#ff6b23';
-  ctx.beginPath();ctx.moveTo(104+dx-4,18);ctx.quadraticCurveTo(98+dx+wave,5,104+dx+wave,-3-(channel?8:2)-i*2);
-  ctx.quadraticCurveTo(111+dx+wave,8,104+dx+4,18);ctx.closePath();ctx.fill();}
- for(let i=0;i<(channel?7:3);i++){const rise=(t*(channel?26:13)+i*13)%40;
-  ctx.globalAlpha=(1-rise/40)*.85;ctx.fillStyle=i%2?'#ffe69a':'#ff8b35';
-  ctx.fillRect(104+Math.sin(i*3+t*2)*9,14-rise,2,3);}
+ ctx.fillStyle='#fff5c0';ctx.beginPath();ctx.moveTo(104,15);ctx.lineTo(109,24);ctx.lineTo(104,32);ctx.lineTo(99,24);ctx.closePath();ctx.fill();
+ // Turbulent flame tongues: two outer orange ribbons and a bright white-hot center.
+ const intensity=channel?1.55+surge*.65:.8;
+ for(let i=0;i<7;i++){
+  const offset=(i-3)*3.5,twist=Math.sin(t*(channel?17:9)+i*1.8)*5;
+  const tipY=14-intensity*(15+(i%3)*5)-beat*5;
+  ctx.globalAlpha=.68+(i%3)*.1;
+  ctx.fillStyle=i%3===0?'#ffe48b':i%2?'#ff7625':'#ffb63e';
+  ctx.beginPath();ctx.moveTo(104+offset-5,24);
+  ctx.bezierCurveTo(92+offset,8,112+offset+twist,tipY+10,104+offset+twist,tipY);
+  ctx.bezierCurveTo(109+offset+twist,tipY+12,112+offset,13,104+offset+5,24);
+  ctx.closePath();ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ // Orbiting hot fragments and upward sparks, stronger and faster during casting.
+ const count=channel?16:5;
+ for(let i=0;i<count;i++){
+  const rise=(t*(channel?42:16)+i*13.7)%66;
+  const x=104+Math.sin(t*3+i*2.399+rise*.08)*(7+rise*.3);
+  const y=14-rise;
+  ctx.globalAlpha=(1-rise/66)*(.45+charge*.55);
+  ctx.fillStyle=i%4===0?'#fff5c6':i%2?'#ffac45':'#ff6025';
+  const sz=i%5===0?3:1.8;ctx.fillRect(x,y,sz,sz*1.6);
+ }
+ // Brief concentric fire shockwaves as the casting motion reaches release.
+ if(channel&&castProgress>.54&&castProgress<.86){
+  const p=(castProgress-.54)/.32;
+  ctx.globalAlpha=(1-p)*.8;ctx.strokeStyle='#ffd27a';ctx.lineWidth=2.4*(1-p)+.5;
+  ctx.beginPath();ctx.ellipse(104,23,10+p*37,7+p*25,0,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=(1-p)*.48;ctx.strokeStyle='#ff6927';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(104,23,7+p*27,5+p*19,0,0,Math.PI*2);ctx.stroke();
+ }
  ctx.restore();
 }
 function drawFireAscensionAura(ctx,t,channel,moveBlend){
@@ -878,7 +917,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      if(fireMageVariant||fireAscensionPreview){
        ctx.save();ctx.translate((-rightShoulder-16)*scaleX,-58*scaleY);
        ctx.scale(106/120,142/160);
-       drawFireAscensionStaff(ctx,t,channel);
+       drawFireAscensionStaff(ctx,t,channel,castPhase);
        ctx.restore();
      }else ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
      ctx.restore();
