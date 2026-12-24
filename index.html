@@ -516,6 +516,22 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.fillStyle='#f3d3ae';ctx.fillRect(-7,-106,2,1);ctx.fillRect(6,-106,2,1);
  ctx.fillStyle='#ad7c64';ctx.fillRect(-1,-103,2,3);
  ctx.strokeStyle='#8b5b50';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-98);ctx.quadraticCurveTo(0,female?-96:-97,3,-98);ctx.stroke();
+ // Metallic embroidery and gemwork catch the light even at normal gameplay scale.
+ ctx.save();ctx.globalAlpha=.78+.16*Math.sin(t*2.4);
+ ctx.strokeStyle=female?'#d5c7a0':'#b9c7bb';ctx.lineWidth=1.35;
+ for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*(female?15:20),-43);ctx.quadraticCurveTo(side*(female?20:26),-26,side*(female?23:29),-13);ctx.stroke();
+ ctx.fillStyle='#d5b983';ctx.beginPath();ctx.arc(side*(female?19:24),-22,2,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle='#8ce1d4';ctx.shadowColor='#8ce1d4';ctx.shadowBlur=channel?13:5;
+ ctx.beginPath();ctx.moveTo(0,-68);ctx.lineTo(4,-63);ctx.lineTo(0,-58);ctx.lineTo(-4,-63);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.restore();
+ // Subtle trailing robe accents and a separate casting-hand aura.
+ if(channel){const handX=female?-17:-24,handY=-47;
+ const aura=ctx.createRadialGradient(handX,handY,1,handX,handY,female?18:22);
+ aura.addColorStop(0,'#d5fff4aa');aura.addColorStop(1,'#7bdac000');
+ ctx.fillStyle=aura;ctx.beginPath();ctx.arc(handX,handY,female?18:22,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#c5f8e6';ctx.lineWidth=1.3;ctx.globalAlpha=.65+.2*Math.sin(t*10);
+ ctx.beginPath();ctx.ellipse(handX,handY,11+Math.sin(t*8)*2,4,Math.sin(t*3)*.3,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ }
  // Staff movement is visual-only; damage, timing and hit logic remain unchanged.
  ctx.save();ctx.translate(female?25:31,-9);
  ctx.rotate(attacking?Math.sin(t*12)*(female?.28:.48):channel?Math.sin(t*6)*(female?.19:.12):0);
