@@ -511,9 +511,36 @@ async function runPrologue(progress,preview=false){
 }
 function message(s){msg.textContent=s}
 function showAuth(){gate.style.display='flex';$('realm-auth').hidden=false;$('realm-characters').hidden=true;ready=false;character=null;clearTimeout(timer)}
-async function save(){if(!ready||!character||busy||!dirty)return;busy=true;dirty=false;const id=character.id;try{const progress=JSON.parse(localStorage.getItem(key)||'null');if(!progress)return;const {data,error}=await sb.from('forest_characters').update({progress,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',user.id).select('id').single();if(error)throw error;if(!data)throw Error('Сервер не подтвердил сохранение');message('☁ Персонаж сохранён на сервере')}catch(e){dirty=true;message('⚠ Сохранение не удалось: '+e.message)}finally{busy=false;if(dirty&&ready&&character?.id===id){clearTimeout(timer);timer=setTimeout(save,5000)}}}
-function queueSave(){if(!ready)return;dirty=true;clearTimeout(timer);timer=setTimeout(save,1200)}
+async function save(){
+ if(!ready||!character||busy||!dirty||window.__ashrealmPrologueActive)return;
+ const id=character.id;
+ if(sessionStorage.getItem(selectedKey)!==id||sessionStorage.getItem('ashrealm_boot_character')!==id)return;
+ busy=true;dirty=false;
+ try{
+  const raw=localStorage.getItem(key);
+  if(!raw)throw Error('Локальное сохранение отсутствует');
+  const progress=JSON.parse(raw);
+  if(!progress||typeof progress!=='object'||Array.isArray(progress))throw Error('Некорректное сохранение');
+  // Do not overwrite cinematic checkpoints with an older gameplay snapshot.
+  const {data:serverRow,error:readError}=await sb.from('forest_characters').select('progress').eq('id',id).eq('user_id',user.id).single();
+  if(readError||!serverRow)throw readError||Error('Персонаж не найден');
+  const server=serverRow.progress&&typeof serverRow.progress==='object'?serverRow.progress:{};
+  const merged={...progress,prologueStep:Math.max(Number(server.prologueStep)||0,Number(progress.prologueStep)||0),prologueComplete:Boolean(server.prologueComplete||progress.prologueComplete)};
+  if(!ready||character?.id!==id||sessionStorage.getItem(selectedKey)!==id){dirty=true;return}
+  const {data,error}=await sb.from('forest_characters').update({progress:merged,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',user.id).select('id').single();
+  if(error)throw error;
+  if(!data)throw Error('Сервер не подтвердил сохранение');
+  localStorage.setItem(characterCachePrefix+id,JSON.stringify(merged));
+  character.progress=merged;
+  // A newer gameplay snapshot arrived while this request was in flight.
+  if(localStorage.getItem(key)!==raw)dirty=true;
+  message('☁ Персонаж сохранён на сервере');
+ }catch(e){dirty=true;message('⚠ Сохранение не удалось: '+e.message)}
+ finally{busy=false;if(dirty&&ready&&character?.id===id){clearTimeout(timer);timer=setTimeout(save,5000)}}
+}
+function queueSave(){if(!ready||window.__ashrealmPrologueActive)return;dirty=true;clearTimeout(timer);timer=setTimeout(save,1200)}
 window.addEventListener('ashrealm-progress-saved',queueSave);
+window.addEventListener('online',()=>{if(ready&&dirty){clearTimeout(timer);timer=setTimeout(save,300)}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ready){dirty=true;clearTimeout(timer);save()}});
 async function choose(c){ready=false;character=c;const local=localStorage.getItem(key),owner=localStorage.getItem(ownerKey),active=sessionStorage.getItem(selectedKey);
 let progress=c.progress&&Object.keys(c.progress).length?c.progress:null;
