@@ -1080,6 +1080,14 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    if(fireMageVariant||fireAscensionPreview){ctx.save();ctx.translate((leftElbowX-leftShoulder)*scaleX,(leftElbowY-58)*scaleY+8);drawFireSleeveArmor(ctx,'left',female);ctx.restore()}
    ctx.restore();
    ctx.restore();
+   // Female phoenix mask/face is the frontmost layer: arm and staff animations
+   // must never paint old sleeve or torso pixels across the cheeks or mask.
+   if(female&&(fireMageVariant||fireAscensionPreview)&&illustratedSprite.complete&&illustratedSprite.naturalWidth>0){
+     ctx.save();ctx.beginPath();
+     ctx.ellipse(0,-105,12.5,16.5,0,0,Math.PI*2);ctx.clip();
+     ctx.drawImage(illustratedSprite,-53,-142,106,142);
+     ctx.restore();
+   }
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionAura(ctx,t,channel,moveBlend);
    // The articulated limbs and staff are rendered only by their rig layers.
    if(channel){
