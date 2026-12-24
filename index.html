@@ -554,9 +554,9 @@ window.addEventListener('online',()=>{if(ready&&dirty){clearTimeout(timer);timer
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ready){dirty=true;clearTimeout(timer);save()}});
 // Heartbeats arm the server session while playing. If Android kills the page,
 // heartbeats stop and the server clock continues without relying on pagehide.
-let farmHeartbeatBusy=false;
+let farmHeartbeatBusy=false, farmResumePending=false;
 async function heartbeatBackgroundFarm(){
- if(!ready||!character||document.hidden||window.__ashrealmPrologueActive||farmHeartbeatBusy)return;
+ if(!ready||!character||document.hidden||window.__ashrealmPrologueActive||farmHeartbeatBusy||farmResumePending)return;
  farmHeartbeatBusy=true;
  try{
   const {error}=await sb.rpc('forest_farm_heartbeat',{p_character_id:character.id});
@@ -569,6 +569,7 @@ setInterval(heartbeatBackgroundFarm,15000);
 let farmTransition=Promise.resolve();
 async function switchBackgroundFarm(active){
  if(!ready||!character||window.__ashrealmPrologueActive)return;
+ if(!active)farmResumePending=true;
  const id=character.id;
  farmTransition=farmTransition.catch(()=>{}).then(async()=>{
   if(!ready||character?.id!==id)return;
@@ -588,7 +589,7 @@ async function switchBackgroundFarm(active){
    character.progress=row.progress;
    if(Number(data?.kills)>0){message('☁ Фоновый фарм: '+data.kills+' мобов · +'+data.xp+' опыта · +'+data.gold+' золота');setTimeout(()=>location.reload(),1100)}
   }
- }).catch(e=>message('⚠ Фоновый фарм: '+e.message));
+ }).catch(e=>message('⚠ Фоновый фарм: '+e.message)).finally(()=>{if(!active){farmResumePending=false;heartbeatBackgroundFarm()}});
  return farmTransition;
 }
 document.addEventListener('visibilitychange',()=>{if(ready)switchBackgroundFarm(document.hidden)});
