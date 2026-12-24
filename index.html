@@ -315,11 +315,18 @@ const $=id=>document.getElementById(id),gate=$('realm-gate'),msg=$('realm-gate-m
 let user=null,character=null,ready=false,busy=false,dirty=false,timer=null,refreshInFlight=false,creatingCharacter=false;
 const key='ashrealm_forest_v1',ownerKey='ashrealm_save_owner',selectedKey='ashrealm_selected_character',characterCachePrefix='ashrealm_character_cache_v2_';
 const prologueScenes=[
-['ПРОЛОГ · ПОСЛЕДНИЙ ОГОНЬ','Когда погас последний огонь, мир не погиб. Он начал забывать самого себя.','Пробудиться'],
-['ДРЕВНИЙ АЛТАРЬ','Ты открываешь глаза у древнего алтаря. Ветер несёт пепел, а в камне едва теплится изумрудная искра.','Осмотреть алтарь'],
-['ХРАНИТЕЛЬНИЦА ПЕПЛА','«Ты проснулся… Значит, искра ещё жива. Я уже не надеялась увидеть кого-то из вашего рода».','Выслушать'],
-['ПЕРВОЕ ИСПЫТАНИЕ','«За стенами Эшгарда пробуждается тьма. Возьми своё оружие. Сначала научись слышать мир — потом сражаться».','Взять оружие'],
-['НАЧАЛО ПУТИ','«Иди в Эшгард, путник. Там тебя ждут ответы. А теперь — твоя история начинается».','Начать путешествие']
+['ПРОЛОГ · ПОСЛЕДНИЙ ОГОНЬ','Когда погас последний огонь, мир не погиб. Он начал забывать самого себя. Люди назвали ту ночь Пепельным затмением.','Узнать, что случилось'],
+['НОЧЬ ЗАТМЕНИЯ','Над Эшгардом раскололось небо. Из разлома хлынул пепел, а знакомые улицы погрузились во мрак. Даже колокола замолчали.','Смотреть дальше'],
+['ЗАБЫТЫЕ ИМЕНА','Прошли годы. Дороги заросли, башни опустели. Уцелевшие шептали: однажды кто-то услышит зов последней искры.','Услышать зов'],
+['ШЁПОТ ПОД КАМНЕМ','«Проснись…» Голос доносится будто из глубины земли. Ты не помнишь своего прошлого. Лишь холодный камень под ладонью и свет сквозь закрытые веки.','Открыть глаза'],
+['ДРЕВНИЙ АЛТАРЬ','Ты приходишь в себя у алтаря среди руин. Изумрудный кристалл пульсирует в такт твоему сердцу. На его гранях вспыхивают неизвестные символы.','Коснуться кристалла'],
+['ИСКРА ПАМЯТИ','В одно мгновение перед глазами проносятся образы: горящий город, бегущие люди и силуэт у закрывающихся врат. Потом всё исчезает.','Отступить от алтаря'],
+['ХРАНИТЕЛЬНИЦА ПЕПЛА','Из тумана выходит женщина в светлом плаще. «Ты проснулся… Значит, искра ещё жива. Я уже не надеялась увидеть кого-то из вашего рода».','Спросить, кто она'],
+['ПОСЛЕДНЯЯ ХРАНИТЕЛЬНИЦА','«Я берегу этот алтарь с ночи Затмения. Не спрашивай пока, кем ты был. Важно то, кем ты решишь стать. Тьма уже почувствовала твоё пробуждение».','Спросить о тьме'],
+['ТЕНИ ЗА СТЕНОЙ','«В лесах появляются искажённые существа. Они идут на свет кристалла. Скоро их станет больше. Но тебе ещё рано бросать вызов самому Разлому».','Выслушать совет'],
+['ПЕРВОЕ ОРУЖИЕ','Хранительница кладёт рядом оружие. «Оно не вернёт твою память, но поможет выжить. Почувствуй его вес. Твой первый бой должен быть осознанным».','Взять оружие'],
+['ДОРОГА В ЭШГАРД','«За холмами лежит Эшгард. Найди там тех, кто ещё помнит старые клятвы. Не верь каждому голосу — некоторые зовут из самой Бездны».','Повернуться к дороге'],
+['НАЧАЛО ПУТИ','Ветер стихает. Изумрудная искра остаётся позади, а впереди виднеются огни города. Ты делаешь первый шаг в мире, который ещё не знает твоего имени.','Начать путешествие']
 ];
 const prologueArtStyles=document.createElement('style');
 prologueArtStyles.textContent=`
@@ -364,8 +371,8 @@ async function runPrologue(progress,preview=false){
  overlay.innerHTML='<section style="width:min(540px,100%);border:1px solid #b79a60;border-radius:18px;padding:clamp(22px,6vw,42px);background:linear-gradient(160deg,#1b292c,#0b151b);box-shadow:0 20px 90px #000b;text-align:center"><div id="ashrealm-prologue-art"><canvas id="ashrealm-prologue-canvas"></canvas></div><div id="ashrealm-prologue-counter" style="color:#b7a37b;font:12px system-ui;letter-spacing:2px"></div><h2 id="ashrealm-prologue-title" style="color:#e9c886;font-size:clamp(22px,5vw,31px);letter-spacing:1px"></h2><p id="ashrealm-prologue-text" style="line-height:1.75;font-size:17px;min-height:110px"></p><button id="ashrealm-prologue-next" style="width:100%;padding:14px;margin-top:12px;background:#4d3b24;color:#fff1d0;border:1px solid #c7a56d;border-radius:10px;font-size:16px"></button><button id="ashrealm-prologue-skip" style="margin-top:15px;background:none;border:0;color:#a7a8a4;font-size:13px">Пропустить вступление</button><div id="ashrealm-prologue-error" style="color:#ffb8a8;font:12px system-ui;margin-top:10px"></div></section>';
  document.body.append(overlay);
  const stopAnimation=prologueAnimation(overlay.querySelector('#ashrealm-prologue-canvas'),()=>step);
- const render=()=>{const scene=prologueScenes[step];overlay.querySelector('#ashrealm-prologue-counter').textContent='ASHREALM · '+(step+1)+' / '+prologueScenes.length;overlay.querySelector('#ashrealm-prologue-title').textContent=scene[0];overlay.querySelector('#ashrealm-prologue-text').textContent=scene[1];overlay.querySelector('#ashrealm-prologue-next').textContent=scene[2]};
- const advance=async(skip=false)=>{if(prologueBusy)return;prologueBusy=true;const next=skip?prologueScenes.length:step+1;const finished=next>=prologueScenes.length;const button=overlay.querySelector('#ashrealm-prologue-next');button.disabled=true;overlay.querySelector('#ashrealm-prologue-error').textContent='';
+ let sceneReadyAt=0;const render=()=>{const scene=prologueScenes[step];sceneReadyAt=Date.now()+4000;overlay.querySelector('#ashrealm-prologue-counter').textContent='ASHREALM · '+(step+1)+' / '+prologueScenes.length;overlay.querySelector('#ashrealm-prologue-title').textContent=scene[0];const para=overlay.querySelector('#ashrealm-prologue-text');para.textContent=scene[1];para.style.animation='none';void para.offsetWidth;para.style.animation='ashText .6s ease-out';const btn=overlay.querySelector('#ashrealm-prologue-next');btn.textContent=scene[2];btn.disabled=true;setTimeout(()=>{if(overlay.isConnected&&Date.now()>=sceneReadyAt-30&&!prologueBusy)btn.disabled=false},4050)};
+ const advance=async(skip=false)=>{if(prologueBusy||(!skip&&Date.now()<sceneReadyAt))return;prologueBusy=true;const next=skip?prologueScenes.length:step+1;const finished=next>=prologueScenes.length;const button=overlay.querySelector('#ashrealm-prologue-next');button.disabled=true;overlay.querySelector('#ashrealm-prologue-error').textContent='';
  try{
   if(preview){if(finished){stopAnimation();overlay.remove();window.__ashrealmPrologueActive=false}else{step=next;render()}return}
   const current=JSON.parse(localStorage.getItem(key)||'{}');
@@ -376,7 +383,7 @@ async function runPrologue(progress,preview=false){
   character.progress=updated;
   if(finished){stopAnimation();overlay.remove();window.__ashrealmPrologueActive=false;message('☁ Пролог завершён · '+character.nickname)}else{step=next;render()}
  }catch(e){overlay.querySelector('#ashrealm-prologue-error').textContent='Не удалось сохранить вступление: '+e.message}
- finally{prologueBusy=false;button.disabled=false}};
+ finally{prologueBusy=false;if(Date.now()>=sceneReadyAt)button.disabled=false}};
  overlay.querySelector('#ashrealm-prologue-next').onclick=()=>advance();
  overlay.querySelector('#ashrealm-prologue-skip').onclick=()=>advance(true);
  render();
