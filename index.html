@@ -456,19 +456,19 @@ function journeyBlend(){const border=150+9000,transition=1400;const t=Math.max(0
  for(let i=0;i<5;i++){const yy=-42-((t*19+i*23)%87);ctx.fillStyle=i%2?'#ffcf72':'#ff7935';ctx.fillRect(29+Math.sin(t*2+i*3)*12,yy,2,3)}
  ctx.restore();
 }
-function drawNoviceMage(ctx,x,y,t,casting,female){
+function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
- const world=ctx===g,step=world?Math.sin(t*10)*Math.min(1,heroRunBlend):0,active=casting||(world&&mageCastUntil>t);
+ const world=ctx===g,moving=previewAction==='run',step=world?Math.sin(t*10)*Math.min(1,heroRunBlend):moving?Math.sin(t*10):0,active=casting||(world&&mageCastUntil>t),hurt=previewAction==='hurt',attacking=previewAction==='attack',spell=previewAction==='cast';
  if(world){ctx.scale(mageFacing<0?-1:1,1);if(heroHurt>0)ctx.translate(Math.sin(heroHurt*38)*3,0)}
- ctx.translate(0,-Math.sin(t*2.4)*1.1-Math.abs(step)*1.4);
+ ctx.translate(0,-Math.sin(t*2.4)*1.1-Math.abs(step)*3.2);if(hurt){ctx.translate(Math.sin(t*22)*2.5,0);ctx.rotate(-.07)}
  // A grounded apprentice silhouette: cloth, leather, no elemental emblems.
  const robe=ctx.createLinearGradient(-26,-95,26,-5);robe.addColorStop(0,'#405b63');robe.addColorStop(.52,'#29434c');robe.addColorStop(1,'#152d36');
  ctx.fillStyle='#26353c';ctx.beginPath();ctx.moveTo(-18,-82);ctx.lineTo(-31,-13);ctx.lineTo(-14,-9);ctx.lineTo(0,-16);ctx.lineTo(16,-9);ctx.lineTo(30,-13);ctx.lineTo(17,-82);ctx.fill();
- for(const side of [-1,1]){ctx.save();ctx.translate(side*9,-22);ctx.rotate(step*side*.12);ctx.fillStyle='#242b30';ctx.fillRect(-5,0,10,20);ctx.fillStyle='#654b37';ctx.fillRect(-6,12,12,8);ctx.restore()}
+ for(const side of [-1,1]){ctx.save();ctx.translate(side*9,-22);ctx.rotate(step*side*.25);ctx.fillStyle='#242b30';ctx.fillRect(-5,0,10,20);ctx.fillStyle='#654b37';ctx.fillRect(-6,12,12,8);ctx.restore()}
  ctx.fillStyle=robe;ctx.strokeStyle='#87998c';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-17,-86);ctx.quadraticCurveTo(-29,-67,-26,-41);ctx.lineTo(-29,-9);ctx.lineTo(-11,-14);ctx.lineTo(0,-8);ctx.lineTo(11,-14);ctx.lineTo(29,-9);ctx.lineTo(26,-41);ctx.quadraticCurveTo(29,-67,17,-86);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#95724b';ctx.fillRect(-19,-49,38,6);ctx.fillStyle='#d0b37a';ctx.fillRect(-4,-50,8,8);
  ctx.fillStyle='#354c53';ctx.beginPath();ctx.moveTo(-15,-89);ctx.lineTo(0,-68);ctx.lineTo(15,-89);ctx.lineTo(8,-95);ctx.lineTo(0,-84);ctx.lineTo(-8,-95);ctx.closePath();ctx.fill();
- for(const side of [-1,1]){ctx.save();ctx.translate(side*20,-78);ctx.rotate(side*(active?.25:.05)+step*.12);ctx.fillStyle='#344c55';ctx.fillRect(-6,0,12,30);ctx.fillStyle='#c99d78';ctx.beginPath();ctx.ellipse(0,32,5,7,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+ for(const side of [-1,1]){ctx.save();ctx.translate(side*20,-78);ctx.rotate(side*(active?.25:.05)+step*.19+(attacking?Math.sin(t*12)*.28:0)+(spell?Math.sin(t*5)*.16:0));ctx.fillStyle='#344c55';ctx.fillRect(-6,0,12,30);ctx.fillStyle='#c99d78';ctx.beginPath();ctx.ellipse(0,32,5,7,0,0,Math.PI*2);ctx.fill();ctx.restore()}
  // Face and hair deliberately differ between the male and female models.
  ctx.fillStyle='#d4a782';ctx.beginPath();ctx.ellipse(0,-105,female?12:13,17,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=female?'#513b32':'#382f2c';ctx.beginPath();ctx.moveTo(-14,-111);ctx.quadraticCurveTo(-16,-133,0,-132);ctx.quadraticCurveTo(18,-131,14,-110);ctx.lineTo(10,-119);ctx.quadraticCurveTo(0,-115,-11,-119);ctx.closePath();ctx.fill();
@@ -477,10 +477,11 @@ function drawNoviceMage(ctx,x,y,t,casting,female){
  ctx.fillStyle='#253b3f';ctx.fillRect(-8,-107,4,2);ctx.fillRect(5,-107,4,2);
  ctx.strokeStyle='#79533e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-98);ctx.quadraticCurveTo(0,-96,3,-98);ctx.stroke();
  // Apprentice's wooden staff and restrained neutral magic.
- ctx.strokeStyle='#77583d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(27,-8);ctx.lineTo(28,-113);ctx.stroke();
+ ctx.save();ctx.translate(27,-8);ctx.rotate(attacking?Math.sin(t*12)*.45:spell?Math.sin(t*5)*.14:0);ctx.strokeStyle='#77583d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-105);ctx.stroke();
  ctx.strokeStyle='#c9a76d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(24,-113);ctx.lineTo(28,-123);ctx.lineTo(32,-113);ctx.stroke();
  const glow=ctx.createRadialGradient(28,-122,1,28,-122,active?23:12);glow.addColorStop(0,'#d5f7e4');glow.addColorStop(.4,'#80b9ac88');glow.addColorStop(1,'#80b9ac00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(28,-122,active?23:12,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#b9e2c8';ctx.beginPath();ctx.arc(28,-122,active?5:3,0,Math.PI*2);ctx.fill();
+ if(spell){for(let i=0;i<4;i++){const a=t*3+i*Math.PI/2;ctx.fillStyle='#a6e6da';ctx.beginPath();ctx.arc(1+Math.cos(a)*19,-114+Math.sin(a)*15,2.5,0,Math.PI*2);ctx.fill()}}ctx.restore();
  ctx.restore();
 }
 window.drawRealmNoviceMage=drawNoviceMage;
@@ -1661,7 +1662,7 @@ try{const off=document.createElement('canvas');off.width=500;off.height=500;cons
 let realmMagePreviewAction='idle';
 function renderMageDuoPreview(time){
  const gate=document.getElementById('realm-gate'),visible=gate&&gate.style.display!=='none'&&!document.getElementById('realm-characters').hidden&&document.getElementById('realm-class').value==='mage'&&typeof window.drawRealmNoviceMage==='function';
- if(visible){for(const gender of ['male','female']){const canvas=document.getElementById('realm-mage-'+gender),ctx=canvas?.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,176,196);const bg=ctx.createRadialGradient(88,88,4,88,110,130);bg.addColorStop(0,'#3b5556');bg.addColorStop(1,'#101d29');ctx.fillStyle=bg;ctx.fillRect(0,0,176,196);ctx.save();ctx.translate(88,164);ctx.scale(1.05,1.05);const phase=time/1000,action=realmMagePreviewAction;const moving=action==='run',active=action==='attack'||action==='cast';ctx.save();if(moving)ctx.translate(Math.sin(phase*11)*2,Math.abs(Math.sin(phase*11))*-2);if(action==='hurt')ctx.translate(Math.sin(phase*19)*3,0);window.drawRealmNoviceMage(ctx,0,0,phase,active,gender==='female');ctx.restore();if(active){ctx.strokeStyle=action==='cast'?'#b9e2c8':'#e8cb8a';ctx.lineWidth=2;ctx.globalAlpha=.55+.4*Math.sin(phase*8)**2;ctx.beginPath();ctx.arc(27,-120,10+6*Math.sin(phase*7)**2,0,Math.PI*2);ctx.stroke()}ctx.restore()}}
+ if(visible){for(const gender of ['male','female']){const canvas=document.getElementById('realm-mage-'+gender),ctx=canvas?.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,176,196);const bg=ctx.createRadialGradient(88,88,4,88,110,130);bg.addColorStop(0,'#3b5556');bg.addColorStop(1,'#101d29');ctx.fillStyle=bg;ctx.fillRect(0,0,176,196);ctx.save();ctx.translate(88,164);ctx.scale(1.05,1.05);const phase=time/1000,action=realmMagePreviewAction;const moving=action==='run',active=action==='attack'||action==='cast';ctx.save();if(moving)ctx.translate(Math.sin(phase*11)*2,Math.abs(Math.sin(phase*11))*-2);if(action==='hurt')ctx.translate(Math.sin(phase*19)*3,0);window.drawRealmNoviceMage(ctx,0,0,phase,active,gender==='female',action);ctx.restore();if(active){ctx.strokeStyle=action==='cast'?'#b9e2c8':'#e8cb8a';ctx.lineWidth=2;ctx.globalAlpha=.55+.4*Math.sin(phase*8)**2;ctx.beginPath();ctx.arc(27,-120,10+6*Math.sin(phase*7)**2,0,Math.PI*2);ctx.stroke()}ctx.restore()}}
  requestAnimationFrame(renderMageDuoPreview);
 }
 requestAnimationFrame(renderMageDuoPreview);
