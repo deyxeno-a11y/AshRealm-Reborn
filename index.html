@@ -502,6 +502,29 @@ for(const gender of ['sorceress','sorcerer']){
   }
  }
 }
+function drawFireAscensionCape(ctx,t,step,female){
+ // Replace the apprentice's original blue cape, keeping its existing animated pivot.
+ ctx.save();ctx.translate(0,-91);ctx.rotate(Math.sin(t*3.1)*.018+step*.055);
+ const wind=Math.sin(t*2.7)*2+step*3;
+ ctx.fillStyle='#a72d20';ctx.strokeStyle='#e8a451';ctx.lineWidth=1.7;
+ ctx.beginPath();ctx.moveTo(-19,-35);ctx.quadraticCurveTo(0,-41,19,-35);
+ ctx.bezierCurveTo(25,-6,31+wind,34,22+wind,77);
+ ctx.quadraticCurveTo(10+wind,66,0,79);
+ ctx.quadraticCurveTo(-10+wind,66,-22+wind,77);
+ ctx.bezierCurveTo(-31+wind,34,-25,-6,-19,-35);ctx.closePath();ctx.fill();ctx.stroke();
+ // Deep red silk center and gold feather-like flame borders.
+ ctx.fillStyle='#dc4c24';ctx.beginPath();ctx.moveTo(-12,-29);ctx.quadraticCurveTo(0,-34,12,-29);
+ ctx.lineTo(16+wind*.7,66);ctx.lineTo(0,73);ctx.lineTo(-16+wind*.7,66);ctx.closePath();ctx.fill();
+ for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
+  ctx.strokeStyle='#ffad4f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(17,-19);
+  ctx.quadraticCurveTo(25,15,23+wind*side,48);ctx.lineTo(19+wind*side,67);ctx.stroke();
+  ctx.fillStyle='#ff9c35';ctx.beginPath();ctx.moveTo(20+wind*side,69);
+  ctx.quadraticCurveTo(27+wind*side,51,20+wind*side,42);
+  ctx.quadraticCurveTo(31+wind*side,55,24+wind*side,75);ctx.closePath();ctx.fill();ctx.restore();
+ }
+ ctx.strokeStyle='#ffd88b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-27);ctx.lineTo(-5,-15);ctx.lineTo(0,-7);ctx.lineTo(5,-15);ctx.closePath();ctx.stroke();
+ ctx.restore();
+}
 function drawFireAscensionCostume(ctx,t,female,channel){
  // Fire ascension: a costume overlay on the existing illustrated and animated mage.
  // Keep the original face, hair, arms, staff and animation rig untouched.
@@ -645,7 +668,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
    ctx.rotate(step*.018+castLean*.035);
    const capeSprite=female?noviceSorceressCape:noviceSorcererCape;
-   if(capeSprite.complete&&capeSprite.naturalWidth>0){
+   if(fireMageVariant||fireAscensionPreview)drawFireAscensionCape(ctx,t,step,female);
+   else if(capeSprite.complete&&capeSprite.naturalWidth>0){
      ctx.save();
      ctx.translate(0,-91);
      ctx.rotate(Math.sin(t*3.1)*.018+step*.055);
