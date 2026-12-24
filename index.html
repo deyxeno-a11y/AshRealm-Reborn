@@ -461,6 +461,8 @@ const noviceSorceressSprite=new Image();
 noviceSorceressSprite.src='assets/characters/novice-sorceress.svg';
 const noviceSorcererSprite=new Image();
 noviceSorcererSprite.src='assets/characters/novice-sorcerer.svg';
+const noviceSorcererSprite=new Image();
+noviceSorcererSprite.src='assets/characters/novice-sorcerer.svg';
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',step=world?Math.sin(t*10)*Math.min(1,heroRunBlend):moving?Math.sin(t*10):0;
