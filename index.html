@@ -602,7 +602,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.translate((gripX-rightShoulder)*scaleX,(gripY-58)*scaleY);
      // Staff pivots at the grip while the forearm remains its parent.
      // Aim forward during the strike and return to the resting angle.
-     ctx.rotate(.13-windup*.12+gesture*(isMeteor?.27:isStorm?.34:.43));
+     ctx.rotate(.13-windup*.12+gesture*(isMeteor?.90:isStorm?1.00:1.12));
      ctx.translate(-(gripX-rightShoulder)*scaleX,-(gripY-58)*scaleY);
      ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
      ctx.restore();
