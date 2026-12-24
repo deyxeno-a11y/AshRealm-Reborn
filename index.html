@@ -456,12 +456,29 @@ function journeyBlend(){const border=150+9000,transition=1400;const t=Math.max(0
  for(let i=0;i<5;i++){const yy=-42-((t*19+i*23)%87);ctx.fillStyle=i%2?'#ffcf72':'#ff7935';ctx.fillRect(29+Math.sin(t*2+i*3)*12,yy,2,3)}
  ctx.restore();
 }
+// Asset-based character renderer: illustration loads once; legacy Canvas figure remains as fallback.
+const noviceSorceressSprite=new Image();
+noviceSorceressSprite.src='assets/characters/novice-sorceress.svg';
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',step=world?Math.sin(t*10)*Math.min(1,heroRunBlend):moving?Math.sin(t*10):0;
  const active=casting||(world&&mageCastUntil>t),hurt=previewAction==='hurt',attacking=previewAction==='attack',spell=previewAction==='cast',channel=active||spell;
  if(world){ctx.scale(mageFacing<0?-1:1,1);if(heroHurt>0)ctx.translate(Math.sin(heroHurt*38)*3,0)}
  const sway=Math.sin(t*2.1),attackPulse=attacking?Math.sin(t*12):channel?Math.sin(t*8):0;
+ if(female&&noviceSorceressSprite.complete&&noviceSorceressSprite.naturalWidth>0){
+   ctx.translate(0,-sway*1.1-Math.abs(step)*3);
+   if(hurt){ctx.translate(Math.sin(t*22)*2.5,0);ctx.rotate(-.07)}
+   ctx.drawImage(noviceSorceressSprite,-53,-142,106,142);
+   if(channel){
+     ctx.save();ctx.globalCompositeOperation='screen';
+     const pulse=.6+.4*Math.sin(t*9),halo=ctx.createRadialGradient(39,-120,1,39,-120,26);
+     halo.addColorStop(0,'rgba(164,255,231,'+(.4*pulse)+')');halo.addColorStop(1,'rgba(76,209,212,0)');
+     ctx.fillStyle=halo;ctx.beginPath();ctx.arc(39,-120,26,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#b6fff0';ctx.lineWidth=1.5;ctx.globalAlpha=.5+.3*pulse;
+     ctx.beginPath();ctx.arc(39,-120,12+pulse*5,0,Math.PI*2);ctx.stroke();ctx.restore();
+   }
+   ctx.restore();return;
+ }
  ctx.translate(0,-sway*1.1-Math.abs(step)*3);if(hurt){ctx.translate(Math.sin(t*22)*2.5,0);ctx.rotate(-.07)}
  // Two separately constructed silhouettes: tailored feminine battle robes vs broad-shouldered masculine robes.
  const shoulder=female?15:23,waist=female?12:19,hem=female?26:32;
