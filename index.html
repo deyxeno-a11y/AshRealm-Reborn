@@ -477,6 +477,17 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.moveTo(-shoulder,-87);ctx.quadraticCurveTo(-shoulder-7,-65,-waist-6,-44);
  ctx.quadraticCurveTo(-hem-2,-22,-hem,-9);ctx.lineTo(-9,-15);ctx.lineTo(0,-8);ctx.lineTo(10,-15);ctx.lineTo(hem,-9);
  ctx.quadraticCurveTo(hem+2,-22,waist+6,-44);ctx.quadraticCurveTo(shoulder+7,-65,shoulder,-87);ctx.closePath();ctx.fill();ctx.stroke();
+ // Three shaded skirt folds create depth without extra textures or image downloads.
+ for(const side of [-1,1]){
+  ctx.save();ctx.scale(side,1);
+  const fold=ctx.createLinearGradient(0,-48,hem+4,-9);
+  fold.addColorStop(0,'#9cb9b333');fold.addColorStop(.5,'#6e9a9a22');fold.addColorStop(1,'#061c2988');
+  ctx.fillStyle=fold;ctx.beginPath();ctx.moveTo(waist*.45,-45);
+  ctx.bezierCurveTo(waist+4,-32,hem*.7,-21,hem-2,-11);
+  ctx.lineTo(hem*.4,-15);ctx.quadraticCurveTo(waist*.7,-29,waist*.45,-45);ctx.fill();
+  ctx.strokeStyle='#c1d6c433';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(waist*.65,-42);
+  ctx.quadraticCurveTo(hem*.68,-24,hem*.7,-13);ctx.stroke();ctx.restore();
+ }
  // Torso and waist geometry are gender-specific, not merely hair variants.
  ctx.fillStyle=female?'#34515c':'#354b54';ctx.beginPath();
  ctx.moveTo(-shoulder,-88);ctx.lineTo(shoulder,-88);ctx.lineTo(waist,-53);ctx.lineTo(female?13:21,-45);
@@ -520,6 +531,12 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.fillStyle='#d5a785';ctx.beginPath();ctx.moveTo(- (female?11:14),-117);
  ctx.quadraticCurveTo(0,-126,female?11:14,-117);ctx.lineTo(female?10:13,-103);
  ctx.quadraticCurveTo(0,female?-90:-92,-(female?10:13),-103);ctx.closePath();ctx.fill();
+ // Soft cheek shading, warm nose bridge and a small chin highlight add facial volume.
+ const faceShade=ctx.createLinearGradient(-15,-111,15,-98);
+ faceShade.addColorStop(0,'#8f5c4c66');faceShade.addColorStop(.42,'#ffe2bd22');
+ faceShade.addColorStop(1,'#794a4366');ctx.fillStyle=faceShade;
+ ctx.beginPath();ctx.ellipse(0,-105,female?10:12,10,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f9cfaa77';ctx.beginPath();ctx.ellipse(-3,-113,5,2,-.3,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=female?'#4b3435':'#322c2c';ctx.beginPath();
  ctx.moveTo(-14,-112);ctx.quadraticCurveTo(-18,-134,-2,-135);ctx.quadraticCurveTo(18,-138,15,-112);
  ctx.lineTo(10,-119);ctx.quadraticCurveTo(0,-113,-12,-120);ctx.closePath();ctx.fill();
@@ -539,6 +556,13 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.fillStyle='#f3d3ae';ctx.fillRect(-7,-106,2,1);ctx.fillRect(6,-106,2,1);
  ctx.fillStyle='#ad7c64';ctx.fillRect(-1,-103,2,3);
  ctx.strokeStyle='#8b5b50';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-98);ctx.quadraticCurveTo(0,female?-96:-97,3,-98);ctx.stroke();
+ // A fitted layered chest piece makes the robe feel like equipment rather than a flat shape.
+ ctx.save();ctx.strokeStyle='#c4b38d';ctx.lineWidth=1.4;
+ for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*(female?8:12),-77);
+ ctx.quadraticCurveTo(side*(female?11:17),-69,side*(female?9:15),-58);
+ ctx.quadraticCurveTo(side*7,-54,0,-53);ctx.stroke()}
+ ctx.fillStyle='#102d37aa';ctx.beginPath();ctx.moveTo(-6,-56);ctx.lineTo(0,-52);
+ ctx.lineTo(6,-56);ctx.lineTo(4,-46);ctx.lineTo(-4,-46);ctx.closePath();ctx.fill();ctx.restore();
  // Metallic embroidery and gemwork catch the light even at normal gameplay scale.
  ctx.save();ctx.globalAlpha=.78+.16*Math.sin(t*2.4);
  ctx.strokeStyle=female?'#d5c7a0':'#b9c7bb';ctx.lineWidth=1.35;
