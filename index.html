@@ -406,11 +406,14 @@ ctx.save();ctx.translate(castingNow?(castPhase==='release'?-1.5:1):step*1.1,brea
 ctx.rotate(bodyLean*(castingNow?.25:1));
 // Lunar wings visual prototype: drawn behind the character, no gameplay stat changes.
 ctx.save();
-const wingPulse=Math.sin(t*2.3)*.055,wingSpread=castingNow?.22:0;
+const wingPulse=Math.sin(t*2.3)*.075;
+const wingStride=moving?Math.sin(t*11)*.045*locomotion:0;
+const wingSpread=castingNow?.22:0;
 for(const side of [-1,1]){
  ctx.save();ctx.translate(side*7,-51);
  ctx.scale(side,1);
- ctx.rotate(-wingPulse-wingSpread);
+ ctx.rotate(-wingPulse-wingSpread-wingStride);
+ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
  const wingFill=ctx.createLinearGradient(0,-24,44,26);
  wingFill.addColorStop(0,'rgba(227,245,255,.85)');
  wingFill.addColorStop(.55,'rgba(164,190,247,.68)');
@@ -427,6 +430,28 @@ for(const side of [-1,1]){
  ctx.strokeStyle='rgba(237,246,255,.58)';ctx.lineWidth=1;
  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(3,2);
  ctx.quadraticCurveTo(19+i*5,-14+i*10,39-i*5,-22+i*12);ctx.stroke()}
+ // Translucent feather layers, following the same wing articulation.
+ ctx.fillStyle='rgba(231,240,255,.32)';
+ for(let feather=0;feather<5;feather++){
+  const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
+  ctx.beginPath();ctx.moveTo(12,0);
+  ctx.quadraticCurveTo(fx-4,fy-7,fx+7,fy);
+  ctx.quadraticCurveTo(fx-2,fy+6,17,7);ctx.closePath();ctx.fill();
+ }
+ ctx.strokeStyle='rgba(250,252,255,.75)';ctx.lineWidth=.85;
+ for(let feather=0;feather<5;feather++){
+  const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
+  ctx.beginPath();ctx.moveTo(15,3);ctx.quadraticCurveTo(23,fy*.5,fx+5,fy);ctx.stroke();
+ }
+ // Small floating motes; deterministic animation, no per-frame random allocations.
+ ctx.fillStyle='rgba(198,237,255,.8)';
+ for(let mote=0;mote<3;mote++){
+  const phase=t*(.8+mote*.17)+mote*2.2;
+  const mx=23+mote*7+Math.sin(phase)*3,my=-17+mote*12+Math.cos(phase)*4;
+  ctx.globalAlpha=.25+.35*(.5+.5*Math.sin(phase*2));
+  ctx.beginPath();ctx.arc(mx,my,.75,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
  ctx.restore();
 }
 ctx.restore();
