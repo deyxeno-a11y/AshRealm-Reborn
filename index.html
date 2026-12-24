@@ -816,6 +816,37 @@ function drawSpiritCompanion(ctx,x,y,t,previewId){
   path([-3,-4,9,-2,-3,1],'#d3a56d');ctx.strokeStyle='#a994c1';ctx.lineWidth=1.4;
   ctx.beginPath();ctx.moveTo(-5,20);ctx.lineTo(-7,26);ctx.moveTo(5,20);ctx.lineTo(7,26);ctx.stroke();
  }
+
+ // Hand-drawn highlights, distinctive particles and small animated expressions.
+ if(id==='gingerbread'){
+  // Icing bow, striped candy cuff and a tiny festive sugar-star above the head.
+  path([-7,-29,0,-25,-7,-21],'#ff789b','#ffe7f2');path([7,-29,0,-25,7,-21],'#ff789b','#ffe7f2');
+  ellipse(0,-25,2.8,2.8,'#fff8d4');ellipse(-8,-2,2,1,'#fff4dd');ellipse(8,-2,2,1,'#fff4dd');
+  ctx.save();ctx.translate(0,-40+Math.sin(t*2.5)*2);ctx.rotate(Math.sin(t*.9)*.12);
+  path([0,-6,2,-2,7,-1,3,2,4,7,0,4,-4,7,-3,2,-7,-1,-2,-2],'#ffeab2','#fffef1');ctx.restore();
+ }else if(id==='lilo'){
+  // Lilo has a glowing heart pendant, a flower crown and individual fluttering petals.
+  ellipse(0,10,4.2,4.2,'#ffe5fa');path([-3,10,0,15,3,10,0,8],'#f28ac6');
+  for(let i=0;i<3;i++){ctx.save();ctx.translate(-9+i*9,-26+(i%2)*2);ctx.rotate(Math.sin(t*1.5+i)*.1);
+   ellipse(0,0,3.6,5.4,i===1?'#fff0ff':'#f7b2e9',i*.4);ellipse(0,0,1.2,1.2,'#ffdc85');ctx.restore();}
+  if(Math.sin(t*1.6+.7)>.995){ellipse(-6,-11,3.5,1,'#63428a');ellipse(6,-11,3.5,1,'#63428a')}
+ }else if(id==='fox'){
+  // Tail shimmer and tiny silver collar charm.
+  ellipse(0,8,4,2,'#e8ffff');ellipse(0,11,2.5,3.5,'#a8eaff');
+  ctx.strokeStyle='#e9ffff';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-11,4);ctx.lineTo(-16,2);ctx.moveTo(11,4);ctx.lineTo(16,2);ctx.stroke();
+ }else if(id==='dragon'){
+  // Arcane breastplate scale pattern and horn highlights.
+  for(let i=0;i<3;i++)ellipse(0,5+i*5,4-i*.6,2,'#f4dfff88');
+  ctx.strokeStyle='#f6d8ff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-11,-19);ctx.lineTo(-14,-25);ctx.moveTo(11,-19);ctx.lineTo(14,-25);ctx.stroke();
+ }else if(id==='raven'){
+  // Plumage lines and a floating violet eye-shaped sigil.
+  ctx.strokeStyle='#a28bc9';ctx.lineWidth=.8;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-4+i*4,6);ctx.lineTo(-3+i*4,17);ctx.stroke();}
+  ctx.save();ctx.globalAlpha=.45+.2*Math.sin(t*2);ellipse(0,-33,8,3,'#a67ce0');ellipse(0,-33,2,2,'#f6d6ff');ctx.restore();
+ }else if(id==='wisp'){
+  // A crystalline crown and layered pearlescent core.
+  path([-7,-14,-5,-24,0,-18,5,-24,7,-14],'#b1f8ff88','#e8ffff');
+  ellipse(0,-5,4,7,'#ffffff66');ellipse(-3,-8,2,3,'#ffffffaa');
+ }
  // Shared animated embellishments: a subtle crown sigil and expressive blink.
  if(id==='fox'){
   const blink=Math.sin(t*1.73)>0.993;
