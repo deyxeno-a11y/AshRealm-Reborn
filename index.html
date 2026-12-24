@@ -477,55 +477,19 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Weight shift, gait and casting overlays use the same movement intensity.
    const run=moveBlend,breath=Math.sin(t*2.2);
    ctx.save();ctx.translate(step*.7,breath*.55);
-   ctx.rotate(step*.012+(channel?Math.sin(t*7)*.015:0));
+   // Gentle whole-body casting lean; keep the painted staff and hands attached.
+   const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
+   ctx.rotate(step*.012+castLean*.035);
    ctx.drawImage(illustratedSprite,-53,-142,106,142);
    ctx.restore();
-   // Procedural articulated gauntlet and casting hand, drawn over the intact sprite.
-   // Both arms share the same timing and do not affect damage or skill cooldowns.
+   // The SVG already contains both arms, boots, robe and staff. Never paint duplicate limbs.
+   // Animate the complete silhouette until separate rig-ready assets exist.
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
-   // Smooth the casting gesture in and out instead of snapping the overlay arm.
    const castWindow=world&&mageCastUntil>t&&mageCastStart<=t;
    const castPhase=castWindow?Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration))):(t*.72)%1;
    const smooth01=v=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)};
    const gesture=channel?smooth01(castPhase/.23)*(1-smooth01((castPhase-.76)/.24)):0;
-   const armSwing=run*step*.28,castRaise=gesture*(isMeteor?.85:isStorm?.62:isFlash?.15:.45),attackRaise=attacking?Math.sin(t*12)*.3:0;
-   ctx.save();ctx.globalAlpha=channel?(.45+.55*gesture):.8;ctx.translate(female?-26:-29,-81);
-   ctx.rotate(-armSwing-castRaise-attackRaise);
-   const sleeve=ctx.createLinearGradient(-6,0,8,32);
-   sleeve.addColorStop(0,female?'#7ca1a4':'#788b99');sleeve.addColorStop(1,'#233c50');
-   ctx.fillStyle=sleeve;ctx.strokeStyle='#d1c29a';ctx.lineWidth=1.2;
-   ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.quadraticCurveTo(9,17,5,28);
-   ctx.lineTo(-5,28);ctx.quadraticCurveTo(-9,13,-6,0);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#e1ae8b';ctx.beginPath();ctx.ellipse(0,30,4.2,5.7,0,0,Math.PI*2);ctx.fill();
-   if(channel){const spark=ctx.createRadialGradient(0,30,1,0,30,16);
-     spark.addColorStop(0,'#d8fff4cc');spark.addColorStop(1,'#78e9d000');
-     ctx.fillStyle=spark;ctx.beginPath();ctx.arc(0,30,16,0,Math.PI*2);ctx.fill();}
-   ctx.restore();
-   // Alternate planted and swinging boots, hidden naturally by the lower robe.
-   // This is a visual gait layer; world movement and collision remain unchanged.
-   if(run>.06){for(const side of [-1,1]){
-     const phase=t*10+(side===1?Math.PI:0),lift=Math.max(0,Math.sin(phase))*5*run;
-     const reach=Math.cos(phase)*5*run;
-     ctx.save();ctx.translate(side*13+reach,-5-lift);
-     ctx.rotate(Math.sin(phase)*.17*run);
-     const boot=ctx.createLinearGradient(-5,-17,6,2);
-     boot.addColorStop(0,'#53616b');boot.addColorStop(.65,'#293644');boot.addColorStop(1,'#171f2a');
-     ctx.fillStyle=boot;ctx.strokeStyle='#b7a27d';ctx.lineWidth=1.1;
-     ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(4,-15);ctx.lineTo(5,-4);
-     ctx.quadraticCurveTo(11,0,7,2);ctx.lineTo(-6,2);ctx.closePath();ctx.fill();ctx.stroke();
-     ctx.strokeStyle='#c8b78b';ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(4,-11);ctx.stroke();
-     ctx.restore();
-   }}
-   // Two front coat panels flutter in opposite phases, preserving the face and chest.
-   if(run>.04){for(const side of [-1,1]){
-     const flap=Math.sin(t*10+(side===1?Math.PI:0))*run;
-     ctx.save();ctx.translate(side*10,-43);
-     ctx.rotate(side*.04+flap*.075);
-     ctx.fillStyle=female?'#477183bb':'#3d596cbb';ctx.strokeStyle='#b7bda0aa';ctx.lineWidth=1;
-     ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(5,0);ctx.quadraticCurveTo(9,20,side*4+flap*3,35);
-     ctx.lineTo(-4+flap*2,35);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-   }}
    if(channel){
      // Casting visual timeline: gather -> charge -> release -> dissipate.
      // Gameplay cast timings remain authoritative elsewhere.
