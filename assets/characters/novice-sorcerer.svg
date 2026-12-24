@@ -51,6 +51,10 @@
 <path d="M43 26 Q47 16 55 15 Q62 11 69 15 Q75 17 78 24" fill="none" stroke="#e0b5a0" stroke-width="1.5" opacity=".6" stroke-linecap="round"/>
 <path d="M45 29 Q51 26 57 22 M57 22 Q65 20 69 17 M68 25 Q73 24 76 27" fill="none" stroke="#4d3e50" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
 <path d="M49 43 Q51 44 54 43 M67 43 Q70 44 73 43" fill="none" stroke="#d69b89" stroke-width=".7" opacity=".55"/>
+<!-- natural masculine lips: understated upper lip and lower-lip highlight -->
+<path d="M55.5 52 Q58.1 51.2 60.2 51.7 Q62.5 51.2 65.7 52 Q62.6 53.8 60.4 53.7 Q58.1 53.7 55.5 52Z" fill="#a77570" opacity=".72"/>
+<path d="M56.4 52.1 Q60.3 53.1 64.8 52.1" fill="none" stroke="#765452" stroke-width=".6" opacity=".8"/>
+<path d="M58.2 53.2 Q60.4 53.6 62.8 53.1" fill="none" stroke="#dfaaa0" stroke-width=".45" opacity=".7"/>
 <!-- tiara -->
 <path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
 </svg>
