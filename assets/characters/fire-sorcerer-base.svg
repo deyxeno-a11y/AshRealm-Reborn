@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">
+<defs><linearGradient id="cloak" x2=".9" y2="1"><stop stop-color="#f8bb70"/><stop offset=".3" stop-color="#9d3224"/><stop offset="1" stop-color="#451b24"/></linearGradient><linearGradient id="silk" x2=".8" y2="1"><stop stop-color="#f9cb82"/><stop offset=".35" stop-color="#a63a27"/><stop offset="1" stop-color="#431d24"/></linearGradient><linearGradient id="metal"><stop stop-color="#f7e7b5"/><stop offset=".45" stop-color="#a48d6c"/><stop offset="1" stop-color="#453c43"/></linearGradient><linearGradient id="skin" x2=".8" y2="1"><stop stop-color="#ffe3c2"/><stop offset="1" stop-color="#bf866f"/></linearGradient><linearGradient id="hair" x2=".9" y2="1"><stop stop-color="#777b8c"/><stop offset=".42" stop-color="#39445a"/><stop offset="1" stop-color="#202b3b"/></linearGradient><radialGradient id="gem"><stop stop-color="#f2fff9"/><stop offset=".35" stop-color="#83eee2"/><stop offset="1" stop-color="#238b9a"/></radialGradient><filter id="glow"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<!-- split cape, walking boots, layered skirts -->
+
+
+<path d="M37 57 Q29 78 26 106 L18 148 Q38 155 58 143 L61 91 L64 143 Q88 155 102 148 L94 106 Q91 78 83 57Z" fill="url(#cloak)" stroke="#f4b966" stroke-width="1.6"/>
+<path d="M60 91 Q44 115 40 146 L59 140 L60 91 M63 92 Q76 118 82 147 L64 141Z" fill="url(#silk)" opacity=".82"/>
+<path d="M28 145 Q34 122 45 105 M94 145 Q87 120 76 105" stroke="#f9bb70" stroke-width="1.6" fill="none" opacity=".75"/>
+<!-- tailored robe: layered hem, directional folds and grounded leather boots -->
+<path d="M29 108 Q25 127 22 145 Q35 149 45 145 L54 140 Q43 145 34 143 Q33 128 39 113Z" fill="#b84428" opacity=".48"/>
+<path d="M91 108 Q96 127 98 145 Q85 149 75 145 L66 140 Q77 145 86 143 Q87 128 81 113Z" fill="#67221e" opacity=".46"/>
+<path d="M59 100 Q51 121 47 143 M65 101 Q72 122 76 143 M39 112 Q37 129 32 143 M81 112 Q84 130 89 143" fill="none" stroke="#e5a05b" stroke-width="1.15" opacity=".55" stroke-linecap="round"/>
+<path d="M22 146 Q33 149 44 145 L56 141 M65 141 L77 145 Q89 149 98 146" fill="none" stroke="#ddcda3" stroke-width="1.65" stroke-linecap="round"/>
+<path d="M43 143 L53 143 L54 153 Q47 155 40 153 L40 149Z M67 143 L77 143 L80 153 Q73 156 65 153 L65 149Z" fill="#2d303c" stroke="#d6bb8b" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M41 150 Q47 152 54 150 M66 150 Q73 152 79 150" fill="none" stroke="#79939a" stroke-width="1.1"/>
+<!-- shaped fitted cuirass -->
+<path d="M38 54 Q49 49 60 54 Q72 49 83 54 L79 84 Q70 92 64 98 L56 98 Q48 92 41 84Z" fill="url(#silk)" stroke="#ead9a6" stroke-width="2"/>
+<path d="M45 62 Q51 70 54 81 L60 87 L66 81 Q69 70 76 62 M47 86 Q60 93 73 86" fill="none" stroke="#742c25" stroke-width="2.8"/>
+<path d="M50 91 L70 91 L67 98 L53 98Z" fill="url(#metal)"/>
+<path d="M58 75 L62 75 L65 81 L60 87 L55 81Z" fill="url(#gem)" stroke="#e8d8ad"/>
+<!-- hair behind neck -->
+<path d="M44 34 Q39 41 41 54 L47 58 M76 34 Q81 41 79 54 L73 58" fill="url(#hair)" stroke="#b18b81"/>
+<path d="M54 46 L53 57 Q60 65 67 57 L66 46" fill="url(#skin)"/>
+<!-- refined portrait: defined cheekbones, angular jaw, focused grey-green eyes -->
+<path d="M43 25 Q60 15 77 25 L77 43 Q75 51 68 55 Q60 59 52 55 Q45 51 43 43Z" fill="url(#skin)" stroke="#986657" stroke-width=".9"/>
+<path d="M43 33 Q49 29 56 31 M65 31 Q72 29 78 33" fill="none" stroke="#4b3741" stroke-width="2.15" stroke-linecap="round"/>
+<path d="M45 39 Q50 36.5 56 39.5 Q51 42.5 45 39Z M65 39.5 Q71 36.5 76 39 Q71 42.5 65 39.5Z" fill="#e9e2d5" stroke="#493f45" stroke-width="1"/>
+<ellipse cx="51" cy="39.5" rx="2.1" ry="2.35" fill="#5c8478"/><ellipse cx="70.5" cy="39.5" rx="2.1" ry="2.35" fill="#5c8478"/>
+<circle cx="51.3" cy="39.5" r="1.1" fill="#202f34"/><circle cx="70.8" cy="39.5" r="1.1" fill="#202f34"/>
+<circle cx="50.6" cy="38.9" r=".55" fill="#fff5e5"/><circle cx="70.1" cy="38.9" r=".55" fill="#fff5e5"/>
+<path d="M45 39 Q50 36 56 39 M65 39 Q71 36 76 39" fill="none" stroke="#302d3b" stroke-width="1.2"/>
+<path d="M59.5 40.5 L57.5 47 L61.7 48.2 L63.1 46.8" fill="none" stroke="#aa7767" stroke-width="1.05" stroke-linejoin="round"/>
+<path d="M56.2 51.4 Q61 50.1 65.3 51.4" fill="none" stroke="#784c4d" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M54 53.3 Q60 57.2 67 53" fill="none" stroke="#a67466" stroke-width=".75" opacity=".5"/>
+<path d="M45.5 43 Q47 47 50 48 M73 48 Q76 46 76.5 43" fill="none" stroke="#a96e60" stroke-width=".8" opacity=".48"/>
+<path d="M48 28 Q53 25 58 27 M65 27 Q71 25 75 28" fill="none" stroke="#fff0d6" stroke-width="1" opacity=".35"/>
+<path d="M45 45 Q47 49 51 50 M70 50 Q75 48 77 45" stroke="#8e655a" stroke-width="1.2" opacity=".55" fill="none"/>
+<path d="M55 54 Q60 55.5 66 54" stroke="#6f4b49" stroke-width="1.2" opacity=".65" fill="none"/>
+<!-- masculine swept-back layered cut, shorter sides and distinct crown volume -->
+<path d="M41 33 Q37 24 44 16 Q51 9 60 11 Q69 7 77 14 Q83 19 80 30 L78 36 L75 27 Q67 28 61 23 Q53 30 42 33Z" fill="url(#hair)" stroke="#b89587" stroke-width="1.1"/>
+<path d="M43 28 Q48 18 58 17 Q66 10 75 17 Q69 17 64 21 Q57 26 43 30Z" fill="#7b626c" opacity=".75"/>
+<path d="M44 20 Q50 13 56 14 M58 12 Q67 10 73 15 M73 17 Q79 20 79 28" fill="none" stroke="#c5a092" stroke-width="1.35" stroke-linecap="round" opacity=".85"/>
+<path d="M42 32 Q40 39 43 43 M78 32 Q80 39 77 44" fill="none" stroke="#51404c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M49 24 Q56 22 62 18 M63 19 Q69 18 74 21" fill="none" stroke="#d5afa1" stroke-width=".85" opacity=".6"/>
+<!-- subtle portrait polish: warm cheek planes, bright eyes and clean jaw -->
+<path d="M45 44 Q48 48 52 49 M69 49 Q73 48 75 44" stroke="#e9b29c" stroke-width="1" opacity=".42" fill="none"/>
+<path d="M48 36 Q51 35 55 37 M66 37 Q70 35 74 36" stroke="#f4d4b7" stroke-width=".75" opacity=".65" fill="none"/>
+<path d="M56 53 Q60 54.8 65 53" stroke="#a26a67" stroke-width=".85" fill="none" stroke-linecap="round"/>
+<path d="M52 15 Q59 12 65 15" stroke="#ead1b9" stroke-width="1" opacity=".35" fill="none"/>
+<!-- clean heroic hair silhouette and subtle dimensional strands -->
+<path d="M43 26 Q47 16 55 15 Q62 11 69 15 Q75 17 78 24" fill="none" stroke="#e0b5a0" stroke-width="1.5" opacity=".6" stroke-linecap="round"/>
+<path d="M45 29 Q51 26 57 22 M57 22 Q65 20 69 17 M68 25 Q73 24 76 27" fill="none" stroke="#4d3e50" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
+<path d="M49 43 Q51 44 54 43 M67 43 Q70 44 73 43" fill="none" stroke="#d69b89" stroke-width=".7" opacity=".55"/>
+<!-- natural masculine lips: understated upper lip and lower-lip highlight -->
+<path d="M55.5 52 Q58.1 51.2 60.2 51.7 Q62.5 51.2 65.7 52 Q62.6 53.8 60.4 53.7 Q58.1 53.7 55.5 52Z" fill="#a77570" opacity=".72"/>
+<path d="M56.4 52.1 Q60.3 53.1 64.8 52.1" fill="none" stroke="#765452" stroke-width=".6" opacity=".8"/>
+<path d="M58.2 53.2 Q60.4 53.6 62.8 53.1" fill="none" stroke="#dfaaa0" stroke-width=".45" opacity=".7"/>
+<!-- tiara -->
+<path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
+</svg>
