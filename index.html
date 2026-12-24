@@ -555,8 +555,13 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Shoulder is attached to the torso, not displaced into empty space.
    // Use a restrained joint range until the neutral silhouette is verified.
    const handOffset=0;
-   const upperAngle=step*.035*(1-gesture*.8)+gesture*(isMeteor?.10:isStorm?.07:.06);
-   const elbowBend=gesture*(isMeteor?-.20:isStorm?-.14:isFlash?-.24:-.17);
+   // Quiet, asynchronous idle breathing: small joint motion only, fading
+   // during running and spell gestures. Staff stays parented to the wrist.
+   const idleWeight=(1-moveBlend)*(1-gesture);
+   const rightBreath=Math.sin(t*1.65+.35)*idleWeight;
+   const leftBreath=Math.sin(t*1.65+1.2)*idleWeight;
+   const upperAngle=step*.035*(1-gesture*.8)+rightBreath*.009+gesture*(isMeteor?.10:isStorm?.07:.06);
+   const elbowBend=rightBreath*.012+gesture*(isMeteor?-.20:isStorm?-.14:isFlash?-.24:-.17);
    const elbowX=90,elbowY=82,gripX=88,gripY=101;
    const scaleX=106/120,scaleY=142/160;
    const drawRigImage=img=>{if(img.complete&&img.naturalWidth>0)ctx.drawImage(img,-rightShoulder*scaleX,-58*scaleY,106,142)};
@@ -582,8 +587,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const leftShoulder=female?44:38;
    const leftElbowX=female?35:34,leftElbowY=84;
    const leftUpper=rig['left-upper'],leftForearm=rig['left-forearm'];
-   const leftUpperAngle=-step*.045*(1-gesture*.8)+gesture*(isStorm?-.17:isMeteor?-.10:-.08);
-   const leftElbowAngle=gesture*(isStorm?-.30:isMeteor?-.22:-.16);
+   const leftUpperAngle=-step*.045*(1-gesture*.8)-leftBreath*.011+gesture*(isStorm?-.17:isMeteor?-.10:-.08);
+   const leftElbowAngle=leftBreath*.016+gesture*(isStorm?-.30:isMeteor?-.22:-.16);
    ctx.save();
    ctx.translate((leftShoulder-60)*scaleX,-142+58*scaleY);
    ctx.rotate(leftUpperAngle);
@@ -594,8 +599,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    if(leftForearm.complete&&leftForearm.naturalWidth>0)ctx.drawImage(leftForearm,-leftShoulder*scaleX,-58*scaleY,106,142);
    ctx.restore();
    ctx.restore();
-   // The SVG already contains both arms, boots, robe and staff. Never paint duplicate limbs.
-   // Animate the complete silhouette until separate rig-ready assets exist.
+   // The articulated limbs and staff are rendered only by their rig layers.
    if(channel){
      // Casting visual timeline: gather -> charge -> release -> dissipate.
      // Gameplay cast timings remain authoritative elsewhere.
