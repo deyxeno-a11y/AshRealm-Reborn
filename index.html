@@ -473,32 +473,34 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.translate(0,-sway*1.1-stride*3);
    if(hurt){ctx.translate(Math.sin(t*22)*2.5,0);ctx.rotate(-.07)}
    if(attacking){ctx.rotate(Math.sin(t*12)*.055)}
-   // Split the illustrated sprite into independently animated regions, with no asset duplication.
-   // SVG source uses a fixed 120x160 viewBox; regions are sampled in native coordinates.
+   // Full illustrated sprite is kept intact: rectangular slices cut through arms and staff.
+   // Subtle whole-body motion is combined with independently animated foreground limbs.
    const run=Math.min(1,Math.abs(step)),breath=Math.sin(t*2.2);
-   const castMotion=channel?Math.sin(t*7)*.065:0;
-   const drawPart=(sx,sy,sw,sh,dx,dy,dw,dh)=>ctx.drawImage(illustratedSprite,sx,sy,sw,sh,dx,dy,dw,dh);
-   ctx.save();ctx.translate(breath*.35,-1);
-   // Cloak and boots: lateral swish while running, gentle drift while idle.
-   ctx.save();ctx.translate(step*2.4,Math.abs(step)*1.1);
-   ctx.transform(1,0,step*.015,1,0,0);
-   drawPart(0,90,120,70,-53,-62,106,62);
+   ctx.save();ctx.translate(step*.7,breath*.55);
+   ctx.rotate(step*.012+(channel?Math.sin(t*7)*.015:0));
+   ctx.drawImage(illustratedSprite,-53,-142,106,142);
    ctx.restore();
-   // Torso follows the step rhythm and slightly leans into casting.
-   ctx.save();ctx.translate(step*.65,0);ctx.rotate(step*.012+castMotion*.5);
-   drawPart(0,48,120,44,-53,-99,106,39);
+   // Procedural articulated gauntlet and casting hand, drawn over the intact sprite.
+   // Both arms share the same timing and do not affect damage or skill cooldowns.
+   const armSwing=run*step*.28,castRaise=channel?.45:0,attackRaise=attacking?Math.sin(t*12)*.3:0;
+   ctx.save();ctx.translate(female?-26:-29,-81);
+   ctx.rotate(-armSwing-castRaise-attackRaise);
+   const sleeve=ctx.createLinearGradient(-6,0,8,32);
+   sleeve.addColorStop(0,female?'#7ca1a4':'#788b99');sleeve.addColorStop(1,'#233c50');
+   ctx.fillStyle=sleeve;ctx.strokeStyle='#d1c29a';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.quadraticCurveTo(9,17,5,28);
+   ctx.lineTo(-5,28);ctx.quadraticCurveTo(-9,13,-6,0);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#e1ae8b';ctx.beginPath();ctx.ellipse(0,30,4.2,5.7,0,0,Math.PI*2);ctx.fill();
+   if(channel){const spark=ctx.createRadialGradient(0,30,1,0,30,16);
+     spark.addColorStop(0,'#d8fff4cc');spark.addColorStop(1,'#78e9d000');
+     ctx.fillStyle=spark;ctx.beginPath();ctx.arc(0,30,16,0,Math.PI*2);ctx.fill();}
    ctx.restore();
-   // Face remains stable and readable while the lower costume moves.
-   ctx.save();ctx.translate(0,breath*.4);drawPart(0,0,120,48,-53,-142,106,43);ctx.restore();
-   // Hand and staff swing around the grip during attacks and spells.
-   if(channel||attacking){
-     const staffAngle=(attacking?Math.sin(t*12)*.15:Math.sin(t*7)*.09);
-     ctx.save();ctx.translate(39,-119);ctx.rotate(staffAngle);ctx.translate(-39,119);
-     // Overlay staff tip from the source to accentuate the action without changing collision.
-     drawPart(90,12,30,34,26,-131,27,30);
-     ctx.restore();
-   }
-   ctx.restore();
+   // Leg cadence and fluttering front panels, drawn as a small foreground accent.
+   if(run>.05){for(const side of [-1,1]){
+     ctx.save();ctx.translate(side*12,-18);ctx.rotate(side*step*.13);
+     ctx.strokeStyle=female?'#b6c9c1':'#9cabb7';ctx.globalAlpha=.55;
+     ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-27);ctx.quadraticCurveTo(side*4,-14,side*2,0);ctx.stroke();ctx.restore();
+   }}
    if(channel){
      ctx.save();ctx.globalCompositeOperation='screen';
      const pulse=.6+.4*Math.sin(t*9),halo=ctx.createRadialGradient(39,-120,1,39,-120,26);
