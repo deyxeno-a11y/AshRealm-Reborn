@@ -691,24 +691,17 @@ function drawFireSorceressCostume(ctx,t,channel,step){
  ctx.lineTo(0,-59);ctx.lineTo(-6,-67);ctx.closePath();ctx.fill();
  ctx.fillStyle='#fff0b5';ctx.beginPath();ctx.moveTo(0,-73);ctx.lineTo(3,-67);
  ctx.lineTo(0,-62);ctx.lineTo(-3,-67);ctx.closePath();ctx.fill();
- // Sculpted layered phoenix pauldrons: curved metal plates, engraved feather seams.
+ // Compact shoulder guards stay below the face; no upward spikes beside the cheeks.
  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
- const metal=ctx.createLinearGradient(12,-101,31,-78);
- metal.addColorStop(0,'#ffcc80');metal.addColorStop(.24,'#d56b37');
- metal.addColorStop(.58,'#8d2930');metal.addColorStop(1,'#491d29');
- ctx.fillStyle=metal;ctx.strokeStyle='#f6bd73';ctx.lineWidth=1.7;
- ctx.beginPath();ctx.moveTo(11,-91);ctx.quadraticCurveTo(20,-102,28,-95);
- ctx.quadraticCurveTo(35,-89,29,-82);ctx.quadraticCurveTo(20,-77,13,-84);
+ const metal=ctx.createLinearGradient(14,-89,28,-77);
+ metal.addColorStop(0,'#e9a660');metal.addColorStop(.45,'#a84231');metal.addColorStop(1,'#52202a');
+ ctx.fillStyle=metal;ctx.strokeStyle='#eec078';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(13,-88);ctx.quadraticCurveTo(20,-92,27,-86);
+ ctx.quadraticCurveTo(29,-81,23,-78);ctx.quadraticCurveTo(17,-79,13,-83);
  ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#772632';ctx.beginPath();ctx.moveTo(15,-87);
- ctx.quadraticCurveTo(24,-94,30,-87);ctx.quadraticCurveTo(26,-81,18,-83);
- ctx.closePath();ctx.fill();
- ctx.strokeStyle='#ffd58b';ctx.lineWidth=1.4;ctx.beginPath();
- ctx.moveTo(16,-92);ctx.quadraticCurveTo(24,-96,29,-89);
- ctx.moveTo(19,-84);ctx.quadraticCurveTo(25,-85,29,-88);ctx.stroke();
- ctx.fillStyle='#ffac4c';ctx.beginPath();ctx.moveTo(27,-94);
- ctx.quadraticCurveTo(31,-100,29,-104);ctx.quadraticCurveTo(36,-96,31,-90);
- ctx.closePath();ctx.fill();ctx.restore()}
+ ctx.strokeStyle='#ffd38a';ctx.lineWidth=1;ctx.beginPath();
+ ctx.moveTo(17,-86);ctx.quadraticCurveTo(22,-88,26,-83);ctx.stroke();
+ ctx.restore()}
  // Waist chain and dangling ornament.
  ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();
  ctx.moveTo(-14,-46);ctx.quadraticCurveTo(0,-39,14,-46);ctx.stroke();
@@ -1013,7 +1006,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.translate((rightShoulder-60)*scaleX+handOffset,-142+58*scaleY);
    ctx.rotate(upperAngle);
    drawRigImage(rig['right-upper']);
-   if(fireMageVariant||fireAscensionPreview)drawFireUpperArm(ctx,female);
+   if((fireMageVariant||fireAscensionPreview)&&!female)drawFireUpperArm(ctx,female);
    ctx.translate((elbowX-rightShoulder)*scaleX,(elbowY-58)*scaleY);
    ctx.rotate(elbowBend);
    ctx.translate(-(elbowX-rightShoulder)*scaleX,-(elbowY-58)*scaleY);
@@ -1048,7 +1041,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.translate((leftShoulder-60)*scaleX,-142+58*scaleY);
    ctx.rotate(leftUpperAngle);
    if(leftUpper.complete&&leftUpper.naturalWidth>0)ctx.drawImage(leftUpper,-leftShoulder*scaleX,-58*scaleY,106,142);
-   if(fireMageVariant||fireAscensionPreview)drawFireUpperArm(ctx,female);
+   if((fireMageVariant||fireAscensionPreview)&&!female)drawFireUpperArm(ctx,female);
    ctx.translate((leftElbowX-leftShoulder)*scaleX,(leftElbowY-58)*scaleY);
    ctx.rotate(leftElbowAngle);
    ctx.translate(-(leftElbowX-leftShoulder)*scaleX,-(leftElbowY-58)*scaleY);
