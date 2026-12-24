@@ -503,24 +503,60 @@ for(const gender of ['sorceress','sorcerer']){
  }
 }
 function drawFireAscensionCostume(ctx,t,female,channel){
- // Costume sits on top of the existing fully animated apprentice rig.
- ctx.save();const sway=Math.sin(t*2.6)*1.3;
- ctx.fillStyle='#270d18';ctx.strokeStyle='#ef9b45';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(-17,-93);ctx.lineTo(17,-93);ctx.lineTo(22,-47);ctx.lineTo(17,-10+sway);ctx.lineTo(6,-18);ctx.lineTo(0,-7+sway);ctx.lineTo(-7,-18);ctx.lineTo(-20,-10-sway);ctx.lineTo(-22,-47);ctx.closePath();ctx.fill();ctx.stroke();
- // Layered black-red coat and gold chest insignia.
- ctx.fillStyle='#8e2926';ctx.beginPath();ctx.moveTo(-16,-90);ctx.lineTo(0,-77);ctx.lineTo(16,-90);ctx.lineTo(12,-46);ctx.lineTo(0,-39);ctx.lineTo(-12,-46);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#ffbb62';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-85);ctx.lineTo(0,-72);ctx.lineTo(14,-85);ctx.moveTo(-10,-49);ctx.lineTo(0,-43);ctx.lineTo(10,-49);ctx.stroke();
- ctx.fillStyle='#ffb04b';ctx.beginPath();ctx.moveTo(0,-67);ctx.lineTo(6,-59);ctx.lineTo(0,-51);ctx.lineTo(-6,-59);ctx.closePath();ctx.fill();
- ctx.fillStyle='#fff0ad';ctx.beginPath();ctx.arc(0,-59,2.4,0,Math.PI*2);ctx.fill();
- // Angular pauldrons with dark obsidian plates.
- for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.fillStyle='#29151c';ctx.strokeStyle='#d9914b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(13,-92);ctx.lineTo(28,-88);ctx.lineTo(34,-77);ctx.lineTo(24,-72);ctx.lineTo(16,-79);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#ef7c38';ctx.beginPath();ctx.moveTo(20,-89);ctx.lineTo(29,-84);ctx.lineTo(24,-80);ctx.fill();ctx.restore()}
- // Belt, side panels and fiery hem embroidery.
- ctx.fillStyle='#1a1119';ctx.fillRect(-17,-46,34,7);ctx.strokeStyle='#e9a24c';ctx.lineWidth=1.7;ctx.strokeRect(-5,-47,10,9);
- for(const side of [-1,1]){ctx.strokeStyle='#ff9342';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(side*13,-36);ctx.quadraticCurveTo(side*19,-25,side*(18+sway),-12);ctx.stroke()}
- // Collar and a small crown-like brow ornament; original face and hair remain.
- ctx.fillStyle='#32131b';ctx.beginPath();ctx.moveTo(-17,-93);ctx.lineTo(-20,-106);ctx.lineTo(-8,-97);ctx.lineTo(0,-92);ctx.lineTo(8,-97);ctx.lineTo(20,-106);ctx.lineTo(17,-93);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#e9a34d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-105);ctx.lineTo(-6,-110);ctx.lineTo(0,-106);ctx.lineTo(6,-110);ctx.lineTo(12,-105);ctx.stroke();
- if(channel){ctx.strokeStyle='#ffb14d';ctx.lineWidth=2;ctx.globalAlpha=.6+.3*Math.sin(t*9);ctx.beginPath();ctx.ellipse(0,-63,27,9,0,0,Math.PI*2);ctx.stroke()}
+ // Fire ascension: a costume overlay on the existing illustrated and animated mage.
+ // Keep the original face, hair, arms, staff and animation rig untouched.
+ ctx.save();
+ const sway=Math.sin(t*2.6)*1.3,breath=Math.sin(t*2.2)*.7,flare=channel?.8+.2*Math.sin(t*9):.25+.12*Math.sin(t*3);
+ const trim='#e8a451',ember='#ff9140',gold='#ffd48a';
+ // Split, wind-swept outer coat with an obsidian lining and crimson panels.
+ for(const side of [-1,1]){
+  ctx.save();ctx.scale(side,1);
+  ctx.fillStyle='#1a111d';ctx.strokeStyle='#b76b37';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(12,-81);ctx.lineTo(22,-72);ctx.quadraticCurveTo(27,-42,28+sway,-12);
+  ctx.lineTo(20+sway*1.5,-5);ctx.lineTo(14,-19);ctx.lineTo(10,-43);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#722526';ctx.beginPath();ctx.moveTo(16,-72);ctx.lineTo(20,-45);ctx.lineTo(24+sway,-13);ctx.lineTo(18,-17);ctx.lineTo(13,-54);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#ffab57';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(20,-42);ctx.quadraticCurveTo(23,-25,23+sway,-12);ctx.stroke();
+  // Floating, angular layered shoulder armor, no heavy shadow filters.
+  ctx.fillStyle='#24171f';ctx.strokeStyle=trim;ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(12,-91);ctx.lineTo(23,-96);ctx.lineTo(34,-87);ctx.lineTo(37,-78);ctx.lineTo(27,-72);ctx.lineTo(15,-80);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8f3528';ctx.beginPath();ctx.moveTo(18,-89);ctx.lineTo(25,-91);ctx.lineTo(32,-83);ctx.lineTo(26,-79);ctx.closePath();ctx.fill();
+  ctx.fillStyle=gold;ctx.beginPath();ctx.moveTo(26,-89);ctx.lineTo(30,-83);ctx.lineTo(25,-82);ctx.closePath();ctx.fill();
+  // Engraved vambrace plates follow the existing arm silhouette visually.
+  ctx.strokeStyle='#e49b52';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(25,-68);ctx.lineTo(30,-55);ctx.lineTo(28,-49);ctx.stroke();
+  ctx.restore();
+ }
+ // Fitted breastplate: visible center motif and articulated red fabric.
+ ctx.fillStyle='#23151d';ctx.strokeStyle='#cb8345';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(-16,-88);ctx.lineTo(0,-83);ctx.lineTo(16,-88);ctx.lineTo(15,-49);
+ ctx.lineTo(9,-41);ctx.lineTo(-9,-41);ctx.lineTo(-15,-49);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#8d2b27';ctx.beginPath();ctx.moveTo(-13,-83);ctx.lineTo(0,-72);ctx.lineTo(13,-83);ctx.lineTo(10,-51);
+ ctx.lineTo(0,-45);ctx.lineTo(-10,-51);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-82);ctx.lineTo(0,-69);ctx.lineTo(12,-82);
+ ctx.moveTo(-9,-51);ctx.lineTo(0,-46);ctx.lineTo(9,-51);ctx.stroke();
+ // Central flame crest, legible at normal mobile sprite size.
+ ctx.fillStyle='#ff9d3f';ctx.beginPath();ctx.moveTo(0,-74);ctx.bezierCurveTo(-9,-66,-8,-60,0,-55);
+ ctx.bezierCurveTo(8,-60,8,-66,0,-74);ctx.fill();
+ ctx.fillStyle='#fff0b1';ctx.beginPath();ctx.moveTo(0,-67);ctx.quadraticCurveTo(-4,-61,0,-59);ctx.quadraticCurveTo(4,-61,0,-67);ctx.fill();
+ // Ornate belt, separate front hanging tabard, zig-zag fire embroidery.
+ ctx.fillStyle='#180f19';ctx.fillRect(-17,-47,34,8);
+ ctx.strokeStyle=trim;ctx.lineWidth=1.6;ctx.strokeRect(-6,-48,12,9);
+ ctx.fillStyle='#e4a351';ctx.beginPath();ctx.moveTo(0,-46);ctx.lineTo(4,-43);ctx.lineTo(0,-40);ctx.lineTo(-4,-43);ctx.fill();
+ ctx.fillStyle='#451b22';ctx.strokeStyle='#d88b48';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(-9,-39);ctx.lineTo(9,-39);ctx.lineTo(11+sway*.5,-13);ctx.lineTo(0,-6+breath);
+ ctx.lineTo(-11+sway*.5,-13);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle=ember;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-35);ctx.lineTo(-4,-27);ctx.lineTo(0,-22);
+ ctx.lineTo(4,-27);ctx.lineTo(0,-17);ctx.stroke();
+ // Raised flame collar ends below the head; preserve the original face.
+ ctx.fillStyle='#2d1720';ctx.strokeStyle=trim;ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(-16,-90);ctx.lineTo(-21,-105);ctx.lineTo(-9,-95);ctx.lineTo(0,-91);
+ ctx.lineTo(9,-95);ctx.lineTo(21,-105);ctx.lineTo(16,-90);ctx.closePath();ctx.fill();ctx.stroke();
+ // Collar gems and low-cost sparks when casting; no canvas shadows.
+ ctx.fillStyle=gold;ctx.beginPath();ctx.arc(-15,-94,2,0,Math.PI*2);ctx.arc(15,-94,2,0,Math.PI*2);ctx.fill();
+ if(channel){ctx.globalAlpha=flare;ctx.strokeStyle='#ffb45d';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.ellipse(0,-62,25+Math.sin(t*7)*2,8,0,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<4;i++){const px=Math.sin(t*3+i*2.1)*19,py=-53-((t*17+i*19)%42);
+   ctx.fillStyle=i%2?gold:ember;ctx.fillRect(px,py,2,3)}
+ }
  ctx.restore();
 }
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
