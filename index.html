@@ -490,10 +490,12 @@ for(const gender of ['sorceress','sorcerer']){
 const noviceMageRightRig={};
 for(const gender of ['sorceress','sorcerer']){
  noviceMageRightRig[gender]={};
- for(const part of ['upper','forearm']){
-  const img=new Image();
-  img.src='assets/characters/novice-'+gender+'-right-'+part+'.svg';
-  noviceMageRightRig[gender][part]=img;
+ for(const side of ['left','right']){
+  for(const part of ['upper','forearm']){
+   const img=new Image();
+   img.src='assets/characters/novice-'+gender+'-'+side+'-'+part+'.svg';
+   noviceMageRightRig[gender][side+'-'+part]=img;
+  }
  }
 }
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
@@ -561,7 +563,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.save();
    ctx.translate((rightShoulder-60)*scaleX+handOffset,-142+58*scaleY);
    ctx.rotate(upperAngle);
-   drawRigImage(rig.upper);
+   drawRigImage(rig['right-upper']);
    ctx.translate((elbowX-rightShoulder)*scaleX,(elbowY-58)*scaleY);
    ctx.rotate(elbowBend);
    ctx.translate(-(elbowX-rightShoulder)*scaleX,-(elbowY-58)*scaleY);
@@ -573,20 +575,24 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
      ctx.restore();
    }
-   drawRigImage(rig.forearm);
+   drawRigImage(rig['right-forearm']);
    ctx.restore();
-   // The free arm swings independently and opens during the casting gesture.
-   const leftArm=noviceMageArms[gender].left;
-   if(leftArm.complete&&leftArm.naturalWidth>0){
-     const pivotX=female?44:38,shoulderY=58;
-     const walkSwing=-step*.12*(1-gesture*.8);
-     const castLift=gesture*(isStorm?-.48:isMeteor?-.24:-.15);
-     ctx.save();
-     ctx.translate((pivotX-60)*scaleX,-142+shoulderY*scaleY);
-     ctx.rotate(walkSwing+castLift);
-     ctx.drawImage(leftArm,-pivotX*scaleX,-shoulderY*scaleY,106,142);
-     ctx.restore();
-   }
+   // Independent left elbow: the free hand opens on casts without pulling
+   // the shoulder out of the robe. All pivots are in SVG source coordinates.
+   const leftShoulder=female?44:38;
+   const leftElbowX=female?35:34,leftElbowY=84;
+   const leftUpper=rig['left-upper'],leftForearm=rig['left-forearm'];
+   const leftUpperAngle=-step*.045*(1-gesture*.8)+gesture*(isStorm?-.17:isMeteor?-.10:-.08);
+   const leftElbowAngle=gesture*(isStorm?-.30:isMeteor?-.22:-.16);
+   ctx.save();
+   ctx.translate((leftShoulder-60)*scaleX,-142+58*scaleY);
+   ctx.rotate(leftUpperAngle);
+   if(leftUpper.complete&&leftUpper.naturalWidth>0)ctx.drawImage(leftUpper,-leftShoulder*scaleX,-58*scaleY,106,142);
+   ctx.translate((leftElbowX-leftShoulder)*scaleX,(leftElbowY-58)*scaleY);
+   ctx.rotate(leftElbowAngle);
+   ctx.translate(-(leftElbowX-leftShoulder)*scaleX,-(leftElbowY-58)*scaleY);
+   if(leftForearm.complete&&leftForearm.naturalWidth>0)ctx.drawImage(leftForearm,-leftShoulder*scaleX,-58*scaleY,106,142);
+   ctx.restore();
    ctx.restore();
    // The SVG already contains both arms, boots, robe and staff. Never paint duplicate limbs.
    // Animate the complete silhouette until separate rig-ready assets exist.
