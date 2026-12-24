@@ -721,7 +721,21 @@ function drawSpiritCompanion(ctx,x,y,t,previewId){
  const orbit=previewId?0:reduced?0:Math.sin(t*1.15)*10;
  const ellipse=(px,py,rx,ry,color,angle=0)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py,rx,ry,angle,0,Math.PI*2);ctx.fill()};
  const path=(points,color,stroke)=>{ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};
- ctx.save();ctx.translate(x+(previewId?0:-51+orbit*.45),y+(previewId?0:-99)+bob);ctx.scale(previewId?1.5:.86,previewId?1.5:.86);
+ ctx.save();
+ // Gentle repeating personality moments; all positions remain behind the hero.
+ const cycle=(t%8+8)%8;
+ const pulse=(center,width)=>{const distance=Math.abs(cycle-center);return Math.max(0,1-distance/width)};
+ let jump=0,twist=0,turn=1;
+ if(!reduced){
+  if(id==='gingerbread'){const joy=pulse(3.4,.75);jump=joy*Math.abs(Math.sin((cycle-2.65)*Math.PI*3))*11;twist=Math.sin(t*3)*joy*.13}
+  if(id==='lilo'){const dance=pulse(4.5,1.1);twist=dance*Math.sin((cycle-3.4)*Math.PI*1.4)*.36;jump=dance*3}
+  if(id==='fox'){const glance=pulse(4,.9);turn=1-glance*.23;twist=-glance*.09}
+  if(id==='dragon'){const loop=pulse(4.2,1.15);twist=loop*Math.sin((cycle-3.05)*Math.PI*1.4)*.24;jump=loop*5}
+  if(id==='raven'){const rest=pulse(5.2,1.2);turn=1-rest*.1;jump=-rest*3}
+  if(id==='wisp'){const flare=pulse(3.8,.9);jump=flare*5}
+ }
+ ctx.translate(x+(previewId?0:-51+orbit*.45),y+(previewId?0:-99)+bob-jump);
+ ctx.rotate(twist);ctx.scale((previewId?1.5:.86)*turn,previewId?1.5:.86);
  const colors={wisp:['#8efaff','#51baff'],fox:['#a5efff','#4c9de2'],dragon:['#c7a3ff','#7b4bd2'],raven:['#c0a0ff','#49316d'],gingerbread:['#ffe3a0','#d98a46'],lilo:['#ffc8f4','#b25dc8']};
  const pal=colors[id];if(!pal){ctx.restore();return}
  const motion=reduced?0:Math.sin(t*3.2);
@@ -817,6 +831,22 @@ function drawSpiritCompanion(ctx,x,y,t,previewId){
   ctx.beginPath();ctx.moveTo(-5,20);ctx.lineTo(-7,26);ctx.moveTo(5,20);ctx.lineTo(7,26);ctx.stroke();
  }
 
+ // Personality effects use the same deterministic animation in the world and preview.
+ if(!reduced&&id==='lilo'){
+  const dance=pulse(4.5,1.1);
+  for(let i=0;i<5;i++){const a=t*2+i*Math.PI*2/5;ctx.save();ctx.globalAlpha=.3+dance*.65;
+   ellipse(Math.cos(a)*(20+dance*12),Math.sin(a)*(18+dance*10),2.2,4.2,i%2?'#f8b6ec':'#fff0ff',a);ctx.restore();}
+ }else if(!reduced&&id==='gingerbread'){
+  const joy=pulse(3.4,.75);
+  for(let i=0;i<4;i++){ctx.save();ctx.globalAlpha=joy*.8;const a=i*Math.PI/2+t;
+   ellipse(Math.cos(a)*24,Math.sin(a)*25,2,2.6,i%2?'#ff94bd':'#fff1c3');ctx.restore();}
+ }else if(!reduced&&id==='wisp'){
+  const flare=pulse(3.8,.9);ctx.save();ctx.globalAlpha=flare*.7;ctx.strokeStyle='#dcffff';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,19+flare*9,0,Math.PI*2);ctx.stroke();ctx.restore();
+ }else if(!reduced&&id==='dragon'){
+  const loop=pulse(4.2,1.15);ctx.save();ctx.globalAlpha=loop*.7;ctx.strokeStyle='#dfbaff';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.ellipse(0,0,24,13,t*.8,0,Math.PI*2);ctx.stroke();ctx.restore();
+ }
  // Hand-drawn highlights, distinctive particles and small animated expressions.
  if(id==='gingerbread'){
   // Icing bow, striped candy cuff and a tiny festive sugar-star above the head.
