@@ -70,4 +70,8 @@
 <path d="M50 26 L54 23 M70 23 L74 26" stroke="#ffe09a" stroke-width="1.6" fill="none"/>
 <path d="M60 19 Q53 27 60 33 Q68 26 60 19Z" fill="#e95123" stroke="#ffdc87" stroke-width="1.2"/>
 <path d="M60 24 Q57 28 60 30 Q63 27 60 24Z" fill="#fff0a8"/>
+<!-- Fitted phoenix lower-face mask: eyes at y39 stay completely exposed. -->
+<path d="M48 45 Q54 47 60 46 Q66 47 73 45 L71 51 Q65 56 60 57 Q55 56 49 51Z" fill="#672632" stroke="#ffd080" stroke-width="1.35" stroke-linejoin="round"/>
+<path d="M49 47 L56 49 L59 51 M71 47 L64 49 L61 51" fill="none" stroke="#eaa04e" stroke-width="1.15"/>
+<path d="M60 48 L63 51 L60 54 L57 51Z" fill="#ffad49" stroke="#fff0b4" stroke-width=".6"/>
 </svg>
