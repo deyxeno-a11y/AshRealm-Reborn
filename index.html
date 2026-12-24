@@ -506,7 +506,7 @@ function drawFireAscensionCostume(ctx,t,female,channel){
  // Fire ascension: a costume overlay on the existing illustrated and animated mage.
  // Keep the original face, hair, arms, staff and animation rig untouched.
  ctx.save();
- const sway=Math.sin(t*2.6)*1.3,breath=Math.sin(t*2.2)*.7,flare=channel?.8+.2*Math.sin(t*9):.25+.12*Math.sin(t*3);
+ const sway=Math.sin(t*2.6)*1.3,breath=Math.sin(t*2.2)*.7,flare=channel?(.8+.2*Math.sin(t*9)):(.25+.12*Math.sin(t*3));
  const trim='#e8a451',ember='#ff9140',gold='#ffd48a';
  // Split, wind-swept outer coat with an obsidian lining and crimson panels.
  for(const side of [-1,1]){
@@ -609,7 +609,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // The robe motion is applied with a clipped full-image draw instead.
    const robeSway=step*2.8+Math.sin(t*2.4+.6)*(1-moveBlend)*.32;
    const robeSplitY=-142+105*142/160;
-   ctx.drawImage(illustratedSprite,-53,-142,106,142);if(fireMageVariant||fireAscensionPreview)drawFireAscensionCostume(ctx,t,female,channel);
+   ctx.drawImage(illustratedSprite,-53,-142,106,142);
    // Keep the upper body untouched; only a subtle hem displacement is overlaid.
    if(Math.abs(robeSway)>.15){
      ctx.save();
@@ -619,6 +619,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.drawImage(illustratedSprite,-53+robeSway,-142,106,142);
      ctx.restore();
    }
+   // Costume must be drawn AFTER the original robe's animated hem overlay; otherwise the blue apprentice hem paints over the fire armor every frame.
+   if(fireMageVariant||fireAscensionPreview)drawFireAscensionCostume(ctx,t,female,channel);
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
    const castWindow=world&&mageCastUntil>t&&mageCastStart<=t;
