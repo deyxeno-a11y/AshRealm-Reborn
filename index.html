@@ -722,7 +722,7 @@ function drawSpiritCompanion(ctx,x,y,t,previewId){
  const ellipse=(px,py,rx,ry,color,angle=0)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py,rx,ry,angle,0,Math.PI*2);ctx.fill()};
  const path=(points,color,stroke)=>{ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};
  ctx.save();ctx.translate(x+(previewId?0:-33+orbit*.55),y+(previewId?0:-99)+bob);ctx.scale(previewId?1.5:.86,previewId?1.5:.86);
- const colors={wisp:['#8efaff','#51baff'],fox:['#a5efff','#4c9de2'],dragon:['#c7a3ff','#7b4bd2'],raven:['#c0a0ff','#49316d']};
+ const colors={wisp:['#8efaff','#51baff'],fox:['#a5efff','#4c9de2'],dragon:['#c7a3ff','#7b4bd2'],raven:['#c0a0ff','#49316d'],gingerbread:['#ffe3a0','#d98a46']};
  const pal=colors[id];if(!pal){ctx.restore();return}
  const motion=reduced?0:Math.sin(t*3.2);
  const sparkleCount=window.ashrealmVisualSettings?.quality==='low'?2:7;
@@ -769,6 +769,26 @@ function drawSpiritCompanion(ctx,x,y,t,previewId){
   ellipse(-5,-10,1.3,2,'#422971');ellipse(5,-10,1.3,2,'#422971');
   path([-3,-2,0,1,3,-2],'#ead5ff');ellipse(-10,22,4,5,'#c7afff');ellipse(10,22,4,5,'#c7afff');
   for(let i=0;i<3;i++)path([-4+i*4,-24,0+i*4,-31,3+i*4,-23],'#e3c5ff');
+ }else if(id==='gingerbread'){
+  // Iced biscuit silhouette: waving arms, candy buttons, piped frosting and sugar dust.
+  const wave=Math.sin(t*4)*.26;
+  ctx.save();ctx.translate(-13,-1);ctx.rotate(-.4+wave);ellipse(-5,0,7,13,'#b97039',-.65);ellipse(-6,-1,5,10,'#df9c57',-.65);ellipse(-10,-3,2,2,'#fff3d6');ctx.restore();
+  ctx.save();ctx.translate(13,-1);ctx.rotate(.4-wave);ellipse(5,0,7,13,'#b97039',.65);ellipse(6,-1,5,10,'#df9c57',.65);ellipse(10,-3,2,2,'#fff3d6');ctx.restore();
+  ellipse(-7,21,7,13,'#b97039',-.15);ellipse(7,21,7,13,'#b97039',.15);
+  ellipse(-7,22,5,10,'#df9c57',-.15);ellipse(7,22,5,10,'#df9c57',.15);
+  ellipse(0,6,16,20,'#ad6637');ellipse(0,4,14,18,'#dc9955');
+  ellipse(0,-17,17,17,'#ac6434');ellipse(0,-18,15,15,'#e0a562');
+  // Sugar icing zigzags and a cheerful face.
+  ctx.strokeStyle='#fff3d8';ctx.lineWidth=2.8;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(-11,-25);ctx.quadraticCurveTo(-6,-30,-1,-26);ctx.quadraticCurveTo(5,-30,11,-25);
+  ctx.moveTo(-10,13);ctx.lineTo(-5,10);ctx.lineTo(0,13);ctx.lineTo(5,10);ctx.lineTo(10,13);
+  ctx.moveTo(-12,29);ctx.lineTo(-7,27);ctx.lineTo(-3,30);ctx.moveTo(3,30);ctx.lineTo(7,27);ctx.lineTo(12,29);ctx.stroke();
+  ellipse(-6,-19,2.4,3,'#4d2d30');ellipse(6,-19,2.4,3,'#4d2d30');
+  ellipse(-5.5,-20,1,1,'#fff9ea');ellipse(6.5,-20,1,1,'#fff9ea');
+  ctx.strokeStyle='#7b3930';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,-15,6,.18,Math.PI-.18);ctx.stroke();
+  ellipse(-10,-13,3,2,'#f18c9c99');ellipse(10,-13,3,2,'#f18c9c99');
+  for(let i=0;i<3;i++){ellipse(0,-1+i*8,3.5,3.5,['#ec606b','#77d5b7','#b69bff'][i]);ellipse(-1,-2+i*8,1.1,1.1,'#fff8e9')}
+  path([-10,-6,-5,-9,0,-6,5,-9,10,-6],'#fff3db');
  }else if(id==='raven'){
   for(let i=0;i<3;i++)path([-7+i*7,15,-12+i*7,33,-1+i*7,22],'#4a3b65');
   for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.translate(7,0);ctx.rotate(Math.sin(t*6+side)*.2);
@@ -793,6 +813,8 @@ function drawSpiritCompanion(ctx,x,y,t,previewId){
  }else if(id==='raven'){
   if(Math.sin(t*1.31+2)>0.995){ellipse(-5,-11,3,1,'#ae8bc9');ellipse(5,-11,3,1,'#ae8bc9')}
   ctx.strokeStyle='#b99be9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-8,-24);ctx.lineTo(-4,-28);ctx.lineTo(0,-24);ctx.lineTo(4,-28);ctx.lineTo(8,-24);ctx.stroke();
+  }else if(id==='gingerbread'){
+  const blush=.3+.2*Math.sin(t*2);ctx.save();ctx.globalAlpha=blush;ellipse(-11,-13,4,2,'#ff7c92');ellipse(11,-13,4,2,'#ff7c92');ctx.restore();
  }else if(id==='wisp'){
   const halo=ctx.createRadialGradient(0,-4,2,0,-4,18);halo.addColorStop(0,'#ffffff55');halo.addColorStop(1,'#ffffff00');
   ellipse(0,-4,18,20,halo);
@@ -1462,6 +1484,7 @@ refresh();
 .spirit-card[data-spirit="fox"] .spirit-art{background:radial-gradient(ellipse,#50d8e977,transparent 70%)}
 .spirit-card[data-spirit="dragon"] .spirit-art{background:radial-gradient(ellipse,#b66ff077,transparent 70%)}
 .spirit-card[data-spirit="raven"] .spirit-art{background:radial-gradient(ellipse,#604b9a77,transparent 70%)}
+.spirit-card[data-spirit="gingerbread"] .spirit-art{background:radial-gradient(ellipse,#dca76b88,transparent 70%)}
 .spirit-card small{color:#aaa7c4}.spirit-card button{min-height:37px;border:1px solid #8574b5;border-radius:9px;background:#393353;color:#fff;font:inherit;cursor:pointer}
 .spirit-card button:disabled{opacity:.65}.spirit-card[data-owned=true]{border-color:#b8a4e3}
 #spirits-status{margin-top:14px;color:#d3c6f5;font-size:13px}#spirits-note{color:#aaa6c5;font-size:11px;line-height:1.5;margin-bottom:0}
@@ -1469,17 +1492,18 @@ refresh();
 </style>
 <div id="spirits-modal" hidden><section id="spirits-panel" role="dialog" aria-modal="true" aria-labelledby="spirits-heading">
 <button id="spirits-close" type="button" aria-label="Закрыть духов">×</button><h2 id="spirits-heading">✨ Духи-спутники</h2>
-<div class="spirits-sub">ОНЛАЙН-КОЛЛЕКЦИЯ · 4 ДУХА · ВЛАДЕНИЕ НА СЕРВЕРЕ</div>
+<div class="spirits-sub">ОНЛАЙН-КОЛЛЕКЦИЯ · 5 ДУХОВ · ВЛАДЕНИЕ НА СЕРВЕРЕ</div>
 <div class="spirits-grid">
 <div class="spirit-card" data-spirit="wisp"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="wisp"></canvas></div><div class="spirit-name-row"><canvas width="46" height="46" class="spirit-icon-canvas" data-spirit-icon="wisp" aria-hidden="true"></canvas><strong>Люмен · Лесной огонёк</strong></div><p>Маленький дух света, парящий в воздухе. Оставляет за собой мерцающие искры.</p><small>Обычный · Свет</small><button type="button">Не получен</button></div>
 <div class="spirit-card" data-spirit="fox"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="fox"></canvas></div><div class="spirit-name-row"><canvas width="46" height="46" class="spirit-icon-canvas" data-spirit-icon="fox" aria-hidden="true"></canvas><strong>Кири · Призрачный лис</strong></div><p>Лазурный лисёнок с полупрозрачными хвостами. Любит кружить вокруг хозяина.</p><small>Редкий · Дух</small><button type="button">Не получен</button></div>
 <div class="spirit-card" data-spirit="dragon"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="dragon"></canvas></div><div class="spirit-name-row"><canvas width="46" height="46" class="spirit-icon-canvas" data-spirit-icon="dragon" aria-hidden="true"></canvas><strong>Аэри · Астральный дракон</strong></div><p>Маленький дракон из звёздной энергии. Его крылья искрятся фиолетовыми частицами.</p><small>Эпический · Астрал</small><button type="button">Не получен</button></div>
 <div class="spirit-card" data-spirit="raven"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="raven"></canvas></div><div class="spirit-name-row"><canvas width="46" height="46" class="spirit-icon-canvas" data-spirit-icon="raven" aria-hidden="true"></canvas><strong>Нокс · Теневой ворон</strong></div><p>Ворон из тёмного тумана с мерцающими глазами. Появляется почти бесшумно.</p><small>Редкий · Тьма</small><button type="button">Не получен</button></div>
+<div class="spirit-card" data-spirit="gingerbread"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="gingerbread"></canvas></div><div class="spirit-name-row"><canvas width="46" height="46" class="spirit-icon-canvas" data-spirit-icon="gingerbread" aria-hidden="true"></canvas><strong>Пряничек · Сахарный хранитель</strong></div><p>Весёлый пряничный человечек с глазурью, конфетными пуговицами и забавной анимацией приветствия.</p><small>Особый · Сладкая магия</small><button type="button">Не получен</button></div>
 </div><div id="spirits-status" role="status">Подключение к серверу…</div><p id="spirits-note">Спутники выдаются только сервером. Способы получения, бонусы и появление рядом с персонажем ещё не подключены.</p>
 </section></div>
 <script id="ash-spirits-script">
 (()=>{const modal=document.getElementById('spirits-modal'),status=document.getElementById('spirits-status'),cards=[...document.querySelectorAll('.spirit-card')];let owned=[],equipped=null,loading=false;
-const render=()=>{for(const card of cards){const id=card.dataset.spirit,yes=owned.includes(id),button=card.querySelector('button');card.dataset.owned=String(yes);button.disabled=!yes||loading;button.textContent=!yes?'Не получен':equipped===id?'✓ Призван':'Призвать';}status.textContent=owned.length+' из 4 духов получено · '+(equipped?'Призван: '+cards.find(c=>c.dataset.spirit===equipped)?.querySelector('strong')?.textContent:'Спутник не выбран');};
+const render=()=>{for(const card of cards){const id=card.dataset.spirit,yes=owned.includes(id),button=card.querySelector('button');card.dataset.owned=String(yes);button.disabled=!yes||loading;button.textContent=!yes?'Не получен':equipped===id?'✓ Призван':'Призвать';}status.textContent=owned.length+' из 5 духов получено · '+(equipped?'Призван: '+cards.find(c=>c.dataset.spirit===equipped)?.querySelector('strong')?.textContent:'Спутник не выбран');};
 const previews=[...document.querySelectorAll('[data-spirit-preview]')];const spiritIcons=[...document.querySelectorAll('[data-spirit-icon]')];let previewFrame=0;
 const drawPreviews=now=>{if(modal.hidden){previewFrame=0;return;}for(const canvas of previews){const c=canvas.getContext('2d');if(!c)continue;c.clearRect(0,0,canvas.width,canvas.height);window.ashrealmDrawSpiritCompanion?.(c,canvas.width/2,canvas.height/2+7,now/1000,canvas.dataset.spiritPreview);}for(const canvas of spiritIcons){const c=canvas.getContext('2d');if(!c)continue;c.clearRect(0,0,canvas.width,canvas.height);c.save();c.scale(.65,.65);window.ashrealmDrawSpiritCompanion?.(c,35,35,now/1000,canvas.dataset.spiritIcon);c.restore()}previewFrame=requestAnimationFrame(drawPreviews)};
 const sync=async()=>{if(!window.ashrealmSpiritsServer){status.textContent='Ожидание входа в игру';return;}status.textContent='Синхронизация с сервером…';try{const data=await window.ashrealmSpiritsServer.load();owned=data.owned||[];equipped=data.equipped||null;window.ashrealmActiveSpirit=equipped;render();}catch(e){owned=[];equipped=null;render();status.textContent='Сервер: '+e.message;}};
