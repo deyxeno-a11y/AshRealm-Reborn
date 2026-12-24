@@ -398,6 +398,12 @@ function prologueAnimation(canvas,getStep){
  ctx.fillStyle=keeper?'#577a72':'#344d56';ctx.beginPath();ctx.moveTo(-7,-19);ctx.lineTo(8,-19);ctx.lineTo(7,7);ctx.quadraticCurveTo(0,9,-7,7);ctx.fill();
  ctx.strokeStyle=keeper?'#e0d9b6':'#8799a0';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(0,6);ctx.stroke();
  ctx.fillStyle=keeper?'#e6c98d':'#b89d6d';ctx.fillRect(-7,-4,14,2);
+ // Embroidered cloth, armor seams and small metallic clasps.
+ ctx.strokeStyle=keeper?'#c6d7bf':'#75959a';ctx.lineWidth=.8;
+ for(let i=0;i<3;i++){const yy=-11+i*5;ctx.beginPath();ctx.moveTo(-5,yy);ctx.lineTo(-2,yy+2);ctx.lineTo(0,yy);ctx.stroke()}
+ ctx.fillStyle=keeper?'#d9bc79':'#7b9d9a';ctx.beginPath();ctx.arc(-7,-17,2,0,Math.PI*2);ctx.arc(7,-17,2,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=keeper?'rgba(230,226,186,.65)':'rgba(130,176,173,.55)';ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(-10,-15);ctx.quadraticCurveTo(-11+cloth*.25,-1,-12+cloth*.4,9);ctx.moveTo(10,-15);ctx.quadraticCurveTo(11+cloth*.3,-1,12+cloth*.5,9);ctx.stroke();
  // Articulated arms, with a raised hand during dialogue and crystal contact.
  ctx.strokeStyle=keeper?'#b7d3c6':'#425a61';ctx.lineWidth=4;
  ctx.beginPath();ctx.moveTo(-7,-16);ctx.lineTo(-13,-7+breath);ctx.lineTo(-12,-2);ctx.moveTo(7,-16);ctx.lineTo(13+gesture*5,-7-gesture*9);ctx.lineTo(15+gesture*9,-1-gesture*14);ctx.stroke();
@@ -408,6 +414,9 @@ function prologueAnimation(canvas,getStep){
  ctx.fillStyle=keeper?'#e7e5d3':'#192a34';ctx.beginPath();ctx.moveTo(-7,-31);ctx.quadraticCurveTo(-10,-42,0,-42);ctx.quadraticCurveTo(10,-42,8,-30);ctx.lineTo(5,-35);ctx.quadraticCurveTo(0,-33,-5,-35);ctx.fill();
  if(keeper){ctx.strokeStyle='#e7e6d9';ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(6,-37);ctx.quadraticCurveTo(15,-19,11+cloth*.6,-1);ctx.stroke()}
  ctx.fillStyle=keeper?'#4d786e':'#0a171e';ctx.fillRect(-4,-29,2,1);ctx.fillRect(3,-29,2,1);
+ // Brows, nose and an occasional natural blink.
+ ctx.strokeStyle=keeper?'#7b695b':'#53666b';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(-4,-31);ctx.lineTo(-2,-31);ctx.moveTo(2,-31);ctx.lineTo(4,-31);ctx.moveTo(0,-28);ctx.lineTo(.6,-26);ctx.stroke();
+ if(Math.sin(t*.73+(keeper?1:0))>.993){ctx.strokeStyle='#574d46';ctx.beginPath();ctx.moveTo(-4,-28.7);ctx.lineTo(-2,-28.7);ctx.moveTo(3,-28.7);ctx.lineTo(5,-28.7);ctx.stroke()}
  ctx.fillStyle=keeper?'#d3ae6d':'#698d8b';ctx.beginPath();ctx.arc(0,-15,2,0,Math.PI*2);ctx.fill();
  ctx.restore()};
  const waking=ease(clamp(elapsed/3));
@@ -430,6 +439,8 @@ function prologueAnimation(canvas,getStep){
  // The final journey brings a warm city gate into view.
  if(departure){const gx=w*.8,gy=h*.72;ctx.fillStyle='#15252b';ctx.fillRect(gx-31,gy-53,14,70);ctx.fillRect(gx+17,gy-53,14,70);ctx.fillRect(gx-31,gy-53,62,11);ctx.fillStyle='#dfad64';ctx.shadowColor='#eebf78';ctx.shadowBlur=20;ctx.fillRect(gx-4,gy-31,8,12);ctx.shadowBlur=0;ctx.strokeStyle='#8e744b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w*.36,h);ctx.lineTo(gx-20,gy+17);ctx.moveTo(w*.67,h);ctx.lineTo(gx+20,gy+17);ctx.stroke()}
  if(s===1||s===5){const flash=Math.pow(Math.max(0,Math.sin(t*3.3)),12)*.28;ctx.fillStyle='rgba(244,171,117,'+flash+')';ctx.fillRect(0,0,w,h)}
+ // Atmospheric floating rune glyphs around the awakened altar.
+ if(s>=4&&s<=9){for(let i=0;i<6;i++){const angle=i*Math.PI/3+t*.17,rx=ax+Math.cos(angle)*47,ry=ay-48+Math.sin(angle)*24;ctx.save();ctx.translate(rx,ry);ctx.rotate(angle);ctx.globalAlpha=.15+.18*Math.sin(t*1.4+i);ctx.strokeStyle='#a6f7d7';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-5);ctx.lineTo(0,4);ctx.lineTo(3,-5);ctx.moveTo(-2,0);ctx.lineTo(2,0);ctx.stroke();ctx.restore()}}
  if(s===10||s===11){ctx.fillStyle='#d9b982';ctx.font='bold '+Math.round(Math.min(29,w*.07))+'px Georgia';ctx.textAlign='center';ctx.globalAlpha=fade;ctx.fillText(s===11?'ASHREALM':'ЭШГАРД',w*.52,h*.22);ctx.globalAlpha=1}
  for(let i=0;i<60;i++){const seed=i*71.17,x=((seed*11.3+Math.sin(t*.55+i)*17)%w+w)%w,y=((i*41.7-t*(9+i%5*3))%h+h)%h;ctx.globalAlpha=.16+(i%5)*.12;ctx.fillStyle=i%3?'#d7ae7b':'#73f3c9';ctx.beginPath();ctx.arc(x,y,1+i%3*.5,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  ctx.restore();
