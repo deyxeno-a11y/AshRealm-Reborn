@@ -465,6 +465,10 @@ const noviceSorceressCape=new Image();
 noviceSorceressCape.src='assets/characters/novice-sorceress-cape.svg';
 const noviceSorcererCape=new Image();
 noviceSorcererCape.src='assets/characters/novice-sorcerer-cape.svg';
+const noviceSorceressStaff=new Image();
+noviceSorceressStaff.src='assets/characters/novice-sorceress-staff.svg';
+const noviceSorcererStaff=new Image();
+noviceSorcererStaff.src='assets/characters/novice-sorcerer-staff.svg';
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',moveBlend=world?Math.max(0,Math.min(1,heroRunBlend)):(moving?1:0),step=Math.sin(t*10)*moveBlend;
@@ -494,6 +498,15 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
    ctx.rotate(step*.012+castLean*.035);
    ctx.drawImage(illustratedSprite,-53,-142,106,142);
+   // Second independent rig layer: staff pivots gently around the illustrated grip.
+   // Keep rotation subtle until the hand itself becomes a separate rig layer.
+   const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
+   if(staffSprite.complete&&staffSprite.naturalWidth>0){
+     const staffAngle=step*.025+castLean*.055;
+     ctx.save();ctx.translate(39,-57);ctx.rotate(staffAngle);
+     ctx.drawImage(staffSprite,-92,-85,106,142);
+     ctx.restore();
+   }
    ctx.restore();
    // The SVG already contains both arms, boots, robe and staff. Never paint duplicate limbs.
    // Animate the complete silhouette until separate rig-ready assets exist.
