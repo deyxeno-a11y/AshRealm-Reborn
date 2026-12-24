@@ -651,7 +651,69 @@ function drawFireAscensionCape(ctx,t,step,female){
  ctx.moveTo(-17,-33);ctx.quadraticCurveTo(0,-26,17,-33);ctx.stroke();
  ctx.restore();
 }
+function drawFireSorceressCostume(ctx,t,channel,step){
+ // Female fire ascension: phoenix priestess, fitted bodice, flowing layered flame gown.
+ ctx.save();const sway=Math.sin(t*2.3)*1.6+step*3;
+ const gold='#ffd38a',trim='#f4b05d';
+ // Full opaque underdress hides the original novice's blue outfit.
+ const cloth=ctx.createLinearGradient(0,-91,0,0);
+ cloth.addColorStop(0,'#571c29');cloth.addColorStop(.48,'#a42c30');cloth.addColorStop(1,'#e95d29');
+ ctx.fillStyle=cloth;ctx.strokeStyle=trim;ctx.lineWidth=1.7;
+ ctx.beginPath();ctx.moveTo(-14,-91);ctx.quadraticCurveTo(0,-96,14,-91);
+ ctx.lineTo(17,-53);ctx.bezierCurveTo(20,-33,30+sway,-18,34+sway,-4);
+ ctx.quadraticCurveTo(19+sway,0,0,-5);ctx.quadraticCurveTo(-19+sway,0,-34+sway,-4);
+ ctx.bezierCurveTo(-30+sway,-18,-20,-33,-17,-53);ctx.closePath();ctx.fill();ctx.stroke();
+ // Two flowing asymmetrical skirt wings with gold embroidery.
+ for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
+  ctx.fillStyle='#74222b';ctx.strokeStyle='#ffb86b';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(9,-54);ctx.quadraticCurveTo(25,-45,23,-29);
+  ctx.quadraticCurveTo(27+sway*side,-14,35+sway*side,-5);
+  ctx.quadraticCurveTo(24+sway*side,-8,14,-4);ctx.quadraticCurveTo(13,-28,9,-54);
+  ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#ff8a44';ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(16,-46);ctx.quadraticCurveTo(21,-21,29+sway*side,-10);ctx.stroke();
+  ctx.fillStyle='#ff9d3e';ctx.beginPath();ctx.moveTo(30+sway*side,-5);
+  ctx.quadraticCurveTo(23+sway*side,-16,28+sway*side,-23);
+  ctx.quadraticCurveTo(39+sway*side,-13,34+sway*side,-3);ctx.fill();
+  ctx.restore()}
+ // Sculpted corset-like breastplate with curved golden ribs.
+ ctx.fillStyle='#8b2630';ctx.strokeStyle=gold;ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.moveTo(-13,-89);ctx.quadraticCurveTo(0,-83,13,-89);
+ ctx.quadraticCurveTo(15,-72,11,-58);ctx.lineTo(8,-46);ctx.lineTo(0,-41);
+ ctx.lineTo(-8,-46);ctx.lineTo(-11,-58);ctx.quadraticCurveTo(-15,-72,-13,-89);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#c83c32';ctx.beginPath();ctx.moveTo(-9,-82);ctx.quadraticCurveTo(0,-76,9,-82);
+ ctx.lineTo(7,-56);ctx.lineTo(0,-49);ctx.lineTo(-7,-56);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#ffce80';ctx.lineWidth=1.7;ctx.beginPath();
+ ctx.moveTo(-12,-79);ctx.quadraticCurveTo(-4,-73,0,-66);ctx.quadraticCurveTo(4,-73,12,-79);
+ ctx.moveTo(-10,-53);ctx.quadraticCurveTo(0,-47,10,-53);ctx.stroke();
+ // Phoenix-shaped glowing chest jewel.
+ ctx.fillStyle='#ff9c39';ctx.beginPath();ctx.moveTo(0,-76);ctx.lineTo(6,-67);
+ ctx.lineTo(0,-59);ctx.lineTo(-6,-67);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff0b5';ctx.beginPath();ctx.moveTo(0,-73);ctx.lineTo(3,-67);
+ ctx.lineTo(0,-62);ctx.lineTo(-3,-67);ctx.closePath();ctx.fill();
+ // Light curved pauldrons, visually separate from the heavier male armor.
+ for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
+ ctx.fillStyle='#a63232';ctx.strokeStyle='#ffcc79';ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.moveTo(10,-91);ctx.quadraticCurveTo(19,-101,28,-91);
+ ctx.quadraticCurveTo(29,-84,19,-80);ctx.lineTo(12,-84);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffb65d';ctx.beginPath();ctx.moveTo(23,-92);
+ ctx.quadraticCurveTo(27,-101,25,-106);ctx.quadraticCurveTo(34,-96,27,-87);ctx.fill();
+ ctx.restore()}
+ // Waist chain and dangling ornament.
+ ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(-14,-46);ctx.quadraticCurveTo(0,-39,14,-46);ctx.stroke();
+ ctx.fillStyle='#ffda92';ctx.beginPath();ctx.moveTo(0,-43);ctx.lineTo(4,-38);
+ ctx.lineTo(0,-31);ctx.lineTo(-4,-38);ctx.closePath();ctx.fill();
+ // Flame motifs remain readable at gameplay zoom.
+ ctx.strokeStyle='#ffb65c';ctx.lineWidth=1.6;ctx.beginPath();
+ ctx.moveTo(0,-29);ctx.quadraticCurveTo(-7,-21,0,-15);ctx.quadraticCurveTo(7,-21,0,-29);
+ ctx.moveTo(-9,-15);ctx.lineTo(-14,-8);ctx.moveTo(9,-15);ctx.lineTo(14,-8);ctx.stroke();
+ if(channel){ctx.globalAlpha=.45+.18*Math.sin(t*8);ctx.strokeStyle='#ffd47b';
+ ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-66,18,26,0,0,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+}
 function drawFireAscensionCostume(ctx,t,female,channel,step=0){
+ if(female){drawFireSorceressCostume(ctx,t,channel,step);return;}
  // Fire ascension: a costume overlay on the existing illustrated and animated mage.
  // Keep the original face, hair, arms, staff and animation rig untouched.
  ctx.save();
