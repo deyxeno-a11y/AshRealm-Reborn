@@ -566,6 +566,39 @@ function drawFireAscensionCostume(ctx,t,female,channel){
  }
  ctx.restore();
 }
+function drawFireAscensionHead(ctx,t,female,channel){
+ // Open-faced phoenix diadem and fiery hair ornaments; eyes and facial features stay visible.
+ ctx.save();
+ const flicker=Math.sin(t*5)*1.5,glow=channel?1:.65;
+ // Side locks: flame-shaped red-gold armor/hair ornaments.
+ for(const side of [-1,1]){
+  ctx.save();ctx.scale(side,1);
+  ctx.fillStyle='#9e2a21';ctx.strokeStyle='#ffc16a';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(12,-128);ctx.quadraticCurveTo(22,-128,21,-117);
+  ctx.quadraticCurveTo(25,-108,18,-99);ctx.lineTo(13,-105);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f47a2d';ctx.beginPath();ctx.moveTo(16,-122);ctx.quadraticCurveTo(27,-132,22,-143+flicker);
+  ctx.quadraticCurveTo(32,-132,21,-112);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffd574';ctx.beginPath();ctx.moveTo(20,-125);ctx.quadraticCurveTo(26,-132,23,-136+flicker);
+  ctx.quadraticCurveTo(28,-125,21,-119);ctx.closePath();ctx.fill();
+  // Small temple gemstone; intentionally outside the face.
+  ctx.fillStyle='#ffe6a1';ctx.beginPath();ctx.arc(16,-117,2.2,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+ // Forehead crown sits ABOVE the eyes rather than masking the face.
+ ctx.fillStyle='#b63a24';ctx.strokeStyle='#ffce7d';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(-15,-128);ctx.lineTo(-10,-136);ctx.lineTo(-5,-132);
+ ctx.lineTo(0,-142-flicker);ctx.lineTo(5,-132);ctx.lineTo(10,-136);ctx.lineTo(15,-128);
+ ctx.quadraticCurveTo(0,-124,-15,-128);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffad42';ctx.beginPath();ctx.moveTo(0,-140-flicker);ctx.quadraticCurveTo(-6,-134,0,-127);
+ ctx.quadraticCurveTo(6,-134,0,-140-flicker);ctx.fill();
+ ctx.fillStyle='#fff2b4';ctx.beginPath();ctx.arc(0,-132,2.5,0,Math.PI*2);ctx.fill();
+ // Crown sparks appear only while casting; no blur or gradients.
+ if(channel){ctx.globalAlpha=glow;for(let i=0;i<4;i++){
+  const x=Math.sin(t*3+i*2.4)*17,y=-145-((t*12+i*11)%19);
+  ctx.fillStyle=i%2?'#ffba55':'#ffe9a0';ctx.fillRect(x,y,2,3);
+ }}
+ ctx.restore();
+}
 function drawFireAscensionBoots(ctx,t,step,moveBlend){
  // Two independent flame-metal greaves, following the existing gait.
  for(const side of [-1,1]){
@@ -651,6 +684,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    }
    // Costume must be drawn AFTER the original robe's animated hem overlay; otherwise the blue apprentice hem paints over the fire armor every frame.
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionCostume(ctx,t,female,channel);
+   if(fireMageVariant||fireAscensionPreview)drawFireAscensionHead(ctx,t,female,channel);
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionBoots(ctx,t,step,moveBlend);
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
