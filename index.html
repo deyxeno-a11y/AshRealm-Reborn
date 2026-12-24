@@ -551,6 +551,38 @@ else if(kind==='snake'){
  line(40,-35-bite*10,48,-36-bite*10,'#233d2b',1.4);if(bite>.35){line(44,-28-bite*10,50,-24-bite*10,'#b7647d',1.5);line(50,-24-bite*10,55,-27-bite*10,'#b7647d',1)}g.restore()
 }
 else{for(let i=-2;i<=2;i++){let a=i*.37;const legWave=dying||!m.walking?0:Math.sin((m.walkPhase||0)+i*1.4)*6;line(i*6,-25,Math.cos(a)*28+8,-22+Math.sin(a)*12,'#181e29',7);line(Math.cos(a)*28+8,-22+Math.sin(a)*12,Math.cos(a)*36+12,-2+legWave,'#323443',5);line(i*5,-28,Math.cos(a)*-27-7,-18+Math.sin(a)*10,'#171b25',6);line(Math.cos(a)*-27-7,-18+Math.sin(a)*10,Math.cos(a)*-35-9,-3-legWave,'#3b3547',4)}ellipse(-3,-28-bounce,22,17+breathing,'#1c2330');ellipse(-3,-32-bounce,19,14+breathing,'#454053');ellipse(19,-33,15,13,'#222434');ellipse(23,-36,11,10,'#5c465c');ellipse(28,-37,3.5,3,'#e36d6b');ellipse(18,-37,3.5,3,'#e36d6b');ellipse(24,-37,1.5,1.5,'#fff2b4');if(attackWind>.1){line(25,-26,32+attackWind*8,-18,'#b78ba7',3);line(28,-27,36+attackWind*8,-20,'#ded4c9',1.5)}for(let i=-2;i<=2;i++)line(-15+i*5,-41,-13+i*5,-47,'#756277',2)}
+// Emerald Forest creature art pass: readable anatomy and distinct silhouettes at phone scale.
+if(kind==='boar'){
+ g.save();
+ // Bristled mane, shoulder coat and scars.
+ g.fillStyle='#4d382c';g.beginPath();g.moveTo(-31,-44);for(let j=0;j<13;j++){const xx=-30+j*4.8;g.lineTo(xx,-53-(j%3)*5);g.lineTo(xx+3,-44)}g.lineTo(30,-34);g.lineTo(-26,-32);g.closePath();g.fill();
+ for(let j=0;j<13;j++){const xx=-27+j*4.5;line(xx,-44-(j%2)*3,xx-2,-49-(j%3)*3,j%3?'#ad8560':'#d0a77c',1.2)}
+ g.strokeStyle='#d6b295';g.lineWidth=1.4;g.beginPath();g.moveTo(-15,-33);g.lineTo(-7,-30);g.moveTo(-13,-29);g.lineTo(-6,-27);g.stroke();
+ // Tusks with ivory inner highlight.
+ g.fillStyle='#f2e5c7';g.beginPath();g.moveTo(34,-23);g.quadraticCurveTo(41,-7,49,-18);g.lineTo(43,-15);g.quadraticCurveTo(40,-20,39,-25);g.fill();
+ ellipse(31,-42,2,1.3,'#1c211d');ellipse(31,-43,1,.7,'#fff2cc');
+ for(const px of [-17,17])for(let k=0;k<2;k++)line(px+k*3,-4,px+k*3+2,-1,'#d0b9a2',1.3);
+ g.restore();
+}else if(kind==='fox'){
+ g.save();
+ // Chest ruff and individual hairs; the animated tail remains unobstructed.
+ g.fillStyle='#fff0d6';g.beginPath();g.moveTo(12,-45);g.lineTo(22,-38);g.lineTo(16,-31);g.lineTo(24,-27);g.lineTo(9,-22);g.lineTo(1,-34);g.closePath();g.fill();
+ for(let j=0;j<12;j++){const xx=-27+j*4;line(xx,-46-(j%3),xx-2,-49-(j%3)*2,j%3?'#f4b36a':'#ffe1a7',1.1)}
+ g.fillStyle='#2e2425';g.beginPath();g.moveTo(31,-37);g.lineTo(40,-34);g.lineTo(36,-31);g.closePath();g.fill();
+ g.strokeStyle='#563528';g.lineWidth=2;g.beginPath();g.moveTo(24,-45);g.lineTo(34,-43);g.stroke();
+ for(const px of [-19,14])for(let k=0;k<2;k++)line(px+k*3,-4,px+k*3+2,-2,'#e8d2b4',1);
+ g.restore();
+}else if(kind==='spider'){
+ g.save();
+ // Chitin plates, abdomen markings, clustered eyes and fine mouthparts.
+ g.fillStyle='#282736';g.beginPath();g.ellipse(-5,-34-bounce,18,12,-.1,0,Math.PI*2);g.fill();
+ g.strokeStyle='#a18ca9';g.lineWidth=1.2;
+ for(let j=0;j<4;j++){const xx=-16+j*7;g.beginPath();g.moveTo(xx,-39-bounce);g.quadraticCurveTo(xx+4,-34-bounce,xx,-29-bounce);g.stroke()}
+ for(let j=0;j<5;j++){ellipse(-15+j*6,-35-bounce+(j%2)*4,2.3,1.3,j%2?'#8c779d':'#bd9bb4')}
+ for(let j=0;j<4;j++){const xx=17+(j%2)*6,yy=-41+Math.floor(j/2)*6;ellipse(xx,yy,2,2,'#d98285');ellipse(xx+.5,yy-.5,.65,.65,'#fff0d9')}
+ for(const side of [-1,1]){line(27,-29,34+side*4,-22,'#8b7797',1.7);line(34+side*4,-22,37+side*4,-17,'#c0a9bd',1)}
+ g.restore();
+}
 if(!dying&&m.walking&&Math.abs(step)>.75){const feet=kind==='snake'?1:kind==='spider'?4:2;for(let i=0;i<feet;i++)ellipse(-19+i*(38/Math.max(1,feet-1)),-2,2.2,1.2,kind==='golem'?'#9b9b86':'#8b8971')}if(dying&&deathKind==='boar'){for(let i=0;i<3;i++)ellipse(-20+i*18,-2-deathEase*5,3+deathEase*2,2,'#a38d71')}if(dying&&deathKind==='spider'){for(let i=0;i<4;i++)line(-20+i*12,-13,-27+i*15,-5,'#4b4357',2)}// Species-specific markings and subtle animation overlays, kept inside each mob's canvas transform.
 if(!dying){
  const breathe=Math.sin(t*2.7+(m.x%13));
