@@ -569,6 +569,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // rather than a sinusoidal twitch that snaps between directions.
    const attackPhase=(t*1.45)%1;
    const attackGesture=attacking?smooth01((attackPhase-.12)/.22)*(1-smooth01((attackPhase-.52)/.35)):0;
+   // Follow-through trails the strike, then settles before the next loop.
+   const followThrough=attacking?smooth01((attackPhase-.52)/.16)*(1-smooth01((attackPhase-.72)/.22)):0;
    const gesture=Math.max(castGesture,attackGesture);
    // Two-joint right arm: shoulder moves the upper sleeve, elbow bends the
    // forearm, and the staff is attached to the forearm's painted hand.
@@ -585,8 +587,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const rightBreath=Math.sin(t*1.65+.35)*idleWeight;
    const leftBreath=Math.sin(t*1.65+1.2)*idleWeight;
    const windup=attacking?(smooth01((attackPhase-.03)/.12)*(1-smooth01((attackPhase-.15)/.2))):0;
-   const upperAngle=step*.075*(1-gesture*.8)+rightBreath*.009+windup*.11+gesture*(isMeteor?-.18:isStorm?-.23:-.28);
-   const elbowBend=rightBreath*.012+windup*.08+gesture*(isMeteor?-.30:isStorm?-.37:isFlash?-.42:-.35);
+   const upperAngle=step*.075*(1-gesture*.8)+rightBreath*.009+windup*.11+gesture*(isMeteor?-.18:isStorm?-.23:-.28)+followThrough*.055;
+   const elbowBend=rightBreath*.012+windup*.08+gesture*(isMeteor?-.30:isStorm?-.37:isFlash?-.42:-.35)+followThrough*.07;
    const elbowX=90,elbowY=82,gripX=88,gripY=101;
    const scaleX=106/120,scaleY=142/160;
    const drawRigImage=img=>{if(img.complete&&img.naturalWidth>0)ctx.drawImage(img,-rightShoulder*scaleX,-58*scaleY,106,142)};
@@ -602,7 +604,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.translate((gripX-rightShoulder)*scaleX,(gripY-58)*scaleY);
      // Staff pivots at the grip while the forearm remains its parent.
      // Aim forward during the strike and return to the resting angle.
-     ctx.rotate(.13-windup*.12+gesture*(isMeteor?.90:isStorm?1.00:1.12));
+     ctx.rotate(.13-windup*.12+gesture*(isMeteor?.90:isStorm?1.00:1.12)+followThrough*.18);
      ctx.translate(-(gripX-rightShoulder)*scaleX,-(gripY-58)*scaleY);
      ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
      ctx.restore();
