@@ -545,6 +545,12 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.save();
      ctx.translate((rightShoulder-60)*106/120,-142+58*142/160);
      ctx.rotate(rightArmSwing+rightCastLift);
+     // Grip is at SVG (88,101). Tilt the shaft outward around that grip,
+     // otherwise its long upper half cuts directly through the shoulder/head.
+     const gripX=(88-rightShoulder)*106/120,gripY=(101-58)*142/160;
+     ctx.translate(gripX,gripY);
+     ctx.rotate(.27);
+     ctx.translate(-gripX,-gripY);
      ctx.translate(-16*106/120,0);
      ctx.drawImage(staffSprite,-rightShoulder*106/120,-58*142/160,106,142);
      ctx.restore();
