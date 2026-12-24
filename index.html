@@ -491,6 +491,15 @@ for(const gender of ['sorceress','sorcerer']){
   noviceMageArms[gender][side]=img;
  }
 }
+const fireMageRightRig={};
+for(const gender of ['sorceress','sorcerer']){
+ fireMageRightRig[gender]={};
+ for(const side of ['left','right'])for(const part of ['upper','forearm']){
+  const img=new Image();
+  img.src='assets/characters/fire-'+gender+'-'+side+'-'+part+'.svg';
+  fireMageRightRig[gender][side+'-'+part]=img;
+ }
+}
 const noviceMageRightRig={};
 for(const gender of ['sorceress','sorcerer']){
  noviceMageRightRig[gender]={};
@@ -736,36 +745,20 @@ function drawFireAscensionEyes(ctx,t,female,channel){
  ctx.restore();
 }
 function drawFireAscensionHead(ctx,t,female,channel){
- // Open-faced phoenix diadem and fiery hair ornaments; eyes and facial features stay visible.
+ // Slim open-faced phoenix circlet: no oversized spikes or face-covering crown.
  ctx.save();
- const flicker=Math.sin(t*5)*1.5,glow=channel?1:.65;
- // Side locks: flame-shaped red-gold armor/hair ornaments.
- for(const side of [-1,1]){
-  ctx.save();ctx.scale(side,1);
-  ctx.fillStyle='#9e2a21';ctx.strokeStyle='#ffc16a';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(12,-128);ctx.quadraticCurveTo(22,-128,21,-117);
-  ctx.quadraticCurveTo(25,-108,18,-99);ctx.lineTo(13,-105);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#f47a2d';ctx.beginPath();ctx.moveTo(16,-122);ctx.quadraticCurveTo(27,-132,22,-143+flicker);
-  ctx.quadraticCurveTo(32,-132,21,-112);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#ffd574';ctx.beginPath();ctx.moveTo(20,-125);ctx.quadraticCurveTo(26,-132,23,-136+flicker);
-  ctx.quadraticCurveTo(28,-125,21,-119);ctx.closePath();ctx.fill();
-  // Small temple gemstone; intentionally outside the face.
-  ctx.fillStyle='#ffe6a1';ctx.beginPath();ctx.arc(16,-117,2.2,0,Math.PI*2);ctx.fill();
-  ctx.restore();
- }
- // Forehead crown sits ABOVE the eyes rather than masking the face.
- ctx.fillStyle='#b63a24';ctx.strokeStyle='#ffce7d';ctx.lineWidth=1.8;
- ctx.beginPath();ctx.moveTo(-15,-128);ctx.lineTo(-10,-136);ctx.lineTo(-5,-132);
- ctx.lineTo(0,-142-flicker);ctx.lineTo(5,-132);ctx.lineTo(10,-136);ctx.lineTo(15,-128);
- ctx.quadraticCurveTo(0,-124,-15,-128);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#ffad42';ctx.beginPath();ctx.moveTo(0,-140-flicker);ctx.quadraticCurveTo(-6,-134,0,-127);
- ctx.quadraticCurveTo(6,-134,0,-140-flicker);ctx.fill();
- ctx.fillStyle='#fff2b4';ctx.beginPath();ctx.arc(0,-132,2.5,0,Math.PI*2);ctx.fill();
- // Crown sparks appear only while casting; no blur or gradients.
- if(channel){ctx.globalAlpha=glow;for(let i=0;i<4;i++){
-  const x=Math.sin(t*3+i*2.4)*17,y=-145-((t*12+i*11)%19);
-  ctx.fillStyle=i%2?'#ffba55':'#ffe9a0';ctx.fillRect(x,y,2,3);
- }}
+ const shimmer=.7+.3*Math.sin(t*4.5);
+ ctx.strokeStyle='#ffd38b';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-16,-127);ctx.quadraticCurveTo(0,-134,16,-127);ctx.stroke();
+ ctx.strokeStyle='#ad3824';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-14,-128);ctx.quadraticCurveTo(0,-134,14,-128);ctx.stroke();
+ ctx.strokeStyle='#ffda8c';ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.moveTo(-14,-129);ctx.quadraticCurveTo(0,-135,14,-129);ctx.stroke();
+ ctx.fillStyle='#f77b2c';ctx.strokeStyle='#ffe5a0';ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(0,-136);ctx.lineTo(4,-131);ctx.lineTo(0,-125);ctx.lineTo(-4,-131);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.globalAlpha=shimmer;ctx.fillStyle='#fff0b5';ctx.beginPath();ctx.arc(0,-131,1.7,0,Math.PI*2);ctx.fill();
+ for(const side of [-1,1]){ctx.globalAlpha=1;ctx.fillStyle='#e39a4d';
+ ctx.beginPath();ctx.arc(side*13,-129,1.7,0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
 function drawFireAscensionBoots(ctx,t,step,moveBlend){
@@ -874,7 +867,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Two-joint right arm: shoulder moves the upper sleeve, elbow bends the
    // forearm, and the staff is attached to the forearm's painted hand.
    const gender=female?'sorceress':'sorcerer';
-   const rig=noviceMageRightRig[gender];
+   const rig=(fireMageVariant||fireAscensionPreview)?fireMageRightRig[gender]:noviceMageRightRig[gender];
    const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
    const rightShoulder=female?77:83;
    // Shoulder is attached to the torso, not displaced into empty space.
