@@ -563,7 +563,10 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const castWindow=world&&mageCastUntil>t&&mageCastStart<=t;
    const castPhase=castWindow?Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration))):(t*.72)%1;
    const smooth01=v=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)};
-   const gesture=channel?smooth01(castPhase/.23)*(1-smooth01((castPhase-.76)/.24)):0;
+   // Wind up, point the staff at the target, then smoothly recover.
+   const castGesture=channel?smooth01(castPhase/.22)*(1-smooth01((castPhase-.68)/.32)):0;
+   const attackGesture=attacking?Math.pow(Math.max(0,Math.sin(t*12)),1.3):0;
+   const gesture=Math.max(castGesture,attackGesture);
    // Two-joint right arm: shoulder moves the upper sleeve, elbow bends the
    // forearm, and the staff is attached to the forearm's painted hand.
    const gender=female?'sorceress':'sorcerer';
@@ -578,8 +581,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const idleWeight=(1-moveBlend)*(1-gesture);
    const rightBreath=Math.sin(t*1.65+.35)*idleWeight;
    const leftBreath=Math.sin(t*1.65+1.2)*idleWeight;
-   const upperAngle=step*.075*(1-gesture*.8)+rightBreath*.009+gesture*(isMeteor?.10:isStorm?.07:.06);
-   const elbowBend=rightBreath*.012+gesture*(isMeteor?-.20:isStorm?-.14:isFlash?-.24:-.17);
+   const upperAngle=step*.075*(1-gesture*.8)+rightBreath*.009+gesture*(isMeteor?-.18:isStorm?-.23:-.28);
+   const elbowBend=rightBreath*.012+gesture*(isMeteor?-.30:isStorm?-.37:isFlash?-.42:-.35);
    const elbowX=90,elbowY=82,gripX=88,gripY=101;
    const scaleX=106/120,scaleY=142/160;
    const drawRigImage=img=>{if(img.complete&&img.naturalWidth>0)ctx.drawImage(img,-rightShoulder*scaleX,-58*scaleY,106,142)};
@@ -593,7 +596,9 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    if(staffSprite.complete&&staffSprite.naturalWidth>0){
      ctx.save();
      ctx.translate((gripX-rightShoulder)*scaleX,(gripY-58)*scaleY);
-     ctx.rotate(.13);
+     // Staff pivots at the grip while the forearm remains its parent.
+     // Aim forward during the strike and return to the resting angle.
+     ctx.rotate(.13-gesture*(isMeteor?.27:isStorm?.34:.43));
      ctx.translate(-(gripX-rightShoulder)*scaleX,-(gripY-58)*scaleY);
      ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
      ctx.restore();
