@@ -543,19 +543,20 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.drawImage(leg,-hipX*106/120,-hipY*142/160,106,142);
      ctx.restore();
    }
-   // Keep head and torso rigid, but let the lower robe trail the stride.
-   // Source coordinates use the SVG's 120x160 viewBox; the seam at y=105
-   // has zero displacement and thin overlapping strips avoid visible gaps.
+   // Draw the SVG as one complete image. Mobile canvas implementations can
+   // render source-rectangle crops of SVGs as missing heads or empty torsos.
+   // The robe motion is applied with a clipped full-image draw instead.
    const robeSway=step*2.8+Math.sin(t*2.4+.6)*(1-moveBlend)*.32;
-   const robeSplit=105,robeScaleY=142/160;
-   ctx.drawImage(illustratedSprite,0,0,120,robeSplit,-53,-142,106,robeSplit*robeScaleY);
-   const hemBands=11,bandH=(160-robeSplit)/hemBands;
-   for(let band=0;band<hemBands;band++){
-     const srcY=robeSplit+band*bandH;
-     const progress=(srcY+bandH*.5-robeSplit)/(160-robeSplit);
-     const offset=robeSway*progress*progress;
-     const overlap=.32;
-     ctx.drawImage(illustratedSprite,0,srcY,120,bandH+overlap,-53+offset,-142+srcY*robeScaleY,106,(bandH+overlap)*robeScaleY);
+   const robeSplitY=-142+105*142/160;
+   ctx.drawImage(illustratedSprite,-53,-142,106,142);
+   // Keep the upper body untouched; only a subtle hem displacement is overlaid.
+   if(Math.abs(robeSway)>.15){
+     ctx.save();
+     ctx.beginPath();
+     ctx.rect(-54,robeSplitY+1,108,-robeSplitY+1);
+     ctx.clip();
+     ctx.drawImage(illustratedSprite,-53+robeSway,-142,106,142);
+     ctx.restore();
    }
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
