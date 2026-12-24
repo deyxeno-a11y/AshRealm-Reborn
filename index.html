@@ -531,10 +531,15 @@ async function save(){
   const stamp=serverRow.updated_at;
   let mutation=sb.from('forest_characters').update({progress:merged,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',user.id);
   mutation=stamp==null?mutation.is('updated_at',null):mutation.eq('updated_at',stamp);
-  const {data,error}=await mutation.select('id').maybeSingle();
+  const {data,error}=await mutation.select('id,progress').maybeSingle();
   if(!error&&!data){dirty=false;message('⚠ Прогресс изменён на другом устройстве. Перезайди персонажем, чтобы получить свежие данные.');return}
   if(error)throw error;
   if(!data)throw Error('Сервер не подтвердил сохранение');
+  // Confirm that equipment, skills, quests and wave data actually reached the server.
+  const persisted=data.progress||{};
+  const critical=['learnedSkills','bows','equippedBow','setBag','equippedSet','accessoryBag','equippedAccessories','itemInstances','waveNumber','journeyStage','registeredCollections'];
+  const mismatch=critical.filter(field=>JSON.stringify(persisted[field]??null)!==JSON.stringify(merged[field]??null));
+  if(mismatch.length)throw Error('Сервер вернул неполное сохранение: '+mismatch.join(', '));
   localStorage.setItem(characterCachePrefix+id,JSON.stringify(merged));
   character.progress=merged;
   // A newer gameplay snapshot arrived while this request was in flight.
