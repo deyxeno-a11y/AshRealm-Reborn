@@ -404,6 +404,32 @@ const runBounce=locomotion*(1-Math.cos(t*22))*.85;
 const bodyLean=locomotion*.018*Math.sin(t*11);
 ctx.save();ctx.translate(castingNow?(castPhase==='release'?-1.5:1):step*1.1,breath*.55-runBounce);
 ctx.rotate(bodyLean*(castingNow?.25:1));
+// Lunar wings visual prototype: drawn behind the character, no gameplay stat changes.
+ctx.save();
+const wingPulse=Math.sin(t*2.3)*.055,wingSpread=castingNow?.22:0;
+for(const side of [-1,1]){
+ ctx.save();ctx.translate(side*7,-51);
+ ctx.scale(side,1);
+ ctx.rotate(-wingPulse-wingSpread);
+ const wingFill=ctx.createLinearGradient(0,-24,44,26);
+ wingFill.addColorStop(0,'rgba(227,245,255,.85)');
+ wingFill.addColorStop(.55,'rgba(164,190,247,.68)');
+ wingFill.addColorStop(1,'rgba(117,103,201,.22)');
+ ctx.fillStyle=wingFill;ctx.strokeStyle='rgba(225,237,255,.8)';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(0,0);
+ ctx.bezierCurveTo(15,-17,31,-35,43,-28);
+ ctx.quadraticCurveTo(39,-14,31,-9);
+ ctx.quadraticCurveTo(45,-7,47,3);
+ ctx.quadraticCurveTo(38,9,28,7);
+ ctx.quadraticCurveTo(34,17,30,24);
+ ctx.quadraticCurveTo(18,18,12,10);
+ ctx.quadraticCurveTo(6,13,0,5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(237,246,255,.58)';ctx.lineWidth=1;
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(3,2);
+ ctx.quadraticCurveTo(19+i*5,-14+i*10,39-i*5,-22+i*12);ctx.stroke()}
+ ctx.restore();
+}
+ctx.restore();
 // Smooth rise, held release, and eased recovery; no snapping between cast phases.
 const castElapsed=Math.max(0,t-mageCastStart),castProgress=Math.min(1,castElapsed/Math.max(.15,mageCastDuration));
 const smoothCast=v=>{const z=Math.max(0,Math.min(1,v));return z*z*(3-2*z)};
