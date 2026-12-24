@@ -2475,6 +2475,58 @@ $('realm-signout').onclick=async()=>{if(dirty)await save();sessionStorage.remove
 $('online-panel').style.display='none';
 sb.auth.onAuthStateChange(()=>{setTimeout(()=>{if(!ready)refresh()},0)});
 refresh();
+
+/* Spellbook rebinding: server-owned inventory and atomic weighted result. */
+(()=>{
+ const names={mage_ember:'Огненная искра',mage_burning_ground:'Тлеющая земля',mage_flame_guard:'Пламенный покров',mage_fire_wave:'Волна пламени',archer_quickshot:'Быстрый выстрел',archer_arrow_rain:'Дождь стрел',archer_focus:'Сосредоточение',archer_piercing_shot:'Пробивающий выстрел'};
+ const style=document.createElement('style');style.textContent='#bookbind-open{position:fixed;right:9px;bottom:185px;z-index:22;background:#342538;color:#ffe5af;border:1px solid #b68c59;border-radius:12px;padding:10px;font-size:21px;cursor:pointer}#bookbind-modal{position:fixed;inset:0;z-index:300;background:#000b;display:grid;place-items:center;padding:14px}#bookbind-modal[hidden]{display:none}#bookbind-panel{width:min(460px,96vw);max-height:85vh;overflow:auto;background:linear-gradient(#302b3d,#151923);color:#f9e7ca;border:1px solid #a88960;border-radius:15px;padding:18px;font:14px system-ui;box-shadow:0 12px 50px #000b}#bookbind-panel h2{margin:0 0 8px}#bookbind-panel select{width:100%;background:#151a25;color:#fff;border:1px solid #806e5a;border-radius:7px;padding:10px;margin:5px 0}#bookbind-panel button{background:#76532e;color:#fff1d6;border:1px solid #a98a5d;border-radius:8px;padding:9px 13px;cursor:pointer}#bookbind-panel button:disabled{opacity:.5}#bookbind-panel .bind-row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}';
+ document.head.appendChild(style);
+ const open=document.createElement('button');open.id='bookbind-open';open.textContent='📖';open.title='Магический переплёт';document.body.appendChild(open);
+ const modal=document.createElement('div');modal.id='bookbind-modal';modal.hidden=true;modal.innerHTML='<div id="bookbind-panel" role="dialog" aria-label="Магический переплёт"><div class="bind-row"><h2>📖 Магический переплёт</h2><button id="bookbind-close">✕</button></div><p>Три книги превращаются в одну случайную книгу любого класса. Книги расходуются безвозвратно.</p><div id="bookbind-count"></div><div id="bookbind-slots"></div><p id="bookbind-odds"></p><button id="bookbind-go">Переплести</button><p id="bookbind-status" aria-live="polite"></p></div>';document.body.appendChild(modal);
+ const count=modal.querySelector('#bookbind-count'),slots=modal.querySelector('#bookbind-slots'),odds=modal.querySelector('#bookbind-odds'),status=modal.querySelector('#bookbind-status'),go=modal.querySelector('#bookbind-go');
+ let books=[],selected=[null,null,null],working=false;
+ const label=b=>(names[b.book_id]||b.book_id)+' · ранг '+b.rank;
+ const key=b=>b.book_id+':'+b.rank;
+ function render(){
+  count.textContent='Книг в сумке: '+books.reduce((n,b)=>n+b.quantity,0);
+  slots.replaceChildren();
+  for(let i=0;i<3;i++){
+   const select=document.createElement('select');select.setAttribute('aria-label','Книга '+(i+1));
+   select.add(new Option('Слот '+(i+1)+' — выбери книгу',''));
+   books.forEach(b=>{const opt=new Option(label(b)+' ×'+b.quantity,key(b));select.add(opt)});
+   select.value=selected[i]||'';
+   select.onchange=()=>{selected[i]=select.value||null;render()};
+   slots.appendChild(select);
+  }
+  const picked=selected.map(k=>books.find(b=>key(b)===k));
+  const tally={};selected.filter(Boolean).forEach(k=>tally[k]=(tally[k]||0)+1);
+  const valid=picked.every(Boolean)&&Object.entries(tally).every(([k,n])=>books.find(b=>key(b)===k)?.quantity>=n);
+  go.disabled=!valid||working;
+  if(valid){const ranks=picked.map(b=>b.rank),lo=Math.min(...ranks),hi=Math.max(...ranks),high=ranks.filter(r=>r===hi).length;odds.textContent=lo===hi?'Результат: 100% ранг '+lo: 'Результат: '+(hi===lo+1?(high===1?70:35):(high===1?80:55))+'% ранг '+lo+' / '+(hi===lo+1?(high===1?30:65):(high===1?20:45))+'% ранг '+hi;}
+  else odds.textContent='Выбери три имеющиеся книги. Повтор одной книги требует нескольких экземпляров.';
+ }
+ async function load(){
+  status.textContent='';
+  if(!ready||!character||!user){status.textContent='Сначала войди в игру и выбери персонажа.';books=[];render();return}
+  const {data,error}=await sb.from('forest_spellbooks').select('book_id,rank,quantity').eq('character_id',character.id).gt('quantity',0);
+  if(error){status.textContent='Ошибка загрузки: '+error.message;return}
+  books=data||[];selected=[null,null,null];render();
+ }
+ open.onclick=()=>{modal.hidden=false;load()};
+ modal.querySelector('#bookbind-close').onclick=()=>modal.hidden=true;
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
+ go.onclick=async()=>{
+  if(working||!ready||!character)return;
+  const chosen=selected.map(k=>books.find(b=>key(b)===k));if(chosen.some(x=>!x))return;
+  working=true;render();status.textContent='Переплетаем на сервере...';
+  try{
+   const {data,error}=await sb.rpc('forest_rebind_spellbooks',{p_character_id:character.id,p_books:chosen.map(b=>({book_id:b.book_id,rank:b.rank}))});
+   if(error)throw error;
+   await load();status.textContent='Получена книга: '+(names[data.book_id]||data.book_id)+' · ранг '+data.rank+'!';
+  }catch(e){status.textContent='Переплёт не выполнен: '+e.message;await load()}
+  finally{working=false;render()}
+ };
+})();
 </script>
 <style id="ash-spirits-style">
 #spirits-modal[hidden]{display:none!important}#spirits-modal{position:fixed;inset:0;z-index:1700;display:grid;place-items:center;padding:12px;background:#080b1edb;backdrop-filter:blur(7px)}
