@@ -734,6 +734,34 @@ function drawFireAscensionCostume(ctx,t,female,channel,step=0){
  }
  ctx.restore();
 }
+function drawFireHemFlames(ctx,t,step,channel){
+ // Animated fire along the lower robe hem, behind the greaves.
+ // Small staggered tongues keep the flame readable at mobile scale.
+ ctx.save();const sway=Math.sin(t*2.4)*1.2+step*2.2;
+ for(let i=0;i<13;i++){
+  const x=-30+i*5+sway*.35,phase=t*(5.2+(i%3)*.7)+i*1.73;
+  const flicker=.5+.5*Math.sin(phase),height=8+flicker*8+(i%4)*1.4+(channel?3:0);
+  const drift=Math.sin(phase*.8)*3+step*2;
+  const y=-3+(i%3)*1.4;
+  ctx.globalAlpha=.48+.35*flicker;
+  ctx.fillStyle=i%3===0?'#ffad35':'#f05a1f';
+  ctx.beginPath();ctx.moveTo(x-4,y);ctx.quadraticCurveTo(x-6,y-height*.45,x+drift,y-height);
+  ctx.quadraticCurveTo(x+2+drift,y-height*.52,x+4,y);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=.75+.22*flicker;ctx.fillStyle=i%2?'#ffce65':'#ffe6a0';
+  ctx.beginPath();ctx.moveTo(x-1.8,y);ctx.quadraticCurveTo(x-2,y-height*.38,x+drift*.55,y-height*.69);
+  ctx.quadraticCurveTo(x+2,y-height*.3,x+2,y);ctx.closePath();ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ // Occasional embers rising from the trailing cloth, not a full-screen effect.
+ for(let i=0;i<7;i++){
+  const rise=(t*(13+i%3*4)+i*11.7)%32;
+  const x=-27+i*9+Math.sin(t*2+i)*4+step;
+  ctx.globalAlpha=(1-rise/32)*.8;
+  ctx.fillStyle=i%2?'#ffb34e':'#ffe7a2';
+  ctx.fillRect(x,-5-rise,1.6,2.3);
+ }
+ ctx.restore();
+}
 function drawFireAscensionEyes(ctx,t,female,channel){
  // Eye positions measured from the original 120x160 mage SVG portraits.
  // Keep the original eyelids, brows, skin and facial expression visible.
@@ -865,6 +893,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionCostume(ctx,t,female,channel,step);
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionHead(ctx,t,female,channel);
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionEyes(ctx,t,female,channel);
+   if(fireMageVariant||fireAscensionPreview)drawFireHemFlames(ctx,t,step,channel);
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionBoots(ctx,t,step,moveBlend);
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
