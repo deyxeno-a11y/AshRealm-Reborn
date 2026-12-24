@@ -535,35 +535,37 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const castPhase=castWindow?Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration))):(t*.72)%1;
    const smooth01=v=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)};
    const gesture=channel?smooth01(castPhase/.23)*(1-smooth01((castPhase-.76)/.24)):0;
-   // Position the shaft directly under the right-hand grip (SVG x≈88, y≈101).
-   // Draw it behind the hand so the fingers visibly wrap around the staff.
+   // The staff grip and right hand use one shoulder transform and one lateral offset.
+   // Move the entire holding arm outside the robe; do not move the staff alone.
    const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
+   const rightShoulder=female?77:83;
+   const handOffset=12*106/120;
+   const rightArmSwing=step*.12;
+   const rightCastLift=channel?gesture*(isMeteor?.55:isStorm?.42:isFlash?.22:.30):0;
+   const armAngle=rightArmSwing+rightCastLift;
+   const shoulderX=(rightShoulder-60)*106/120,shoulderY=-142+58*142/160;
+   const gripX=(88-rightShoulder)*106/120,gripY=(101-58)*142/160;
+   // Shaft SVG x=104; shift it -16 source units to meet the painted palm at x=88.
    if(staffSprite.complete&&staffSprite.naturalWidth>0){
-     const rightShoulder=female?77:83;
-     const rightArmSwing=step*.12;
-     const rightCastLift=channel?gesture*(isMeteor?.55:isStorm?.42:isFlash?.22:.30):0;
      ctx.save();
-     ctx.translate((rightShoulder-60)*106/120,-142+58*142/160);
-     ctx.rotate(rightArmSwing+rightCastLift);
-     // Grip is at SVG (88,101). Tilt the shaft outward around that grip,
-     // otherwise its long upper half cuts directly through the shoulder/head.
-     const gripX=(88-rightShoulder)*106/120,gripY=(101-58)*142/160;
+     ctx.translate(shoulderX+handOffset,shoulderY);
+     ctx.rotate(armAngle);
      ctx.translate(gripX,gripY);
-     ctx.rotate(.27);
+     ctx.rotate(.13);
      ctx.translate(-gripX,-gripY);
-     ctx.translate(-16*106/120,0);
-     ctx.drawImage(staffSprite,-rightShoulder*106/120,-58*142/160,106,142);
+     ctx.drawImage(staffSprite,(-rightShoulder-16)*106/120,-58*142/160,106,142);
      ctx.restore();
    }
-   // Articulated SVG arms: pivot at their actual shoulder joints, without duplicate anatomy.
+   // Left arm retains its own gait; right arm follows exactly the staff transform.
    const arms=noviceMageArms[female?'sorceress':'sorcerer'];
    for(const side of ['left','right']){
      const arm=arms[side];
      if(!arm.complete||!arm.naturalWidth)continue;
-     const left=side==='left',pivotX=left?(female?44:38):(female?77:83);
+     const left=side==='left',pivotX=left?(female?44:38):rightShoulder;
      const shoulderY=58,walkSwing=step*(left?-.12:.12);
      const castLift=channel?gesture*(left?(isStorm?-.48:isMeteor?-.24:-.15):(isMeteor?.55:isStorm?.42:isFlash?.22:.30)):0;
-     ctx.save();ctx.translate((pivotX-60)*106/120,-142+shoulderY*142/160);
+     ctx.save();
+     ctx.translate((pivotX-60)*106/120+(left?0:handOffset),-142+shoulderY*142/160);
      ctx.rotate(walkSwing+castLift);
      ctx.drawImage(arm,-pivotX*106/120,-shoulderY*142/160,106,142);
      ctx.restore();
