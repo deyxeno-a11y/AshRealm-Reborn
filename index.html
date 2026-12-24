@@ -469,6 +469,15 @@ const noviceSorceressStaff=new Image();
 noviceSorceressStaff.src='assets/characters/novice-sorceress-staff.svg';
 const noviceSorcererStaff=new Image();
 noviceSorcererStaff.src='assets/characters/novice-sorcerer-staff.svg';
+const noviceMageArms={};
+for(const gender of ['sorceress','sorcerer']){
+ noviceMageArms[gender]={};
+ for(const side of ['left','right']){
+  const img=new Image();
+  img.src='assets/characters/novice-'+gender+'-'+side+'-arm.svg';
+  noviceMageArms[gender][side]=img;
+ }
+}
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',moveBlend=world?Math.max(0,Math.min(1,heroRunBlend)):(moving?1:0),step=Math.sin(t*10)*moveBlend;
@@ -498,6 +507,19 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
    ctx.rotate(step*.012+castLean*.035);
    ctx.drawImage(illustratedSprite,-53,-142,106,142);
+   // Articulated SVG arms: pivot at their actual shoulder joints, without duplicate anatomy.
+   const arms=noviceMageArms[female?'sorceress':'sorcerer'];
+   for(const side of ['left','right']){
+     const arm=arms[side];
+     if(!arm.complete||!arm.naturalWidth)continue;
+     const left=side==='left',pivotX=left?(female?44:38):(female?77:83);
+     const shoulderY=58,walkSwing=step*(left?-.12:.12);
+     const castLift=channel?gesture*(left?(isStorm?-.48:isMeteor?-.24:-.15):(isMeteor?.55:isStorm?.42:isFlash?.22:.30)):0;
+     ctx.save();ctx.translate((pivotX-60)*106/120,-142+shoulderY*142/160);
+     ctx.rotate(walkSwing+castLift);
+     ctx.drawImage(arm,-pivotX*106/120,-shoulderY*142/160,106,142);
+     ctx.restore();
+   }
    // Second independent rig layer: staff pivots gently around the illustrated grip.
    // Keep rotation subtle until the hand itself becomes a separate rig layer.
    const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
