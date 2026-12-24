@@ -409,16 +409,18 @@ if(window.ashrealmVisualSettings?.showWings!==false){ctx.save();
 const wingPulse=Math.sin(t*2.3)*(window.ashrealmVisualSettings?.reduceMotion?.025:.075);
 const wingStride=moving?Math.sin(t*9)*.018*locomotion:0;
 const wingSpread=castingNow?.22:0;
+const wingVariant=window.ashrealmWingPreview||'lunar';
 for(const side of [-1,1]){
  ctx.save();ctx.translate(side*7,-51);
  ctx.scale(side,1);
  ctx.rotate(-wingPulse-wingSpread-wingStride);
 ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
+ if(wingVariant==='ember'){ctx.scale(1.1,1.05);ctx.rotate(-.09)}
  const wingFill=ctx.createLinearGradient(0,-24,44,26);
- wingFill.addColorStop(0,'rgba(227,245,255,.85)');
- wingFill.addColorStop(.55,'rgba(164,190,247,.68)');
- wingFill.addColorStop(1,'rgba(117,103,201,.22)');
- ctx.fillStyle=wingFill;ctx.strokeStyle='rgba(225,237,255,.8)';ctx.lineWidth=1.4;
+ wingFill.addColorStop(0,wingVariant==='ember'?'rgba(255,231,172,.95)':'rgba(227,245,255,.85)');
+ wingFill.addColorStop(.55,wingVariant==='ember'?'rgba(255,128,73,.83)':'rgba(164,190,247,.68)');
+ wingFill.addColorStop(1,wingVariant==='ember'?'rgba(151,34,66,.32)':'rgba(117,103,201,.22)');
+ ctx.fillStyle=wingFill;ctx.strokeStyle=wingVariant==='ember'?'rgba(255,210,132,.9)':'rgba(225,237,255,.8)';ctx.lineWidth=1.4;
  ctx.beginPath();ctx.moveTo(0,0);
  ctx.bezierCurveTo(15,-17,31,-35,43,-28);
  ctx.quadraticCurveTo(39,-14,31,-9);
@@ -427,24 +429,24 @@ ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
  ctx.quadraticCurveTo(34,17,30,24);
  ctx.quadraticCurveTo(18,18,12,10);
  ctx.quadraticCurveTo(6,13,0,5);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle='rgba(237,246,255,.58)';ctx.lineWidth=1;
+ ctx.strokeStyle=wingVariant==='ember'?'rgba(255,225,152,.72)':'rgba(237,246,255,.58)';ctx.lineWidth=1;
  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(3,2);
  ctx.quadraticCurveTo(19+i*5,-14+i*10,39-i*5,-22+i*12);ctx.stroke()}
  // Translucent feather layers, following the same wing articulation.
- ctx.fillStyle='rgba(231,240,255,.32)';
+ ctx.fillStyle=wingVariant==='ember'?'rgba(255,184,104,.38)':'rgba(231,240,255,.32)';
  for(let feather=0;feather<5;feather++){
   const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
   ctx.beginPath();ctx.moveTo(12,0);
   ctx.quadraticCurveTo(fx-4,fy-7,fx+7,fy);
   ctx.quadraticCurveTo(fx-2,fy+6,17,7);ctx.closePath();ctx.fill();
  }
- ctx.strokeStyle='rgba(250,252,255,.75)';ctx.lineWidth=.85;
+ ctx.strokeStyle=wingVariant==='ember'?'rgba(255,238,179,.86)':'rgba(250,252,255,.75)';ctx.lineWidth=.85;
  for(let feather=0;feather<5;feather++){
   const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
   ctx.beginPath();ctx.moveTo(15,3);ctx.quadraticCurveTo(23,fy*.5,fx+5,fy);ctx.stroke();
  }
  // Small floating motes; deterministic animation, no per-frame random allocations.
- ctx.fillStyle='rgba(198,237,255,.8)';
+ ctx.fillStyle=wingVariant==='ember'?'rgba(255,184,87,.88)':'rgba(198,237,255,.8)';
  for(let mote=0;mote<(window.ashrealmVisualSettings?.quality==="low"?0:3);mote++){
   const phase=t*(.8+mote*.17)+mote*2.2;
   const mx=23+mote*7+Math.sin(phase)*3,my=-17+mote*12+Math.cos(phase)*4;
@@ -1292,11 +1294,13 @@ refresh();
 <g class="wing-left"><path d="M180 106 Q122 21 36 19 Q53 62 92 78 Q36 72 21 103 Q67 125 113 113 Q75 145 92 170 Q150 154 180 106Z" fill="url(#wing-ui-grad)" stroke="#e6f4ff" stroke-width="2"/><path d="M180 106 Q106 45 36 19 M180 106 Q80 93 21 103 M180 106 Q110 139 92 170" fill="none" stroke="#f3faff" stroke-opacity=".65"/></g>
 <g class="wing-right"><path d="M180 106 Q238 21 324 19 Q307 62 268 78 Q324 72 339 103 Q293 125 247 113 Q285 145 268 170 Q210 154 180 106Z" fill="url(#wing-ui-grad)" stroke="#e6f4ff" stroke-width="2"/><path d="M180 106 Q254 45 324 19 M180 106 Q280 93 339 103 M180 106 Q250 139 268 170" fill="none" stroke="#f3faff" stroke-opacity=".65"/></g><circle cx="180" cy="106" r="7" fill="#c7f4ff"/></svg></div>
 <div class="wings-card"><span class="wings-tag">Внешность · тест</span><strong>✦ Лунные крылья</strong><p>Серебристые полупрозрачные крылья с мягким сиянием. Визуальная версия уже отображается на магичке.</p><div class="wings-status">✧ Предпросмотр · бонусы и экипировка пока не активны</div></div>
-<p class="wings-note">Слот и характеристики появятся после подключения серверного хранения. Эта панель не меняет прогресс героя.</p>
+<div class="wings-card" style="margin-top:12px;border-color:#ad725b"><span class="wings-tag">Новинка · тест</span><strong>🔥 Крылья Пепельного Феникса</strong><p>Янтарные перья, огненные прожилки и мерцающие искры. Можно сразу примерить на магичке.</p><button id="wings-try-ember" type="button" style="padding:11px 15px;border:1px solid #e6a06e;border-radius:10px;background:linear-gradient(120deg,#a65035,#713e54);color:#fff;font:inherit">Примерить огненные</button> <button id="wings-try-lunar" type="button" style="padding:11px 15px;border:1px solid #9cb4e8;border-radius:10px;background:#414a76;color:#fff;font:inherit">Вернуть лунные</button></div><p class="wings-note">Примерка меняет только внешность магички в этом браузере. Слот и характеристики появятся после подключения серверного хранения.</p>
 </section></div>
 <script id="wings-ui-script">
 (()=>{const modal=document.getElementById('wings-modal'),open=document.getElementById('wings-open'),close=document.getElementById('wings-close');if(!modal||!close)return;
 const hide=()=>{modal.hidden=true};const show=()=>{modal.hidden=false;close.focus()};
+try{window.ashrealmWingPreview=localStorage.getItem('ashrealm_wing_preview_v1')==='ember'?'ember':'lunar'}catch{window.ashrealmWingPreview='lunar'}
+for(const [id,variant] of [['wings-try-ember','ember'],['wings-try-lunar','lunar']]){const button=document.getElementById(id);if(button)button.onclick=()=>{window.ashrealmWingPreview=variant;try{localStorage.setItem('ashrealm_wing_preview_v1',variant)}catch{};document.querySelector('.wings-status').textContent=variant==='ember'?'🔥 Примеряются крылья Пепельного Феникса':'✧ Примеряются лунные крылья';}}
 window.addEventListener('ashrealm:open-wings',show);if(open)open.onclick=show;close.onclick=hide;modal.addEventListener('click',e=>{if(e.target===modal)hide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide()});
 })();
