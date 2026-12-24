@@ -670,6 +670,32 @@ function drawFireAscensionCostume(ctx,t,female,channel,step=0){
  }
  ctx.restore();
 }
+function drawFireAscensionEyes(ctx,t,female,channel){
+ // Eye positions measured from the original 120x160 mage SVG portraits.
+ // Keep the original eyelids, brows, skin and facial expression visible.
+ ctx.save();
+ const scaleX=106/120,scaleY=142/160;
+ const eyes=female?[[51,40],[70,40]]:[[51,39.5],[70.5,39.5]];
+ const pulse=.85+.15*Math.sin(t*(channel?8:3.5));
+ for(const [sx,sy] of eyes){
+  const x=-53+sx*scaleX,y=-142+sy*scaleY;
+  // Tiny warm halo, no blur; preserve the whites and dark pupil definition.
+  ctx.globalAlpha=.20*pulse;ctx.fillStyle='#ff8b2c';
+  ctx.beginPath();ctx.ellipse(x,y,3.7,2.8,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#d94c1e';ctx.beginPath();ctx.ellipse(x,y,1.85,2.05,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffb73e';ctx.beginPath();ctx.ellipse(x,y,1.18,1.8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#5a201c';ctx.beginPath();ctx.ellipse(x+.3,y+.2,.65,1.25,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff0b1';ctx.beginPath();ctx.arc(x-.65,y-.8,.55,0,Math.PI*2);ctx.fill();
+ }
+ // Delicate ember markings beside the temples frame the face without masking it.
+ ctx.globalAlpha=.6+.12*Math.sin(t*4);
+ ctx.strokeStyle='#e88943';ctx.lineWidth=.8;
+ for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
+  ctx.beginPath();ctx.moveTo(12,-103);ctx.lineTo(15,-107);ctx.lineTo(13,-111);ctx.stroke();
+  ctx.restore();}
+ ctx.restore();
+}
 function drawFireAscensionHead(ctx,t,female,channel){
  // Open-faced phoenix diadem and fiery hair ornaments; eyes and facial features stay visible.
  ctx.save();
@@ -790,6 +816,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Costume must be drawn AFTER the original robe's animated hem overlay; otherwise the blue apprentice hem paints over the fire armor every frame.
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionCostume(ctx,t,female,channel,step);
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionHead(ctx,t,female,channel);
+   if(fireMageVariant||fireAscensionPreview)drawFireAscensionEyes(ctx,t,female,channel);
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionBoots(ctx,t,step,moveBlend);
    const spellKind=world?mageCastKind:'bolt';
    const isMeteor=channel&&spellKind==='meteor',isStorm=channel&&spellKind==='storm',isFlash=channel&&spellKind==='flash';
