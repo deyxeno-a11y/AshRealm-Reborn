@@ -901,6 +901,25 @@ function drawFireAscensionHead(ctx,t,female,channel){
  ctx.globalAlpha=.7+.3*pulse;ctx.fillStyle='#fff1ae';ctx.beginPath();
  ctx.moveTo(0,-129);ctx.quadraticCurveTo(-3,-124,0,-122);
  ctx.quadraticCurveTo(3,-124,0,-129);ctx.fill();
+ // Distinct Phoenix half-mask: covers nose and mouth, leaves both eyes visible.
+ ctx.globalAlpha=1;
+ const maskMetal=ctx.createLinearGradient(0,-109,0,-94);
+ maskMetal.addColorStop(0,'#b54a31');maskMetal.addColorStop(.55,'#6d2230');maskMetal.addColorStop(1,'#341a29');
+ ctx.fillStyle=maskMetal;ctx.strokeStyle='#ffcb78';ctx.lineWidth=1.35;ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(-10,-108);ctx.quadraticCurveTo(-5,-105,0,-106);
+ ctx.quadraticCurveTo(5,-105,10,-108);ctx.lineTo(9,-100);
+ ctx.quadraticCurveTo(4,-94,0,-93);ctx.quadraticCurveTo(-4,-94,-9,-100);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ // Wing engravings and a tiny glowing central ember make it readable at game scale.
+ ctx.strokeStyle='#f4a84f';ctx.lineWidth=1.2;
+ for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
+ ctx.beginPath();ctx.moveTo(2,-103);ctx.lineTo(8,-105);
+ ctx.moveTo(2,-100);ctx.lineTo(7,-101);ctx.stroke();ctx.restore()}
+ ctx.fillStyle='#ffda8a';ctx.beginPath();ctx.moveTo(0,-106);
+ ctx.lineTo(2.5,-102);ctx.lineTo(0,-99);ctx.lineTo(-2.5,-102);
+ ctx.closePath();ctx.fill();
+ ctx.globalAlpha=.65+.35*pulse;ctx.fillStyle='#fff3ba';
+ ctx.beginPath();ctx.arc(0,-102,1.15,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
 function drawFireAscensionBoots(ctx,t,step,moveBlend){
