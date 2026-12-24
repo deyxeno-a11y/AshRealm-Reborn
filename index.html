@@ -552,6 +552,34 @@ function queueSave(){if(!ready||window.__ashrealmPrologueActive)return;dirty=tru
 window.addEventListener('ashrealm-progress-saved',queueSave);
 window.addEventListener('online',()=>{if(ready&&dirty){clearTimeout(timer);timer=setTimeout(save,300)}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ready){dirty=true;clearTimeout(timer);save()}});
+// Server-side background farming is settled on resume; no animation timers run in the background.
+let farmTransition=Promise.resolve();
+async function switchBackgroundFarm(active){
+ if(!ready||!character||window.__ashrealmPrologueActive)return;
+ const id=character.id;
+ farmTransition=farmTransition.catch(()=>{}).then(async()=>{
+  if(!ready||character?.id!==id)return;
+  if(active){
+   // Flush the latest foreground snapshot before server-side combat can award anything.
+   dirty=true;await save();
+   if(dirty)return;
+  }
+  const {data,error}=await sb.rpc('forest_farm_status',{p_character_id:id,p_active:active});
+  if(error)throw error;
+  if(!active&&character?.id===id){
+   const {data:row,error:loadError}=await sb.from('forest_characters').select('progress').eq('id',id).eq('user_id',user.id).single();
+   if(loadError)throw loadError;
+   const json=JSON.stringify(row.progress||{});
+   localStorage.setItem(characterCachePrefix+id,json);
+   localStorage.setItem(key,json);
+   character.progress=row.progress;
+   if(Number(data?.kills)>0){message('☁ Фоновый фарм: '+data.kills+' мобов · +'+data.xp+' опыта · +'+data.gold+' золота');setTimeout(()=>location.reload(),1100)}
+  }
+ }).catch(e=>message('⚠ Фоновый фарм: '+e.message));
+ return farmTransition;
+}
+document.addEventListener('visibilitychange',()=>{if(ready)switchBackgroundFarm(document.hidden)});
+window.addEventListener('pagehide',()=>{if(ready&&!document.hidden)switchBackgroundFarm(true)});
 async function choose(c){ready=false;character=c;const local=localStorage.getItem(key),owner=localStorage.getItem(ownerKey),active=sessionStorage.getItem(selectedKey);
 let progress=c.progress&&Object.keys(c.progress).length?c.progress:null;
 
