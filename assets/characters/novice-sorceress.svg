@@ -28,8 +28,12 @@
 <path d="M57 50.8 Q60 50 63.7 50.7" fill="none" stroke="#e5a29b" stroke-width=".7"/>
 <ellipse cx="47" cy="46.2" rx="3.1" ry="1.5" fill="#d68f86" opacity=".24"/><ellipse cx="73.5" cy="46.2" rx="3.1" ry="1.5" fill="#d68f86" opacity=".24"/>
 <path d="M48 29 Q52 25 57 27 M65 27 Q70 25 74 29" fill="none" stroke="#fff0d5" stroke-width="1.1" opacity=".4"/>
-<path d="M42 34 Q38 14 51 11 Q64 4 76 14 Q85 22 79 40 L74 27 Q62 31 55 22 Q53 32 43 36Z" fill="url(#hair)" stroke="#c39a87" stroke-width="1.1"/>
-<path d="M48 15 Q56 12 60 18 M67 14 Q77 19 75 26" stroke="#caa59b" stroke-width="1.6" fill="none"/>
+<!-- layered asymmetrical hair: swept fringe, separated locks and warm reflected highlights -->
+<path d="M41 37 Q36 25 42 17 Q47 9 57 10 Q66 5 75 12 Q84 15 82 28 L79 41 Q76 35 75 27 Q67 32 58 28 Q51 34 43 37Z" fill="url(#hair)" stroke="#c39a87" stroke-width="1.1"/>
+<path d="M44 29 Q48 14 62 13 Q70 11 78 20 Q68 18 62 22 Q55 27 45 31Z" fill="#806071" opacity=".7"/>
+<path d="M48 14 Q55 10 61 14 M65 12 Q75 13 79 22 M42 31 Q43 24 48 20" fill="none" stroke="#d0a69c" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>
+<path d="M43 34 Q39 45 41 57 Q38 69 35 77 M78 34 Q83 47 80 60 Q85 73 82 80" fill="none" stroke="#9d7885" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M46 38 Q44 46 46 53 M75 36 Q77 45 75 52" fill="none" stroke="#d0a69c" stroke-width=".9" opacity=".65"/>
 <!-- tiara -->
 <path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
 </svg>
