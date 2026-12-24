@@ -6,6 +6,13 @@
 <path d="M43 57 Q32 78 28 106 L19 148 Q36 153 58 143 L61 91 L64 143 Q87 153 100 148 L92 106 Q89 76 78 57Z" fill="url(#cloak)" stroke="#c7c6a2" stroke-width="1.6"/>
 <path d="M60 91 Q44 115 40 146 L59 140 L60 91 M63 92 Q76 118 82 147 L64 141Z" fill="url(#silk)" opacity=".82"/>
 <path d="M28 145 Q34 122 45 105 M94 145 Q87 120 76 105" stroke="#c8d8c3" stroke-width="1.6" fill="none" opacity=".75"/>
+<!-- tailored robe: layered hem, directional folds and grounded leather boots -->
+<path d="M29 108 Q25 127 22 145 Q35 149 45 145 L54 140 Q43 145 34 143 Q33 128 39 113Z" fill="#345467" opacity=".48"/>
+<path d="M91 108 Q96 127 98 145 Q85 149 75 145 L66 140 Q77 145 86 143 Q87 128 81 113Z" fill="#102c41" opacity=".46"/>
+<path d="M59 100 Q51 121 47 143 M65 101 Q72 122 76 143 M39 112 Q37 129 32 143 M81 112 Q84 130 89 143" fill="none" stroke="#8baea9" stroke-width="1.15" opacity=".55" stroke-linecap="round"/>
+<path d="M22 146 Q33 149 44 145 L56 141 M65 141 L77 145 Q89 149 98 146" fill="none" stroke="#ddcda3" stroke-width="1.65" stroke-linecap="round"/>
+<path d="M43 143 L53 143 L54 153 Q47 155 40 153 L40 149Z M67 143 L77 143 L80 153 Q73 156 65 153 L65 149Z" fill="#2d303c" stroke="#d6bb8b" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M41 150 Q47 152 54 150 M66 150 Q73 152 79 150" fill="none" stroke="#79939a" stroke-width="1.1"/>
 <!-- shaped fitted cuirass -->
 <path d="M44 54 Q52 49 60 54 Q70 49 78 54 L76 83 Q71 91 64 98 L56 98 Q48 91 44 83Z" fill="url(#silk)" stroke="#ead9a6" stroke-width="2"/>
 <path d="M45 62 Q51 70 54 81 L60 87 L66 81 Q69 70 76 62 M47 86 Q60 93 73 86" fill="none" stroke="#243b51" stroke-width="2.8"/>
