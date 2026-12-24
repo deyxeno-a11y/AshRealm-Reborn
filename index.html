@@ -469,6 +469,15 @@ const noviceSorceressStaff=new Image();
 noviceSorceressStaff.src='assets/characters/novice-sorceress-staff.svg';
 const noviceSorcererStaff=new Image();
 noviceSorcererStaff.src='assets/characters/novice-sorcerer-staff.svg';
+const noviceMageLegs={};
+for(const gender of ['sorceress','sorcerer']){
+ noviceMageLegs[gender]={};
+ for(const side of ['left','right']){
+  const img=new Image();
+  img.src='assets/characters/novice-'+gender+'-'+side+'-leg.svg';
+  noviceMageLegs[gender][side]=img;
+ }
+}
 const noviceMageArms={};
 for(const gender of ['sorceress','sorcerer']){
  noviceMageArms[gender]={};
@@ -503,6 +512,20 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.translate(0,-91);
      ctx.rotate(Math.sin(t*3.1)*.018+step*.055);
      ctx.drawImage(capeSprite,-53,-51,106,142);
+     ctx.restore();
+   }
+   // Boots swing under the skirt, with alternating foot lift and a stable hip pivot.
+   const legs=noviceMageLegs[female?'sorceress':'sorcerer'];
+   for(const side of ['left','right']){
+     const leg=legs[side];
+     if(!leg.complete||!leg.naturalWidth)continue;
+     const left=side==='left',phase=left?step:-step;
+     const hipX=left?49:73,hipY=132;
+     ctx.save();
+     ctx.translate((hipX-60)*106/120,-142+hipY*142/160);
+     ctx.rotate(phase*.11);
+     ctx.translate(0,-Math.max(0,phase)*moveBlend*2.1);
+     ctx.drawImage(leg,-hipX*106/120,-hipY*142/160,106,142);
      ctx.restore();
    }
    ctx.drawImage(illustratedSprite,-53,-142,106,142);
