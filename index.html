@@ -471,7 +471,30 @@ const basicBolt=mageCastKind==='bolt';
 const freeHandCast=basicBolt?0:easeCast;
 const offHandX=-22-offHandSway-(stormGesture?15:meteorGesture?5:flashGesture?-10:9)*freeHandCast;
 const offHandY=-36-(stormGesture?15:meteorGesture?22:flashGesture?7:18)*freeHandCast;
-const stride=locomotion*(castingNow?.25:1),legPhase=t*9;ctx.save();for(const side of [-1,1]){const phase=legPhase+(side===1?Math.PI:0),swing=Math.sin(phase)*stride,raise=Math.max(0,Math.cos(phase))**1.5*stride*3,hip=side*7;ctx.strokeStyle='#292445';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hip,-19);ctx.quadraticCurveTo(hip+swing*3,-12,hip+swing*6,-5-raise);ctx.stroke();ctx.fillStyle='#b8a7dc';ctx.beginPath();ctx.ellipse(hip+swing*6+3,-4-raise,7,3.3,-.1,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e5c9fa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hip+swing*6,-5-raise);ctx.lineTo(hip+swing*6+7,-5-raise);ctx.stroke()}ctx.restore();ctx.save();ctx.strokeStyle='#e7c9ff';ctx.lineWidth=4;ctx.lineCap='round';const armSwing=moving?step*7:Math.sin(t*2)*1.2;ctx.beginPath();ctx.moveTo(-12,-55);ctx.quadraticCurveTo(-17-3*freeHandCast,-48-6*freeHandCast,offHandX,offHandY);ctx.stroke();
+const stride=locomotion*(castingNow?.25:1),legPhase=t*9;
+ctx.save();
+for(const side of [-1,1]){
+ const phase=(legPhase+(side===1?Math.PI:0))%(Math.PI*2);
+ const cycle=(phase+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
+ // Stance: foot slides back relative to the travelling body while staying on the ground.
+ // Swing: foot lifts, passes the planted leg, then eases into its next contact.
+ const stance=cycle<.58,progress=stance?cycle/.58:(cycle-.58)/.42;
+ const ease=progress*progress*(3-2*progress);
+ const footTravel=stance?7-14*progress:-7+14*ease;
+ const lift=stance?0:Math.pow(Math.sin(progress*Math.PI),1.35)*4.2;
+ const footX=side*7+footTravel*stride,footY=-4-lift*stride;
+ const kneeX=side*7+footTravel*stride*.42+(stance?0:2*stride);
+ const kneeY=-12+(stance?0:lift*.28);
+ ctx.strokeStyle='#292445';ctx.lineWidth=8;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(side*7,-19);ctx.quadraticCurveTo(kneeX,kneeY,footX,footY-1);ctx.stroke();
+ ctx.save();ctx.translate(footX,footY);
+ const toeAngle=stance?(progress<.18?-.12*(1-progress/.18):progress>.77?.19*((progress-.77)/.23):0):-.12*Math.sin(progress*Math.PI);
+ ctx.rotate(toeAngle*stride);
+ ctx.fillStyle='#b8a7dc';ctx.beginPath();ctx.ellipse(3,0,7,3.3,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#e5c9fa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(7,-1);ctx.stroke();
+ ctx.restore();
+}
+ctx.restore();ctx.save();ctx.strokeStyle='#e7c9ff';ctx.lineWidth=4;ctx.lineCap='round';const armSwing=moving?step*7:Math.sin(t*2)*1.2;ctx.beginPath();ctx.moveTo(-12,-55);ctx.quadraticCurveTo(-17-3*freeHandCast,-48-6*freeHandCast,offHandX,offHandY);ctx.stroke();
 ctx.fillStyle='#e9c8b5';ctx.beginPath();ctx.arc(offHandX,offHandY,3.6,0,Math.PI*2);ctx.fill();
 // Embroidered left sleeve cuff follows the free hand without extra swing.
 ctx.strokeStyle='#bba0ed';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(offHandX+2,offHandY-7);ctx.lineTo(offHandX,offHandY-3);ctx.stroke();
