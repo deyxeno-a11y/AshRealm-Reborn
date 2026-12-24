@@ -2,7 +2,7 @@
 <defs><linearGradient id="cloak" x2=".9" y2="1"><stop stop-color="#8ab0b0"/><stop offset=".3" stop-color="#385b6c"/><stop offset="1" stop-color="#122735"/></linearGradient><linearGradient id="silk" x2=".8" y2="1"><stop stop-color="#c1e2d8"/><stop offset=".35" stop-color="#5a8792"/><stop offset="1" stop-color="#172c46"/></linearGradient><linearGradient id="metal"><stop stop-color="#f7e7b5"/><stop offset=".45" stop-color="#a48d6c"/><stop offset="1" stop-color="#453c43"/></linearGradient><linearGradient id="skin" x2=".8" y2="1"><stop stop-color="#ffe3c2"/><stop offset="1" stop-color="#bf866f"/></linearGradient><linearGradient id="hair" x2=".9" y2="1"><stop stop-color="#ae837d"/><stop offset=".42" stop-color="#573d4e"/><stop offset="1" stop-color="#292b43"/></linearGradient><radialGradient id="gem"><stop stop-color="#f2fff9"/><stop offset=".35" stop-color="#83eee2"/><stop offset="1" stop-color="#238b9a"/></radialGradient><filter id="glow"><feGaussianBlur stdDeviation="3"/></filter></defs>
 <!-- split cape, walking boots, layered skirts -->
 
-<path d="M43 132 L38 157 L50 157 L56 135 M66 135 L72 157 L84 157 L78 130" fill="#27343d" stroke="#b99a6d" stroke-width="3"/>
+
 <path d="M43 57 Q32 78 28 106 L19 148 Q36 153 58 143 L61 91 L64 143 Q87 153 100 148 L92 106 Q89 76 78 57Z" fill="url(#cloak)" stroke="#c7c6a2" stroke-width="1.6"/>
 <path d="M60 91 Q44 115 40 146 L59 140 L60 91 M63 92 Q76 118 82 147 L64 141Z" fill="url(#silk)" opacity=".82"/>
 <path d="M28 145 Q34 122 45 105 M94 145 Q87 120 76 105" stroke="#c8d8c3" stroke-width="1.6" fill="none" opacity=".75"/>
