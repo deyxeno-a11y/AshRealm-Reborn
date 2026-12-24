@@ -550,9 +550,11 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const rig=noviceMageRightRig[gender];
    const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
    const rightShoulder=female?77:83;
-   const handOffset=12*106/120;
-   const upperAngle=step*.09*(1-gesture*.8)+gesture*(isMeteor?.25:isStorm?.18:.12);
-   const elbowBend=gesture*(isMeteor?-.55:isStorm?-.40:isFlash?-.65:-.48);
+   // Shoulder is attached to the torso, not displaced into empty space.
+   // Use a restrained joint range until the neutral silhouette is verified.
+   const handOffset=0;
+   const upperAngle=step*.035*(1-gesture*.8)+gesture*(isMeteor?.10:isStorm?.07:.06);
+   const elbowBend=gesture*(isMeteor?-.20:isStorm?-.14:isFlash?-.24:-.17);
    const elbowX=90,elbowY=82,gripX=88,gripY=101;
    const scaleX=106/120,scaleY=142/160;
    const drawRigImage=img=>{if(img.complete&&img.naturalWidth>0)ctx.drawImage(img,-rightShoulder*scaleX,-58*scaleY,106,142)};
