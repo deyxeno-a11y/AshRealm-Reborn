@@ -466,7 +466,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.fillStyle='#26353c';ctx.beginPath();ctx.moveTo(-18,-82);ctx.lineTo(-31,-13);ctx.lineTo(-14,-9);ctx.lineTo(0,-16);ctx.lineTo(16,-9);ctx.lineTo(30,-13);ctx.lineTo(17,-82);ctx.fill();
  for(const side of [-1,1]){ctx.save();ctx.translate(side*9,-22);ctx.rotate(step*side*.25);ctx.fillStyle='#242b30';ctx.fillRect(-5,0,10,20);ctx.fillStyle='#654b37';ctx.fillRect(-6,12,12,8);ctx.restore()}
  ctx.fillStyle=robe;ctx.strokeStyle='#87998c';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-17,-86);ctx.quadraticCurveTo(-29,-67,-26,-41);ctx.lineTo(-29,-9);ctx.lineTo(-11,-14);ctx.lineTo(0,-8);ctx.lineTo(11,-14);ctx.lineTo(29,-9);ctx.lineTo(26,-41);ctx.quadraticCurveTo(29,-67,17,-86);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#95724b';ctx.fillRect(-19,-49,38,6);ctx.fillStyle='#d0b37a';ctx.fillRect(-4,-50,8,8);
+ ctx.fillStyle='#95724b';ctx.fillRect(-19,-49,38,6);ctx.fillStyle='#d0b37a';ctx.fillRect(-4,-50,8,8);ctx.strokeStyle='#718d8b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-12,-66);ctx.lineTo(-7,-25);ctx.moveTo(12,-66);ctx.lineTo(7,-25);ctx.stroke();ctx.fillStyle='#c6ad7a';ctx.beginPath();ctx.arc(0,-45,3.5,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#354c53';ctx.beginPath();ctx.moveTo(-15,-89);ctx.lineTo(0,-68);ctx.lineTo(15,-89);ctx.lineTo(8,-95);ctx.lineTo(0,-84);ctx.lineTo(-8,-95);ctx.closePath();ctx.fill();
  for(const side of [-1,1]){ctx.save();ctx.translate(side*20,-78);ctx.rotate(side*(active?.25:.05)+step*.19+(attacking?Math.sin(t*12)*.28:0)+(spell?Math.sin(t*5)*.16:0));ctx.fillStyle='#344c55';ctx.fillRect(-6,0,12,30);ctx.fillStyle='#c99d78';ctx.beginPath();ctx.ellipse(0,32,5,7,0,0,Math.PI*2);ctx.fill();ctx.restore()}
  // Face and hair deliberately differ between the male and female models.
@@ -474,13 +474,13 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.fillStyle=female?'#513b32':'#382f2c';ctx.beginPath();ctx.moveTo(-14,-111);ctx.quadraticCurveTo(-16,-133,0,-132);ctx.quadraticCurveTo(18,-131,14,-110);ctx.lineTo(10,-119);ctx.quadraticCurveTo(0,-115,-11,-119);ctx.closePath();ctx.fill();
  if(female){ctx.fillStyle='#513b32';ctx.beginPath();ctx.moveTo(-13,-117);ctx.quadraticCurveTo(-21,-91,-13,-77);ctx.lineTo(-8,-85);ctx.lineTo(-9,-113);ctx.fill();ctx.beginPath();ctx.moveTo(13,-117);ctx.quadraticCurveTo(21,-91,13,-77);ctx.lineTo(8,-85);ctx.lineTo(9,-113);ctx.fill()}
  else{ctx.fillStyle='#382f2c';ctx.fillRect(-13,-116,5,11);ctx.fillRect(8,-116,5,11)}
- ctx.fillStyle='#253b3f';ctx.fillRect(-8,-107,4,2);ctx.fillRect(5,-107,4,2);
+ ctx.fillStyle='#253b3f';ctx.fillRect(-8,-107,4,2);ctx.fillRect(5,-107,4,2);ctx.fillStyle='#f1d0a5';ctx.fillRect(-7,-106,2,1);ctx.fillRect(6,-106,2,1);ctx.fillStyle='#a77d63';ctx.fillRect(-1,-103,2,3);
  ctx.strokeStyle='#79533e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-98);ctx.quadraticCurveTo(0,-96,3,-98);ctx.stroke();
  // Apprentice's wooden staff and restrained neutral magic.
  ctx.save();ctx.translate(27,-8);ctx.rotate(attacking?Math.sin(t*12)*.45:spell?Math.sin(t*5)*.14:0);ctx.strokeStyle='#77583d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-105);ctx.stroke();
- ctx.strokeStyle='#c9a76d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(24,-113);ctx.lineTo(28,-123);ctx.lineTo(32,-113);ctx.stroke();
- const glow=ctx.createRadialGradient(28,-122,1,28,-122,active?23:12);glow.addColorStop(0,'#d5f7e4');glow.addColorStop(.4,'#80b9ac88');glow.addColorStop(1,'#80b9ac00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(28,-122,active?23:12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#b9e2c8';ctx.beginPath();ctx.arc(28,-122,active?5:3,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#c9a76d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-4,-105);ctx.lineTo(1,-115);ctx.lineTo(5,-105);ctx.stroke();
+ const glow=ctx.createRadialGradient(1,-114,1,1,-114,active?23:12);glow.addColorStop(0,'#d5f7e4');glow.addColorStop(.4,'#80b9ac88');glow.addColorStop(1,'#80b9ac00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(1,-114,active?23:12,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#b9e2c8';ctx.beginPath();ctx.arc(1,-114,active?5:3,0,Math.PI*2);ctx.fill();if(active){ctx.strokeStyle='#c3f5e6';ctx.lineWidth=1.4;ctx.globalAlpha=.6+.3*Math.sin(t*8);ctx.beginPath();ctx.arc(1,-114,9+Math.sin(t*9)*3,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
  if(spell){for(let i=0;i<4;i++){const a=t*3+i*Math.PI/2;ctx.fillStyle='#a6e6da';ctx.beginPath();ctx.arc(1+Math.cos(a)*19,-114+Math.sin(a)*15,2.5,0,Math.PI*2);ctx.fill()}}ctx.restore();
  ctx.restore();
 }
