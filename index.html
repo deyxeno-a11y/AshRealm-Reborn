@@ -526,13 +526,16 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.drawImage(arm,-pivotX*106/120,-shoulderY*142/160,106,142);
      ctx.restore();
    }
-   // Second independent rig layer: staff pivots gently around the illustrated grip.
-   // Keep rotation subtle until the hand itself becomes a separate rig layer.
+   // Staff and right hand share one shoulder rotation: no detached weapon on casts.
    const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
    if(staffSprite.complete&&staffSprite.naturalWidth>0){
-     const staffAngle=step*.025+castLean*.055;
-     ctx.save();ctx.translate(39,-57);ctx.rotate(staffAngle);
-     ctx.drawImage(staffSprite,-92,-85,106,142);
+     const rightShoulder=female?77:83;
+     const rightArmSwing=step*.12;
+     const rightCastLift=channel?gesture*(isMeteor?.55:isStorm?.42:isFlash?.22:.30):0;
+     ctx.save();
+     ctx.translate((rightShoulder-60)*106/120,-142+58*142/160);
+     ctx.rotate(rightArmSwing+rightCastLift);
+     ctx.drawImage(staffSprite,-rightShoulder*106/120,-58*142/160,106,142);
      ctx.restore();
    }
    ctx.restore();
