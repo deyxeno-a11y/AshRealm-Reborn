@@ -55,6 +55,10 @@
 <path d="M55.5 52 Q58.1 51.2 60.2 51.7 Q62.5 51.2 65.7 52 Q62.6 53.8 60.4 53.7 Q58.1 53.7 55.5 52Z" fill="#a77570" opacity=".72"/>
 <path d="M56.4 52.1 Q60.3 53.1 64.8 52.1" fill="none" stroke="#765452" stroke-width=".6" opacity=".8"/>
 <path d="M58.2 53.2 Q60.4 53.6 62.8 53.1" fill="none" stroke="#dfaaa0" stroke-width=".45" opacity=".7"/>
-<!-- tiara -->
-<path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
+<!-- Phoenix circlet replaces the old turquoise novice forehead jewel. -->
+<path d="M44 29 Q60 18 77 29" stroke="#5c1d24" stroke-width="4" fill="none"/>
+<path d="M44 28 Q60 19 77 28" stroke="#f5b35c" stroke-width="2.2" fill="none"/>
+<path d="M50 26 L54 23 M70 23 L74 26" stroke="#ffe09a" stroke-width="1.6" fill="none"/>
+<path d="M60 19 Q53 27 60 33 Q68 26 60 19Z" fill="#e95123" stroke="#ffdc87" stroke-width="1.2"/>
+<path d="M60 24 Q57 28 60 30 Q63 27 60 24Z" fill="#fff0a8"/>
 </svg>
