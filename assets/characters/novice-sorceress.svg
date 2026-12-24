@@ -30,8 +30,4 @@
 <path d="M48 15 Q56 12 60 18 M67 14 Q77 19 75 26" stroke="#caa59b" stroke-width="1.6" fill="none"/>
 <!-- tiara -->
 <path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
-<!-- staff -->
-<path d="M103 139 L104 30" stroke="#3c302e" stroke-width="6" stroke-linecap="round"/><path d="M103 139 L104 30" stroke="#b48a60" stroke-width="2"/>
-<path d="M95 37 L92 24 L104 14 L116 24 L113 37 L105 30Z" fill="url(#metal)" stroke="#eedcaa" stroke-width="1.4"/>
-<circle cx="104" cy="24" r="9" fill="#79eee2" opacity=".4" filter="url(#glow)"/><path d="M104 16 L111 24 L104 33 L97 24Z" fill="url(#gem)" stroke="#e4fff1"/>
 </svg>
