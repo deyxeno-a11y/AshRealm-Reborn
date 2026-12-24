@@ -617,26 +617,38 @@ function drawFireUpperArm(ctx,female){
  ctx.restore();
 }
 function drawFireAscensionCape(ctx,t,step,female){
- // Replace the apprentice's original blue cape, keeping its existing animated pivot.
- ctx.save();ctx.translate(0,-91);ctx.rotate(Math.sin(t*3.1)*.018+step*.055);
- const wind=Math.sin(t*2.7)*2+step*3;
- ctx.fillStyle='#a72d20';ctx.strokeStyle='#e8a451';ctx.lineWidth=1.7;
- ctx.beginPath();ctx.moveTo(-19,-35);ctx.quadraticCurveTo(0,-41,19,-35);
- ctx.bezierCurveTo(25,-6,31+wind,34,22+wind,77);
- ctx.quadraticCurveTo(10+wind,66,0,79);
- ctx.quadraticCurveTo(-10+wind,66,-22+wind,77);
- ctx.bezierCurveTo(-31+wind,34,-25,-6,-19,-35);ctx.closePath();ctx.fill();ctx.stroke();
- // Deep red silk center and gold feather-like flame borders.
- ctx.fillStyle='#dc4c24';ctx.beginPath();ctx.moveTo(-12,-29);ctx.quadraticCurveTo(0,-34,12,-29);
- ctx.lineTo(16+wind*.7,66);ctx.lineTo(0,73);ctx.lineTo(-16+wind*.7,66);ctx.closePath();ctx.fill();
+ // Fire-only back mantle: broad shoulder drape and long split tails.
+ // Rendered behind the body; its outer silhouette remains visible around the armor.
+ ctx.save();ctx.translate(0,-91);ctx.rotate(Math.sin(t*2.1)*.012+step*.035);
+ const wind=Math.sin(t*2.35)*2.2+step*4;
+ const outer=ctx.createLinearGradient(0,-36,0,94);
+ outer.addColorStop(0,'#77221f');outer.addColorStop(.46,'#a52e22');outer.addColorStop(1,'#451821');
+ ctx.fillStyle=outer;ctx.strokeStyle='#f6b45f';ctx.lineWidth=2.2;ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(-19,-37);ctx.quadraticCurveTo(0,-43,19,-37);
+ ctx.bezierCurveTo(33,-27,35,3,39+wind,34);
+ ctx.quadraticCurveTo(43+wind,64,33+wind,93);
+ ctx.quadraticCurveTo(19+wind,83,7+wind*.35,91);
+ ctx.quadraticCurveTo(0,85,-7+wind*.35,91);
+ ctx.quadraticCurveTo(-19+wind,83,-33+wind,93);
+ ctx.quadraticCurveTo(-43+wind,64,-39+wind,34);
+ ctx.bezierCurveTo(-35,3,-33,-27,-19,-37);ctx.closePath();ctx.fill();ctx.stroke();
+ // Obsidian inner lining and two independently shaped flame-point tails.
  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);
-  ctx.strokeStyle='#ffad4f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(17,-19);
-  ctx.quadraticCurveTo(25,15,23+wind*side,48);ctx.lineTo(19+wind*side,67);ctx.stroke();
-  ctx.fillStyle='#ff9c35';ctx.beginPath();ctx.moveTo(20+wind*side,69);
-  ctx.quadraticCurveTo(27+wind*side,51,20+wind*side,42);
-  ctx.quadraticCurveTo(31+wind*side,55,24+wind*side,75);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle='#421c25';ctx.beginPath();ctx.moveTo(7,-27);
+  ctx.quadraticCurveTo(24,-24,29,13);ctx.quadraticCurveTo(37,57,28+wind*side,83);
+  ctx.quadraticCurveTo(20,76,10,85);ctx.quadraticCurveTo(18,41,7,-27);ctx.fill();
+  ctx.strokeStyle='#ffc06a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(24,-27);
+  ctx.quadraticCurveTo(36,17,34+wind*side,50);
+  ctx.quadraticCurveTo(39+wind*side,73,33+wind*side,89);ctx.stroke();
+  ctx.strokeStyle='#e46b34';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(19,-19);
+  ctx.quadraticCurveTo(27,24,25+wind*side,58);ctx.stroke();
+  ctx.fillStyle='#f28a38';ctx.beginPath();ctx.moveTo(32+wind*side,90);
+  ctx.quadraticCurveTo(25+wind*side,78,31+wind*side,67);
+  ctx.quadraticCurveTo(41+wind*side,80,32+wind*side,90);ctx.fill();
+  ctx.restore();
  }
- ctx.strokeStyle='#ffd88b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-27);ctx.lineTo(-5,-15);ctx.lineTo(0,-7);ctx.lineTo(5,-15);ctx.closePath();ctx.stroke();
+ ctx.strokeStyle='#ffd890';ctx.lineWidth=1.5;ctx.beginPath();
+ ctx.moveTo(-17,-33);ctx.quadraticCurveTo(0,-26,17,-33);ctx.stroke();
  ctx.restore();
 }
 function drawFireAscensionCostume(ctx,t,female,channel,step=0){
