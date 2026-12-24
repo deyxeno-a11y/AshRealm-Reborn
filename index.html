@@ -404,7 +404,7 @@ function journeyBlend(){const border=150+9000,transition=1400;const t=Math.max(0
  if(world){ctx.scale(mageFacing<0?-1:1,1);if(heroHurt>0)ctx.translate(Math.sin(heroHurt*38)*3,0)}
  const step=Math.sin(t*10)*move,bob=Math.sin(t*2.8)*1.2+Math.abs(step)*1.8,castProgress=world&&mageCastUntil>t?Math.max(0,1-(mageCastUntil-t)/Math.max(.15,mageCastDuration)):0;
  ctx.translate(0,-bob);
- const active=casting||(world&&mageCastUntil>t),pulse=Math.sin(t*7)*.5+.5;
+ const active=casting||(world&&mageCastUntil>t),pulse=Math.sin(t*7)*.5+.5;const female=saved.gender==='female';
  // Back silhouette: segmented crimson cloak, not moon-shaped fabric.
  const cape=ctx.createLinearGradient(-28,-90,28,-5);cape.addColorStop(0,'#301018');cape.addColorStop(.55,'#761f21');cape.addColorStop(1,'#210d17');
  ctx.fillStyle=cape;ctx.strokeStyle='#c36b37';ctx.lineWidth=1.6;
@@ -415,7 +415,7 @@ function journeyBlend(){const border=150+9000,transition=1400;const t=Math.max(0
  ctx.fillStyle='#d38a47';ctx.fillRect(-6,15,12,2);ctx.restore()}
  // Layered chest armor with raised collar.
  ctx.fillStyle='#391a20';ctx.beginPath();ctx.moveTo(-19,-82);ctx.lineTo(19,-82);ctx.lineTo(16,-42);ctx.lineTo(-16,-42);ctx.closePath();ctx.fill();
- ctx.fillStyle='#973d29';ctx.beginPath();ctx.moveTo(-17,-78);ctx.lineTo(0,-70);ctx.lineTo(17,-78);ctx.lineTo(13,-50);ctx.lineTo(0,-45);ctx.lineTo(-13,-50);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#973d29';ctx.beginPath();ctx.moveTo(-17,-78);ctx.lineTo(0,-70);ctx.lineTo(17,-78);ctx.lineTo(female?11:13,-50);ctx.lineTo(0,-45);ctx.lineTo(female?-11:-13,-50);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#f5a34e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-15,-75);ctx.lineTo(0,-66);ctx.lineTo(15,-75);ctx.moveTo(-11,-51);ctx.lineTo(0,-46);ctx.lineTo(11,-51);ctx.stroke();
  ctx.fillStyle='#f8bc61';ctx.beginPath();ctx.arc(0,-62,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffecac';ctx.fillRect(-1,-65,2,5);
  // Pauldrons and sleeves.
@@ -432,16 +432,20 @@ function journeyBlend(){const border=150+9000,transition=1400;const t=Math.max(0
  if(active){ctx.save();ctx.translate(-27,-51);ctx.rotate(-.25-castProgress*.5);ctx.fillStyle='#bc7555';ctx.beginPath();ctx.ellipse(0,0,6,8,-.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffab43';ctx.lineWidth=2;for(let i=0;i<3;i++){const r=9+i*6;ctx.beginPath();ctx.arc(0,0,r,t*3+i,t*3+i+1.7);ctx.stroke()}ctx.restore()}
  // Face, ears, strong eyebrows, ember eyes.
  ctx.fillStyle='#c99171';ctx.fillRect(-5,-91,10,12);
- ctx.fillStyle='#e6ac87';ctx.beginPath();ctx.ellipse(0,-101,15,19,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e6ac87';ctx.beginPath();ctx.ellipse(0,-101,female?13:15,female?18:19,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#2a151b';ctx.beginPath();ctx.moveTo(-16,-103);ctx.lineTo(-15,-117);ctx.quadraticCurveTo(-8,-132,6,-122);ctx.quadraticCurveTo(19,-125,16,-105);ctx.lineTo(11,-115);ctx.lineTo(5,-113);ctx.lineTo(-1,-121);ctx.lineTo(-8,-111);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#f07436';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-114);ctx.lineTo(-3,-121);ctx.moveTo(5,-119);ctx.lineTo(11,-112);ctx.stroke();
  // Flame-shaped hair locks, copper highlights, animated tips.
+ if(female){ctx.fillStyle='#32131b';ctx.beginPath();ctx.moveTo(-14,-113);ctx.bezierCurveTo(-25,-98,-20,-72,-25,-56);ctx.quadraticCurveTo(-14,-65,-11,-92);ctx.moveTo(14,-113);ctx.bezierCurveTo(26,-97,20,-70,24,-56);ctx.quadraticCurveTo(12,-66,10,-92);ctx.fill();ctx.strokeStyle='#d76531';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-17,-100);ctx.quadraticCurveTo(-20,-75,-22,-63);ctx.moveTo(17,-100);ctx.quadraticCurveTo(20,-75,21,-63);ctx.stroke()}
  ctx.fillStyle='#68251d';ctx.beginPath();ctx.moveTo(-13,-117);ctx.quadraticCurveTo(-18,-130,-8,-135);ctx.lineTo(-5,-127);ctx.quadraticCurveTo(0,-145,8,-139);ctx.lineTo(9,-127);ctx.quadraticCurveTo(19,-133,16,-117);ctx.lineTo(8,-121);ctx.lineTo(0,-116);ctx.lineTo(-8,-121);ctx.fill();
  ctx.strokeStyle='#ed7130';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-10,-123);ctx.quadraticCurveTo(-8,-130,-4,-133+Math.sin(t*3)*2);ctx.moveTo(1,-122);ctx.quadraticCurveTo(4,-136,8,-135+Math.sin(t*3+1)*2);ctx.stroke();
  ctx.strokeStyle='#472323';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,-103);ctx.lineTo(-4,-104);ctx.moveTo(4,-104);ctx.lineTo(11,-103);ctx.stroke();
  ctx.fillStyle='#ffae52';ctx.fillRect(-9,-101,4,2);ctx.fillRect(5,-101,4,2);
  ctx.strokeStyle='#9b5b49';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-93);ctx.quadraticCurveTo(0,-91,4,-94);ctx.stroke();
  // Forged crown, three angular flame spikes.
+ // Distinct ember clasps and layered lower robe panels, visible even at mobile scale.
+ ctx.fillStyle='#d38a47';for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*12,-41);ctx.lineTo(side*18,-33);ctx.lineTo(side*15,-13);ctx.lineTo(side*10,-21);ctx.closePath();ctx.fill();ctx.fillStyle='#ffcb74';ctx.beginPath();ctx.arc(side*13,-39,2.5,0,Math.PI*2);ctx.fill()}
+ ctx.strokeStyle='#ff8b3d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-55);ctx.lineTo(0,-52);ctx.lineTo(8,-55);ctx.stroke();
  ctx.fillStyle='#c57b3e';ctx.beginPath();ctx.moveTo(-14,-117);ctx.lineTo(-12,-127);ctx.lineTo(-5,-120);ctx.lineTo(0,-134);ctx.lineTo(5,-120);ctx.lineTo(12,-127);ctx.lineTo(14,-117);ctx.closePath();ctx.fill();
  ctx.fillStyle='#ffe2a0';ctx.beginPath();ctx.arc(0,-122,3,0,Math.PI*2);ctx.fill();
  // Distinct long obsidian staff with fire core.
@@ -450,7 +454,7 @@ function journeyBlend(){const border=150+9000,transition=1400;const t=Math.max(0
  ctx.strokeStyle='#d78b4b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1,41);ctx.lineTo(1,-42);ctx.stroke();
  ctx.strokeStyle='#dba15c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-9,-42);ctx.lineTo(-5,-53);ctx.lineTo(0,-45);ctx.lineTo(5,-53);ctx.lineTo(9,-42);ctx.stroke();
  const glow=ctx.createRadialGradient(0,-55,2,0,-55,active?29:19);glow.addColorStop(0,'#fff3b4');glow.addColorStop(.3,'#ff9b31bb');glow.addColorStop(1,'#ff4a0000');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-55,active?29:19,0,Math.PI*2);ctx.fill();
- ctx.shadowColor='#ff6a18';ctx.shadowBlur=active?19:9;ctx.fillStyle='#ff7a24';ctx.beginPath();ctx.moveTo(0,-47);ctx.bezierCurveTo(-12,-54,-8,-63,1,-75-pulse*5);ctx.bezierCurveTo(13,-63,11,-53,0,-47);ctx.fill();
+ ctx.shadowColor='#ff6a18';ctx.shadowBlur=world?0:(active?12:5);ctx.fillStyle='#ff7a24';ctx.beginPath();ctx.moveTo(0,-47);ctx.bezierCurveTo(-12,-54,-8,-63,1,-75-pulse*5);ctx.bezierCurveTo(13,-63,11,-53,0,-47);ctx.fill();
  ctx.fillStyle='#fff0aa';ctx.beginPath();ctx.moveTo(0,-49);ctx.quadraticCurveTo(-5,-56,1,-64-pulse*3);ctx.quadraticCurveTo(6,-56,0,-49);ctx.fill();ctx.restore();
  if(active){ctx.strokeStyle='#ff8b36aa';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-49,30+pulse*8,9,0,0,Math.PI*2);ctx.stroke()}
  for(let i=0;i<5;i++){const yy=-42-((t*19+i*23)%87);ctx.fillStyle=i%2?'#ffcf72':'#ff7935';ctx.fillRect(29+Math.sin(t*2+i*3)*12,yy,2,3)}
