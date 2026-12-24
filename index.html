@@ -995,7 +995,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const elbowDrive=attacking?smooth01((attackPhase-.19)/.24)*(1-smooth01((attackPhase-.64)/.25)):castGesture;
    // The grip lags the elbow slightly, giving the staff a natural wrist flick.
    const wristDrive=attacking?smooth01((attackPhase-.25)/.22)*(1-smooth01((attackPhase-.68)/.24)):castGesture;
-   const upperAngle=step*.075*(1-gesture*.8)+rightBreath*.009+windup*.24+shoulderDrive*(isMeteor?-.32:isStorm?-.38:-.44)+followThrough*.10;
+   const upperAngle=(female&&(fireMageVariant||fireAscensionPreview)?-.105:0)+step*.075*(1-gesture*.8)+rightBreath*.009+windup*.24+shoulderDrive*(isMeteor?-.32:isStorm?-.38:-.44)+followThrough*.10;
    const elbowBend=rightBreath*.012+windup*.19+elbowDrive*(isMeteor?-.48:isStorm?-.55:isFlash?-.61:-.56)+followThrough*.15;
    const elbowX=90,elbowY=82,gripX=88,gripY=101;
    const scaleX=106/120,scaleY=142/160;
@@ -1033,7 +1033,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const leftShoulder=female?44:38;
    const leftElbowX=female?35:34,leftElbowY=84;
    const leftUpper=rig['left-upper'],leftForearm=rig['left-forearm'];
-   const leftUpperAngle=-step*.09*(1-gesture*.8)-leftBreath*.011+gesture*(isStorm?-.17:isMeteor?-.10:-.08);
+   const leftUpperAngle=(female&&(fireMageVariant||fireAscensionPreview)?.105:0)+-step*.09*(1-gesture*.8)-leftBreath*.011+gesture*(isStorm?-.17:isMeteor?-.10:-.08);
    const leftElbowAngle=leftBreath*.016+gesture*(isStorm?-.30:isMeteor?-.22:-.16);
    ctx.save();
    ctx.translate((leftShoulder-60)*scaleX,-142+58*scaleY);
