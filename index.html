@@ -463,19 +463,19 @@ const noviceSorcererSprite=new Image();
 noviceSorcererSprite.src='assets/characters/novice-sorcerer.svg';
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
- const world=ctx===g,moving=previewAction==='run',step=world?Math.sin(t*10)*Math.min(1,heroRunBlend):moving?Math.sin(t*10):0;
+ const world=ctx===g,moving=previewAction==='run',moveBlend=world?Math.max(0,Math.min(1,heroRunBlend)):(moving?1:0),step=Math.sin(t*10)*moveBlend;
  const active=casting||(world&&mageCastUntil>t),hurt=previewAction==='hurt',attacking=previewAction==='attack',spell=previewAction==='cast',channel=active||spell;
  if(world){ctx.scale(mageFacing<0?-1:1,1);if(heroHurt>0)ctx.translate(Math.sin(heroHurt*38)*3,0)}
  const sway=Math.sin(t*2.1),attackPulse=attacking?Math.sin(t*12):channel?Math.sin(t*8):0;
  const illustratedSprite=female?noviceSorceressSprite:noviceSorcererSprite;
  if(illustratedSprite.complete&&illustratedSprite.naturalWidth>0){
-   const stride=Math.min(1,Math.abs(step));
-   ctx.translate(0,-sway*1.1-stride*3);
+   const stride=moveBlend;
+   ctx.translate(0,-sway*1.1-Math.abs(step)*3);
    if(hurt){ctx.translate(Math.sin(t*22)*2.5,0);ctx.rotate(-.07)}
    if(attacking){ctx.rotate(Math.sin(t*12)*.055)}
-   // Full illustrated sprite is kept intact: rectangular slices cut through arms and staff.
-   // Subtle whole-body motion is combined with independently animated foreground limbs.
-   const run=Math.min(1,Math.abs(step)),breath=Math.sin(t*2.2);
+   // Keep the illustrated sprite intact to avoid rectangular seams through arms and staff.
+   // Weight shift, gait and casting overlays use the same movement intensity.
+   const run=moveBlend,breath=Math.sin(t*2.2);
    ctx.save();ctx.translate(step*.7,breath*.55);
    ctx.rotate(step*.012+(channel?Math.sin(t*7)*.015:0));
    ctx.drawImage(illustratedSprite,-53,-142,106,142);
