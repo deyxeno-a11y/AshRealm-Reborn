@@ -535,6 +535,20 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const castPhase=castWindow?Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration))):(t*.72)%1;
    const smooth01=v=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)};
    const gesture=channel?smooth01(castPhase/.23)*(1-smooth01((castPhase-.76)/.24)):0;
+   // Position the shaft directly under the right-hand grip (SVG x≈88, y≈101).
+   // Draw it behind the hand so the fingers visibly wrap around the staff.
+   const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
+   if(staffSprite.complete&&staffSprite.naturalWidth>0){
+     const rightShoulder=female?77:83;
+     const rightArmSwing=step*.12;
+     const rightCastLift=channel?gesture*(isMeteor?.55:isStorm?.42:isFlash?.22:.30):0;
+     ctx.save();
+     ctx.translate((rightShoulder-60)*106/120,-142+58*142/160);
+     ctx.rotate(rightArmSwing+rightCastLift);
+     ctx.translate(-16*106/120,0);
+     ctx.drawImage(staffSprite,-rightShoulder*106/120,-58*142/160,106,142);
+     ctx.restore();
+   }
    // Articulated SVG arms: pivot at their actual shoulder joints, without duplicate anatomy.
    const arms=noviceMageArms[female?'sorceress':'sorcerer'];
    for(const side of ['left','right']){
@@ -546,18 +560,6 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.save();ctx.translate((pivotX-60)*106/120,-142+shoulderY*142/160);
      ctx.rotate(walkSwing+castLift);
      ctx.drawImage(arm,-pivotX*106/120,-shoulderY*142/160,106,142);
-     ctx.restore();
-   }
-   // Staff and right hand share one shoulder rotation: no detached weapon on casts.
-   const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
-   if(staffSprite.complete&&staffSprite.naturalWidth>0){
-     const rightShoulder=female?77:83;
-     const rightArmSwing=step*.12;
-     const rightCastLift=channel?gesture*(isMeteor?.55:isStorm?.42:isFlash?.22:.30):0;
-     ctx.save();
-     ctx.translate((rightShoulder-60)*106/120,-142+58*142/160);
-     ctx.rotate(rightArmSwing+rightCastLift);
-     ctx.drawImage(staffSprite,-rightShoulder*106/120,-58*142/160,106,142);
      ctx.restore();
    }
    ctx.restore();
