@@ -520,12 +520,32 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.lineTo(-4+flap*2,35);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
    }}
    if(channel){
+     // Casting visual timeline: gather -> charge -> release -> dissipate.
+     // Gameplay cast timings remain authoritative elsewhere.
+     const castLeft=world?Math.max(0,mageCastUntil-t):0;
+     const phase=world?Math.max(0,Math.min(1,1-castLeft/.48)):(t*.72)%1;
+     const charge=phase<.55?phase/.55:phase<.75?1:Math.max(0,1-(phase-.75)/.25);
+     const burst=phase>.55&&phase<.84?Math.sin((phase-.55)/.29*Math.PI):0;
+     const pulse=.6+.4*Math.sin(t*9),radius=12+charge*15+burst*11;
      ctx.save();ctx.globalCompositeOperation='screen';
-     const pulse=.6+.4*Math.sin(t*9),halo=ctx.createRadialGradient(39,-120,1,39,-120,26);
-     halo.addColorStop(0,'rgba(164,255,231,'+(.4*pulse)+')');halo.addColorStop(1,'rgba(76,209,212,0)');
-     ctx.fillStyle=halo;ctx.beginPath();ctx.arc(39,-120,26,0,Math.PI*2);ctx.fill();
-     ctx.strokeStyle='#b6fff0';ctx.lineWidth=1.5;ctx.globalAlpha=.5+.3*pulse;
-     ctx.beginPath();ctx.arc(39,-120,12+pulse*5,0,Math.PI*2);ctx.stroke();ctx.restore();
+     const halo=ctx.createRadialGradient(39,-120,1,39,-120,radius);
+     halo.addColorStop(0,'rgba(226,255,245,'+(.25+.3*charge)+')');
+     halo.addColorStop(.45,'rgba(125,238,225,'+(.14+.24*charge)+')');
+     halo.addColorStop(1,'rgba(76,209,212,0)');
+     ctx.fillStyle=halo;ctx.beginPath();ctx.arc(39,-120,radius,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#b6fff0';ctx.lineWidth=1.4+burst;ctx.globalAlpha=.35+.45*charge;
+     ctx.beginPath();ctx.ellipse(39,-120,9+charge*9,4+charge*4,t*.8,0,Math.PI*2);ctx.stroke();
+     for(let i=0;i<6;i++){
+       const a=t*2.8+i*Math.PI/3,orbit=9+charge*17;
+       ctx.fillStyle=i%2?'#f3fff4':'#8cf5e6';
+       ctx.beginPath();ctx.arc(39+Math.cos(a)*orbit,-120+Math.sin(a)*orbit*.7,1.1+charge*1.4,0,Math.PI*2);ctx.fill();
+     }
+     if(burst>.05){
+       ctx.globalAlpha=burst*.75;ctx.strokeStyle='#e0fff5';ctx.lineWidth=2.2;
+       ctx.beginPath();ctx.arc(39,-120,15+burst*25,0,Math.PI*2);ctx.stroke();
+       ctx.fillStyle='#b5fff0';ctx.beginPath();ctx.ellipse(39+burst*23,-120,burst*12+2,3+burst*4,0,0,Math.PI*2);ctx.fill();
+     }
+     ctx.restore();
    }
    ctx.restore();return;
  }
