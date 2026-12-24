@@ -60,6 +60,10 @@
 <!-- warm, friendly expression: subtle cheeks and soft smile -->
 <ellipse cx="49" cy="47" rx="3.4" ry="1.7" fill="#e99b99" opacity=".22"/>
 <ellipse cx="72" cy="47" rx="3.4" ry="1.7" fill="#e99b99" opacity=".22"/>
+<!-- rose lipstick: distinct upper cupid's bow, soft lower lip and gloss -->
+<path d="M56.4 51.1 Q58.2 49.9 60.2 50.8 Q62.1 49.9 64.4 51.1 Q61.9 53.7 60.4 53.7 Q58.4 53.5 56.4 51.1Z" fill="#b65d76" stroke="#8e5268" stroke-width=".38"/>
+<path d="M57.5 51.4 Q60.4 52.8 63.5 51.4" fill="none" stroke="#773f56" stroke-width=".48" opacity=".75"/>
+<path d="M58.4 52.9 Q60.7 53.5 62.5 52.8" fill="none" stroke="#f7b5bf" stroke-width=".65" opacity=".85" stroke-linecap="round"/>
 <!-- tiara -->
 <path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
 </svg>
