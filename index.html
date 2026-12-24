@@ -539,8 +539,11 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Move the entire holding arm outside the robe; do not move the staff alone.
    const staffSprite=female?noviceSorceressStaff:noviceSorcererStaff;
    const rightShoulder=female?77:83;
-   const handOffset=12*106/120;
-   const rightArmSwing=step*.12;
+   // The holding hand advances during casting; staff and arm use the same offset.
+   // Suppress gait swing as the spell gesture takes over, then ease back to idle.
+   const handOffset=(12+gesture*3)*106/120;
+   const castReach=channel?gesture*(isMeteor?3.5:isStorm?2:isFlash?4:2.5):0;
+   const rightArmSwing=step*.12*(1-gesture*.8);
    const rightCastLift=channel?gesture*(isMeteor?.55:isStorm?.42:isFlash?.22:.30):0;
    const armAngle=rightArmSwing+rightCastLift;
    const shoulderX=(rightShoulder-60)*106/120,shoulderY=-142+58*142/160;
@@ -548,7 +551,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Shaft SVG x=104; shift it -16 source units to meet the painted palm at x=88.
    if(staffSprite.complete&&staffSprite.naturalWidth>0){
      ctx.save();
-     ctx.translate(shoulderX+handOffset,shoulderY);
+     ctx.translate(shoulderX+handOffset,shoulderY-castReach);
      ctx.rotate(armAngle);
      ctx.translate(gripX,gripY);
      ctx.rotate(.13);
@@ -562,10 +565,10 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      const arm=arms[side];
      if(!arm.complete||!arm.naturalWidth)continue;
      const left=side==='left',pivotX=left?(female?44:38):rightShoulder;
-     const shoulderY=58,walkSwing=step*(left?-.12:.12);
+     const shoulderY=58,walkSwing=step*(left?-.12:.12)*(1-gesture*.8);
      const castLift=channel?gesture*(left?(isStorm?-.48:isMeteor?-.24:-.15):(isMeteor?.55:isStorm?.42:isFlash?.22:.30)):0;
      ctx.save();
-     ctx.translate((pivotX-60)*106/120+(left?0:handOffset),-142+shoulderY*142/160);
+     ctx.translate((pivotX-60)*106/120+(left?0:handOffset),-142+shoulderY*142/160-(left?0:castReach));
      ctx.rotate(walkSwing+castLift);
      ctx.drawImage(arm,-pivotX*106/120,-shoulderY*142/160,106,142);
      ctx.restore();
