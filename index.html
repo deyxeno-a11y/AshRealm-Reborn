@@ -461,6 +461,10 @@ function journeyBlend(){const border=150+9000,transition=1400;const t=Math.max(0
  ctx.restore();
 }
 // Asset-based character renderer: illustration loads once; legacy Canvas figure remains as fallback.
+const fireSorceressBase=new Image();
+fireSorceressBase.src='assets/characters/fire-sorceress-base.svg';
+const fireSorcererBase=new Image();
+fireSorcererBase.src='assets/characters/fire-sorcerer-base.svg';
 const noviceSorceressSprite=new Image();
 noviceSorceressSprite.src='assets/characters/novice-sorceress.svg';
 const noviceSorcererSprite=new Image();
@@ -790,7 +794,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  const active=casting||(world&&mageCastUntil>t),hurt=previewAction==='hurt',attacking=previewAction==='attack',spell=previewAction==='cast',channel=active||spell;
  if(world){ctx.scale(mageFacing<0?-1:1,1);if(heroHurt>0)ctx.translate(Math.sin(heroHurt*38)*3,0)}
  const sway=Math.sin(t*2.1),attackPulse=attacking?Math.sin(t*12):channel?Math.sin(t*8):0;
- const illustratedSprite=female?noviceSorceressSprite:noviceSorcererSprite;
+ const illustratedSprite=(fireMageVariant||fireAscensionPreview)?(female?fireSorceressBase:fireSorcererBase):(female?noviceSorceressSprite:noviceSorcererSprite);
  if(illustratedSprite.complete&&illustratedSprite.naturalWidth>0){
    const stride=moveBlend;
    // Running has a grounded two-beat bounce; idle breathing stays subtle.
