@@ -566,6 +566,15 @@ function drawFireAscensionCostume(ctx,t,female,channel){
  }
  ctx.restore();
 }
+function drawFireSleeveArmor(ctx,side,female){
+ // Attached to the animated arm joint, not painted over the static torso.
+ ctx.save();const w=female?8:10;
+ ctx.fillStyle='#c43b22';ctx.strokeStyle='#ffbc62';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(-w,-8);ctx.lineTo(w,-8);ctx.lineTo(w+2,8);ctx.lineTo(0,12);ctx.lineTo(-w-2,8);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ff8b32';ctx.beginPath();ctx.moveTo(-w+2,-6);ctx.lineTo(0,-2);ctx.lineTo(w-2,-6);ctx.lineTo(0,5);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#ffe09a';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-w+2,7);ctx.lineTo(0,10);ctx.lineTo(w-2,7);ctx.stroke();
+ ctx.restore();
+}
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',moveBlend=world?Math.max(0,Math.min(1,heroRunBlend)):(moving?1:0),step=Math.sin(t*10)*moveBlend;
@@ -688,6 +697,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      ctx.restore();
    }
    drawRigImage(rig['right-forearm']);
+   if(fireMageVariant||fireAscensionPreview){ctx.save();ctx.translate((gripX-rightShoulder)*scaleX,(gripY-58)*scaleY-10);drawFireSleeveArmor(ctx,'right',female);ctx.restore()}
    ctx.restore();
    // Independent left elbow: the free hand opens on casts without pulling
    // the shoulder out of the robe. All pivots are in SVG source coordinates.
@@ -704,6 +714,7 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.rotate(leftElbowAngle);
    ctx.translate(-(leftElbowX-leftShoulder)*scaleX,-(leftElbowY-58)*scaleY);
    if(leftForearm.complete&&leftForearm.naturalWidth>0)ctx.drawImage(leftForearm,-leftShoulder*scaleX,-58*scaleY,106,142);
+   if(fireMageVariant||fireAscensionPreview){ctx.save();ctx.translate((leftElbowX-leftShoulder)*scaleX,(leftElbowY-58)*scaleY+8);drawFireSleeveArmor(ctx,'left',female);ctx.restore()}
    ctx.restore();
    ctx.restore();
    // The articulated limbs and staff are rendered only by their rig layers.
