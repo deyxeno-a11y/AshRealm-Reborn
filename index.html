@@ -502,6 +502,37 @@ for(const gender of ['sorceress','sorcerer']){
   }
  }
 }
+function drawFireAscensionStaff(ctx,t,channel){
+ // Drawn in the original 120x160 staff asset coordinates, within the same wrist pivot.
+ ctx.save();
+ ctx.lineCap='round';ctx.lineJoin='round';
+ // Dark-red lacquered shaft with a gold spine.
+ ctx.strokeStyle='#6c261f';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(103,139);ctx.lineTo(104,30);ctx.stroke();
+ ctx.strokeStyle='#e7a34e';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(101.5,135);ctx.lineTo(102.5,32);ctx.stroke();
+ for(let i=0;i<5;i++){const y=49+i*17;ctx.strokeStyle='#ffc875';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(100,y);ctx.lineTo(106,y-4);ctx.stroke();}
+ // Forged phoenix prongs embrace the fire crystal.
+ ctx.fillStyle='#a63222';ctx.strokeStyle='#ffcf77';ctx.lineWidth=1.7;
+ ctx.beginPath();ctx.moveTo(96,39);ctx.lineTo(91,25);ctx.lineTo(97,12);
+ ctx.lineTo(104,19);ctx.lineTo(111,12);ctx.lineTo(117,25);ctx.lineTo(112,39);
+ ctx.lineTo(106,32);ctx.lineTo(102,32);ctx.closePath();ctx.fill();ctx.stroke();
+ const pulse=.7+.3*Math.sin(t*(channel?13:5));
+ ctx.globalAlpha=.23+.16*pulse;ctx.fillStyle='#ff7327';ctx.beginPath();ctx.arc(104,24,14+3*pulse,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=1;
+ ctx.fillStyle='#ff862b';ctx.strokeStyle='#ffe39b';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(104,10);ctx.lineTo(113,24);ctx.lineTo(104,36);ctx.lineTo(95,24);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff2b2';ctx.beginPath();ctx.moveTo(104,16);ctx.lineTo(108,24);ctx.lineTo(104,31);ctx.lineTo(100,24);ctx.closePath();ctx.fill();
+ // Living flame is attached to the staff, so it follows attack and casting gestures.
+ const flame=channel?1.4:1;
+ for(let i=0;i<3;i++){const dx=(i-1)*5,wave=Math.sin(t*(channel?11:7)+i*2)*3;
+  ctx.fillStyle=i===1?'#ffd166':'#ff6b23';
+  ctx.beginPath();ctx.moveTo(104+dx-4,18);ctx.quadraticCurveTo(98+dx+wave,5,104+dx+wave,-3-(channel?8:2)-i*2);
+  ctx.quadraticCurveTo(111+dx+wave,8,104+dx+4,18);ctx.closePath();ctx.fill();}
+ for(let i=0;i<(channel?7:3);i++){const rise=(t*(channel?26:13)+i*13)%40;
+  ctx.globalAlpha=(1-rise/40)*.85;ctx.fillStyle=i%2?'#ffe69a':'#ff8b35';
+  ctx.fillRect(104+Math.sin(i*3+t*2)*9,14-rise,2,3);}
+ ctx.restore();
+}
 function drawFireAscensionAura(ctx,t,channel,moveBlend){
  // Subtle animated embers surround the complete silhouette without covering the face.
  ctx.save();
@@ -817,7 +848,12 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
      // the established rightward staff direction rather than over-spinning.
      ctx.rotate(.13-windup*.20+wristDrive*(isMeteor?1.13:isStorm?1.28:1.42)+followThrough*.12);
      ctx.translate(-(gripX-rightShoulder)*scaleX,-(gripY-58)*scaleY);
-     ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
+     if(fireMageVariant||fireAscensionPreview){
+       ctx.save();ctx.translate((-rightShoulder-16)*scaleX,-58*scaleY);
+       ctx.scale(106/120,142/160);
+       drawFireAscensionStaff(ctx,t,channel);
+       ctx.restore();
+     }else ctx.drawImage(staffSprite,(-rightShoulder-16)*scaleX,-58*scaleY,106,142);
      ctx.restore();
    }
    drawRigImage(rig['right-forearm']);
