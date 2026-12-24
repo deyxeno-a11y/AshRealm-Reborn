@@ -713,40 +713,65 @@ ctx.strokeStyle=astral?'#edf3ff':moon?'#f0d6ff':'#f7dba0';ctx.lineWidth=1.5;ctx.
 function refreshClassRank(){const hud=document.querySelector('#hud > b');if(!hud)return;const nickname=localStorage.getItem('ashrealm_active_nickname')||classRankName();hud.textContent=(heroClass==='mage'?'🔮 ':'🏹 ')+nickname;let rank=document.getElementById('ashrealm-class-rank');if(!rank){rank=document.createElement('div');rank.id='ashrealm-class-rank';rank.style.cssText='font-size:12px;color:#d9bd83;letter-spacing:.2px;margin-top:3px';hud.insertAdjacentElement('afterend',rank)}rank.textContent=classRankName()+' · ур. '+hero.level}
 function refreshClassUI(){refreshClassRank();document.getElementById('class-switch').textContent=heroClass==='mage'?'🔮 Магичка ✓':'🏹 Лучник ✓';const labels=heroClass==='mage'?['Вспышка','Копьё','Метеоры','Буря']:['Залп','Выстрел','Дождь','Вихрь'];['skill-label','power-label','rain-label','whirl-label'].forEach((id,i)=>document.getElementById(id).textContent=labels[i]);const book=document.getElementById('skillbook-panel');book.setAttribute('aria-label',heroClass==='mage'?'Умения чародейки':'Умения лучника');book.querySelector('h2').textContent=heroClass==='mage'?'✦ Умения чародейки':'✦ Умения лучника';for(const [id,glyph,archerGlyph,magicTitle,archerTitle] of [['skill','✧','✦','Вспышка · 20 MP','Залп · 20 MP'],['power','🔮','➶','Магическое копьё · 12 MP','Мощный выстрел · 12 MP'],['rain','☄','☄','Метеоры · 25 MP','Дождь стрел · 25 MP'],['whirl','❈','✺','Магическая буря · 16 MP','Вихрь охотника · 16 MP']]){const btn=document.getElementById(id);btn.querySelector('.glyph').textContent=heroClass==='mage'?glyph:archerGlyph;btn.title=heroClass==='mage'?magicTitle:archerTitle}}
 // Animated spirit companions: purely visual; identity and equip state come from Supabase.
-function drawSpiritCompanion(ctx,x,y,t){
- const id=window.ashrealmActiveSpirit;if(!id)return;
+// Shared high-detail canvas models for world and collection preview.
+function drawSpiritCompanion(ctx,x,y,t,previewId){
+ const id=previewId||window.ashrealmActiveSpirit;if(!id)return;
  const reduced=window.ashrealmVisualSettings?.reduceMotion;
- const bob=reduced?0:Math.sin(t*2.6)*4;
- const orbit=reduced?0:Math.sin(t*1.15)*11;
- ctx.save();ctx.translate(x+48+orbit,y-78+bob);ctx.scale(.95,.95);
- const glow=(color,r)=>{const gr=ctx.createRadialGradient(0,0,1,0,0,r);gr.addColorStop(0,color);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill()};
- const ellipse=(px,py,rx,ry,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py,rx,ry,0,0,Math.PI*2);ctx.fill()};
+ const bob=reduced?0:Math.sin(t*2.4)*3.5;
+ const orbit=previewId?0:reduced?0:Math.sin(t*1.15)*10;
+ const ellipse=(px,py,rx,ry,color,angle=0)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py,rx,ry,angle,0,Math.PI*2);ctx.fill()};
+ const path=(points,color,stroke)=>{ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};
+ ctx.save();ctx.translate(x+(previewId?0:49+orbit),y+(previewId?0:-83)+bob);ctx.scale(previewId?1.5:1,previewId?1.5:1);
+ const colors={wisp:['#8efaff','#51baff'],fox:['#a5efff','#4c9de2'],dragon:['#c7a3ff','#7b4bd2'],raven:['#c0a0ff','#49316d']};
+ const pal=colors[id];if(!pal){ctx.restore();return}
+ const aura=ctx.createRadialGradient(0,0,1,0,0,40);aura.addColorStop(0,pal[0]+'77');aura.addColorStop(.55,pal[1]+'35');aura.addColorStop(1,'#00000000');ellipse(0,0,40,40,aura);
+ // Orbiting motes are deterministic and tied to the animation clock.
+ for(let i=0;i<6;i++){const a=t*(.6+i*.05)+i*Math.PI/3;ellipse(Math.cos(a)*(20+i%2*9),Math.sin(a*1.15)*(17+i%3*4),i%3===0?1.9:1,pal[0]);}
  if(id==='wisp'){
-  glow('rgba(84,241,255,.55)',30);ellipse(0,0,10,13,'#b5fbff');ellipse(-3,-4,5,6,'#fff7d7');
-  for(let i=0;i<5;i++){const a=t*1.5+i*1.257;ellipse(Math.cos(a)*19,Math.sin(a)*15,2,2,'#91f9ff')}
-  ctx.strokeStyle='#78edff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,9);ctx.quadraticCurveTo(-7,19,-1,23);ctx.stroke();
+  const trail=ctx.createLinearGradient(0,8,0,38);trail.addColorStop(0,'#72efffee');trail.addColorStop(1,'#65caff00');
+  ctx.fillStyle=trail;ctx.beginPath();ctx.moveTo(-6,8);ctx.bezierCurveTo(-15,22,7,29,0,41);ctx.bezierCurveTo(17,21,10,17,6,8);ctx.fill();
+  const core=ctx.createRadialGradient(-4,-7,1,0,0,17);core.addColorStop(0,'#fffef1');core.addColorStop(.36,'#d6ffff');core.addColorStop(.85,'#64d9fa');core.addColorStop(1,'#4b80e000');
+  ellipse(0,0,15,18,core);ellipse(-4,-5,5,7,'#ffffffbb');ellipse(-5,1,1.5,2,'#4265a1');ellipse(5,1,1.5,2,'#4265a1');
+  ellipse(0,7,3,1.5,'#ffd6f3');
  }else if(id==='fox'){
-  glow('rgba(57,207,255,.3)',37);
-  for(let i=0;i<3;i++){ctx.save();ctx.translate(5+i*4,11);ctx.rotate(.35+i*.32+Math.sin(t*2+i)*.12);ellipse(0,8,5,19,i===1?'#8befff':'#4da3df');ctx.restore()}
-  ellipse(0,7,15,13,'#4ca7db');ellipse(0,-7,13,12,'#8bdcff');
-  ctx.fillStyle='#66c6f3';ctx.beginPath();ctx.moveTo(-12,-12);ctx.lineTo(-13,-28);ctx.lineTo(-2,-17);ctx.moveTo(12,-12);ctx.lineTo(13,-28);ctx.lineTo(2,-17);ctx.fill();
-  ctx.fillStyle='#f5e4ff';ctx.beginPath();ctx.moveTo(-10,-15);ctx.lineTo(-11,-23);ctx.lineTo(-5,-17);ctx.moveTo(10,-15);ctx.lineTo(11,-23);ctx.lineTo(5,-17);ctx.fill();
-  ellipse(-5,-7,2,2,'#243b78');ellipse(5,-7,2,2,'#243b78');ellipse(0,-1,2,1.6,'#fdf4ff');
-  ellipse(-9,20,4,5,'#d5faff');ellipse(9,20,4,5,'#d5faff');
+  // Three translucent tails with separate waving phases.
+  for(let i=0;i<3;i++){ctx.save();ctx.translate(9+i*3,10);ctx.rotate(-.8+i*.43+Math.sin(t*2+i*1.7)*.18);
+   const tail=ctx.createLinearGradient(0,0,0,35);tail.addColorStop(0,'#367cb9');tail.addColorStop(.65,i===1?'#77e7f5':'#6bc3f2');tail.addColorStop(1,'#f1ffff');
+   ctx.fillStyle=tail;ctx.beginPath();ctx.moveTo(-5,0);ctx.bezierCurveTo(-13,12,-10,27,1,37);ctx.bezierCurveTo(14,24,10,10,5,0);ctx.fill();ctx.restore();}
+  ellipse(0,8,16,15,'#397eaf');ellipse(0,12,11,10,'#8ddcf4');
+  ellipse(-10,20,5,6,'#d7ffff');ellipse(10,20,5,6,'#d7ffff');
+  // Ears have an inner membrane, rather than a flat emoji silhouette.
+  path([-13,-12,-16,-32,-3,-20,-1,-11],'#5bb4e7','#c8f8ff');
+  path([13,-12,16,-32,3,-20,1,-11],'#5bb4e7','#c8f8ff');
+  path([-12,-18,-13,-27,-6,-19],'#f6d4f4');path([12,-18,13,-27,6,-19],'#f6d4f4');
+  ellipse(0,-8,14,13,'#78c9ef');ellipse(0,-2,10,7,'#d5f8ff');
+  ellipse(-6,-9,2.6,3.3,'#17335e');ellipse(6,-9,2.6,3.3,'#17335e');
+  ellipse(-5.2,-10,1,1.2,'#ffffff');ellipse(6.8,-10,1,1.2,'#ffffff');
+  path([-3,-2,3,-2,0,1],'#4c5b91');ellipse(-9,-3,3,1.7,'#f4a8d077');ellipse(9,-3,3,1.7,'#f4a8d077');
+  path([-5,-22,0,-25,5,-22,0,-19],'#e1faff');
  }else if(id==='dragon'){
-  glow('rgba(172,105,255,.35)',39);
-  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.rotate(Math.sin(t*7)*.12);ctx.fillStyle='#8567d8';ctx.strokeStyle='#d8baff';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(8,-1);ctx.lineTo(30,-20);ctx.lineTo(25,0);ctx.lineTo(19,-4);ctx.lineTo(15,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
-  ellipse(0,8,11,16,'#8f7ce4');ellipse(0,-11,12,12,'#baa6ff');
-  ctx.fillStyle='#d3baff';ctx.beginPath();ctx.moveTo(-9,-17);ctx.lineTo(-15,-30);ctx.lineTo(-1,-21);ctx.moveTo(9,-17);ctx.lineTo(15,-30);ctx.lineTo(1,-21);ctx.fill();
-  ellipse(-5,-11,2.2,2.5,'#fff3ba');ellipse(5,-11,2.2,2.5,'#fff3ba');
-  ctx.strokeStyle='#a18cf4';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(7,19);ctx.quadraticCurveTo(25,31,21,11);ctx.stroke();
+  ctx.strokeStyle='#9168e6';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6,16);ctx.bezierCurveTo(25,28,27,11,21,4);ctx.stroke();
+  path([20,4,29,3,24,12],'#e8bcff');
+  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.translate(8,-1);ctx.rotate(Math.sin(t*7+side)*.22);
+   path([0,0,24,-27,21,-4,29,-9,16,12],'#8260d6','#e7caff');
+   ctx.strokeStyle='#cbb0ff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(24,-27);ctx.moveTo(0,0);ctx.lineTo(29,-9);ctx.stroke();ctx.restore();}
+  ellipse(0,8,13,17,'#7758bb');ellipse(0,11,8,12,'#d3baff');
+  path([-9,-14,-15,-29,-1,-20],'#a88ae9','#ebd6ff');path([9,-14,15,-29,1,-20],'#a88ae9','#ebd6ff');
+  ellipse(0,-11,13,12,'#b5a0f6');ellipse(-5,-10,3,3.5,'#ffe9a3');ellipse(5,-10,3,3.5,'#ffe9a3');
+  ellipse(-5,-10,1.3,2,'#422971');ellipse(5,-10,1.3,2,'#422971');
+  path([-3,-2,0,1,3,-2],'#ead5ff');ellipse(-10,22,4,5,'#c7afff');ellipse(10,22,4,5,'#c7afff');
+  for(let i=0;i<3;i++)path([-4+i*4,-24,0+i*4,-31,3+i*4,-23],'#e3c5ff');
  }else if(id==='raven'){
-  glow('rgba(123,77,196,.25)',35);
-  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.rotate(Math.sin(t*6)*.17);ctx.fillStyle='#41345d';ctx.strokeStyle='#9a7cce';ctx.beginPath();ctx.moveTo(5,3);ctx.quadraticCurveTo(21,-21,31,-11);ctx.lineTo(19,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
-  ellipse(0,6,12,16,'#352c4e');ellipse(0,-10,12,12,'#50436b');
-  ctx.fillStyle='#d2a4ff';ellipse(-5,-11,2,2,'#d2a4ff');ellipse(5,-11,2,2,'#d2a4ff');
-  ctx.fillStyle='#e5bb7b';ctx.beginPath();ctx.moveTo(-4,-4);ctx.lineTo(7,-2);ctx.lineTo(-2,2);ctx.fill();
-  ctx.strokeStyle='#685780';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-3,18);ctx.lineTo(-9,28);ctx.moveTo(3,18);ctx.lineTo(9,28);ctx.stroke();
+  for(let i=0;i<3;i++)path([-7+i*7,15,-12+i*7,33,-1+i*7,22],'#4a3b65');
+  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.translate(7,0);ctx.rotate(Math.sin(t*6+side)*.2);
+   path([0,0,11,-21,27,-27,21,-10,32,-7,19,11,9,8],'#46375f','#9b7bca');
+   for(let i=0;i<3;i++)path([15+i*4,-9,19+i*4,8,12+i*4,6],'#76638f');ctx.restore();}
+  ellipse(0,7,12,16,'#302a48');ellipse(0,11,7,12,'#5d4b7a');
+  path([-11,-15,-9,-23,-4,-18],'#665580');path([11,-15,9,-23,4,-18],'#665580');
+  ellipse(0,-10,12,12,'#4e4067');ellipse(-5,-11,2.6,2.8,'#e2b2ff');ellipse(5,-11,2.6,2.8,'#e2b2ff');
+  ellipse(-5,-11,1,1,'#fff');ellipse(5,-11,1,1,'#fff');
+  path([-3,-4,9,-2,-3,1],'#d3a56d');ctx.strokeStyle='#a994c1';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(-5,20);ctx.lineTo(-7,26);ctx.moveTo(5,20);ctx.lineTo(7,26);ctx.stroke();
  }
  ctx.restore();
 }
@@ -1402,6 +1427,7 @@ refresh();
 #spirits-modal[hidden]{display:none!important}#spirits-modal{position:fixed;inset:0;z-index:1700;display:grid;place-items:center;padding:12px;background:#080b1edb;backdrop-filter:blur(7px)}
 #spirits-panel{position:relative;width:min(95vw,620px);max-height:90dvh;overflow:auto;border:1px solid #8776bd;border-radius:17px;background:linear-gradient(145deg,#28223f,#111c2d);padding:20px;color:#eeeaff;box-shadow:0 18px 65px #000b}
 #spirits-close{position:absolute;right:13px;top:11px;border:1px solid #756899;border-radius:9px;background:#34304b;color:#fff;font-size:23px;width:36px;height:36px}
+.spirit-art canvas{width:100%;max-width:160px;height:100%;object-fit:contain;display:block}.spirit-art{overflow:hidden}
 #spirits-panel h2{margin:0 44px 6px 0;font-size:23px}#spirits-panel .spirits-sub{color:#bcb2d5;font-size:12px;margin-bottom:15px}
 .spirits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .spirit-card{border:1px solid #5b587f;border-radius:13px;background:#24243c;padding:13px;display:flex;flex-direction:column;gap:7px}
@@ -1419,18 +1445,20 @@ refresh();
 <button id="spirits-close" type="button" aria-label="Закрыть духов">×</button><h2 id="spirits-heading">✨ Духи-спутники</h2>
 <div class="spirits-sub">ОНЛАЙН-КОЛЛЕКЦИЯ · 4 ДУХА · ВЛАДЕНИЕ НА СЕРВЕРЕ</div>
 <div class="spirits-grid">
-<div class="spirit-card" data-spirit="wisp"><div class="spirit-art" aria-hidden="true">🔮</div><strong>Люмен · Лесной огонёк</strong><p>Маленький дух света, парящий в воздухе. Оставляет за собой мерцающие искры.</p><small>Обычный · Свет</small><button type="button">Не получен</button></div>
-<div class="spirit-card" data-spirit="fox"><div class="spirit-art" aria-hidden="true">🦊</div><strong>Кири · Призрачный лис</strong><p>Лазурный лисёнок с полупрозрачными хвостами. Любит кружить вокруг хозяина.</p><small>Редкий · Дух</small><button type="button">Не получен</button></div>
-<div class="spirit-card" data-spirit="dragon"><div class="spirit-art" aria-hidden="true">🐉</div><strong>Аэри · Астральный дракон</strong><p>Маленький дракон из звёздной энергии. Его крылья искрятся фиолетовыми частицами.</p><small>Эпический · Астрал</small><button type="button">Не получен</button></div>
-<div class="spirit-card" data-spirit="raven"><div class="spirit-art" aria-hidden="true">🐦‍⬛</div><strong>Нокс · Теневой ворон</strong><p>Ворон из тёмного тумана с мерцающими глазами. Появляется почти бесшумно.</p><small>Редкий · Тьма</small><button type="button">Не получен</button></div>
+<div class="spirit-card" data-spirit="wisp"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="wisp"></canvas></div><strong>Люмен · Лесной огонёк</strong><p>Маленький дух света, парящий в воздухе. Оставляет за собой мерцающие искры.</p><small>Обычный · Свет</small><button type="button">Не получен</button></div>
+<div class="spirit-card" data-spirit="fox"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="fox"></canvas></div><strong>Кири · Призрачный лис</strong><p>Лазурный лисёнок с полупрозрачными хвостами. Любит кружить вокруг хозяина.</p><small>Редкий · Дух</small><button type="button">Не получен</button></div>
+<div class="spirit-card" data-spirit="dragon"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="dragon"></canvas></div><strong>Аэри · Астральный дракон</strong><p>Маленький дракон из звёздной энергии. Его крылья искрятся фиолетовыми частицами.</p><small>Эпический · Астрал</small><button type="button">Не получен</button></div>
+<div class="spirit-card" data-spirit="raven"><div class="spirit-art" aria-hidden="true"><canvas width="130" height="100" data-spirit-preview="raven"></canvas></div><strong>Нокс · Теневой ворон</strong><p>Ворон из тёмного тумана с мерцающими глазами. Появляется почти бесшумно.</p><small>Редкий · Тьма</small><button type="button">Не получен</button></div>
 </div><div id="spirits-status" role="status">Подключение к серверу…</div><p id="spirits-note">Спутники выдаются только сервером. Способы получения, бонусы и появление рядом с персонажем ещё не подключены.</p>
 </section></div>
 <script id="ash-spirits-script">
 (()=>{const modal=document.getElementById('spirits-modal'),status=document.getElementById('spirits-status'),cards=[...document.querySelectorAll('.spirit-card')];let owned=[],equipped=null,loading=false;
 const render=()=>{for(const card of cards){const id=card.dataset.spirit,yes=owned.includes(id),button=card.querySelector('button');card.dataset.owned=String(yes);button.disabled=!yes||loading;button.textContent=!yes?'Не получен':equipped===id?'✓ Призван':'Призвать';}status.textContent=owned.length+' из 4 духов получено · '+(equipped?'Призван: '+cards.find(c=>c.dataset.spirit===equipped)?.querySelector('strong')?.textContent:'Спутник не выбран');};
+const previews=[...document.querySelectorAll('[data-spirit-preview]')];let previewFrame=0;
+const drawPreviews=now=>{if(modal.hidden){previewFrame=0;return;}for(const canvas of previews){const c=canvas.getContext('2d');if(!c)continue;c.clearRect(0,0,canvas.width,canvas.height);drawSpiritCompanion(c,canvas.width/2,canvas.height/2+7,now/1000,canvas.dataset.spiritPreview);}previewFrame=requestAnimationFrame(drawPreviews)};
 const sync=async()=>{if(!window.ashrealmSpiritsServer){status.textContent='Ожидание входа в игру';return;}status.textContent='Синхронизация с сервером…';try{const data=await window.ashrealmSpiritsServer.load();owned=data.owned||[];equipped=data.equipped||null;window.ashrealmActiveSpirit=equipped;render();}catch(e){owned=[];equipped=null;render();status.textContent='Сервер: '+e.message;}};
 for(const card of cards){card.querySelector('button').onclick=async()=>{if(!owned.includes(card.dataset.spirit)||loading)return;loading=true;render();try{const data=await window.ashrealmSpiritsServer.equip(card.dataset.spirit);owned=data.owned||[];equipped=data.equipped||null;window.ashrealmActiveSpirit=equipped;}catch(e){status.textContent='Ошибка: '+e.message;}finally{loading=false;render();}}}
-const close=()=>{modal.hidden=true};const open=()=>{modal.hidden=false;sync();document.getElementById('spirits-close').focus()};
+const close=()=>{modal.hidden=true;if(previewFrame)cancelAnimationFrame(previewFrame);previewFrame=0};const open=()=>{modal.hidden=false;if(!previewFrame)previewFrame=requestAnimationFrame(drawPreviews);sync();document.getElementById('spirits-close').focus()};
 window.addEventListener('ashrealm:open-spirits',open);window.addEventListener('ashrealm:character-ready',()=>{if(!modal.hidden)sync()});document.getElementById('spirits-close').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});
 })();
 </script>
