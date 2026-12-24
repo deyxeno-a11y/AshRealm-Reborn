@@ -47,6 +47,10 @@
 <path d="M48 36 Q51 35 55 37 M66 37 Q70 35 74 36" stroke="#f4d4b7" stroke-width=".75" opacity=".65" fill="none"/>
 <path d="M56 53 Q60 54.8 65 53" stroke="#a26a67" stroke-width=".85" fill="none" stroke-linecap="round"/>
 <path d="M52 15 Q59 12 65 15" stroke="#ead1b9" stroke-width="1" opacity=".35" fill="none"/>
+<!-- clean heroic hair silhouette and subtle dimensional strands -->
+<path d="M43 26 Q47 16 55 15 Q62 11 69 15 Q75 17 78 24" fill="none" stroke="#e0b5a0" stroke-width="1.5" opacity=".6" stroke-linecap="round"/>
+<path d="M45 29 Q51 26 57 22 M57 22 Q65 20 69 17 M68 25 Q73 24 76 27" fill="none" stroke="#4d3e50" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
+<path d="M49 43 Q51 44 54 43 M67 43 Q70 44 73 43" fill="none" stroke="#d69b89" stroke-width=".7" opacity=".55"/>
 <!-- tiara -->
 <path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
 </svg>
