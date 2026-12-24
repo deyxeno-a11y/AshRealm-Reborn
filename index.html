@@ -315,7 +315,7 @@ const $=id=>document.getElementById(id),gate=$('realm-gate'),msg=$('realm-gate-m
 let user=null,character=null,ready=false,busy=false,dirty=false,timer=null,refreshInFlight=false,creatingCharacter=false;
 const key='ashrealm_forest_v1',ownerKey='ashrealm_save_owner',selectedKey='ashrealm_selected_character',characterCachePrefix='ashrealm_character_cache_v2_';
 const prologueScenes=[
-['ПРОЛОГ · ПОСЛЕДНИЙ ОГОНЬ','Когда погас последний огонь, мир не погиб. Он начал забывать самого себя. Люди назвали ту ночь Пепельным затмением.','Узнать, что случилось'],
+['ПОСЛЕДНИЙ ОГОНЬ','Когда погас последний огонь, мир не погиб. Он начал забывать самого себя. Люди назвали ту ночь Пепельным затмением.','Узнать, что случилось'],
 ['НОЧЬ ЗАТМЕНИЯ','Над Эшгардом раскололось небо. Из разлома хлынул пепел, а знакомые улицы погрузились во мрак. Даже колокола замолчали.','Смотреть дальше'],
 ['ЗАБЫТЫЕ ИМЕНА','Прошли годы. Дороги заросли, башни опустели. Уцелевшие шептали: однажды кто-то услышит зов последней искры.','Услышать зов'],
 ['ШЁПОТ ПОД КАМНЕМ','«Проснись…» Голос доносится будто из глубины земли. Ты не помнишь своего прошлого. Лишь холодный камень под ладонью и свет сквозь закрытые веки.','Открыть глаза'],
@@ -338,7 +338,7 @@ prologueArtStyles.textContent=`
 #ashrealm-prologue-next:active{transform:scale(.98);background:#71532d!important}
 #ashrealm-prologue-next:focus-visible,#ashrealm-prologue-skip:focus-visible{outline:2px solid #e9c886;outline-offset:3px}
 #ashrealm-prologue-skip{cursor:pointer;touch-action:manipulation}
-#ashrealm-prologue-counter{padding-bottom:7px}
+#ashrealm-prologue-counter{padding-bottom:7px;opacity:.7;letter-spacing:.24em}
 #ashrealm-prologue-art:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0004,transparent 24%,transparent 78%,#0007);border:1px solid #c2a46a33;border-radius:12px}
 @media(max-height:550px){#ashrealm-prologue{align-items:flex-start!important}#ashrealm-prologue section{padding:16px!important}#ashrealm-prologue-art{height:145px;margin:-6px -6px 8px}#ashrealm-prologue-text{min-height:0!important;font-size:14px!important;line-height:1.45!important}#ashrealm-prologue-title{font-size:19px!important;margin:7px 0}#ashrealm-prologue-next{margin-top:6px!important}}
 
@@ -359,6 +359,8 @@ function prologueAnimation(canvas,getStep){
  const elapsed=t-sceneStart,fade=ease(clamp(elapsed/1.1)),zoom=1.06+Math.sin(t*.22)*.018;
  ctx.fillStyle='#03080d';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
  const dark=s<=2,sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,dark?'#180f21':'#071723');sky.addColorStop(.68,dark?'#49292e':'#284448');sky.addColorStop(1,'#0c191c');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // Slow parallax clouds and drifting light rays give the static backdrop depth.
+ for(let i=0;i<4;i++){const xx=((t*(3+i*1.4)+i*w*.31)%(w*1.5))-w*.3;ctx.fillStyle=i%2?'rgba(113,146,151,.055)':'rgba(176,143,128,.045)';ctx.beginPath();ctx.ellipse(xx,h*(.19+i*.13),w*.24,h*.065,Math.sin(t*.08+i)*.08,0,Math.PI*2);ctx.fill()}
  const moonX=w*.77,moonY=h*.23;ctx.shadowColor=dark?'#f09b64':'#79e9c7';ctx.shadowBlur=28;ctx.fillStyle=dark?'#b95d4a':'#a7d8c7';ctx.beginPath();ctx.arc(moonX,moonY,12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
  for(let layer=0;layer<3;layer++){ctx.fillStyle=['#1b292f','#142127','#0b171c'][layer];const base=h*(.62+layer*.09);for(let i=0;i<18;i++){const x=i*w/17+(layer-1)*10,hh=h*(.09+(i*13+layer*7)%11/75);ctx.fillRect(x,base-hh,w/23,hh+h*.25);ctx.beginPath();ctx.moveTo(x-5,base-hh);ctx.lineTo(x+w/46,base-hh-h*.06);ctx.lineTo(x+w/16,base-hh);ctx.fill()}}
  ctx.fillStyle='#0c1b1d';ctx.beginPath();ctx.moveTo(0,h*.87);ctx.quadraticCurveTo(w*.35,h*.71,w*.58,h*.84);ctx.quadraticCurveTo(w*.85,h*.76,w,h*.83);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
@@ -368,6 +370,7 @@ function prologueAnimation(canvas,getStep){
  ctx.save();ctx.translate(ax,ay+13);ctx.scale(1,.27);ctx.strokeStyle='rgba(87,243,195,'+(.18+.14*Math.sin(t*2))+')';ctx.lineWidth=2;ctx.shadowColor='#45e6ae';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(0,0,50,0,Math.PI*2);ctx.moveTo(-36,-36);ctx.lineTo(36,36);ctx.moveTo(-36,36);ctx.lineTo(36,-36);ctx.stroke();ctx.restore();
  ctx.fillStyle='#253b3b';ctx.beginPath();ctx.moveTo(ax-38,ay+20);ctx.lineTo(ax-29,ay-15);ctx.lineTo(ax+28,ay-15);ctx.lineTo(ax+39,ay+20);ctx.fill();ctx.fillStyle='#57766d';ctx.fillRect(ax-19,ay-30,38,15);
  const pulse=1+Math.sin(t*2.7)*.14,energy=(s>=4?1:.55)*fade;
+ ctx.save();ctx.globalCompositeOperation='screen';for(let i=-2;i<=2;i++){const spread=i*.19+Math.sin(t*.35+i)*.04;ctx.fillStyle='rgba(66,215,177,'+(.025+energy*.017)+')';ctx.beginPath();ctx.moveTo(ax,ay-47);ctx.lineTo(ax+spread*w,h*.03);ctx.lineTo(ax+(spread+.07)*w,h*.03);ctx.closePath();ctx.fill()}ctx.restore();
  ctx.save();ctx.translate(ax,ay-48);ctx.scale(pulse,pulse);ctx.shadowColor='#55ffcf';ctx.shadowBlur=25*energy;ctx.fillStyle='#5bf2c4';ctx.globalAlpha=.45+energy*.55;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(13,2);ctx.lineTo(0,19);ctx.lineTo(-13,2);ctx.closePath();ctx.fill();ctx.restore();
  const person=(x,y,keeper=false,alpha=1,walk=0,gesture=0,wake=1)=>{
  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);const bob=Math.sin(t*7)*1.6*walk;ctx.translate(0,bob);ctx.scale(1.13,1.13);
@@ -411,7 +414,7 @@ async function runPrologue(progress,preview=false){
  overlay.innerHTML='<section style="width:min(540px,100%);border:1px solid #b79a60;border-radius:18px;padding:clamp(22px,6vw,42px);background:linear-gradient(160deg,#1b292c,#0b151b);box-shadow:0 20px 90px #000b;text-align:center"><div id="ashrealm-prologue-art"><canvas id="ashrealm-prologue-canvas"></canvas></div><div id="ashrealm-prologue-counter" style="color:#b7a37b;font:12px system-ui;letter-spacing:2px"></div><h2 id="ashrealm-prologue-title" style="color:#e9c886;font-size:clamp(22px,5vw,31px);letter-spacing:1px"></h2><p id="ashrealm-prologue-text" style="line-height:1.75;font-size:17px;min-height:110px"></p><button id="ashrealm-prologue-next" style="width:100%;padding:14px;margin-top:12px;background:#4d3b24;color:#fff1d0;border:1px solid #c7a56d;border-radius:10px;font-size:16px"></button><button id="ashrealm-prologue-skip" style="margin-top:15px;background:none;border:0;color:#a7a8a4;font-size:13px">Пропустить вступление</button><div id="ashrealm-prologue-error" style="color:#ffb8a8;font:12px system-ui;margin-top:10px"></div></section>';
  document.body.append(overlay);
  const stopAnimation=prologueAnimation(overlay.querySelector('#ashrealm-prologue-canvas'),()=>step);
- const render=()=>{const scene=prologueScenes[step];overlay.querySelector('#ashrealm-prologue-counter').textContent='ASHREALM · '+(step+1)+' / '+prologueScenes.length;overlay.querySelector('#ashrealm-prologue-title').textContent=scene[0];const para=overlay.querySelector('#ashrealm-prologue-text');para.textContent=scene[1];para.style.animation='none';void para.offsetWidth;para.style.animation='ashText .45s ease-out';const btn=overlay.querySelector('#ashrealm-prologue-next');btn.textContent=scene[2]+' ›';btn.disabled=false};
+ const render=()=>{const scene=prologueScenes[step];overlay.querySelector('#ashrealm-prologue-counter').textContent='ASHREALM · ИСТОКИ';overlay.querySelector('#ashrealm-prologue-title').textContent=scene[0];const para=overlay.querySelector('#ashrealm-prologue-text');para.textContent=scene[1];para.style.animation='none';void para.offsetWidth;para.style.animation='ashText .45s ease-out';const btn=overlay.querySelector('#ashrealm-prologue-next');btn.textContent=scene[2]+' ›';btn.disabled=false};
  const advance=async(skip=false)=>{if(prologueBusy)return;prologueBusy=true;const next=skip?prologueScenes.length:step+1;const finished=next>=prologueScenes.length;const button=overlay.querySelector('#ashrealm-prologue-next');button.disabled=true;overlay.querySelector('#ashrealm-prologue-error').textContent='';
  try{
   if(preview){if(finished){stopAnimation();overlay.remove();window.__ashrealmPrologueActive=false}else{step=next;render()}return}
