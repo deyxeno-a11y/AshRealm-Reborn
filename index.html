@@ -451,6 +451,26 @@ if(!dying){const gait=m.walking?footPhase:0;
  if(m.hurtAnim>0){g.rotate(Math.sin((1-m.hurtAnim/.3)*Math.PI)*-.09)}
 }
 ellipse(0,1,35,6,'#10241c99');g.lineCap='round';g.lineJoin='round';
+// Species-specific anticipation, impact trail and ground response.
+// These effects are purely visual; damage remains in the combat simulation.
+if(!dying&&(kind==='wolf'||kind==='fox'||kind==='boar'||kind==='spider')){
+ const intensity=Math.max(0,Math.min(1,attackWind)),running=m.walking?Math.abs(step):0;
+ if(running>.25){g.save();g.globalAlpha=.10+running*.11;ellipse(-26,0,25+running*12,3,'#c5c2a3');g.restore()}
+ if(intensity>.05){
+  g.save();g.globalAlpha=intensity*.85;
+  const tone=kind==='wolf'?'#cce6ed':kind==='fox'?'#ffcc84':kind==='boar'?'#edb38d':'#b9a1f1';
+  g.strokeStyle=tone;g.shadowColor=tone;g.shadowBlur=11;g.lineWidth=2.4+intensity*2;
+  g.beginPath();
+  if(kind==='spider'){g.arc(21,-29,19+intensity*16,-1.2,.8)}
+  else if(kind==='boar'){g.moveTo(25,-53);g.quadraticCurveTo(63+intensity*16,-47,70+intensity*18,-14)}
+  else{g.arc(31,-37,18+intensity*18,-1.25,.85)}
+  g.stroke();
+  for(let k=0;k<4;k++){const a=-.9+k*.43,rad=23+intensity*20;ellipse(30+Math.cos(a)*rad,-35+Math.sin(a)*rad,1.4+intensity*1.8,1.4+intensity*1.8,tone)}
+  g.restore();
+ }
+ if(m.hurtAnim>0){g.save();g.globalAlpha=.28+.14*Math.sin(t*40);ellipse(0,-39,37,30,'#ffe8cf');g.restore()}
+}
+
 if(kind==='wolf'){for(const i of [-1,1]){const phase=(m.walkPhase||0)+(i===1?Math.PI:0),stride=dying||!m.walking?0:Math.sin(phase),lift=dying||!m.walking?0:Math.max(0,Math.cos(phase))*8;line(i*17,-23,i*17+stride*9,-12-lift*.3,'#252f32',9);line(i*17+stride*9,-12-lift*.3,i*17+stride*12+5,-2-lift,'#829087',5)}line(-23,-31,-39,-45+step*3,'#303d3b',10);line(-23,-32,-40,-46+step*3,'#7a8980',4);ellipse(-2,-31-bounce,31,21+breathing,'#263b3c');ellipse(-3,-35-bounce,26,17+breathing,'#607779');ellipse(-10,-43,15,7,'#809491');ellipse(20,-41,18,15,'#243b3d');ellipse(24,-41,14,11,'#6c8280');g.fillStyle='#283b3e';g.beginPath();g.moveTo(12,-49);g.lineTo(12,-65);g.lineTo(22,-53);g.lineTo(28,-65);g.lineTo(33,-47);g.fill();line(15,-60,18,-54,'#a8aaa0',2);ellipse(35,-35,13,8,'#a6a99a');ellipse(45,-38,5,4,'#17282a');ellipse(29,-46,3,3,'#f3c77d');ellipse(30,-46,1,1,'#111a1a');line(29,-29,39,-29+attackWind*5,'#293032',2);if(attackWind>.25){line(33,-27,43,-22+attackWind*5,'#211c1b',2);line(36,-25,38,-22,'#fff3d9',1.5)}for(let i=0;i<3;i++)line(33+i*4,-29,34+i*4,-25,'#f5e7cc',1.4)}
 else if(kind==='boar'){for(const i of [-1,1]){const phase=(m.walkPhase||0)+(i===1?Math.PI:0),stride=dying||!m.walking?0:Math.sin(phase),lift=dying||!m.walking?0:Math.max(0,Math.cos(phase))*5;line(i*17,-22,i*17+stride*7,-11-lift*.3,'#352a28',10);line(i*17+stride*7,-11-lift*.3,i*17+stride*9+6,-2-lift,'#5e4636',5)}ellipse(-5,-29-bounce,34,24+breathing,'#332925');ellipse(-5,-31-bounce,30,22+breathing,'#73513b');for(let i=0;i<9;i++){let xx=-28+i*6;line(xx,-46+Math.sin(i)*4,xx-3,-54-Math.sin(i*2)*5,'#b18b63',3)}ellipse(24,-34,21,19,'#523b30');ellipse(28,-31,18,14,'#926a4d');g.fillStyle='#593d32';g.beginPath();g.moveTo(13,-45);g.lineTo(15,-62);g.lineTo(27,-50);g.fill();ellipse(41+attackWind*7,-27-attackWind*3,11,9,'#c58c75');ellipse(44,-27,2.5,3,'#63463e');ellipse(36,-27,2.5,3,'#63463e');ellipse(31,-41,3,3,'#f4d38c');line(37,-27,44,-13,'#f4e4b6',5);line(44,-13,49,-22,'#f4e4b6',3)}
 else if(kind==='fox'){
