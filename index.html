@@ -418,6 +418,19 @@ ctx.restore();
 ctx.save();ctx.translate(27+charge,-72);ctx.rotate(t*.55);ctx.strokeStyle='#9fe9ff';ctx.globalAlpha=.4;ctx.lineWidth=1;for(let i=0;i<6;i++){const ang=i*Math.PI/3;ctx.beginPath();ctx.moveTo(Math.cos(ang)*16,Math.sin(ang)*16);ctx.lineTo(Math.cos(ang)*21,Math.sin(ang)*21);ctx.stroke()}ctx.restore();ctx.save();ctx.strokeStyle='#c9b1ef';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(12,-53);ctx.quadraticCurveTo(19+charge*.5,-49,24+charge,-58);ctx.stroke();ctx.fillStyle='#e9c8b5';ctx.beginPath();ctx.arc(24+charge,-58,3.5,0,Math.PI*2);ctx.fill();ctx.restore();const staffType=typeof equippedBow!=='undefined'&&typeof bowTypes!=='undefined'&&bowTypes[equippedBow]?.classId==='mage'?equippedBow:'starter';const astral=staffType==='astralstaff',moon=staffType==='moonstaff';ctx.save();ctx.lineCap='round';ctx.strokeStyle=astral?'#9da8d5':moon?'#c8b0db':'#c4a87b';ctx.lineWidth=astral?6:5;ctx.beginPath();ctx.moveTo(22+charge,-66);ctx.quadraticCurveTo(30+charge+(castingNow?5:0),-46,30+charge,-10);ctx.stroke();ctx.strokeStyle=astral?'#edf3ff':moon?'#f0d6ff':'#f7dba0';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(24+charge,-60);ctx.lineTo(30+charge,-18);ctx.stroke();if(astral||moon){ctx.strokeStyle=astral?'#6d79b7':'#9265bd';ctx.lineWidth=2;for(let k=0;k<3;k++){const sy=-48+k*10;ctx.beginPath();ctx.moveTo(27+charge,sy);ctx.lineTo(33+charge,sy+3);ctx.stroke()}}ctx.save();ctx.translate(22+charge,-72);ctx.rotate(t*(astral?.8:.6));ctx.shadowColor=astral?'#71dcff':moon?'#d7a0ff':'#9ddcff';ctx.shadowBlur=astral?25:19;ctx.fillStyle=astral?'#7bdcff':moon?'#c6a1ff':'#7fcaff';ctx.beginPath();for(let i=0;i<8;i++){const angle=i*Math.PI/4,r=i%2?(astral?9:7):(astral?16:moon?14:13);ctx.lineTo(Math.cos(angle)*r,Math.sin(angle)*r)}ctx.closePath();ctx.fill();ctx.strokeStyle='#f5faff';ctx.lineWidth=1.5;ctx.stroke();if(astral||moon){ctx.globalAlpha=.8;ctx.strokeStyle=astral?'#b6f2ff':'#ead0ff';ctx.lineWidth=1.5;for(let i=0;i<(astral?4:2);i++){const angle=t*(astral?2.5:1.6)+i*Math.PI*2/(astral?4:2);ctx.beginPath();ctx.arc(0,0,19+(astral?4:0),angle,angle+.7);ctx.stroke()}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,3+Math.sin(t*5)*.8,0,Math.PI*2);ctx.fill()}ctx.restore();ctx.restore();if(castingNow){ctx.save();const lunarPower=castPhase==='prepare'?.65:castPhase==='release'?1:.45;
  ctx.globalAlpha=.45+.35*Math.sin(t*14);ctx.strokeStyle='#c7a3ff';ctx.lineWidth=1.5;
  for(let i=0;i<3;i++){const angle=t*3+i*Math.PI*2/3,r=23+4*Math.sin(t*6+i);ctx.beginPath();ctx.arc(23+charge,-72,r,angle,angle+.85);ctx.stroke()}
+ // Each spell has its own readable silhouette: meteor channels overhead, storm spirals outward.
+ if(mageCastKind==='meteor'){
+  ctx.save();ctx.globalAlpha=lunarPower*.8;ctx.strokeStyle='#f1dcff';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(0,-117,14+lunarPower*5,Math.PI*.1,Math.PI*1.9);ctx.stroke();
+  ctx.strokeStyle='#a9eaff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,-117,10+lunarPower*5,-t*2,-t*2+Math.PI*1.25);ctx.stroke();
+  for(let j=0;j<4;j++){const a=t*1.7+j*Math.PI/2;ctx.fillStyle='#d8efff';ctx.beginPath();ctx.arc(Math.cos(a)*19,-117+Math.sin(a)*9,1.5,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+ }else if(mageCastKind==='storm'){
+  ctx.save();ctx.globalAlpha=lunarPower*.7;ctx.strokeStyle='#d3eaff';ctx.lineWidth=2;
+  for(let j=0;j<2;j++){const r=24+j*9+lunarPower*5,ang=t*(j? -2.3:2.6);
+   ctx.beginPath();ctx.ellipse(0,-39,r,10+j*4,-.2,ang,ang+Math.PI*1.35);ctx.stroke()}
+  ctx.restore();
+ }
  // Silver lunar spell seal under the caster, with orbiting runes.
  ctx.globalAlpha=lunarPower*.65;ctx.strokeStyle='#c4eaff';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,-3,27+lunarPower*8,8+lunarPower*2,0,0,Math.PI*2);ctx.stroke();
  ctx.strokeStyle='#ead6ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,-3,20+lunarPower*6,5+lunarPower*2,0,0,Math.PI*2);ctx.stroke();
