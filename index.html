@@ -461,6 +461,10 @@ const noviceSorceressSprite=new Image();
 noviceSorceressSprite.src='assets/characters/novice-sorceress.svg';
 const noviceSorcererSprite=new Image();
 noviceSorcererSprite.src='assets/characters/novice-sorcerer.svg';
+const noviceSorceressCape=new Image();
+noviceSorceressCape.src='assets/characters/novice-sorceress-cape.svg';
+const noviceSorcererCape=new Image();
+noviceSorcererCape.src='assets/characters/novice-sorcerer-cape.svg';
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',moveBlend=world?Math.max(0,Math.min(1,heroRunBlend)):(moving?1:0),step=Math.sin(t*10)*moveBlend;
@@ -477,6 +481,15 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Weight shift, gait and casting overlays use the same movement intensity.
    const run=moveBlend,breath=Math.sin(t*2.2);
    ctx.save();ctx.translate(step*.7,breath*.55);
+   // First true rig layer: the cape swings behind the body, never over its limbs.
+   const capeSprite=female?noviceSorceressCape:noviceSorcererCape;
+   if(capeSprite.complete&&capeSprite.naturalWidth>0){
+     ctx.save();
+     ctx.translate(0,-91);
+     ctx.rotate(Math.sin(t*3.1)*.018+step*.055);
+     ctx.drawImage(capeSprite,-53,-51,106,142);
+     ctx.restore();
+   }
    // Gentle whole-body casting lean; keep the painted staff and hands attached.
    const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
    ctx.rotate(step*.012+castLean*.035);
