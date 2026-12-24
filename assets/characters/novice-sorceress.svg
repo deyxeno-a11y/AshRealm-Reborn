@@ -40,8 +40,9 @@
 <path d="M41 37 Q36 25 42 17 Q47 9 57 10 Q66 5 75 12 Q84 15 82 28 L79 41 Q76 35 75 27 Q67 32 58 28 Q51 34 43 37Z" fill="url(#hair)" stroke="#c39a87" stroke-width="1.1"/>
 <path d="M44 29 Q48 14 62 13 Q70 11 78 20 Q68 18 62 22 Q55 27 45 31Z" fill="#806071" opacity=".7"/>
 <path d="M48 14 Q55 10 61 14 M65 12 Q75 13 79 22 M42 31 Q43 24 48 20" fill="none" stroke="#d0a69c" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>
-<path d="M43 34 Q39 45 41 57 Q38 69 35 77 M78 34 Q83 47 80 60 Q85 73 82 80" fill="none" stroke="#9d7885" stroke-width="2.1" stroke-linecap="round"/>
-<path d="M46 38 Q44 46 46 53 M75 36 Q77 45 75 52" fill="none" stroke="#d0a69c" stroke-width=".9" opacity=".65"/>
+<path d="M43 34 Q38 46 40 59 Q36 72 33 86 M78 34 Q84 48 82 62 Q87 76 85 88" fill="none" stroke="#9d7885" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M46 38 Q43 48 44 58 M75 36 Q79 47 78 59" fill="none" stroke="#d0a69c" stroke-width=".9" opacity=".65"/>
+<path d="M38 54 Q36 68 34 81 M83 55 Q86 71 85 83" fill="none" stroke="#d4a7a2" stroke-width="1.2" opacity=".7"/>
 <!-- tiara -->
 <path d="M45 28 Q60 20 76 28" stroke="#f4dba1" stroke-width="2" fill="none"/><path d="M60 22 L64 28 L60 32 L56 28Z" fill="url(#gem)"/>
 </svg>
