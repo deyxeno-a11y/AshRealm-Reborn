@@ -2305,6 +2305,35 @@ if(heroClass==='mage'){
  const savedFacing=mageFacing;
  mageFacing=1;
  try{archer(0,0,tm,castActive)}finally{mageFacing=savedFacing}
+ // Eight-way directional read: the existing costume stays intact, while
+ // front/back hood, shoulders and hand placement are redrawn in depth.
+ const towardCamera=depth>.42,awayFromCamera=depth<-.42;
+ if(towardCamera||awayFromCamera){
+  const opacity=Math.min(1,(Math.abs(depth)-.42)/.26);
+  g.save();g.globalAlpha=opacity;
+  const robe=g.createLinearGradient(0,-49,0,-4);
+  robe.addColorStop(0,fireMageVariant?'#6c2530':'#36466e');
+  robe.addColorStop(1,fireMageVariant?'#291521':'#171d38');
+  g.fillStyle=robe;g.strokeStyle=fireMageVariant?'#c47a49':'#9aabc8';g.lineWidth=1.6;
+  g.beginPath();g.moveTo(-12,-43);g.quadraticCurveTo(-23,-29,-17,-7);g.lineTo(0,-3);g.lineTo(17,-7);g.quadraticCurveTo(23,-29,12,-43);g.closePath();g.fill();g.stroke();
+  g.fillStyle=fireMageVariant?'#341822':'#26314f';
+  g.beginPath();g.ellipse(0,-49,14,17,0,0,Math.PI*2);g.fill();
+  if(towardCamera){
+   g.fillStyle='#d6a48a';g.beginPath();g.ellipse(0,-48,8,10,0,0,Math.PI*2);g.fill();
+   g.fillStyle='#182032';g.fillRect(-5,-50,3,1.5);g.fillRect(3,-50,3,1.5);
+   g.strokeStyle='#e7bb8e';g.beginPath();g.moveTo(-3,-43);g.quadraticCurveTo(0,-41,3,-43);g.stroke();
+  }else{
+   g.strokeStyle=fireMageVariant?'#d28d58':'#829fce';g.beginPath();g.moveTo(0,-63);g.lineTo(0,-34);g.stroke();
+   g.fillStyle=fireMageVariant?'#d28d58':'#829fce';g.beginPath();g.arc(0,-41,3,0,Math.PI*2);g.fill();
+  }
+  const handLift=castActive?Math.sin(Math.PI*Math.min(1,castProgress))*11:0;
+  for(const sign of [-1,1]){
+   g.strokeStyle=fireMageVariant?'#8b3c35':'#536e9c';g.lineWidth=8;g.lineCap='round';
+   g.beginPath();g.moveTo(sign*13,-37);g.lineTo(sign*(17+handLift*.2),-20-handLift);g.stroke();
+   g.fillStyle='#e1b098';g.beginPath();g.arc(sign*(17+handLift*.2),-20-handLift,3.8,0,Math.PI*2);g.fill();
+  }
+  g.restore();
+ }
 }else{g.scale(arenaFacing,1);g.scale(.56,.56);archer(0,0,tm,attack>0)}
 g.restore();
 if(castActive&&focus){
