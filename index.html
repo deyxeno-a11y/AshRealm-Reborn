@@ -2781,18 +2781,18 @@ const landscapeMobile=W<950&&W>H;
 // Landscape phones need a wider battlefield, but desktop and portrait
 // retain their original composition. Keep the whole world in one pass.
 const worldZoom=landscapeMobile?.74:1;
+// Draw scenery in native screen coordinates. Zooming screen-space scenery
+// used to lift the terrain and stretch background textures on phones.
 g.save();
+bg();drawFirstFrontierIdentity();drawFrontierDistantRidges();drawFrontierCanopy();drawFrontierLandmarks();drawFrontierMonuments();drawFrontierRuins();drawFrontierDriftingFog();drawFrontierAmbientMotifs();drawRealmForeground();if(!['frost','lumen','glassway','prismcourt'].includes(territory)){if(territory==='emerald'||!['thicket','ashen'].includes(territory)){drawForestAtmosphere();drawForestProps()}drawFrontierTerrain();drawFirstFrontierGroundDetails();drawFrontierNearSilhouettes()}// Only combat actors and effects use the landscape camera zoom.
+// Ground-anchored scaling preserves the feet-to-terrain alignment.
 if(worldZoom!==1){
- // Fill the uncovered canvas margins before the unified world pass.
- // Paint a full-canvas backdrop so zooming cannot expose empty edges.
- const backgroundTone=territory==='ashen'?'#382b2e':territory==='thicket'?'#172d2b':'#192b30';
- g.fillStyle=backgroundTone;g.fillRect(0,0,W,H);
  const anchorX=W*.32,anchorY=ground();
  g.translate(anchorX,anchorY);
  g.scale(worldZoom,worldZoom);
  g.translate(-anchorX,-anchorY);
 }
-bg();drawFirstFrontierIdentity();drawFrontierDistantRidges();drawFrontierCanopy();drawFrontierLandmarks();drawFrontierMonuments();drawFrontierRuins();drawFrontierDriftingFog();drawFrontierAmbientMotifs();drawRealmForeground();if(!['frost','lumen','glassway','prismcourt'].includes(territory)){if(territory==='emerald'||!['thicket','ashen'].includes(territory)){drawForestAtmosphere();drawForestProps()}drawFrontierTerrain();drawFirstFrontierGroundDetails();drawFrontierNearSilhouettes()}for(const m of corpses)enemySprite(m,m.x-cam,ground(),tm);// Paint nearby mobs in stable depth lanes so large crowds do not read as
+for(const m of corpses)enemySprite(m,m.x-cam,ground(),tm);// Paint nearby mobs in stable depth lanes so large crowds do not read as
 // one solid sprite. Positions, targeting, collisions and rewards stay intact.
 const mobileMobLayout=W<950;
 const visibleMobs=mobileMobLayout?[...wolves].sort((a,b)=>a.x-b.x):wolves;
