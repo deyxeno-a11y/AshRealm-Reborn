@@ -2318,6 +2318,27 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female,clothL
  ctx.translate(-3,17);
  ctx.fillStyle=trim;ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();
  ctx.restore();
+ // Opaque rear tunic underneath the mantle: the back must read as a
+ // solid clothed body even when the fluttering cape parts reveal its center.
+ // Keep this behind the mantle but in front of the legs.
+ ctx.save();ctx.translate(0,-102+shoulderLift);ctx.rotate(balance*.55);
+ const tunic=ctx.createLinearGradient(-25,-18,28,70);
+ tunic.addColorStop(0,fire?'#a05b42':'#718eac');
+ tunic.addColorStop(.42,fire?'#542e32':'#405977');
+ tunic.addColorStop(1,fire?'#261b28':'#1c2c45');
+ ctx.fillStyle=tunic;ctx.beginPath();
+ ctx.moveTo(-20,-8);ctx.quadraticCurveTo(0,-19,20,-8);
+ ctx.quadraticCurveTo(25,18,19,46);
+ ctx.lineTo(26,79);ctx.quadraticCurveTo(0,87,-26,79);
+ ctx.lineTo(-19,46);ctx.quadraticCurveTo(-25,18,-20,-8);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=trim;ctx.lineWidth=1.8;ctx.beginPath();
+ ctx.moveTo(-20,-8);ctx.quadraticCurveTo(0,-19,20,-8);
+ ctx.moveTo(0,-8);ctx.quadraticCurveTo(balance*15,30,0,76);ctx.stroke();
+ ctx.fillStyle=fire?'#d4a068':'#aac7d8';
+ for(const y of [13,33,53]){
+  ctx.beginPath();ctx.moveTo(0,y-5);ctx.lineTo(4,y);ctx.lineTo(0,y+5);ctx.lineTo(-4,y);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
  // Independent torso and trailing cloak.
  ctx.save();ctx.translate(0,-106+shoulderLift);ctx.rotate(balance+Math.max(-.045,Math.min(.045,turnSpeed*.007)));
  const grad=ctx.createLinearGradient(0,-12,0,105);
