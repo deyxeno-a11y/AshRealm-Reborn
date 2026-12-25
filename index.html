@@ -2616,8 +2616,15 @@ async function choose(c){
  // Settle any background session before loading the server-authoritative character.
  // Otherwise a closed app can reopen on an old snapshot and erase the offline rewards.
  try{
-  const {data:result,error:farmError}=await sb.rpc('forest_farm_status',{p_character_id:c.id,p_active:false});
-  if(farmError)throw farmError;
+  // Settle background farming once per character boot, not again after the snapshot reload.
+  // Repeated RPC calls can change server progress on every reload and trap login in a loop.
+  const alreadyBooted=sessionStorage.getItem('ashrealm_boot_character')===String(c.id);
+  let result=null;
+  if(!alreadyBooted){
+   const {data:farmResult,error:farmError}=await sb.rpc('forest_farm_status',{p_character_id:c.id,p_active:false});
+   if(farmError)throw farmError;
+   result=farmResult;
+  }
   const {data:fresh,error:refreshError}=await sb.from('forest_characters').select('progress').eq('id',c.id).eq('user_id',user.id).single();
   if(refreshError||!fresh)throw refreshError||Error('Не удалось загрузить прогресс');
   c={...c,progress:fresh.progress};
@@ -2634,7 +2641,7 @@ sessionStorage.setItem(selectedKey,c.id);
 localStorage.setItem('ashrealm_active_nickname',c.nickname);
 localStorage.setItem(ownerKey,user.id);
 const bootKey='ashrealm_boot_character';const booted=sessionStorage.getItem(bootKey)===c.id;
-if(local!==json||!booted){localStorage.setItem(characterCachePrefix+c.id,json);localStorage.setItem(key,json);sessionStorage.setItem(bootKey,c.id);location.reload();return}
+if(local!==json||!booted){const attemptKey='ashrealm_boot_retry_'+c.id;const attempts=Number(sessionStorage.getItem(attemptKey)||0);if(attempts>=3){gate.style.display='flex';message('⚠ Серверный прогресс меняется при загрузке. Вход остановлен во избежание цикла перезагрузок. Обнови страницу позже.');return}sessionStorage.setItem(attemptKey,String(attempts+1));localStorage.setItem(characterCachePrefix+c.id,json);localStorage.setItem(key,json);sessionStorage.setItem(bootKey,c.id);location.reload();return}sessionStorage.removeItem('ashrealm_boot_retry_'+c.id);
 window.__ashrealmVerifiedTestAccount=user?.id==='05a68940-6b4f-4a42-985d-b38d8be3c7ce';window.dispatchEvent(new Event('ashrealm-test-account-ready'));ready=true;window.ashrealmSpiritsServer.load().then(data=>{window.ashrealmActiveSpirit=data.equipped||null}).catch(()=>{window.ashrealmActiveSpirit=null});window.ashrealmAscensionsServer.ready=false;window.ashrealmAscensionsServer.load().then(data=>{window.dispatchEvent(new CustomEvent('ashrealm:ascensions-loaded',{detail:data}));window.ashrealmAscensionsServer.ready=true}).catch(e=>{console.error('Ascension load failed',e);message('⚠ Возвышения не загружены: '+e.message)});window.__ashrealmCharacterReady=true;window.dispatchEvent(new Event('ashrealm:character-ready'));gate.style.display='none';heartbeatBackgroundFarm();message('☁ '+c.nickname+' · онлайн');$('online-summary').textContent='☁ '+c.nickname;if(!progress.prologueComplete&&Number(progress.level)<=2)runPrologue(progress).catch(e=>message('Ошибка пролога: '+e.message));if(!$('ashrealm-replay-prologue')){const replay=document.createElement('button');replay.id='ashrealm-replay-prologue';replay.textContent='▶ Пролог';replay.title='Посмотреть вступление без изменения прогресса';replay.style.cssText='position:fixed;bottom:72px;left:12px;z-index:1001;padding:8px 12px;border-radius:9px;background:#17292bdc;color:#e9c886;border:1px solid #967e51;font:12px system-ui';replay.onclick=()=>{if(!window.__ashrealmPrologueActive)runPrologue(character.progress||{},true)};document.body.append(replay)}
 }
 let realmArcherRenderer=null;import('./reborn-archer.js?v=bow-release-8946372').then(m=>{realmArcherRenderer=m.drawLegacyArcher;previewAvatar()}).catch(e=>console.warn('Character preview model unavailable',e));
