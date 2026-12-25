@@ -2279,14 +2279,17 @@ function drawFirstFrontierIdentity(){if(!['emerald','thicket','ashen'].includes(
 // Unlike the old opaque overlay, limbs and head are separate articulated layers.
 function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  const side=Math.cos(angle),depth=Math.max(0,-Math.sin(angle));
- const yaw=Math.max(.52,Math.abs(side)*.42+.58);
+ // Front/back are broad; a profile is narrow. The previous formula inverted this.
+ const yaw=.58+.42*Math.abs(Math.sin(angle));
  const sign=side>=0?1:-1;
  const cast=Math.sin(Math.PI*Math.max(0,Math.min(1,castPhase)));
  const swing=Math.max(-11,Math.min(11,-turnSpeed*1.25));
+ const profile=Math.min(1,Math.abs(side));
  const flutter=Math.sin(t*2.7)*1.7;
  const cloth=fire?['#8f3930','#531b27','#251323']:['#526a8d','#263b60','#111d36'];
  const trim=fire?'#eab56d':'#b8cfdb';
  ctx.save();ctx.scale(.68*yaw,.68);
+ // The rear rig remains rooted at the same planted feet as the front art.
  // Two boots remain grounded independently of the upper-body motion.
  for(const k of [-1,1]){
   ctx.save();ctx.translate(k*12,-16);ctx.rotate(k*cast*.045);
@@ -2317,7 +2320,7 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  ctx.save();ctx.translate(0,-118);ctx.rotate(Math.max(-.12,Math.min(.12,side*.10)));
  ctx.fillStyle=fire?'#4d2529':'#36435c';ctx.fillRect(-8,-9,16,11);
  ctx.fillStyle=fire?'#48252a':'#333b4b';
- ctx.beginPath();ctx.ellipse(0,-15,female?15:17,20,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.ellipse(profile*side*3,-15,(female?15:17)*(1-profile*.27),20,0,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-15,female?15:17,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
  if(female){ctx.strokeStyle=cloth[0];ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-13,-18);ctx.quadraticCurveTo(-20,6,-12,19);ctx.moveTo(13,-18);ctx.quadraticCurveTo(20,6,12,19);ctx.stroke()}
  ctx.restore();
@@ -2394,7 +2397,8 @@ const arenaBack=heroClass==='mage'&&arenaFront<-.08;
 // At full rear orientation the face must not show through the cloak.
 const arenaRearBlend=arenaBack?Math.max(0,Math.min(1,(-arenaFront-.08)/.58)):0;
 const arenaSide=Math.abs(Math.cos(arenaHeroAngle));
-const arenaYawWidth=.58+.42*arenaSide;
+// A profile foreshortens; front and back keep their full shoulder width.
+const arenaYawWidth=1-.42*arenaSide;
 // Both classes share locomotion state with the main game. Freeze it only
 // while painting the stationary arena avatar and always restore it.
 const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
