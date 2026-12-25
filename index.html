@@ -2350,6 +2350,64 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  if(phase>.32&&phase<.8){ctx.strokeStyle=trim;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(8,-75,8+release*5,0,Math.PI*2);ctx.stroke()}
  ctx.restore();ctx.restore();
 }
+// Independent arena-only profile illustration. A genuine side silhouette is
+// drawn instead of horizontally squashing the frontal SVG at 90 degrees.
+function drawArenaMageSideRig(ctx,angle,t,phase,turnSpeed,fire,female){
+ const facing=Math.cos(angle)>=0?1:-1;
+ const back=Math.max(0,-Math.sin(angle));
+ const p=Math.max(0,Math.min(1,phase));
+ const smooth=x=>x*x*(3-2*x);
+ const wind=p<.32?smooth(p/.32):p<.7?1:1-smooth((p-.7)/.3);
+ const strike=p>.36&&p<.8?smooth(Math.min(1,(p-.36)/.28)):0;
+ const capeDrift=Math.max(-10,Math.min(10,-turnSpeed*1.2))+Math.sin(t*2.3)*1.4;
+ const dark=fire?'#2b1823':'#1c2941',mid=fire?'#78352f':'#3b5276',edge=fire?'#edb46e':'#b9d7e5';
+ ctx.save();ctx.scale(.68*facing,.68);
+ // Profile boots have different overlap and remain attached to the floor.
+ for(const [x,y] of [[-7,-2],[6,0]]){
+  ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(x-7,-31);ctx.lineTo(x+6,-31);
+  ctx.lineTo(x+9,y+5);ctx.lineTo(x-12,y+5);ctx.quadraticCurveTo(x-14,y,x-7,-31);ctx.fill();
+  ctx.strokeStyle=edge;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-11,y+2);ctx.lineTo(x+8,y+2);ctx.stroke();
+ }
+ // Cape is behind the profile body and trails angular acceleration.
+ ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-10,-111);
+ ctx.bezierCurveTo(-28,-99,-29+capeDrift*.35,-42,-42+capeDrift,-8);
+ ctx.quadraticCurveTo(-15+capeDrift*.5,0,5,-10);
+ ctx.lineTo(9,-108);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=edge;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(-11,-107);ctx.quadraticCurveTo(-20+capeDrift*.3,-54,-38+capeDrift,-10);ctx.stroke();
+ // Body and skirt: angled side planes, distinct from frontal costume.
+ const body=ctx.createLinearGradient(-13,-100,20,-38);
+ body.addColorStop(0,mid);body.addColorStop(.6,dark);body.addColorStop(1,mid);
+ ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-13,-108);ctx.lineTo(12,-107);
+ ctx.quadraticCurveTo(18,-83,10,-62);ctx.lineTo(22,-13);
+ ctx.quadraticCurveTo(3,-6,-19,-14);ctx.lineTo(-9,-64);
+ ctx.quadraticCurveTo(-18,-89,-13,-108);ctx.fill();
+ ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-100);ctx.quadraticCurveTo(5,-76,10,-61);ctx.lineTo(19,-15);ctx.stroke();
+ ctx.fillStyle=edge;ctx.beginPath();ctx.moveTo(0,-90);ctx.lineTo(11,-85);ctx.lineTo(5,-79);ctx.closePath();ctx.fill();
+ // Rear arm is occluded by the torso at profile angles.
+ ctx.strokeStyle=mid;ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,-102);ctx.lineTo(-14,-67);ctx.stroke();
+ // Head/hood is a true profile, with visible nose only when facing forward.
+ ctx.save();ctx.translate(1,-126);ctx.rotate(Math.max(-.09,Math.min(.09,turnSpeed*.012)));
+ ctx.fillStyle=fire?'#e0a47e':'#d8bba7';
+ ctx.beginPath();ctx.ellipse(0,0,female?12:13,17,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.moveTo(10,-4);ctx.lineTo(17,-1);ctx.lineTo(11,4);ctx.closePath();ctx.fill();
+ ctx.fillStyle=fire?'#4d2529':'#2b354b';ctx.beginPath();
+ ctx.moveTo(-13,5);ctx.quadraticCurveTo(-20,-18,-5,-21);
+ ctx.quadraticCurveTo(9,-25,12,-10);ctx.lineTo(2,-15);
+ ctx.quadraticCurveTo(-4,-7,-11,10);ctx.closePath();ctx.fill();
+ if(female){ctx.strokeStyle=mid;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-12,-7);ctx.quadraticCurveTo(-18,14,-10,23);ctx.stroke()}
+ ctx.fillStyle=fire?'#ffcc7b':'#d4eff7';ctx.fillRect(8,-3,3,2);
+ ctx.restore();
+ // Foreground staff arm with independent shoulder, elbow and wrist.
+ ctx.save();ctx.translate(10,-104);ctx.rotate(-wind*.44*back+strike*.32*(1-back));
+ ctx.strokeStyle=mid;ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(13,22);ctx.stroke();
+ ctx.translate(13,22);ctx.rotate(-wind*.54*back+strike*.38*(1-back));
+ ctx.strokeStyle=dark;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(3,24);ctx.stroke();
+ ctx.translate(3,24);ctx.fillStyle=edge;ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
+ ctx.rotate(wind*.2*back-strike*.24*(1-back));
+ ctx.strokeStyle=fire?'#c48a4e':'#9caec4';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-3,31);ctx.lineTo(8,-78);ctx.stroke();
+ ctx.fillStyle=fire?'#ffc87a':'#aee7f3';ctx.beginPath();ctx.arc(8,-78,5+wind*2,0,Math.PI*2);ctx.fill();
+ ctx.restore();ctx.restore();
+}
 function renderTrialBattle(){const cx=W*.5,cy=compactBattleView()?H*.49:H*.52,rx=Math.min(W*.44,310),ry=Math.min(compactBattleView()?H*.22:H*.31,rx*.92);g.save();const backdrop=g.createLinearGradient(0,0,0,H);backdrop.addColorStop(0,'#081522');backdrop.addColorStop(.5,'#132b38');backdrop.addColorStop(1,'#080f1a');g.fillStyle=backdrop;g.fillRect(0,0,W,H);for(let i=0;i<36;i++){const px=((i*193.71)%W),py=((i*127.13)%H);g.fillStyle=i%4?'#a9d4d522':'#e3bf7440';g.beginPath();g.arc(px,py,1+i%3*.45,0,Math.PI*2);g.fill()}g.translate(cx,cy);const floor=g.createRadialGradient(0,0,20,0,0,rx*1.4);floor.addColorStop(0,'#244657');floor.addColorStop(.8,'#142734');floor.addColorStop(1,'#0b1621');g.fillStyle=floor;g.fillRect(-W,-H,W*2,H*2);g.fillStyle='#142c39';g.beginPath();g.ellipse(0,0,rx+22,ry+25,0,0,Math.PI*2);g.fill();g.save();g.beginPath();g.ellipse(0,0,rx+10,ry+11,0,0,Math.PI*2);g.clip();for(let row=-12;row<=12;row++){const yy=row*23;for(let col=-12;col<=12;col++){const xx=col*55+(row%2)*27;g.strokeStyle=(row+col)%4===0?'#6b8c8a40':'#6a829128';g.lineWidth=1;g.strokeRect(xx-25,yy-10,51,20)}}g.restore();g.strokeStyle='#556d72';g.lineWidth=13;g.beginPath();g.ellipse(0,0,rx+11,ry+12,0,0,Math.PI*2);g.stroke();g.save();g.strokeStyle='#a8d7bb33';g.lineWidth=1;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*rx*.18,Math.sin(a)*ry*.18);g.lineTo(Math.cos(a)*rx*.67,Math.sin(a)*ry*.67);g.stroke()}g.restore();g.strokeStyle='#a6b99d';g.lineWidth=2.5;g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.stroke();for(let ring=0;ring<3;ring++){g.strokeStyle=ring===0?'#5c8e8c':ring===1?'#385f70':'#63838b';g.lineWidth=ring===0?2:1;g.beginPath();g.ellipse(0,0,rx*(.78-ring*.22),ry*(.78-ring*.22),0,0,Math.PI*2);g.stroke()}for(let i=0;i<24;i++){const a=i*Math.PI/12,px=Math.cos(a)*rx,py=Math.sin(a)*ry;g.save();g.translate(px,py);g.rotate(a+Math.PI/2);g.fillStyle=i%3?'#7f9991':'#d5b77a';g.beginPath();g.moveTo(0,-10);g.lineTo(4,0);g.lineTo(0,10);g.lineTo(-4,0);g.closePath();g.fill();g.restore()}for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,px=Math.cos(a)*(rx+30),py=Math.sin(a)*(ry+30);g.fillStyle='#344651';g.fillRect(px-11,py-9,22,18);g.shadowColor='#f8a64b';g.shadowBlur=22;g.fillStyle='#ffbb60';g.beginPath();g.ellipse(px,py-15,5+Math.sin(tm*5+i)*1.5,12,0,0,Math.PI*2);g.fill();g.shadowBlur=0}g.restore();const alive=wolves.filter(m=>m.hp>0);const mobs=alive.map((m,i)=>{const a=m.arenaAngle??i*2.4,dist=Math.min(1,Math.abs(m.x-hero.x)/270),px=cx+Math.cos(a)*rx*(.15+.8*dist),py=cy+Math.sin(a)*ry*(.15+.8*dist);return {m,px,py}}).sort((a,b)=>a.py-b.py);// Prefer the earliest live queued hit, not the last queued projectile:
  // the original cast must keep its target until release.
  const queuedShot=pendingShots.find(p=>p.target&&p.target.hp>0&&mobs.some(o=>o.m===p.target));
@@ -2409,6 +2467,9 @@ const arenaBack=heroClass==='mage'&&arenaFront<-.08;
 // At full rear orientation the face must not show through the cloak.
 const arenaRearBlend=arenaBack?Math.max(0,Math.min(1,(-arenaFront-.08)/.58)):0;
 const arenaSide=Math.abs(Math.cos(arenaHeroAngle));
+// Profile art fades in near horizontal aiming angles, replacing the front/back
+// drawings instead of stacking three opaque silhouettes over one another.
+const arenaProfileBlend=heroClass==='mage'?Math.max(0,Math.min(1,(arenaSide-.65)/.30)):0;
 // A profile foreshortens; front and back keep their full shoulder width.
 const arenaYawWidth=1-.42*arenaSide;
 // Both classes share locomotion state with the main game. Freeze it only
@@ -2416,7 +2477,7 @@ const arenaYawWidth=1-.42*arenaSide;
 const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
 g.save();
 try{
- if(heroClass==='mage')g.globalAlpha=1-arenaRearBlend;
+ if(heroClass==='mage')g.globalAlpha=(1-arenaRearBlend)*(1-arenaProfileBlend);
  // Small weight shift communicates turning without bending or replacing
  // the original illustration. The hero never moves away from the center.
  g.rotate(arenaTurnLean);
@@ -2434,9 +2495,14 @@ try{
  g.restore();
 }
 if(arenaBack){
- g.save();g.globalAlpha=arenaRearBlend;
+ g.save();g.globalAlpha=arenaRearBlend*(1-arenaProfileBlend);
  const rearFire=!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview);
  drawArenaMageRearRig(g,arenaHeroAngle,tm,castActive?castProgress:0,arenaTurnVelocity,rearFire,saved.gender==='female');
+ g.restore();
+}
+if(arenaProfileBlend>0){
+ g.save();g.globalAlpha=arenaProfileBlend;
+ drawArenaMageSideRig(g,arenaHeroAngle,tm,castActive?castProgress:0,arenaTurnVelocity,!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview),saved.gender==='female');
  g.restore();
 }
 g.restore();
