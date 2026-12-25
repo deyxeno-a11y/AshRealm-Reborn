@@ -2314,6 +2314,23 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  ctx.bezierCurveTo(29,28,36+swing*.4,72,39+swing+flutter,96);
  ctx.quadraticCurveTo(swing*.65,109,-39+swing+flutter,96);
  ctx.bezierCurveTo(-36+swing*.4,72,-29,28,-23,-6);ctx.fill();
+ // Two independently fluttering outer panels give the cloak a layered
+ // silhouette. Their displacement follows turn speed and cast recoil.
+ for(const k of [-1,1]){
+  const lag=swing*.65+k*Math.sin(t*2.1+k)*2.1;
+  const hemX=k*37+lag,shoulderX=k*19;
+  ctx.fillStyle=fire?'#351721':'#172640';
+  ctx.beginPath();ctx.moveTo(shoulderX,-4);
+  ctx.bezierCurveTo(k*34,22,k*44+lag*.35,66,hemX,96);
+  ctx.quadraticCurveTo(k*27+lag*.6,99,k*23+lag*.28,88);
+  ctx.bezierCurveTo(k*24,49,k*19,13,shoulderX,-4);ctx.fill();
+  ctx.strokeStyle=trim;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(shoulderX,-4);
+  ctx.bezierCurveTo(k*34,22,k*44+lag*.35,66,hemX,96);ctx.stroke();
+  ctx.fillStyle=fire?'#c17a51':'#789ab8';
+  ctx.beginPath();ctx.moveTo(k*24,9);ctx.lineTo(k*29,17);
+  ctx.lineTo(k*24,25);ctx.lineTo(k*19,17);ctx.closePath();ctx.fill();
+ }
  // Broad embroidered mantle panels, hem trim and folds make the back read
  // as a cloak rather than an untextured oval at arena scale.
  ctx.strokeStyle=trim;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-9);ctx.quadraticCurveTo(swing*.25,46,swing*.65,99);ctx.stroke();
