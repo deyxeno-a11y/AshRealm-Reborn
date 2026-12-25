@@ -2422,6 +2422,9 @@ function drawArenaMageSideRig(ctx,angle,t,phase,turnSpeed,fire,female,clothLag=0
  const wind=p<.32?smooth(p/.32):p<.7?1:1-smooth((p-.7)/.3);
  const strike=p>.36&&p<.8?smooth(Math.min(1,(p-.36)/.28)):0;
  const capeDrift=clothLag+Math.sin(t*2.3)*1.4+Math.sin(t*4.1)*.65;
+ // Separate upper-body sway from the cloak's delayed motion.
+ const torsoSway=Math.sin(t*1.75)*.018+Math.max(-.035,Math.min(.035,turnSpeed*.003));
+ const blink=Math.pow(Math.max(0,Math.sin(t*.73+1.2)),36);
  const dark=fire?'#2b1823':'#1c2941',mid=fire?'#78352f':'#3b5276',edge=fire?'#edb46e':'#b9d7e5';
  ctx.save();ctx.scale(.68*facing,.68);
  // Profile boots have different overlap and remain attached to the floor.
@@ -2443,6 +2446,16 @@ function drawArenaMageSideRig(ctx,angle,t,phase,turnSpeed,fire,female,clothLag=0
   ctx.quadraticCurveTo(-23-offset*.5+capeDrift*.2,-53,-39+offset*.45+capeDrift,-11);ctx.stroke();
  }
  ctx.fillStyle=edge;ctx.beginPath();ctx.moveTo(-22,-70);ctx.lineTo(-15,-64);ctx.lineTo(-22,-57);ctx.lineTo(-29,-64);ctx.closePath();ctx.fill();
+ // Two underskirt layers move at different rates; the trailing edge
+ // remains connected at the waist instead of sliding as a flat rectangle.
+ for(const k of [0,1]){
+  const drift=capeDrift*(k?.68:.35)+Math.sin(t*(2.1+k*.7)+k)*2;
+  ctx.fillStyle=k?(fire?'#49212a':'#253953'):(fire?'#64302e':'#334b6d');
+  ctx.beginPath();ctx.moveTo(-7,-65);
+  ctx.quadraticCurveTo(-18-k*3,-32,-17-k*5+drift,-10);
+  ctx.quadraticCurveTo(-1+drift*.5,-5,13,-13);
+  ctx.lineTo(6,-65);ctx.closePath();ctx.fill();
+ }
  // Body and skirt: angled side planes, distinct from frontal costume.
  const body=ctx.createLinearGradient(-13,-100,20,-38);
  body.addColorStop(0,mid);body.addColorStop(.6,dark);body.addColorStop(1,mid);
@@ -2455,7 +2468,7 @@ function drawArenaMageSideRig(ctx,angle,t,phase,turnSpeed,fire,female,clothLag=0
  // Rear arm is occluded by the torso at profile angles.
  ctx.strokeStyle=mid;ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,-102);ctx.lineTo(-14,-67);ctx.stroke();
  // Head/hood is a true profile, with visible nose only when facing forward.
- ctx.save();ctx.translate(1,-126);ctx.rotate(Math.max(-.09,Math.min(.09,turnSpeed*.012)));
+ ctx.save();ctx.translate(1,-126);ctx.rotate(Math.max(-.09,Math.min(.09,turnSpeed*.012))+torsoSway);
  ctx.fillStyle=fire?'#e0a47e':'#d8bba7';
  ctx.beginPath();ctx.ellipse(0,0,female?12:13,17,0,0,Math.PI*2);ctx.fill();
  ctx.beginPath();ctx.moveTo(10,-4);ctx.lineTo(17,-1);ctx.lineTo(11,4);ctx.closePath();ctx.fill();
@@ -2464,10 +2477,15 @@ function drawArenaMageSideRig(ctx,angle,t,phase,turnSpeed,fire,female,clothLag=0
  ctx.quadraticCurveTo(9,-25,12,-10);ctx.lineTo(2,-15);
  ctx.quadraticCurveTo(-4,-7,-11,10);ctx.closePath();ctx.fill();
  if(female){ctx.strokeStyle=mid;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-12,-7);ctx.quadraticCurveTo(-18,14,-10,23);ctx.stroke()}
- ctx.fillStyle=fire?'#ffcc7b':'#d4eff7';ctx.fillRect(8,-3,3,2);
+ ctx.fillStyle=fire?'#ffcc7b':'#d4eff7';
+ ctx.fillRect(8,-3,3,Math.max(.5,2*(1-blink)));
+ // Subtle hair movement gives the profile a secondary animation independent
+ // of staff casting, without moving the head away from the neck.
+ ctx.strokeStyle=fire?'#6e3332':'#415576';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-10,3);ctx.quadraticCurveTo(-14+Math.sin(t*2.1)*2,11,-12+Math.sin(t*2.1+.8)*3,17);ctx.stroke();
  ctx.restore();
  // Foreground staff arm with independent shoulder, elbow and wrist.
- ctx.save();ctx.translate(10,-104);ctx.rotate(-wind*.44*back+strike*.32*(1-back));
+ ctx.save();ctx.translate(10,-104);ctx.rotate(torsoSway*.7-wind*.44*back+strike*.32*(1-back));
  ctx.strokeStyle=mid;ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(13,22);ctx.stroke();
  ctx.translate(13,22);ctx.rotate(-wind*.54*back+strike*.38*(1-back));
  ctx.strokeStyle=dark;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(3,24);ctx.stroke();
