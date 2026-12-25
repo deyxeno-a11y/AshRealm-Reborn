@@ -2320,6 +2320,22 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  ctx.strokeStyle=fire?'#b96a4b':'#7195b8';ctx.lineWidth=2;
  for(const k of [-1,1]){ctx.beginPath();ctx.moveTo(k*17,-4);ctx.bezierCurveTo(k*24,26,k*(28+swing*.3),68,k*(32+swing*.6),94);ctx.stroke()}
  ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-36+swing+flutter,93);ctx.quadraticCurveTo(swing*.65,107,36+swing+flutter,93);ctx.stroke();
+ // Fine woven chevrons and shoulder-to-hem seams stay inside the cape.
+// The pattern is clipped to the cloth so it cannot float over the arena.
+ ctx.save();ctx.beginPath();ctx.moveTo(-23,-6);ctx.quadraticCurveTo(0,-17,23,-6);
+ ctx.bezierCurveTo(29,28,36+swing*.4,72,39+swing+flutter,96);
+ ctx.quadraticCurveTo(swing*.65,109,-39+swing+flutter,96);
+ ctx.bezierCurveTo(-36+swing*.4,72,-29,28,-23,-6);ctx.clip();
+ ctx.strokeStyle=fire?'rgba(244,174,99,.23)':'rgba(174,212,238,.21)';
+ ctx.lineWidth=.8;
+ for(let y=8;y<97;y+=9){
+  ctx.beginPath();ctx.moveTo(-42,y);ctx.lineTo(0,y+5);ctx.lineTo(42,y);ctx.stroke();
+ }
+ ctx.fillStyle=fire?'rgba(255,183,100,.16)':'rgba(189,224,241,.13)';
+ for(let y=12;y<94;y+=15)for(let x=-27;x<=27;x+=12){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2,y+3);ctx.lineTo(x,y+6);ctx.lineTo(x-2,y+3);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
  ctx.fillStyle=fire?'#f1bd76':'#c2e0e6';ctx.beginPath();ctx.moveTo(0,13);ctx.lineTo(9,27);ctx.lineTo(0,43);ctx.lineTo(-9,27);ctx.closePath();ctx.fill();
  ctx.fillStyle=cloth[1];ctx.beginPath();ctx.moveTo(0,19);ctx.lineTo(5,27);ctx.lineTo(0,35);ctx.lineTo(-5,27);ctx.closePath();ctx.fill();
  // Shoulder mantle and back clasps.
@@ -2381,6 +2397,13 @@ function drawArenaMageSideRig(ctx,angle,t,phase,turnSpeed,fire,female){
  ctx.quadraticCurveTo(-15+capeDrift*.5,0,5,-10);
  ctx.lineTo(9,-108);ctx.closePath();ctx.fill();
  ctx.strokeStyle=edge;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(-11,-107);ctx.quadraticCurveTo(-20+capeDrift*.3,-54,-38+capeDrift,-10);ctx.stroke();
+ // Side-view mantle folds and contrasting embroidered edging.
+ ctx.strokeStyle=fire?'#bf7751':'#6487a7';ctx.lineWidth=1.5;
+ for(const offset of [0,7,14]){
+  ctx.beginPath();ctx.moveTo(-12-offset*.18,-102);
+  ctx.quadraticCurveTo(-23-offset*.5+capeDrift*.2,-53,-39+offset*.45+capeDrift,-11);ctx.stroke();
+ }
+ ctx.fillStyle=edge;ctx.beginPath();ctx.moveTo(-22,-70);ctx.lineTo(-15,-64);ctx.lineTo(-22,-57);ctx.lineTo(-29,-64);ctx.closePath();ctx.fill();
  // Body and skirt: angled side planes, distinct from frontal costume.
  const body=ctx.createLinearGradient(-13,-100,20,-38);
  body.addColorStop(0,mid);body.addColorStop(.6,dark);body.addColorStop(1,mid);
