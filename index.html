@@ -2355,6 +2355,22 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  ctx.restore();
  ctx.fillStyle=fire?'#f1bd76':'#c2e0e6';ctx.beginPath();ctx.moveTo(0,13);ctx.lineTo(9,27);ctx.lineTo(0,43);ctx.lineTo(-9,27);ctx.closePath();ctx.fill();
  ctx.fillStyle=cloth[1];ctx.beginPath();ctx.moveTo(0,19);ctx.lineTo(5,27);ctx.lineTo(0,35);ctx.lineTo(-5,27);ctx.closePath();ctx.fill();
+ // Sculpted shoulder guards and an inset collar establish a readable
+ // high-fantasy silhouette from behind, independent of the cloth texture.
+ for(const k of [-1,1]){
+  const metal=ctx.createLinearGradient(k*15,-24,k*37,11);
+  metal.addColorStop(0,fire?'#f0c078':'#d8e5ec');
+  metal.addColorStop(.45,fire?'#8f4c36':'#6c8ba7');
+  metal.addColorStop(1,fire?'#39232b':'#263c59');
+  ctx.fillStyle=metal;ctx.beginPath();
+  ctx.moveTo(k*13,-17);ctx.quadraticCurveTo(k*27,-27,k*38,-11);
+  ctx.quadraticCurveTo(k*38,4,k*26,10);
+  ctx.quadraticCurveTo(k*18,4,k*13,-17);ctx.fill();
+  ctx.strokeStyle=trim;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=fire?'#ffd08c':'#d5f0f5';ctx.beginPath();
+  ctx.moveTo(k*26,-16);ctx.lineTo(k*31,-9);ctx.lineTo(k*26,-2);
+  ctx.lineTo(k*21,-9);ctx.closePath();ctx.fill();
+ }
  // Shoulder mantle and back clasps.
  ctx.fillStyle=cloth[0];ctx.beginPath();ctx.ellipse(0,-4,30,12,0,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-4,28,10,0,Math.PI,Math.PI*2);ctx.stroke();
@@ -2366,6 +2382,12 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  ctx.fillStyle=fire?'#48252a':'#333b4b';
  ctx.beginPath();ctx.ellipse(profile*side*3,-15,(female?15:17)*(1-profile*.27),20,0,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-15,female?15:17,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ // A hood seam, layered hair and a clasp at the nape make the back of the
+ // head distinct from the flat face-facing portrait.
+ ctx.strokeStyle=fire?'#b56b4a':'#7697b4';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-9,-29);ctx.quadraticCurveTo(0,-36,9,-29);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-12,-12);ctx.quadraticCurveTo(0,-3,12,-12);ctx.stroke();
+ ctx.fillStyle=fire?'#e9b476':'#c2dce9';ctx.beginPath();ctx.arc(0,2,3.5,0,Math.PI*2);ctx.fill();
  if(female){ctx.strokeStyle=cloth[0];ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-13,-18);ctx.quadraticCurveTo(-20,6,-12,19);ctx.moveTo(13,-18);ctx.quadraticCurveTo(20,6,12,19);ctx.stroke()}
  ctx.restore();
  // Right shoulder -> elbow -> wrist -> staff: each joint has its own pivot.
