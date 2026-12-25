@@ -2304,7 +2304,11 @@ if(heroClass==='mage'){
  g.scale(.56*(1-.13*Math.abs(depth)),.56*(1+.07*Math.abs(depth)));
  const savedFacing=mageFacing;
  mageFacing=1;
- try{archer(0,0,tm,castActive)}finally{mageFacing=savedFacing}
+ // Fade the sideways illustration out as the front/back costume comes into
+ // view; otherwise two overlapping heads and four arms are visible.
+ const depthBlend=Math.max(0,Math.min(1,(Math.abs(depth)-.42)/.26));
+ g.save();g.globalAlpha=1-depthBlend;
+ try{archer(0,0,tm,castActive)}finally{mageFacing=savedFacing;g.restore()}
  // Eight-way directional read: the existing costume stays intact, while
  // front/back hood, shoulders and hand placement are redrawn in depth.
  const towardCamera=depth>.42,awayFromCamera=depth<-.42;
