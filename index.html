@@ -2280,7 +2280,7 @@ function drawFirstFrontierIdentity(){if(!['emerald','thicket','ashen'].includes(
 function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  const side=Math.cos(angle),depth=Math.max(0,-Math.sin(angle));
  // Front/back are broad; a profile is narrow. The previous formula inverted this.
- const yaw=.58+.42*Math.abs(Math.sin(angle));
+ const yaw=1-.42*Math.abs(Math.cos(angle));
  const sign=side>=0?1:-1;
  const phase=Math.max(0,Math.min(1,castPhase));
  // Distinct anticipation, release and recovery, rather than a perpetual sine.
@@ -2540,31 +2540,35 @@ g.save();g.translate(heroPX,heroPY+27);
 // Back-facing directions also get a cloak silhouette that covers the front
 // portrait, rather than presenting the character's face to an enemy above.
 const arenaFront=Math.sin(arenaHeroAngle);
-const arenaBack=heroClass==='mage'&&arenaFront<-.08;
+const arenaBack=heroClass==='mage'&&arenaFront<0;
 // Crossfade the front and back silhouettes as a single directional pose.
 // At full rear orientation the face must not show through the cloak.
 // Rear cloth becomes visible as soon as the hero turns past profile.
-const arenaRearBlend=arenaBack?Math.max(0,Math.min(1,(-arenaFront-.08)/.32)):0;
+const rearT=Math.max(0,Math.min(1,(-arenaFront-.06)/.60));
+const arenaRearBlend=arenaBack?rearT*rearT*(3-2*rearT):0;
 const arenaSide=Math.abs(Math.cos(arenaHeroAngle));
 // Profile art fades in near horizontal aiming angles, replacing the front/back
 // drawings instead of stacking three opaque silhouettes over one another.
-const arenaProfileBlend=heroClass==='mage'?Math.max(0,Math.min(1,(arenaSide-.65)/.30)):0;
+const sideT=Math.max(0,Math.min(1,(arenaSide-.52)/.43));
+const arenaProfileBlend=heroClass==='mage'?sideT*sideT*(3-2*sideT):0;
 // A profile foreshortens; front and back keep their full shoulder width.
 const arenaYawWidth=1-.42*arenaSide;
 // Both classes share locomotion state with the main game. Freeze it only
 // while painting the stationary arena avatar and always restore it.
 const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
+// Every view shares one pivot, turn lean and vertical breathing offset.
+// Previously only the front view rotated, creating a visible seam on turns.
+g.rotate(arenaTurnLean);
+g.scale(1,1+arenaBreath-arenaCastRecoil);
 g.save();
 try{
  if(heroClass==='mage')g.globalAlpha=(1-arenaRearBlend)*(1-arenaProfileBlend);
  // Small weight shift communicates turning without bending or replacing
  // the original illustration. The hero never moves away from the center.
- g.rotate(arenaTurnLean);
  g.scale(arenaFacing,1);
  // A restrained squash/stretch around the feet conveys breathing and
  // casting recoil while preserving the single illustrated sprite.
- const heightScale=1+arenaBreath-arenaCastRecoil;
- g.scale(.68*(1+arenaCastRecoil*.35)*arenaYawWidth,.68*heightScale);
+ g.scale(.68*(1+arenaCastRecoil*.35)*arenaYawWidth,.68);
  heroRunBlend=0;
  if(heroClass==='mage')mageFacing=1;
  archer(0,0,tm,heroClass==='mage'?castActive:attack>0);
