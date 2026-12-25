@@ -1170,9 +1170,9 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    ctx.save();ctx.translate(step*1.05,breath*.55*(1-moveBlend*.7));
    // All layers inherit the same torso lean; the cape adds its own trailing motion.
    const castLean=channel?(world&&mageCastUntil>t?Math.sin(Math.PI*Math.max(0,Math.min(1,(t-mageCastStart)/Math.max(.15,mageCastDuration)))):Math.sin(t*3)*.5):0;
-   ctx.rotate(step*.018+castLean*.035);
+   ctx.rotate(step*.018+castLean*(world&&mageCastKind==='meteor'?-.065:world&&mageCastKind==='storm'?.07:.035));
    const capeSprite=female?noviceSorceressCape:noviceSorcererCape;
-   if(fireMageVariant||fireAscensionPreview)drawFireAscensionCape(ctx,t,step,female);
+   if(fireMageVariant||fireAscensionPreview){ctx.save();const castWind=channel?castLean*(world&&mageCastKind==='storm'?1.9:world&&mageCastKind==='meteor'?-1.1:.65):0;ctx.rotate(castWind*.035);drawFireAscensionCape(ctx,t,step+castWind*.65,female);ctx.restore()}
    else if(capeSprite.complete&&capeSprite.naturalWidth>0){
      ctx.save();
      ctx.translate(0,-91);
@@ -1251,8 +1251,8 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    const elbowDrive=attacking?smooth01((attackPhase-.19)/.24)*(1-smooth01((attackPhase-.64)/.25)):castGesture;
    // The grip lags the elbow slightly, giving the staff a natural wrist flick.
    const wristDrive=attacking?smooth01((attackPhase-.25)/.22)*(1-smooth01((attackPhase-.68)/.24)):castGesture;
-   const upperAngle=(female&&(fireMageVariant||fireAscensionPreview)?-.105:0)+step*.075*(1-gesture*.8)+rightBreath*.009+windup*.24+shoulderDrive*(groundStrike?.38:isMeteor?-.65:-.44)+followThrough*.10;
-   const elbowBend=rightBreath*.012+windup*.19+elbowDrive*(groundStrike?.48:isMeteor?-.72:-.56)+followThrough*.15;
+   const upperAngle=(female&&(fireMageVariant||fireAscensionPreview)?-.105:0)+step*.075*(1-gesture*.8)+rightBreath*.009+windup*.24+shoulderDrive*(groundStrike?.38:isMeteor?-.65:isStorm?.54:-.44)+followThrough*.10;
+   const elbowBend=rightBreath*.012+windup*.19+elbowDrive*(groundStrike?.48:isMeteor?-.72:isStorm?.62:-.56)+followThrough*.15;
    const elbowX=90,elbowY=82,gripX=88,gripY=101;
    const scaleX=106/120,scaleY=142/160;
    const drawRigImage=img=>{if(img.complete&&img.naturalWidth>0)ctx.drawImage(img,-rightShoulder*scaleX,-58*scaleY,106,142)};
