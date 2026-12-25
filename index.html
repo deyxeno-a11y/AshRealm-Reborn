@@ -2290,11 +2290,14 @@ if(!focus&&mobs.length)focus=mobs.reduce((a,b)=>Math.hypot(a.px-cx,a.py-cy)<Math
 // The arena is a stationary turret fight: only orientation changes, never position.
 const frameDt=Math.min(.05,Math.max(0,tm-arenaLastFrame));arenaLastFrame=tm;
 const heroPX=cx,heroPY=cy;
+let arenaTurnVelocity=0;
 const activelyAttacking=attack>0||shot>0||(heroClass==='mage'&&mageCastUntil>tm)||pendingShots.some(p=>liveTarget(p.target));
 if(focus&&activelyAttacking){
  const desired=Math.atan2((focus.py-cy)/ry,(focus.px-cx)/rx);
  const delta=Math.atan2(Math.sin(desired-arenaHeroAngle),Math.cos(desired-arenaHeroAngle));
- arenaHeroAngle+=Math.max(-frameDt*9,Math.min(frameDt*9,delta));
+ const turnStep=Math.max(-frameDt*7,Math.min(frameDt*7,delta));
+ arenaHeroAngle+=turnStep;
+ arenaTurnVelocity=frameDt>0?turnStep/frameDt:0;
  // Avoid mirror-flipping the complete sprite at the vertical axis on
  // every tiny aim correction. Flip only after a small directional margin.
  const horizontal=Math.cos(arenaHeroAngle);
@@ -2304,14 +2307,24 @@ if(focus&&activelyAttacking){
 // Arena renderer must not mutate locomotion state used by the main game.
 for(const o of mobs){g.save();g.translate(o.px,o.py);g.scale(.46,.46);enemySprite(o.m,0,0,tm);g.restore();g.fillStyle='#18262d';g.fillRect(o.px-20,o.py-43,40,4);g.fillStyle='#e27b76';g.fillRect(o.px-20,o.py-43,40*Math.max(0,o.m.hp/o.m.max),4)}const castActive=heroClass==='mage'&&mageCastUntil>tm;
 const castProgress=castActive?Math.max(0,Math.min(1,1-(mageCastUntil-tm)/Math.max(.15,mageCastDuration))):0;
+// Ground the hero with a soft contact shadow; feet remain at arena center.
+g.save();
+const heroShadow=g.createRadialGradient(heroPX,heroPY+28,3,heroPX,heroPY+28,44);
+heroShadow.addColorStop(0,'rgba(0,0,0,.56)');
+heroShadow.addColorStop(1,'rgba(0,0,0,0)');
+g.fillStyle=heroShadow;g.beginPath();g.ellipse(heroPX,heroPY+28,44,13,0,0,Math.PI*2);g.fill();
+g.restore();
 g.save();g.translate(heroPX,heroPY+27);
 // Both classes share locomotion state with the main game. Freeze it only
 // while painting the stationary arena avatar and always restore it.
 const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
 g.save();
 try{
+ // Small weight shift communicates turning without bending or replacing
+ // the original illustration. The hero never moves away from the center.
+ g.rotate(Math.max(-.045,Math.min(.045,arenaTurnVelocity*.007)));
  g.scale(arenaFacing,1);
- g.scale(.56,.56);
+ g.scale(.68,.68);
  heroRunBlend=0;
  if(heroClass==='mage')mageFacing=1;
  archer(0,0,tm,heroClass==='mage'?castActive:attack>0);
