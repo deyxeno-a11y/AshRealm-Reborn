@@ -2282,7 +2282,11 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  // Front/back are broad; a profile is narrow. The previous formula inverted this.
  const yaw=.58+.42*Math.abs(Math.sin(angle));
  const sign=side>=0?1:-1;
- const cast=Math.sin(Math.PI*Math.max(0,Math.min(1,castPhase)));
+ const phase=Math.max(0,Math.min(1,castPhase));
+ // Distinct anticipation, release and recovery, rather than a perpetual sine.
+ const ease=v=>v*v*(3-2*v);
+ const cast=phase<=.32?ease(phase/.32):phase<=.68?1:1-ease((phase-.68)/.32);
+ const release=phase>.32&&phase<.8?ease(Math.min(1,(phase-.32)/.25)):0;
  const swing=Math.max(-11,Math.min(11,-turnSpeed*1.25));
  const profile=Math.min(1,Math.abs(side));
  const flutter=Math.sin(t*2.7)*1.7;
@@ -2325,17 +2329,25 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female){
  if(female){ctx.strokeStyle=cloth[0];ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-13,-18);ctx.quadraticCurveTo(-20,6,-12,19);ctx.moveTo(13,-18);ctx.quadraticCurveTo(20,6,12,19);ctx.stroke()}
  ctx.restore();
  // Right shoulder -> elbow -> wrist -> staff: each joint has its own pivot.
- ctx.save();ctx.translate(23,-107);ctx.rotate(-.08-cast*.38);
+ ctx.save();ctx.translate(23,-107);
+ // Aim toward the upper arena: raise the staff. For lower targets,
+ // drive the arm downward on release for a ground-strike silhouette.
+ const down=Math.max(0,Math.sin(angle));
+ const up=Math.max(0,-Math.sin(angle));
+ const armDrive=up*cast*.65-down*release*.48;
+ ctx.rotate(-.08-armDrive);
  ctx.strokeStyle=cloth[0];ctx.lineWidth=13;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(10,24);ctx.stroke();
- ctx.translate(10,24);ctx.rotate(-.12-cast*.42);
+ ctx.translate(10,24);ctx.rotate(-.12-up*cast*.50+down*release*.38);
  ctx.strokeStyle=cloth[1];ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(4,25);ctx.stroke();
  ctx.translate(4,25);
  ctx.fillStyle=trim;ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
- ctx.rotate(cast*.25);
+ ctx.rotate(up*cast*.28-down*release*.32);
  ctx.strokeStyle=fire?'#d69b55':'#aebecb';ctx.lineWidth=5;
  ctx.beginPath();ctx.moveTo(-4,31);ctx.lineTo(8,-75);ctx.stroke();
  ctx.fillStyle=fire?'#ffd391':'#bce8ee';ctx.beginPath();ctx.arc(8,-75,5+cast*2,0,Math.PI*2);ctx.fill();
+ // Staff head responds to release without creating extra particles each frame.
+ if(phase>.32&&phase<.8){ctx.strokeStyle=trim;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(8,-75,8+release*5,0,Math.PI*2);ctx.stroke()}
  ctx.restore();ctx.restore();
 }
 function renderTrialBattle(){const cx=W*.5,cy=compactBattleView()?H*.49:H*.52,rx=Math.min(W*.44,310),ry=Math.min(compactBattleView()?H*.22:H*.31,rx*.92);g.save();const backdrop=g.createLinearGradient(0,0,0,H);backdrop.addColorStop(0,'#081522');backdrop.addColorStop(.5,'#132b38');backdrop.addColorStop(1,'#080f1a');g.fillStyle=backdrop;g.fillRect(0,0,W,H);for(let i=0;i<36;i++){const px=((i*193.71)%W),py=((i*127.13)%H);g.fillStyle=i%4?'#a9d4d522':'#e3bf7440';g.beginPath();g.arc(px,py,1+i%3*.45,0,Math.PI*2);g.fill()}g.translate(cx,cy);const floor=g.createRadialGradient(0,0,20,0,0,rx*1.4);floor.addColorStop(0,'#244657');floor.addColorStop(.8,'#142734');floor.addColorStop(1,'#0b1621');g.fillStyle=floor;g.fillRect(-W,-H,W*2,H*2);g.fillStyle='#142c39';g.beginPath();g.ellipse(0,0,rx+22,ry+25,0,0,Math.PI*2);g.fill();g.save();g.beginPath();g.ellipse(0,0,rx+10,ry+11,0,0,Math.PI*2);g.clip();for(let row=-12;row<=12;row++){const yy=row*23;for(let col=-12;col<=12;col++){const xx=col*55+(row%2)*27;g.strokeStyle=(row+col)%4===0?'#6b8c8a40':'#6a829128';g.lineWidth=1;g.strokeRect(xx-25,yy-10,51,20)}}g.restore();g.strokeStyle='#556d72';g.lineWidth=13;g.beginPath();g.ellipse(0,0,rx+11,ry+12,0,0,Math.PI*2);g.stroke();g.save();g.strokeStyle='#a8d7bb33';g.lineWidth=1;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*rx*.18,Math.sin(a)*ry*.18);g.lineTo(Math.cos(a)*rx*.67,Math.sin(a)*ry*.67);g.stroke()}g.restore();g.strokeStyle='#a6b99d';g.lineWidth=2.5;g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.stroke();for(let ring=0;ring<3;ring++){g.strokeStyle=ring===0?'#5c8e8c':ring===1?'#385f70':'#63838b';g.lineWidth=ring===0?2:1;g.beginPath();g.ellipse(0,0,rx*(.78-ring*.22),ry*(.78-ring*.22),0,0,Math.PI*2);g.stroke()}for(let i=0;i<24;i++){const a=i*Math.PI/12,px=Math.cos(a)*rx,py=Math.sin(a)*ry;g.save();g.translate(px,py);g.rotate(a+Math.PI/2);g.fillStyle=i%3?'#7f9991':'#d5b77a';g.beginPath();g.moveTo(0,-10);g.lineTo(4,0);g.lineTo(0,10);g.lineTo(-4,0);g.closePath();g.fill();g.restore()}for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,px=Math.cos(a)*(rx+30),py=Math.sin(a)*(ry+30);g.fillStyle='#344651';g.fillRect(px-11,py-9,22,18);g.shadowColor='#f8a64b';g.shadowBlur=22;g.fillStyle='#ffbb60';g.beginPath();g.ellipse(px,py-15,5+Math.sin(tm*5+i)*1.5,12,0,0,Math.PI*2);g.fill();g.shadowBlur=0}g.restore();const alive=wolves.filter(m=>m.hp>0);const mobs=alive.map((m,i)=>{const a=m.arenaAngle??i*2.4,dist=Math.min(1,Math.abs(m.x-hero.x)/270),px=cx+Math.cos(a)*rx*(.15+.8*dist),py=cy+Math.sin(a)*ry*(.15+.8*dist);return {m,px,py}}).sort((a,b)=>a.py-b.py);// Prefer the earliest live queued hit, not the last queued projectile:
