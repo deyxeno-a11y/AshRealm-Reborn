@@ -2477,6 +2477,38 @@ function drawArenaMageSideRig(ctx,angle,t,phase,turnSpeed,fire,female){
  ctx.fillStyle=fire?'#ffc87a':'#aee7f3';ctx.beginPath();ctx.arc(8,-78,5+wind*2,0,Math.PI*2);ctx.fill();
  ctx.restore();ctx.restore();
 }
+// Shared mantle bridge: overlays the join between profile and rear rigs.
+// All geometry uses the same planted-foot pivot as the other arena poses.
+function drawArenaMageMantleBridge(ctx,angle,turnSpeed,fire){
+ const rear=Math.max(0,-Math.sin(angle));
+ const profile=Math.abs(Math.cos(angle));
+ const facing=Math.cos(angle)>=0?1:-1;
+ const width=.58+.42*rear;
+ const lag=Math.max(-6,Math.min(6,-turnSpeed*.65));
+ ctx.save();ctx.scale(.68*width,.68);
+ const edge=fire?'#e5b46f':'#bdd9e7',shade=fire?'#56252a':'#304663';
+ // Shoulder yoke remains visible during the crossfade, covering seams
+ // between independently animated torso/cape outlines.
+ const grad=ctx.createLinearGradient(-30,-117,30,-91);
+ grad.addColorStop(0,shade);grad.addColorStop(.5,fire?'#9c4a38':'#607c9b');grad.addColorStop(1,shade);
+ ctx.fillStyle=grad;ctx.beginPath();
+ ctx.moveTo(-25,-112);ctx.quadraticCurveTo(0,-125,25,-112);
+ ctx.quadraticCurveTo(30,-102,23,-96);ctx.quadraticCurveTo(0,-105,-23,-96);
+ ctx.quadraticCurveTo(-30,-102,-25,-112);ctx.fill();
+ ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke();
+ // Neck clasp and hanging spine seam stay registered to the shoulders.
+ ctx.fillStyle=edge;ctx.beginPath();ctx.moveTo(0,-114);ctx.lineTo(6,-106);
+ ctx.lineTo(0,-99);ctx.lineTo(-6,-106);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=fire?'#b66b48':'#7da4bc';ctx.lineWidth=1.7;
+ ctx.beginPath();ctx.moveTo(0,-97);ctx.quadraticCurveTo(lag*.3,-72,lag*.55,-49);ctx.stroke();
+ // A narrow overlapping fold ties the cloak into the body in three-quarter views.
+ ctx.globalAlpha=.35+rear*.4;
+ ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(-16,-97);
+ ctx.quadraticCurveTo(-24+lag*.3,-70,-18+lag,-42);
+ ctx.lineTo(-7+lag*.5,-48);ctx.quadraticCurveTo(-12,-78,-7,-100);
+ ctx.closePath();ctx.fill();
+ ctx.restore();
+}
 function renderTrialBattle(){const cx=W*.5,cy=compactBattleView()?H*.49:H*.52,rx=Math.min(W*.44,310),ry=Math.min(compactBattleView()?H*.22:H*.31,rx*.92);g.save();const backdrop=g.createLinearGradient(0,0,0,H);backdrop.addColorStop(0,'#081522');backdrop.addColorStop(.5,'#132b38');backdrop.addColorStop(1,'#080f1a');g.fillStyle=backdrop;g.fillRect(0,0,W,H);for(let i=0;i<36;i++){const px=((i*193.71)%W),py=((i*127.13)%H);g.fillStyle=i%4?'#a9d4d522':'#e3bf7440';g.beginPath();g.arc(px,py,1+i%3*.45,0,Math.PI*2);g.fill()}g.translate(cx,cy);const floor=g.createRadialGradient(0,0,20,0,0,rx*1.4);floor.addColorStop(0,'#244657');floor.addColorStop(.8,'#142734');floor.addColorStop(1,'#0b1621');g.fillStyle=floor;g.fillRect(-W,-H,W*2,H*2);g.fillStyle='#142c39';g.beginPath();g.ellipse(0,0,rx+22,ry+25,0,0,Math.PI*2);g.fill();g.save();g.beginPath();g.ellipse(0,0,rx+10,ry+11,0,0,Math.PI*2);g.clip();for(let row=-12;row<=12;row++){const yy=row*23;for(let col=-12;col<=12;col++){const xx=col*55+(row%2)*27;g.strokeStyle=(row+col)%4===0?'#6b8c8a40':'#6a829128';g.lineWidth=1;g.strokeRect(xx-25,yy-10,51,20)}}g.restore();g.strokeStyle='#556d72';g.lineWidth=13;g.beginPath();g.ellipse(0,0,rx+11,ry+12,0,0,Math.PI*2);g.stroke();g.save();g.strokeStyle='#a8d7bb33';g.lineWidth=1;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*rx*.18,Math.sin(a)*ry*.18);g.lineTo(Math.cos(a)*rx*.67,Math.sin(a)*ry*.67);g.stroke()}g.restore();g.strokeStyle='#a6b99d';g.lineWidth=2.5;g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.stroke();for(let ring=0;ring<3;ring++){g.strokeStyle=ring===0?'#5c8e8c':ring===1?'#385f70':'#63838b';g.lineWidth=ring===0?2:1;g.beginPath();g.ellipse(0,0,rx*(.78-ring*.22),ry*(.78-ring*.22),0,0,Math.PI*2);g.stroke()}for(let i=0;i<24;i++){const a=i*Math.PI/12,px=Math.cos(a)*rx,py=Math.sin(a)*ry;g.save();g.translate(px,py);g.rotate(a+Math.PI/2);g.fillStyle=i%3?'#7f9991':'#d5b77a';g.beginPath();g.moveTo(0,-10);g.lineTo(4,0);g.lineTo(0,10);g.lineTo(-4,0);g.closePath();g.fill();g.restore()}for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,px=Math.cos(a)*(rx+30),py=Math.sin(a)*(ry+30);g.fillStyle='#344651';g.fillRect(px-11,py-9,22,18);g.shadowColor='#f8a64b';g.shadowBlur=22;g.fillStyle='#ffbb60';g.beginPath();g.ellipse(px,py-15,5+Math.sin(tm*5+i)*1.5,12,0,0,Math.PI*2);g.fill();g.shadowBlur=0}g.restore();const alive=wolves.filter(m=>m.hp>0);const mobs=alive.map((m,i)=>{const a=m.arenaAngle??i*2.4,dist=Math.min(1,Math.abs(m.x-hero.x)/270),px=cx+Math.cos(a)*rx*(.15+.8*dist),py=cy+Math.sin(a)*ry*(.15+.8*dist);return {m,px,py}}).sort((a,b)=>a.py-b.py);// Prefer the earliest live queued hit, not the last queued projectile:
  // the original cast must keep its target until release.
  const queuedShot=pendingShots.find(p=>p.target&&p.target.hp>0&&mobs.some(o=>o.m===p.target));
@@ -2586,6 +2618,14 @@ if(arenaBack){
 if(arenaProfileBlend>0){
  g.save();g.globalAlpha=arenaProfileBlend;
  drawArenaMageSideRig(g,arenaHeroAngle,tm,castActive?castProgress:0,arenaTurnVelocity,!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview),saved.gender==='female');
+ g.restore();
+}
+// A single shoulder/collar layer bridges rear and side poses during turns.
+// Do not draw it on the frontal portrait or on the ranger.
+if(heroClass==='mage'&&(arenaRearBlend>.02||arenaProfileBlend>.02)){
+ g.save();
+ g.globalAlpha=Math.max(arenaRearBlend,arenaProfileBlend)*.92;
+ drawArenaMageMantleBridge(g,arenaHeroAngle,arenaTurnVelocity,!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview));
  g.restore();
 }
 g.restore();
