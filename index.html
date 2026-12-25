@@ -2324,6 +2324,15 @@ if(heroClass==='mage'){
   robe.addColorStop(0,ember?'#813a35':'#597b91');
   robe.addColorStop(.52,ember?'#4d222d':'#304b68');
   robe.addColorStop(1,ember?'#1d101b':'#142638');
+  // Back sleeves belong behind the cloak, not over the finished robe.
+  if(awayFromCamera){
+   g.fillStyle=ember?'#4d2229':'#31475f';
+   for(const sign of [-1,1]){
+    g.beginPath();g.moveTo(sign*18,-88);g.quadraticCurveTo(sign*30,-83,sign*30,-62-handLift*.4);
+    g.lineTo(sign*23,-45-handLift*.35);g.lineTo(sign*17,-55);g.closePath();g.fill();
+    g.strokeStyle='#bd9a6e';g.lineWidth=2;g.beginPath();g.moveTo(sign*24,-59-handLift*.35);g.lineTo(sign*29,-58-handLift*.35);g.stroke();
+   }
+  }
   // Separate boots, layered skirt and split hem match the main silhouette.
   g.fillStyle='#292d3c';g.strokeStyle='#c1a87d';g.lineWidth=1.5;
   for(const side of [-1,1]){g.beginPath();g.roundRect(side*13-7,-24,14,23,3);g.fill();g.stroke()}
@@ -2334,7 +2343,8 @@ if(heroClass==='mage'){
   // Broad embroidered shoulder mantle, clasp and chest ornament.
   g.fillStyle=ember?'#5d2931':'#344c67';g.strokeStyle='#d7ba85';
   g.beginPath();g.moveTo(-22,-91);g.quadraticCurveTo(0,-103,22,-91);g.lineTo(17,-75);g.quadraticCurveTo(0,-82,-17,-75);g.closePath();g.fill();g.stroke();
-  g.fillStyle='#a7f3e4';g.shadowColor='#6debd9';g.shadowBlur=6;g.beginPath();g.arc(0,-85,4,0,Math.PI*2);g.fill();g.shadowBlur=0;
+  // Front clasp must not shine through the character's back.
+  if(towardCamera){g.fillStyle='#a7f3e4';g.shadowColor='#6debd9';g.shadowBlur=6;g.beginPath();g.arc(0,-85,4,0,Math.PI*2);g.fill();g.shadowBlur=0;}
   // Head and hairstyle occupy the same vertical span as the source sprite.
   g.fillStyle=female?'#573d4e':'#333e52';
   g.beginPath();g.ellipse(0,-117,female?17:15,21,0,0,Math.PI*2);g.fill();
@@ -2343,9 +2353,6 @@ if(heroClass==='mage'){
    g.fillStyle=female?'#69445a':'#39475c';g.beginPath();g.moveTo(-12,-122);g.quadraticCurveTo(-7,-145,8,-137);g.quadraticCurveTo(18,-131,11,-120);g.lineTo(6,-130);g.quadraticCurveTo(-4,-119,-12,-122);g.fill();
    g.fillStyle='#293345';g.fillRect(-7,-117,4,2);g.fillRect(4,-117,4,2);
    g.strokeStyle='#a86e69';g.lineWidth=1;g.beginPath();g.moveTo(-3,-108);g.quadraticCurveTo(0,-106,3,-108);g.stroke();
-  }else{
-   g.fillStyle=female?'#704a61':'#46546b';g.beginPath();g.ellipse(0,-115,13,18,0,0,Math.PI*2);g.fill();
-   g.strokeStyle='#d6b27d';g.lineWidth=2;g.beginPath();g.moveTo(0,-135);g.lineTo(0,-100);g.stroke();
   }
   // Dimensional fabric folds, metallic waist belt and embroidered rune panels.
   g.save();g.globalAlpha=.78;
@@ -2356,6 +2363,7 @@ if(heroClass==='mage'){
    g.beginPath();g.moveTo(sign*8,-67);g.bezierCurveTo(sign*10,-48,sign*16,-29,sign*17,-10);g.stroke();
    g.beginPath();g.moveTo(sign*21,-58);g.quadraticCurveTo(sign*28,-36,sign*29,-15);g.stroke();
   }
+  if(towardCamera){
   g.fillStyle=ember?'#b78962':'#b3b9ac';g.fillRect(-16,-66,32,4);
   g.fillStyle=ember?'#3a1a23':'#263a4c';g.fillRect(-6,-68,12,8);
   g.strokeStyle='#e9c991';g.lineWidth=1.5;g.strokeRect(-6,-68,12,8);
@@ -2365,6 +2373,7 @@ if(heroClass==='mage'){
    g.beginPath();g.moveTo(0,-9);g.lineTo(sign*4,-3);g.lineTo(0,4);g.lineTo(-sign*4,-3);g.closePath();g.stroke();
    g.beginPath();g.moveTo(0,-6);g.lineTo(0,1);g.stroke();
    g.restore();
+  }
   }
   g.restore();
   // Back-facing hair stays behind the shoulders rather than overlaying the cape.
@@ -2381,12 +2390,6 @@ if(heroClass==='mage'){
   if(awayFromCamera){
    // Back pose is a single connected silhouette: shoulders and sleeves are
    // tucked behind the cloak, with no front-facing hands or chest emblem.
-   g.fillStyle=ember?'#4d2229':'#31475f';
-   for(const sign of [-1,1]){
-    g.beginPath();g.moveTo(sign*18,-88);g.quadraticCurveTo(sign*30,-83,sign*30,-62-handLift*.4);
-    g.lineTo(sign*23,-45-handLift*.35);g.lineTo(sign*17,-55);g.closePath();g.fill();
-    g.strokeStyle='#bd9a6e';g.lineWidth=2;g.beginPath();g.moveTo(sign*24,-59-handLift*.35);g.lineTo(sign*29,-58-handLift*.35);g.stroke();
-   }
    // Raised cape collar and central spine embroidery visually anchor the head.
    g.fillStyle=ember?'#672c31':'#415d73';g.strokeStyle='#d1b78c';g.lineWidth=1.7;
    g.beginPath();g.moveTo(-20,-95);g.quadraticCurveTo(-12,-104,0,-99);g.quadraticCurveTo(12,-104,20,-95);
