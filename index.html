@@ -2291,8 +2291,9 @@ if(!focus&&mobs.length)focus=mobs.reduce((a,b)=>Math.hypot(a.px-cx,a.py-cy)<Math
 const frameDt=Math.min(.05,Math.max(0,tm-arenaLastFrame));arenaLastFrame=tm;
 const heroPX=cx,heroPY=cy;
 let arenaTurnVelocity=0;
-const activelyAttacking=attack>0||shot>0||(heroClass==='mage'&&mageCastUntil>tm)||pendingShots.some(p=>liveTarget(p.target));
-if(focus&&activelyAttacking){
+// Face the selected living enemy before the cast starts, not only after
+// an attack timer has begun. This makes target acquisition readable.
+if(focus){
  const desired=Math.atan2((focus.py-cy)/ry,(focus.px-cx)/rx);
  const delta=Math.atan2(Math.sin(desired-arenaHeroAngle),Math.cos(desired-arenaHeroAngle));
  const turnStep=Math.max(-frameDt*7,Math.min(frameDt*7,delta));
