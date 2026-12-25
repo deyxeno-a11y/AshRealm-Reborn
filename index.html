@@ -2639,6 +2639,28 @@ if(heroClass==='mage'){
  halo.addColorStop(.48,fireHalo?'rgba(133,60,38,.13)':'rgba(47,97,145,.13)');
  halo.addColorStop(1,'rgba(0,0,0,0)');
  g.fillStyle=halo;g.beginPath();g.arc(heroPX,haloY,haloRadius,0,Math.PI*2);g.fill();
+ // Broken stone portal behind the hero: an environmental backdrop rather
+ // than a flat portrait panel. Keep it behind the character and inexpensive
+ // enough to redraw on mobile (two arcs and eight static carved glyphs).
+ const archY=heroPY-48;
+ const archRX=Math.min(83,Math.max(57,rx*.27));
+ const archRY=archRX*1.25;
+ g.save();g.translate(heroPX,archY);
+ g.strokeStyle=fireHalo?'rgba(225,138,82,.30)':'rgba(132,189,212,.30)';
+ g.lineWidth=9;g.lineCap='round';g.beginPath();
+ g.ellipse(0,0,archRX,archRY,0,Math.PI*1.12,Math.PI*1.88);g.stroke();
+ g.strokeStyle=fireHalo?'rgba(255,195,115,.49)':'rgba(171,225,239,.43)';
+ g.lineWidth=1.8;g.beginPath();
+ g.ellipse(0,0,archRX-5,archRY-5,0,Math.PI*1.12,Math.PI*1.88);g.stroke();
+ for(let i=0;i<8;i++){
+  const a=Math.PI*1.12+(Math.PI*.76)*(i+.5)/8;
+  const px=Math.cos(a)*archRX,py=Math.sin(a)*archRY;
+  g.save();g.translate(px,py);g.rotate(a+Math.PI/2);
+  g.strokeStyle=fireHalo?'rgba(255,195,115,.55)':'rgba(170,221,236,.49)';
+  g.lineWidth=1.5;g.beginPath();g.moveTo(0,-5);g.lineTo(3,0);g.lineTo(0,5);g.lineTo(-3,0);g.closePath();g.stroke();
+  g.restore();
+ }
+ g.restore();
  // Contact shadow anchors the feet to the arena and separates the cape hem.
  g.fillStyle='rgba(2,8,17,.40)';g.beginPath();
  g.ellipse(heroPX,heroPY+26,35,10,0,0,Math.PI*2);g.fill();
