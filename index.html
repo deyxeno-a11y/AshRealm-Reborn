@@ -2365,18 +2365,34 @@ if(arenaBack){
  cloak.addColorStop(0,fireRear?'#7c2422':'#25395b');
  cloak.addColorStop(.48,fireRear?'#4b1525':'#172844');
  cloak.addColorStop(1,fireRear?'#21101d':'#101c33');
+ // Keep the shoulder line stable while the loose hem trails the turn.
+ const capeTrail=Math.max(-9,Math.min(9,-arenaTurnVelocity*1.15));
+ const capeFlutter=Math.sin(tm*2.4)*1.8;
  g.fillStyle=cloak;g.beginPath();
  g.moveTo(-24,-113);g.quadraticCurveTo(0,-124,24,-113);
- g.bezierCurveTo(28,-87,37,-42,38,-10);
- g.quadraticCurveTo(0,0,-38,-10);
- g.bezierCurveTo(-37,-42,-28,-87,-24,-113);
+ g.bezierCurveTo(28,-87,37+capeTrail*.45,-42,38+capeTrail+capeFlutter,-10);
+ g.quadraticCurveTo(capeTrail*.7,0,-38+capeTrail+capeFlutter,-10);
+ g.bezierCurveTo(-37+capeTrail*.45,-42,-28,-87,-24,-113);
  g.fill();
  g.strokeStyle=fireRear?'#df924b':'#7b9ab2';g.lineWidth=2;
- g.beginPath();g.moveTo(0,-115);g.quadraticCurveTo(4,-62,0,-12);g.stroke();
+ g.beginPath();g.moveTo(0,-115);g.quadraticCurveTo(4+capeTrail*.3,-62,capeTrail*.7,-12);g.stroke();
  g.fillStyle=fireRear?'#4b2020':'#2b3547';
  g.beginPath();g.ellipse(0,-125,17,20,0,0,Math.PI*2);g.fill();
  g.strokeStyle=fireRear?'#e5a15a':'#91a8b9';g.lineWidth=2;
  g.beginPath();g.arc(0,-125,17,Math.PI*1.1,Math.PI*1.9);g.stroke();
+ // Rear shoulder and staff hand remain visible above the cloak. The
+ // grip rises during the real cast and settles afterwards.
+ const lift=arenaCastWindup;
+ const shoulderX=arenaFacing>0?22:-22;
+ const handX=shoulderX+(arenaFacing>0?10:-10);
+ const handY=-80-lift*21;
+ g.lineCap='round';
+ g.strokeStyle=fireRear?'#723b36':'#435774';g.lineWidth=11;
+ g.beginPath();g.moveTo(shoulderX,-106);g.quadraticCurveTo(handX,-95,handX,handY);g.stroke();
+ g.strokeStyle=fireRear?'#e5a35b':'#b5c4d5';g.lineWidth=5;
+ g.beginPath();g.moveTo(handX,handY+25);g.lineTo(handX+(arenaFacing>0?7:-7),handY-72);g.stroke();
+ g.fillStyle=fireRear?'#ffd18a':'#bce3ed';
+ g.beginPath();g.arc(handX+(arenaFacing>0?7:-7),handY-72,4+lift*2,0,Math.PI*2);g.fill();
  g.restore();
 }
 g.restore();
