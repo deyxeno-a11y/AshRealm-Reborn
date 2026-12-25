@@ -2290,6 +2290,9 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female,clothL
  const swing=Math.max(-15,Math.min(15,clothLag));
  const profile=Math.min(1,Math.abs(side));
  const flutter=Math.sin(t*2.7)*1.7+Math.sin(t*4.1+.6)*.8;
+ // Independent upper-body balance; feet and cape hem retain their own motion.
+ const balance=Math.sin(t*1.8)*.022+Math.max(-.035,Math.min(.035,turnSpeed*.0025));
+ const shoulderLift=Math.sin(t*2.05)*1.1;
  const cloth=fire?['#8f3930','#531b27','#251323']:['#526a8d','#263b60','#111d36'];
  const trim=fire?'#eab56d':'#b8cfdb';
  ctx.save();ctx.scale(.68*yaw,.68);
@@ -2307,7 +2310,7 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female,clothL
  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-10,16,-12,36);ctx.stroke();
  ctx.fillStyle=trim;ctx.beginPath();ctx.arc(-12,36,4,0,Math.PI*2);ctx.fill();ctx.restore();
  // Independent torso and trailing cloak.
- ctx.save();ctx.translate(0,-106);ctx.rotate(Math.max(-.045,Math.min(.045,turnSpeed*.007)));
+ ctx.save();ctx.translate(0,-106+shoulderLift);ctx.rotate(balance+Math.max(-.045,Math.min(.045,turnSpeed*.007)));
  const grad=ctx.createLinearGradient(0,-12,0,105);
  grad.addColorStop(0,cloth[0]);grad.addColorStop(.48,cloth[1]);grad.addColorStop(1,cloth[2]);
  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(-23,-6);ctx.quadraticCurveTo(0,-17,23,-6);
@@ -2377,7 +2380,7 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female,clothL
  for(const k of [-1,1]){ctx.fillStyle=trim;ctx.beginPath();ctx.arc(k*22,-6,3,0,Math.PI*2);ctx.fill()}
  ctx.restore();
  // Neck and head rotate separately, with no front-facing facial features.
- ctx.save();ctx.translate(0,-118);ctx.rotate(Math.max(-.12,Math.min(.12,side*.10)));
+ ctx.save();ctx.translate(0,-118+shoulderLift);ctx.rotate(balance*.55+Math.max(-.12,Math.min(.12,side*.10)));
  ctx.fillStyle=fire?'#4d2529':'#36435c';ctx.fillRect(-8,-9,16,11);
  ctx.fillStyle=fire?'#48252a':'#333b4b';
  ctx.beginPath();ctx.ellipse(profile*side*3,-15,(female?15:17)*(1-profile*.27),20,0,0,Math.PI*2);ctx.fill();
@@ -2391,7 +2394,7 @@ function drawArenaMageRearRig(ctx,angle,t,castPhase,turnSpeed,fire,female,clothL
  if(female){ctx.strokeStyle=cloth[0];ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-13,-18);ctx.quadraticCurveTo(-20,6,-12,19);ctx.moveTo(13,-18);ctx.quadraticCurveTo(20,6,12,19);ctx.stroke()}
  ctx.restore();
  // Right shoulder -> elbow -> wrist -> staff: each joint has its own pivot.
- ctx.save();ctx.translate(23,-107);
+ ctx.save();ctx.translate(23,-107+shoulderLift);
  // Aim toward the upper arena: raise the staff. For lower targets,
  // drive the arm downward on release for a ground-strike silhouette.
  const down=Math.max(0,Math.sin(angle));
