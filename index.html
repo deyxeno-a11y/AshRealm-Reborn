@@ -1198,18 +1198,10 @@ function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
    // Draw the SVG as one complete image. Mobile canvas implementations can
    // render source-rectangle crops of SVGs as missing heads or empty torsos.
    // The robe motion is applied with a clipped full-image draw instead.
-   const robeSway=step*2.8+Math.sin(t*2.4+.6)*(1-moveBlend)*.32;
-   const robeSplitY=-142+105*142/160;
    ctx.drawImage(illustratedSprite,-53,-142,106,142);
-   // Keep the upper body untouched; only a subtle hem displacement is overlaid.
-   if(Math.abs(robeSway)>.15){
-     ctx.save();
-     ctx.beginPath();
-     ctx.rect(-54,robeSplitY+1,108,-robeSplitY+1);
-     ctx.clip();
-     ctx.drawImage(illustratedSprite,-53+robeSway,-142,106,142);
-     ctx.restore();
-   }
+   // Keep the robe a single continuous illustrated silhouette.
+   // The former clipped second draw of the hem displaced its embroidery and
+   // created doubled edges, particularly visible at arena scale on mobile.
    // Costume must be drawn AFTER the original robe's animated hem overlay; otherwise the blue apprentice hem paints over the fire armor every frame.
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionCostume(ctx,t,female,channel,step);
    if(fireMageVariant||fireAscensionPreview)drawFireAscensionHead(ctx,t,female,channel);
