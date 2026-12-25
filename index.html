@@ -2299,9 +2299,12 @@ if(heroClass==='mage'){
  // The mage sprites are drawn in a side view. Use target depth to turn the
  // silhouette toward/away from camera without flipping it twice.
  const depth=Math.sin(aimAngle),side=Math.cos(aimAngle);
- g.rotate(Math.max(-.18,Math.min(.18,depth*.18)));
+ // Keep the feet and robe on one rigid axis when seen from behind.
+ // Rotating/scaling a layered 2D illustration in depth breaks its silhouette.
+ const rear=Math.max(0,Math.min(1,(-depth-.35)/.3));
+ g.rotate((1-rear)*Math.max(-.12,Math.min(.12,depth*.12)));
  g.scale(side<0?-1:1,1);
- g.scale(.56*(1-.13*Math.abs(depth)),.56*(1+.07*Math.abs(depth)));
+ g.scale(.56*(1-.08*Math.abs(depth)*(1-rear)),.56*(1+.04*Math.abs(depth)*(1-rear)));
  const savedFacing=mageFacing;
  mageFacing=1;
  // Fade the sideways illustration out as the front/back costume comes into
@@ -2364,8 +2367,8 @@ if(heroClass==='mage'){
    g.restore();
   }
   g.restore();
-  // Distinctive hair volume: locks at the face, longer back hair for the sorceress.
-  if(female){
+  // Back-facing hair stays behind the shoulders rather than overlaying the cape.
+  if(female&&towardCamera){
    g.fillStyle=ember?'#582b36':'#593e57';
    for(const sign of [-1,1]){
     g.beginPath();g.moveTo(sign*12,-128);g.bezierCurveTo(sign*21,-115,sign*20,-98,sign*15,-85);g.quadraticCurveTo(sign*12,-96,sign*12,-109);g.closePath();g.fill();
@@ -2374,8 +2377,9 @@ if(heroClass==='mage'){
    g.fillStyle=ember?'#5b3030':'#445268';
    g.beginPath();g.moveTo(-10,-129);g.lineTo(-5,-138);g.lineTo(0,-133);g.lineTo(7,-140);g.lineTo(12,-127);g.quadraticCurveTo(1,-132,-10,-129);g.fill();
   }
-  // The cast charge follows both wrists and changes with the chosen element.
-  if(castActive){
+  // Back view must stay a single coherent silhouette: no floating particles
+  // crossing the cape or changing apparent hand positions during rotation.
+  if(castActive&&towardCamera){
    const energy=ember?'#ffae66':'#91e9ef';
    const pulse=Math.sin(Math.PI*Math.min(1,castProgress));
    g.save();g.globalCompositeOperation='screen';g.shadowColor=energy;g.shadowBlur=9+12*pulse;
