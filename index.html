@@ -2131,7 +2131,7 @@ function previewFireSkill(id){
  const profile=fireSkillAnimationProfiles[id];if(!profile)return;
  const center=hero.x+(profile.origin==='self'?0:mageFacing*75),y=ground()-8;
  if(profile.origin!=='self')triggerMageCast(.75,profile.origin==='sky'?'meteor':'storm');
- for(let j=0;j<3;j++)addMageFX('fire-preview-'+profile.shape,center,y,1.25,j*.16);
+ for(let j=0;j<4;j++)addMageFX('fire-preview-'+profile.shape,center,y,1.8,j*.18);
  floating(center,ground()-155,'✦ '+([...fireMageExtendedSkills,{id:'skill',name:'Огненная вспышка'},{id:'power',name:'Огненное копьё'},{id:'rain',name:'Дождь искр'},{id:'whirl',name:'Огненная буря'}].find(x=>x.id===id)?.name||'Магия Огня'),'#ffd19a',14);
 }
 function renderFireSkillCatalog(list){
@@ -2151,7 +2151,7 @@ function renderFireSkillCatalog(list){
    const track=document.createElement('div');track.className='fire-skill-track';const fill=document.createElement('i');fill.style.width=implemented?'10%':'0%';track.append(fill);
    info.append(name,desc,meta,evolution,track);
    const tag=document.createElement('span');tag.className='fire-skill-tag';tag.textContent=implemented?'✓ Базовый':'⏳ Скоро';
-   const demo=document.createElement('button');demo.type='button';demo.textContent='▶ Эффект';demo.title='Просмотр анимации, без урона и расхода MP';demo.style.cssText='border:1px solid #d99a57;background:#57362c;color:#ffe4b5;border-radius:9px;padding:8px;cursor:pointer;font-size:11px';demo.onclick=()=>previewFireSkill(sk.id);info.append(demo);row.append(icon,info,tag);list.append(row);
+   const demo=document.createElement('button');demo.type='button';demo.textContent='▶ Эффект';demo.title='Просмотр анимации, без урона и расхода MP';demo.style.cssText='border:1px solid #d99a57;background:#57362c;color:#ffe4b5;border-radius:9px;padding:8px;cursor:pointer;font-size:11px';demo.onclick=(event)=>{event.preventDefault();event.stopPropagation();skillbookModal.hidden=true;previewFireSkill(sk.id);notice.textContent='🔥 Просмотр: '+sk.name+' · без урона и расхода MP';};info.append(demo);row.append(icon,info,tag);list.append(row);
   }
  }
 }
