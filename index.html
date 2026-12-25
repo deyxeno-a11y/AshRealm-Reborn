@@ -2329,7 +2329,10 @@ g.save();g.translate(heroPX,heroPY+27);
 // Back-facing directions also get a cloak silhouette that covers the front
 // portrait, rather than presenting the character's face to an enemy above.
 const arenaFront=Math.sin(arenaHeroAngle);
-const arenaBack=heroClass==='mage'&&arenaFront<-.22;
+const arenaBack=heroClass==='mage'&&arenaFront<-.08;
+// Crossfade the front and back silhouettes as a single directional pose.
+// At full rear orientation the face must not show through the cloak.
+const arenaRearBlend=arenaBack?Math.max(0,Math.min(1,(-arenaFront-.08)/.58)):0;
 const arenaSide=Math.abs(Math.cos(arenaHeroAngle));
 const arenaYawWidth=.58+.42*arenaSide;
 // Both classes share locomotion state with the main game. Freeze it only
@@ -2337,6 +2340,7 @@ const arenaYawWidth=.58+.42*arenaSide;
 const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
 g.save();
 try{
+ if(heroClass==='mage')g.globalAlpha=1-arenaRearBlend;
  // Small weight shift communicates turning without bending or replacing
  // the original illustration. The hero never moves away from the center.
  g.rotate(arenaTurnLean);
@@ -2356,7 +2360,7 @@ try{
 if(arenaBack){
  // A rear cloak is drawn in the same local coordinate system as the hero.
  // This is intentionally arena-only; the world character remains unchanged.
- const rearOpacity=Math.min(1,(-arenaFront-.22)/.33);
+ const rearOpacity=arenaRearBlend;
  g.save();g.globalAlpha=rearOpacity;
  g.scale(arenaFacing*arenaYawWidth,1);
  g.scale(.68,.68);
