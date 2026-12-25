@@ -2473,7 +2473,16 @@ if(focus){
 const targetLean=Math.max(-.055,Math.min(.055,arenaTurnVelocity*.008));
 arenaTurnLean+=(targetLean-arenaTurnLean)*(1-Math.exp(-frameDt*11));
 // Arena renderer must not mutate locomotion state used by the main game.
-for(const o of mobs){g.save();g.translate(o.px,o.py);g.scale(.46,.46);enemySprite(o.m,0,0,tm);g.restore();g.fillStyle='#18262d';g.fillRect(o.px-20,o.py-43,40,4);g.fillStyle='#e27b76';g.fillRect(o.px-20,o.py-43,40*Math.max(0,o.m.hp/o.m.max),4)}const castActive=heroClass==='mage'&&mageCastUntil>tm;
+// Draw enemies behind the hero first and foreground enemies afterward.
+// Previously every mob was painted before the hero, making crowded waves
+// look like mobs were passing through the cloak and character.
+const paintArenaMob=o=>{
+ g.save();g.translate(o.px,o.py);g.scale(.46,.46);enemySprite(o.m,0,0,tm);g.restore();
+ g.fillStyle='#18262d';g.fillRect(o.px-20,o.py-43,40,4);
+ g.fillStyle='#e27b76';g.fillRect(o.px-20,o.py-43,40*Math.max(0,o.m.hp/o.m.max),4);
+};
+for(const o of mobs)if(o.py<=heroPY+27)paintArenaMob(o);
+const castActive=heroClass==='mage'&&mageCastUntil>tm;
 const castProgress=castActive?Math.max(0,Math.min(1,1-(mageCastUntil-tm)/Math.max(.15,mageCastDuration))):0;
 // Ground the hero with a soft contact shadow; feet remain at arena center.
 g.save();
@@ -2537,6 +2546,7 @@ if(arenaProfileBlend>0){
  g.restore();
 }
 g.restore();
+for(const o of mobs)if(o.py>heroPY+27)paintArenaMob(o);
 if(castActive&&focus){
  // Wind-up follows the real cast timer. The projectile is only emitted
  // during release, rather than restarting continuously on every frame.
