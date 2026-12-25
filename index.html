@@ -934,8 +934,9 @@ const wingStride=moving?Math.sin(t*9)*.018*locomotion:0;
 const wingSpread=castingNow?.22:0;
 const wingVariant=window.ashrealmWingPreview||'lunar';
 for(const side of [-1,1]){
- ctx.save();ctx.translate(side*9,-57);
- ctx.scale(side*1.42,1.38);
+ ctx.save();ctx.translate(side*12,-65);
+ // Broad, high-set wings: each variant keeps its own feather/ribbon/armor silhouette.
+ ctx.scale(side*2.05,1.82);
  ctx.rotate(-wingPulse-wingSpread-wingStride);
 ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
  // Aurora: three broad silk-like ribbons, not feather geometry.
