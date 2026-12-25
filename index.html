@@ -2304,17 +2304,21 @@ if(focus&&activelyAttacking){
 for(const o of mobs){g.save();g.translate(o.px,o.py);g.scale(.46,.46);enemySprite(o.m,0,0,tm);g.restore();g.fillStyle='#18262d';g.fillRect(o.px-20,o.py-43,40,4);g.fillStyle='#e27b76';g.fillRect(o.px-20,o.py-43,40*Math.max(0,o.m.hp/o.m.max),4)}const castActive=heroClass==='mage'&&mageCastUntil>tm;
 const castProgress=castActive?Math.max(0,Math.min(1,1-(mageCastUntil-tm)/Math.max(.15,mageCastDuration))):0;
 g.save();g.translate(heroPX,heroPY+27);
-if(heroClass==='mage'){
- // Render the SAME illustrated character used in the main game.
- // The previous front/back procedural overlay cross-faded two unrelated
- // silhouettes and visibly broke the character on diagonal turns.
+// Both classes share locomotion state with the main game. Freeze it only
+// while painting the stationary arena avatar and always restore it.
+const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
+g.save();
+try{
  g.scale(arenaFacing,1);
  g.scale(.56,.56);
- const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
- mageFacing=1;heroRunBlend=0;
- try{archer(0,0,tm,castActive)}finally{mageFacing=savedFacing;heroRunBlend=savedRunBlend}
-
-}else{g.scale(arenaFacing,1);g.scale(.56,.56);archer(0,0,tm,attack>0)}
+ heroRunBlend=0;
+ if(heroClass==='mage')mageFacing=1;
+ archer(0,0,tm,heroClass==='mage'?castActive:attack>0);
+}finally{
+ mageFacing=savedFacing;
+ heroRunBlend=savedRunBlend;
+ g.restore();
+}
 g.restore();
 if(castActive&&focus){
  // Wind-up follows the real cast timer. The projectile is only emitted
