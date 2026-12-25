@@ -1125,13 +1125,14 @@ ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
 ctx.restore();}
 
 }
+function drawFireMageMotionFX(ctx,t,move,channel,world){if(!fireMageVariant&&!fireAscensionPreview&&!window.__ashrealmFireMagePreview)return;const low=world&&compactBattleView(),TAU=Math.PI*2;ctx.save();ctx.lineCap='round';if(move>.12){const stride=Math.sin(t*10),footX=stride*12;ctx.globalAlpha=Math.min(.55,move*.42);ctx.strokeStyle='#f7a354';ctx.lineWidth=1.6;for(let i=0;i<2;i++){const x=(i?1:-1)*11+footX*(i?1:-1)*.25;ctx.beginPath();ctx.ellipse(x,-2,8+Math.abs(stride)*5,2.5,0,0,TAU);ctx.stroke()}ctx.globalAlpha=1}if(channel){const duration=world?Math.max(.15,mageCastDuration):1,progress=world?Math.max(0,Math.min(1,(t-mageCastStart)/duration)):(t%1),charge=Math.sin(Math.PI*progress),radius=25+charge*19;ctx.globalAlpha=.3+charge*.55;ctx.strokeStyle='#ffd18a';ctx.lineWidth=1.5+charge;ctx.beginPath();ctx.ellipse(0,-65,radius,radius*.32,-.2,0,TAU);ctx.stroke();const count=low?3:6;for(let i=0;i<count;i++){const a=i*TAU/count+t*1.8,px=Math.cos(a)*radius,py=-65+Math.sin(a)*radius*.32;ctx.fillStyle=i%2?'#ff7c2c':'#fff0a7';ctx.beginPath();ctx.moveTo(px,py-4);ctx.lineTo(px+3,py);ctx.lineTo(px,py+4);ctx.lineTo(px-3,py);ctx.closePath();ctx.fill()}ctx.globalAlpha=1}ctx.restore()}
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',moveBlend=world?Math.max(0,Math.min(1,heroRunBlend)):(moving?1:0),step=Math.sin(t*10)*moveBlend;
  const active=casting||(world&&mageCastUntil>t),hurt=previewAction==='hurt',attacking=previewAction==='attack',spell=previewAction==='cast',channel=active||spell;
  if(world){ctx.scale(mageFacing<0?-1:1,1);if(heroHurt>0)ctx.translate(Math.sin(heroHurt*38)*3,0)}
  const sway=Math.sin(t*2.1),attackPulse=attacking?Math.sin(t*12):channel?Math.sin(t*8):0;
- drawMageWings(ctx,t,moveBlend>.08,channel,moveBlend);
+ drawMageWings(ctx,t,moveBlend>.08,channel,moveBlend);drawFireMageMotionFX(ctx,t,moveBlend,channel,world);
  const illustratedSprite=(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview)?(female?fireSorceressBase:fireSorcererBase):(female?noviceSorceressSprite:noviceSorcererSprite);
  if(illustratedSprite.complete&&illustratedSprite.naturalWidth>0){
    const stride=moveBlend;
