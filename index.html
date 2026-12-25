@@ -2696,6 +2696,28 @@ const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
 // Previously only the front view rotated, creating a visible seam on turns.
 g.rotate(arenaTurnLean);
 g.scale(1,1+arenaBreath-arenaCastRecoil);
+// Shared opaque underbody connects front, profile and rear artwork. The
+// silhouette stays planted at the same feet and cannot reveal floor tiles
+// through cross-faded costume panels when the hero changes direction.
+if(heroClass==='mage'){
+ const underFire=!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview);
+ const underYaw=1-.42*Math.abs(Math.cos(arenaHeroAngle));
+ g.save();g.scale(.68*underYaw,.68);
+ const underGrad=g.createLinearGradient(-18,-112,18,-10);
+ underGrad.addColorStop(0,underFire?'#784036':'#506c8d');
+ underGrad.addColorStop(.55,underFire?'#4c2930':'#2d4263');
+ underGrad.addColorStop(1,underFire?'#211a26':'#17263f');
+ g.fillStyle=underGrad;
+ g.beginPath();g.moveTo(-21,-111);g.quadraticCurveTo(0,-125,21,-111);
+ g.bezierCurveTo(28,-87,16,-64,21,-43);
+ g.lineTo(27,-9);g.quadraticCurveTo(0,-1,-27,-9);
+ g.lineTo(-21,-43);g.bezierCurveTo(-16,-64,-28,-87,-21,-111);
+ g.closePath();g.fill();
+ // Dark separation at the waist makes the silhouette legible from behind.
+ g.strokeStyle=underFire?'#c58a62':'#7fa5bf';g.lineWidth=2;
+ g.beginPath();g.moveTo(-19,-61);g.quadraticCurveTo(0,-57,19,-61);g.stroke();
+ g.restore();
+}
 g.save();
 try{
  if(heroClass==='mage')g.globalAlpha=rearDominant?0:1;
