@@ -2325,6 +2325,13 @@ const arenaBreath=Math.sin(tm*2.35)*.008;
 const arenaCastWindup=castActive?Math.sin(Math.PI*castProgress):0;
 const arenaCastRecoil=heroClass==='mage'?arenaCastWindup*.035:Math.max(0,attack)*.018;
 g.save();g.translate(heroPX,heroPY+27);
+// Arena-only directional pose: a continuous torso yaw controls foreshortening.
+// Back-facing directions also get a cloak silhouette that covers the front
+// portrait, rather than presenting the character's face to an enemy above.
+const arenaFront=Math.sin(arenaHeroAngle);
+const arenaBack=heroClass==='mage'&&arenaFront<-.22;
+const arenaSide=Math.abs(Math.cos(arenaHeroAngle));
+const arenaYawWidth=.58+.42*arenaSide;
 // Both classes share locomotion state with the main game. Freeze it only
 // while painting the stationary arena avatar and always restore it.
 const savedFacing=mageFacing,savedRunBlend=heroRunBlend;
@@ -2337,13 +2344,39 @@ try{
  // A restrained squash/stretch around the feet conveys breathing and
  // casting recoil while preserving the single illustrated sprite.
  const heightScale=1+arenaBreath-arenaCastRecoil;
- g.scale(.68*(1+arenaCastRecoil*.35),.68*heightScale);
+ g.scale(.68*(1+arenaCastRecoil*.35)*arenaYawWidth,.68*heightScale);
  heroRunBlend=0;
  if(heroClass==='mage')mageFacing=1;
  archer(0,0,tm,heroClass==='mage'?castActive:attack>0);
 }finally{
  mageFacing=savedFacing;
  heroRunBlend=savedRunBlend;
+ g.restore();
+}
+if(arenaBack){
+ // A rear cloak is drawn in the same local coordinate system as the hero.
+ // This is intentionally arena-only; the world character remains unchanged.
+ const rearOpacity=Math.min(1,(-arenaFront-.22)/.33);
+ g.save();g.globalAlpha=rearOpacity;
+ g.scale(arenaFacing*arenaYawWidth,1);
+ g.scale(.68,.68);
+ const fireRear=!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview);
+ const cloak=g.createLinearGradient(0,-126,0,-5);
+ cloak.addColorStop(0,fireRear?'#7c2422':'#25395b');
+ cloak.addColorStop(.48,fireRear?'#4b1525':'#172844');
+ cloak.addColorStop(1,fireRear?'#21101d':'#101c33');
+ g.fillStyle=cloak;g.beginPath();
+ g.moveTo(-24,-113);g.quadraticCurveTo(0,-124,24,-113);
+ g.bezierCurveTo(28,-87,37,-42,38,-10);
+ g.quadraticCurveTo(0,0,-38,-10);
+ g.bezierCurveTo(-37,-42,-28,-87,-24,-113);
+ g.fill();
+ g.strokeStyle=fireRear?'#df924b':'#7b9ab2';g.lineWidth=2;
+ g.beginPath();g.moveTo(0,-115);g.quadraticCurveTo(4,-62,0,-12);g.stroke();
+ g.fillStyle=fireRear?'#4b2020':'#2b3547';
+ g.beginPath();g.ellipse(0,-125,17,20,0,0,Math.PI*2);g.fill();
+ g.strokeStyle=fireRear?'#e5a15a':'#91a8b9';g.lineWidth=2;
+ g.beginPath();g.arc(0,-125,17,Math.PI*1.1,Math.PI*1.9);g.stroke();
  g.restore();
 }
 g.restore();
