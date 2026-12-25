@@ -2235,7 +2235,17 @@ window.ashrealmActiveSpirit=null;window.ashrealmAscensionsServer={ready:false,
 };
 window.ashrealmFireSkillsServer={
  async load(){if(!ready||!character||!user)throw Error('Сначала выбери персонажа');const {data,error}=await sb.from('forest_character_fire_skills').select('skill_id,rank').eq('character_id',character.id).eq('user_id',user.id);if(error)throw error;return data||[]},
- async upgrade(skillId){if(!ready||!character||!user)throw Error('Сначала выбери персонажа');if(busy){for(let i=0;i<40&&busy;i++)await new Promise(resolve=>setTimeout(resolve,150))}if(busy)throw Error('Синхронизация не завершилась');if(dirty)await save();if(dirty||busy)throw Error('Сохранение персонажа ещё выполняется. Повтори через несколько секунд');const {data,error}=await sb.rpc('forest_upgrade_fire_skill',{p_character_id:character.id,p_skill_id:skillId});if(error)throw Error(error.message);const {data:row,error:readError}=await sb.from('forest_characters').select('progress').eq('id',character.id).eq('user_id',user.id).single();if(readError||!row)throw Error('Не удалось подтвердить баланс золота');character.progress=row.progress;localStorage.setItem(characterCachePrefix+character.id,JSON.stringify(row.progress));return data}
+ async upgrade(skillId){if(!ready||!character||!user)throw Error('Сначала выбери персонажа');// Stop the scheduled autosave and acquire a stable save window before the RPC.
+ clearTimeout(timer);
+ for(let attempt=0;attempt<4;attempt++){
+  for(let wait=0;busy&&wait<80;wait++)await new Promise(resolve=>setTimeout(resolve,100));
+  if(busy)throw Error('Серверное сохранение занято слишком долго. Попробуй снова');
+  if(!dirty)break;
+  await save();
+  if(!dirty&&!busy)break;
+  await new Promise(resolve=>setTimeout(resolve,250));
+ }
+ if(dirty||busy)throw Error('Прогресс не удалось синхронизировать. Проверь сообщение о сохранении и подключение к серверу');const {data,error}=await sb.rpc('forest_upgrade_fire_skill',{p_character_id:character.id,p_skill_id:skillId});if(error)throw Error(error.message);const {data:row,error:readError}=await sb.from('forest_characters').select('progress').eq('id',character.id).eq('user_id',user.id).single();if(readError||!row)throw Error('Не удалось подтвердить баланс золота');character.progress=row.progress;localStorage.setItem(characterCachePrefix+character.id,JSON.stringify(row.progress));return data}
 };
 window.ashrealmSpiritsServer={
  async load(){if(!ready||!character||!user)throw Error('Сначала выбери персонажа');const {data,error}=await sb.from('forest_character_spirits').select('owned,equipped,collection_claims').eq('character_id',character.id).eq('user_id',user.id).maybeSingle();if(error)throw error;return data||{owned:[],equipped:null,collection_claims:[]}},
