@@ -926,12 +926,149 @@ function drawFireSleeveArmor(ctx,side,female){
  ctx.strokeStyle='#ffe09a';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-w+2,7);ctx.lineTo(0,10);ctx.lineTo(w-2,7);ctx.stroke();
  ctx.restore();
 }
+function drawMageWings(ctx,t,moving=false,castingNow=false,locomotion=0){
+// Lunar wings visual prototype: drawn behind the character, no gameplay stat changes.
+if(window.ashrealmVisualSettings?.showWings!==false&&window.ashrealmWingPreview!==null){ctx.save();
+const wingPulse=Math.sin(t*2.3)*(window.ashrealmVisualSettings?.reduceMotion?.025:.075);
+const wingStride=moving?Math.sin(t*9)*.018*locomotion:0;
+const wingSpread=castingNow?.22:0;
+const wingVariant=window.ashrealmWingPreview||'lunar';
+for(const side of [-1,1]){
+ ctx.save();ctx.translate(side*7,-51);
+ ctx.scale(side,1);
+ ctx.rotate(-wingPulse-wingSpread-wingStride);
+ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
+ // Aurora: three broad silk-like ribbons, not feather geometry.
+ if(wingVariant==='aurora'){
+  const shimmer=Math.sin(t*2.1+side)*3;
+  for(let ribbon=0;ribbon<3;ribbon++){
+   const tipY=-36+ribbon*29,tipX=47-ribbon*5;
+   const grad=ctx.createLinearGradient(0,-25,tipX,tipY+20);
+   grad.addColorStop(0,'rgba(255,154,232,.94)');
+   grad.addColorStop(.42,'rgba(130,245,249,.82)');
+   grad.addColorStop(1,'rgba(124,91,255,.12)');
+   ctx.fillStyle=grad;ctx.strokeStyle='rgba(226,244,255,.68)';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.moveTo(0,0);
+   ctx.bezierCurveTo(18,-17+ribbon*6,30,-45+ribbon*25,tipX,tipY+shimmer);
+   ctx.bezierCurveTo(tipX+10,tipY+18,24,tipY+24,6,8+ribbon*3);
+   ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.7;
+   ctx.beginPath();ctx.moveTo(5,1);ctx.quadraticCurveTo(30,tipY-7,tipX,tipY+shimmer);ctx.stroke();
+  }
+  ctx.fillStyle='#f8d3ff';ctx.beginPath();ctx.arc(4,1,3,0,Math.PI*2);ctx.fill();
+  ctx.restore();continue;
+ }
+ // Eclipse: a split crescent halo and sharp shadow shards.
+ if(wingVariant==='eclipse'){
+  const sway=Math.sin(t*1.7+side)*.035;ctx.rotate(sway);
+  ctx.strokeStyle='rgba(215,164,255,.92)';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(22,-4,27,-1.8,1.3);ctx.stroke();
+  ctx.strokeStyle='rgba(255,206,133,.75)';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.arc(22,-4,30,-1.8,1.3);ctx.stroke();
+  for(let shard=0;shard<5;shard++){
+   const a=-1.3+shard*.48,reach=35+shard%2*11;
+   const tx=8+Math.cos(a)*reach,ty=Math.sin(a)*reach;
+   ctx.fillStyle=shard%2?'rgba(100,59,156,.95)':'rgba(48,33,96,.95)';
+   ctx.strokeStyle='#db9cff';ctx.lineWidth=1.1;
+   ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(tx-3,ty-5);ctx.lineTo(tx+5,ty+2);ctx.lineTo(12,7);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  ctx.fillStyle='#ffd28d';ctx.shadowColor='#f0a6ff';ctx.shadowBlur=8;
+  ctx.beginPath();ctx.arc(7,0,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.restore();continue;
+ }
+ // Clockwork wings: hinged bronze struts and segmented folding armor plates.
+ if(wingVariant==='clockwork'){
+  const hinge=Math.sin(t*2.5+side*.35)*(window.ashrealmVisualSettings?.reduceMotion?.015:.09);
+  ctx.rotate(hinge);ctx.strokeStyle='#c99c61';ctx.lineCap='round';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(20,-15);ctx.lineTo(39,-31);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(8,3);ctx.lineTo(29,12);ctx.lineTo(43,20);ctx.stroke();
+  for(let plate=0;plate<5;plate++){
+   const angle=-.93+plate*.43+hinge*.6;
+   const rootX=13+plate*2,rootY=-7+plate*3;
+   const tipX=rootX+Math.cos(angle)*(30+plate%2*7),tipY=rootY+Math.sin(angle)*(30+plate%2*7);
+   ctx.fillStyle=plate%2?'#76616a':'#a47b64';ctx.strokeStyle='#f1c98d';ctx.lineWidth=1.3;
+   ctx.beginPath();ctx.moveTo(rootX,rootY-4);ctx.lineTo(tipX,tipY-4);ctx.lineTo(tipX+5,tipY+2);ctx.lineTo(rootX+4,rootY+6);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.strokeStyle='#f4e1b4';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(rootX+3,rootY);ctx.lineTo(tipX+2,tipY);ctx.stroke();
+   ctx.fillStyle='#ffd39b';ctx.beginPath();ctx.arc(rootX,rootY,2.2,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#5de8ec';ctx.shadowColor='#6af9ff';ctx.shadowBlur=8;
+  ctx.beginPath();ctx.arc(6,0,4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.restore();continue;
+ }
+ // Astral Prism: articulated floating crystal blades instead of feather-shaped wings.
+ if(wingVariant==='prism'){
+  const pulse=.82+.18*Math.sin(t*2.1);
+  for(let blade=0;blade<5;blade++){
+   const a=-1.12+blade*.53,reach=34+(blade%2)*9,rootX=7+blade*1.8,rootY=-2+blade*1.6;
+   const tipX=rootX+Math.cos(a)*reach,tipY=rootY+Math.sin(a)*reach;
+   const sideX=Math.sin(a)*5,sideY=-Math.cos(a)*5;
+   const grad=ctx.createLinearGradient(rootX,rootY,tipX,tipY);
+   grad.addColorStop(0,'rgba(135,112,255,.92)');
+   grad.addColorStop(.55,'rgba(95,226,255,.88)');
+   grad.addColorStop(1,'rgba(226,252,255,.55)');
+   ctx.globalAlpha=pulse;
+   ctx.fillStyle=grad;ctx.strokeStyle='rgba(206,249,255,.9)';ctx.lineWidth=1.15;
+   ctx.beginPath();ctx.moveTo(rootX,rootY);ctx.lineTo(rootX+sideX*1.4,rootY+sideY*1.4);
+   ctx.lineTo(tipX,tipY);ctx.lineTo(rootX-sideX,rootY-sideY);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.strokeStyle='rgba(250,255,255,.65)';ctx.lineWidth=.7;
+   ctx.beginPath();ctx.moveTo(rootX,rootY);ctx.lineTo(tipX,tipY);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#bdfaff';ctx.beginPath();ctx.arc(4,0,3,0,Math.PI*2);ctx.fill();
+  ctx.restore();continue;
+ }
+
+ if(wingVariant==='ember'){ctx.scale(1.1,1.05);ctx.rotate(-.09)}else if(wingVariant==='verdant'){ctx.scale(1.17,.94);ctx.rotate(.07)}
+ const wingFill=ctx.createLinearGradient(0,-24,44,26);
+ wingFill.addColorStop(0,wingVariant==='ember'?'rgba(255,231,172,.95)':wingVariant==='verdant'?'rgba(220,255,190,.95)':'rgba(227,245,255,.85)');
+ wingFill.addColorStop(.55,wingVariant==='ember'?'rgba(255,128,73,.83)':wingVariant==='verdant'?'rgba(89,218,151,.8)':'rgba(164,190,247,.68)');
+ wingFill.addColorStop(1,wingVariant==='ember'?'rgba(151,34,66,.32)':wingVariant==='verdant'?'rgba(33,123,107,.35)':'rgba(117,103,201,.22)');
+ ctx.fillStyle=wingFill;ctx.strokeStyle=wingVariant==='ember'?'rgba(255,210,132,.9)':wingVariant==='verdant'?'rgba(196,255,191,.9)':'rgba(225,237,255,.8)';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(0,0);
+ ctx.bezierCurveTo(15,-17,31,-35,43,-28);
+ ctx.quadraticCurveTo(39,-14,31,-9);
+ ctx.quadraticCurveTo(45,-7,47,3);
+ ctx.quadraticCurveTo(38,9,28,7);
+ ctx.quadraticCurveTo(34,17,30,24);
+ ctx.quadraticCurveTo(18,18,12,10);
+ ctx.quadraticCurveTo(6,13,0,5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle=wingVariant==='ember'?'rgba(255,225,152,.72)':wingVariant==='verdant'?'rgba(190,255,205,.75)':'rgba(237,246,255,.58)';ctx.lineWidth=1;
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(3,2);
+ ctx.quadraticCurveTo(19+i*5,-14+i*10,39-i*5,-22+i*12);ctx.stroke()}
+ // Translucent feather layers, following the same wing articulation.
+ ctx.fillStyle=wingVariant==='ember'?'rgba(255,184,104,.38)':wingVariant==='verdant'?'rgba(117,240,161,.4)':'rgba(231,240,255,.32)';
+ for(let feather=0;feather<5;feather++){
+  const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
+  ctx.beginPath();ctx.moveTo(12,0);
+  ctx.quadraticCurveTo(fx-4,fy-7,fx+7,fy);
+  ctx.quadraticCurveTo(fx-2,fy+6,17,7);ctx.closePath();ctx.fill();
+ }
+ ctx.strokeStyle=wingVariant==='ember'?'rgba(255,238,179,.86)':wingVariant==='verdant'?'rgba(226,255,196,.88)':'rgba(250,252,255,.75)';ctx.lineWidth=.85;
+ for(let feather=0;feather<5;feather++){
+  const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
+  ctx.beginPath();ctx.moveTo(15,3);ctx.quadraticCurveTo(23,fy*.5,fx+5,fy);ctx.stroke();
+ }
+ // Small floating motes; deterministic animation, no per-frame random allocations.
+ ctx.fillStyle=wingVariant==='ember'?'rgba(255,184,87,.88)':wingVariant==='verdant'?'rgba(139,255,159,.9)':'rgba(198,237,255,.8)';
+ for(let mote=0;mote<(window.ashrealmVisualSettings?.quality==="low"?0:3);mote++){
+  const phase=t*(.8+mote*.17)+mote*2.2;
+  const mx=23+mote*7+Math.sin(phase)*3,my=-17+mote*12+Math.cos(phase)*4;
+  ctx.globalAlpha=.25+.35*(.5+.5*Math.sin(phase*2));
+  ctx.beginPath();ctx.arc(mx,my,.75,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ ctx.restore();
+}
+ctx.restore();}
+
+}
 function drawNoviceMage(ctx,x,y,t,casting,female,previewAction=''){
  ctx.save();ctx.translate(x,y);
  const world=ctx===g,moving=previewAction==='run',moveBlend=world?Math.max(0,Math.min(1,heroRunBlend)):(moving?1:0),step=Math.sin(t*10)*moveBlend;
  const active=casting||(world&&mageCastUntil>t),hurt=previewAction==='hurt',attacking=previewAction==='attack',spell=previewAction==='cast',channel=active||spell;
  if(world){ctx.scale(mageFacing<0?-1:1,1);if(heroHurt>0)ctx.translate(Math.sin(heroHurt*38)*3,0)}
  const sway=Math.sin(t*2.1),attackPulse=attacking?Math.sin(t*12):channel?Math.sin(t*8):0;
+ drawMageWings(ctx,t,moveBlend>.08,channel,moveBlend);
  const illustratedSprite=(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview)?(female?fireSorceressBase:fireSorcererBase):(female?noviceSorceressSprite:noviceSorcererSprite);
  if(illustratedSprite.complete&&illustratedSprite.naturalWidth>0){
    const stride=moveBlend;
@@ -1252,139 +1389,7 @@ const runBounce=locomotion*(1-Math.cos(t*18))*.22;
 const bodyLean=locomotion*.005*Math.sin(t*9);
 ctx.save();ctx.translate(castingNow?(castPhase==='release'?-1:0):step*.35,breath*.35-runBounce);
 ctx.rotate(bodyLean*(castingNow?.25:1));
-// Lunar wings visual prototype: drawn behind the character, no gameplay stat changes.
-if(window.ashrealmVisualSettings?.showWings!==false&&window.ashrealmWingPreview!==null){ctx.save();
-const wingPulse=Math.sin(t*2.3)*(window.ashrealmVisualSettings?.reduceMotion?.025:.075);
-const wingStride=moving?Math.sin(t*9)*.018*locomotion:0;
-const wingSpread=castingNow?.22:0;
-const wingVariant=window.ashrealmWingPreview||'lunar';
-for(const side of [-1,1]){
- ctx.save();ctx.translate(side*7,-51);
- ctx.scale(side,1);
- ctx.rotate(-wingPulse-wingSpread-wingStride);
-ctx.scale(1+(castingNow?.07:0),1+Math.sin(t*2.3+.7)*.025);
- // Aurora: three broad silk-like ribbons, not feather geometry.
- if(wingVariant==='aurora'){
-  const shimmer=Math.sin(t*2.1+side)*3;
-  for(let ribbon=0;ribbon<3;ribbon++){
-   const tipY=-36+ribbon*29,tipX=47-ribbon*5;
-   const grad=ctx.createLinearGradient(0,-25,tipX,tipY+20);
-   grad.addColorStop(0,'rgba(255,154,232,.94)');
-   grad.addColorStop(.42,'rgba(130,245,249,.82)');
-   grad.addColorStop(1,'rgba(124,91,255,.12)');
-   ctx.fillStyle=grad;ctx.strokeStyle='rgba(226,244,255,.68)';ctx.lineWidth=1.2;
-   ctx.beginPath();ctx.moveTo(0,0);
-   ctx.bezierCurveTo(18,-17+ribbon*6,30,-45+ribbon*25,tipX,tipY+shimmer);
-   ctx.bezierCurveTo(tipX+10,tipY+18,24,tipY+24,6,8+ribbon*3);
-   ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.7;
-   ctx.beginPath();ctx.moveTo(5,1);ctx.quadraticCurveTo(30,tipY-7,tipX,tipY+shimmer);ctx.stroke();
-  }
-  ctx.fillStyle='#f8d3ff';ctx.beginPath();ctx.arc(4,1,3,0,Math.PI*2);ctx.fill();
-  ctx.restore();continue;
- }
- // Eclipse: a split crescent halo and sharp shadow shards.
- if(wingVariant==='eclipse'){
-  const sway=Math.sin(t*1.7+side)*.035;ctx.rotate(sway);
-  ctx.strokeStyle='rgba(215,164,255,.92)';ctx.lineWidth=5;ctx.lineCap='round';
-  ctx.beginPath();ctx.arc(22,-4,27,-1.8,1.3);ctx.stroke();
-  ctx.strokeStyle='rgba(255,206,133,.75)';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.arc(22,-4,30,-1.8,1.3);ctx.stroke();
-  for(let shard=0;shard<5;shard++){
-   const a=-1.3+shard*.48,reach=35+shard%2*11;
-   const tx=8+Math.cos(a)*reach,ty=Math.sin(a)*reach;
-   ctx.fillStyle=shard%2?'rgba(100,59,156,.95)':'rgba(48,33,96,.95)';
-   ctx.strokeStyle='#db9cff';ctx.lineWidth=1.1;
-   ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(tx-3,ty-5);ctx.lineTo(tx+5,ty+2);ctx.lineTo(12,7);ctx.closePath();ctx.fill();ctx.stroke();
-  }
-  ctx.fillStyle='#ffd28d';ctx.shadowColor='#f0a6ff';ctx.shadowBlur=8;
-  ctx.beginPath();ctx.arc(7,0,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  ctx.restore();continue;
- }
- // Clockwork wings: hinged bronze struts and segmented folding armor plates.
- if(wingVariant==='clockwork'){
-  const hinge=Math.sin(t*2.5+side*.35)*(window.ashrealmVisualSettings?.reduceMotion?.015:.09);
-  ctx.rotate(hinge);ctx.strokeStyle='#c99c61';ctx.lineCap='round';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(20,-15);ctx.lineTo(39,-31);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(8,3);ctx.lineTo(29,12);ctx.lineTo(43,20);ctx.stroke();
-  for(let plate=0;plate<5;plate++){
-   const angle=-.93+plate*.43+hinge*.6;
-   const rootX=13+plate*2,rootY=-7+plate*3;
-   const tipX=rootX+Math.cos(angle)*(30+plate%2*7),tipY=rootY+Math.sin(angle)*(30+plate%2*7);
-   ctx.fillStyle=plate%2?'#76616a':'#a47b64';ctx.strokeStyle='#f1c98d';ctx.lineWidth=1.3;
-   ctx.beginPath();ctx.moveTo(rootX,rootY-4);ctx.lineTo(tipX,tipY-4);ctx.lineTo(tipX+5,tipY+2);ctx.lineTo(rootX+4,rootY+6);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.strokeStyle='#f4e1b4';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(rootX+3,rootY);ctx.lineTo(tipX+2,tipY);ctx.stroke();
-   ctx.fillStyle='#ffd39b';ctx.beginPath();ctx.arc(rootX,rootY,2.2,0,Math.PI*2);ctx.fill();
-  }
-  ctx.fillStyle='#5de8ec';ctx.shadowColor='#6af9ff';ctx.shadowBlur=8;
-  ctx.beginPath();ctx.arc(6,0,4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  ctx.restore();continue;
- }
- // Astral Prism: articulated floating crystal blades instead of feather-shaped wings.
- if(wingVariant==='prism'){
-  const pulse=.82+.18*Math.sin(t*2.1);
-  for(let blade=0;blade<5;blade++){
-   const a=-1.12+blade*.53,reach=34+(blade%2)*9,rootX=7+blade*1.8,rootY=-2+blade*1.6;
-   const tipX=rootX+Math.cos(a)*reach,tipY=rootY+Math.sin(a)*reach;
-   const sideX=Math.sin(a)*5,sideY=-Math.cos(a)*5;
-   const grad=ctx.createLinearGradient(rootX,rootY,tipX,tipY);
-   grad.addColorStop(0,'rgba(135,112,255,.92)');
-   grad.addColorStop(.55,'rgba(95,226,255,.88)');
-   grad.addColorStop(1,'rgba(226,252,255,.55)');
-   ctx.globalAlpha=pulse;
-   ctx.fillStyle=grad;ctx.strokeStyle='rgba(206,249,255,.9)';ctx.lineWidth=1.15;
-   ctx.beginPath();ctx.moveTo(rootX,rootY);ctx.lineTo(rootX+sideX*1.4,rootY+sideY*1.4);
-   ctx.lineTo(tipX,tipY);ctx.lineTo(rootX-sideX,rootY-sideY);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.strokeStyle='rgba(250,255,255,.65)';ctx.lineWidth=.7;
-   ctx.beginPath();ctx.moveTo(rootX,rootY);ctx.lineTo(tipX,tipY);ctx.stroke();
-  }
-  ctx.globalAlpha=1;
-  ctx.fillStyle='#bdfaff';ctx.beginPath();ctx.arc(4,0,3,0,Math.PI*2);ctx.fill();
-  ctx.restore();continue;
- }
-
- if(wingVariant==='ember'){ctx.scale(1.1,1.05);ctx.rotate(-.09)}else if(wingVariant==='verdant'){ctx.scale(1.17,.94);ctx.rotate(.07)}
- const wingFill=ctx.createLinearGradient(0,-24,44,26);
- wingFill.addColorStop(0,wingVariant==='ember'?'rgba(255,231,172,.95)':wingVariant==='verdant'?'rgba(220,255,190,.95)':'rgba(227,245,255,.85)');
- wingFill.addColorStop(.55,wingVariant==='ember'?'rgba(255,128,73,.83)':wingVariant==='verdant'?'rgba(89,218,151,.8)':'rgba(164,190,247,.68)');
- wingFill.addColorStop(1,wingVariant==='ember'?'rgba(151,34,66,.32)':wingVariant==='verdant'?'rgba(33,123,107,.35)':'rgba(117,103,201,.22)');
- ctx.fillStyle=wingFill;ctx.strokeStyle=wingVariant==='ember'?'rgba(255,210,132,.9)':wingVariant==='verdant'?'rgba(196,255,191,.9)':'rgba(225,237,255,.8)';ctx.lineWidth=1.4;
- ctx.beginPath();ctx.moveTo(0,0);
- ctx.bezierCurveTo(15,-17,31,-35,43,-28);
- ctx.quadraticCurveTo(39,-14,31,-9);
- ctx.quadraticCurveTo(45,-7,47,3);
- ctx.quadraticCurveTo(38,9,28,7);
- ctx.quadraticCurveTo(34,17,30,24);
- ctx.quadraticCurveTo(18,18,12,10);
- ctx.quadraticCurveTo(6,13,0,5);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle=wingVariant==='ember'?'rgba(255,225,152,.72)':wingVariant==='verdant'?'rgba(190,255,205,.75)':'rgba(237,246,255,.58)';ctx.lineWidth=1;
- for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(3,2);
- ctx.quadraticCurveTo(19+i*5,-14+i*10,39-i*5,-22+i*12);ctx.stroke()}
- // Translucent feather layers, following the same wing articulation.
- ctx.fillStyle=wingVariant==='ember'?'rgba(255,184,104,.38)':wingVariant==='verdant'?'rgba(117,240,161,.4)':'rgba(231,240,255,.32)';
- for(let feather=0;feather<5;feather++){
-  const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
-  ctx.beginPath();ctx.moveTo(12,0);
-  ctx.quadraticCurveTo(fx-4,fy-7,fx+7,fy);
-  ctx.quadraticCurveTo(fx-2,fy+6,17,7);ctx.closePath();ctx.fill();
- }
- ctx.strokeStyle=wingVariant==='ember'?'rgba(255,238,179,.86)':wingVariant==='verdant'?'rgba(226,255,196,.88)':'rgba(250,252,255,.75)';ctx.lineWidth=.85;
- for(let feather=0;feather<5;feather++){
-  const fy=-17+feather*8,fx=30+Math.sin(feather*1.8)*3;
-  ctx.beginPath();ctx.moveTo(15,3);ctx.quadraticCurveTo(23,fy*.5,fx+5,fy);ctx.stroke();
- }
- // Small floating motes; deterministic animation, no per-frame random allocations.
- ctx.fillStyle=wingVariant==='ember'?'rgba(255,184,87,.88)':wingVariant==='verdant'?'rgba(139,255,159,.9)':'rgba(198,237,255,.8)';
- for(let mote=0;mote<(window.ashrealmVisualSettings?.quality==="low"?0:3);mote++){
-  const phase=t*(.8+mote*.17)+mote*2.2;
-  const mx=23+mote*7+Math.sin(phase)*3,my=-17+mote*12+Math.cos(phase)*4;
-  ctx.globalAlpha=.25+.35*(.5+.5*Math.sin(phase*2));
-  ctx.beginPath();ctx.arc(mx,my,.75,0,Math.PI*2);ctx.fill();
- }
- ctx.globalAlpha=1;
- ctx.restore();
-}
-ctx.restore();}
+drawMageWings(ctx,t,moving,castingNow,locomotion);
 // Smooth rise, held release, and eased recovery; no snapping between cast phases.
 const castElapsed=Math.max(0,t-mageCastStart),castProgress=Math.min(1,castElapsed/Math.max(.15,mageCastDuration));
 const smoothCast=v=>{const z=Math.max(0,Math.min(1,v));return z*z*(3-2*z)};
