@@ -1603,7 +1603,7 @@ function drawSpiritCompanion(ctx,x,y,t,previewId){
   if(id==='raven'){const rest=pulse(5.2,1.2);turn=1-rest*.1;jump=-rest*3}
   if(id==='wisp'){const flare=pulse(3.8,.9);jump=flare*5}
  }
- ctx.translate(x+(previewId?0:-36+orbit*.35),y+(previewId?0:-143)+bob-jump);
+ ctx.translate(x+(previewId?0:-110+orbit*.3),y+(previewId?0:-187)+bob-jump);
  ctx.rotate(twist);ctx.scale((previewId?1.5:.86)*turn,previewId?1.5:.86);
  const colors={wisp:['#8efaff','#51baff'],fox:['#a5efff','#4c9de2'],dragon:['#c7a3ff','#7b4bd2'],raven:['#c0a0ff','#49316d'],gingerbread:['#ffe3a0','#d98a46'],lilo:['#ffc8f4','#b25dc8'],mossling:['#b6f3a1','#4f9865']};
  const pal=colors[id];if(!pal){ctx.restore();return}
