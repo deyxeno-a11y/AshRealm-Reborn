@@ -2136,10 +2136,16 @@ firePreviewDialog.querySelector('#fire-preview-close').onclick=closeFirePreview;
 function openFireSkillPreview(sk){
  const profile=fireSkillAnimationProfiles[sk.id];if(!profile)return;closeFirePreview();firePreviewDialog.hidden=false;firePreviewDialog.style.display='flex';firePreviewDialog.querySelector('#fire-preview-title').textContent=sk.icon+' '+sk.name;
  const canvas=firePreviewDialog.querySelector('canvas'),ctx=canvas.getContext('2d'),token=++firePreviewToken,start=performance.now(),seed=1.7;
- function draw(now){if(token!==firePreviewToken||firePreviewDialog.hidden)return;const t=((now-start)/2200)%1,w=canvas.width,h=canvas.height,cx=w*.5,gy=h*.82;ctx.clearRect(0,0,w,h);
- const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#172337');bg.addColorStop(1,'#241b20');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);ctx.fillStyle='#3c302d';ctx.fillRect(0,gy,w,h-gy);ctx.strokeStyle='#a66b43';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke();
- paintFireSpellEffect(ctx,profile.shape,cx,gy,t,seed);ctx.fillStyle='#d9c2a3';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(profile.origin==='ground'?'Магия возникает из земли':profile.origin==='sky'?'Магия нисходит сверху':'Магия окружает чародея',cx,h-12);firePreviewFrame=requestAnimationFrame(draw)}
- firePreviewFrame=requestAnimationFrame(draw)
+ function draw(now){if(token!==firePreviewToken||firePreviewDialog.hidden)return;
+ const t=((now-start)/3100)%1,w=canvas.width,h=canvas.height,gy=h*.84,casterX=w*.24,targetX=w*.7,castProgress=Math.max(0,Math.min(1,(t-.14)/.65)),casting=t>.12&&t<.75;
+ ctx.clearRect(0,0,w,h);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#101b2d');bg.addColorStop(.8,'#263042');bg.addColorStop(1,'#35251d');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ for(let i=0;i<5;i++){const x=35+i*95;ctx.fillStyle='#2b3440';ctx.beginPath();ctx.moveTo(x-18,gy);ctx.lineTo(x-12,gy-42-(i%2)*25);ctx.lineTo(x+13,gy-45-(i%2)*25);ctx.lineTo(x+19,gy);ctx.fill()}
+ ctx.fillStyle='#49372c';ctx.fillRect(0,gy,w,h-gy);ctx.strokeStyle='#b0774e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke();
+ ctx.save();ctx.translate(casterX,gy);ctx.scale(.76,.76);drawFireMage(ctx,0,0,now/1000,casting);ctx.restore();
+ for(let i=0;i<2;i++){const x=targetX+i*53,y=gy;ctx.save();ctx.translate(x,y);ctx.fillStyle='#2b343b';ctx.strokeStyle='#a1a9a5';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,17,5,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-10,-2);ctx.lineTo(-13,-43);ctx.lineTo(-20,-63);ctx.lineTo(-13,-82);ctx.lineTo(13,-82);ctx.lineTo(20,-63);ctx.lineTo(13,-43);ctx.lineTo(10,-2);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#f28e4e';ctx.fillRect(-8,-76,5,3);ctx.fillRect(4,-76,5,3);ctx.restore()}
+ if(t>.2&&t<.88){ctx.save();ctx.globalAlpha=Math.min(1,(t-.2)*10,(.88-t)*10);paintFireSpellEffect(ctx,profile.shape,profile.origin==='self'?casterX:targetX+22,gy,castProgress,seed);ctx.restore()}
+ ctx.fillStyle='#e5c9a9';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('Чародей',casterX,h-12);ctx.fillText('Противники',targetX+24,h-12);
+ firePreviewFrame=requestAnimationFrame(draw)}firePreviewFrame=requestAnimationFrame(draw)
 }
 function renderFireSkillCatalog(list){
  const header=document.createElement('div');header.className='fire-skill-header';header.innerHTML='<h2>🔥 Путь пламени</h2><p>Огненный Чародей · 10 активных и 6 пассивных умений</p><p>Первый уровень каждого навыка открывается бесплатно. Улучшения II–X — именными книгами соответствующего умения или за золото. На каждом уровне развивается визуальный эффект.</p>';list.append(header);
