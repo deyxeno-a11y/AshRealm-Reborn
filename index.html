@@ -2377,27 +2377,51 @@ if(heroClass==='mage'){
    g.fillStyle=ember?'#5b3030':'#445268';
    g.beginPath();g.moveTo(-10,-129);g.lineTo(-5,-138);g.lineTo(0,-133);g.lineTo(7,-140);g.lineTo(12,-127);g.quadraticCurveTo(1,-132,-10,-129);g.fill();
   }
-  // Back view must stay a single coherent silhouette: no floating particles
-  // crossing the cape or changing apparent hand positions during rotation.
-  if(castActive&&towardCamera){
-   const energy=ember?'#ffae66':'#91e9ef';
-   const pulse=Math.sin(Math.PI*Math.min(1,castProgress));
-   g.save();g.globalCompositeOperation='screen';g.shadowColor=energy;g.shadowBlur=9+12*pulse;
-   g.strokeStyle=energy;g.lineWidth=1.5+1.8*pulse;
-   for(const sign of [-1,1]){
-    const px=sign*(29-23*pulse*.12),py=-51-23*pulse;
-    g.beginPath();g.arc(px,py,5+7*pulse,tm*3+sign,tm*3+sign+Math.PI*1.35);g.stroke();
-    g.fillStyle=energy;g.beginPath();g.arc(px+Math.sin(tm*9+sign)*5,py-7*pulse,1.5+1.5*pulse,0,Math.PI*2);g.fill();
-   }
-   g.restore();
-  }
   const handLift=castActive?Math.sin(Math.PI*Math.min(1,castProgress))*23:0;
-  for(const sign of [-1,1]){
-   const hx=sign*(29-handLift*.12),hy=-51-handLift;
-   g.strokeStyle=ember?'#763a37':'#526f92';g.lineWidth=12;g.lineCap='round';
-   g.beginPath();g.moveTo(sign*19,-88);g.quadraticCurveTo(sign*30,-79,hx,hy);g.stroke();
-   g.strokeStyle='#d5b77e';g.lineWidth=2;g.beginPath();g.moveTo(sign*21,-83);g.lineTo(sign*28,-74);g.stroke();
-   g.fillStyle='#e4b39b';g.beginPath();g.arc(hx,hy,5,0,Math.PI*2);g.fill();
+  if(awayFromCamera){
+   // Back pose is a single connected silhouette: shoulders and sleeves are
+   // tucked behind the cloak, with no front-facing hands or chest emblem.
+   g.fillStyle=ember?'#4d2229':'#31475f';
+   for(const sign of [-1,1]){
+    g.beginPath();g.moveTo(sign*18,-88);g.quadraticCurveTo(sign*30,-83,sign*30,-62-handLift*.4);
+    g.lineTo(sign*23,-45-handLift*.35);g.lineTo(sign*17,-55);g.closePath();g.fill();
+    g.strokeStyle='#bd9a6e';g.lineWidth=2;g.beginPath();g.moveTo(sign*24,-59-handLift*.35);g.lineTo(sign*29,-58-handLift*.35);g.stroke();
+   }
+   // Raised cape collar and central spine embroidery visually anchor the head.
+   g.fillStyle=ember?'#672c31':'#415d73';g.strokeStyle='#d1b78c';g.lineWidth=1.7;
+   g.beginPath();g.moveTo(-20,-95);g.quadraticCurveTo(-12,-104,0,-99);g.quadraticCurveTo(12,-104,20,-95);
+   g.lineTo(14,-82);g.quadraticCurveTo(0,-89,-14,-82);g.closePath();g.fill();g.stroke();
+   g.strokeStyle=ember?'#d9a66f':'#a5c4ca';g.lineWidth=2;
+   g.beginPath();g.moveTo(0,-86);g.lineTo(0,-21);g.stroke();
+   for(const yy of [-73,-56,-39]){
+    g.beginPath();g.moveTo(-6,yy-5);g.lineTo(0,yy);g.lineTo(6,yy-5);g.stroke();
+   }
+   // Hair sits over the collar, rather than a featureless floating circle.
+   g.fillStyle=female?(ember?'#613444':'#5b465e'):(ember?'#493039':'#3a4a60');
+   g.beginPath();g.moveTo(-12,-129);g.quadraticCurveTo(0,-144,12,-129);
+   g.quadraticCurveTo(17,-113,11,-99);g.quadraticCurveTo(0,-93,-11,-99);
+   g.quadraticCurveTo(-17,-113,-12,-129);g.fill();
+   g.strokeStyle=ember?'#a87367':'#8297a8';g.lineWidth=1.2;
+   g.beginPath();g.moveTo(-4,-134);g.quadraticCurveTo(-7,-115,-4,-102);g.stroke();
+   if(female){g.beginPath();g.moveTo(5,-134);g.quadraticCurveTo(10,-111,7,-98);g.stroke()}
+  }else{
+   if(castActive){
+    const energy=ember?'#ffae66':'#91e9ef';
+    const pulse=Math.sin(Math.PI*Math.min(1,castProgress));
+    g.save();g.globalCompositeOperation='screen';g.shadowColor=energy;g.shadowBlur=9+12*pulse;
+    g.strokeStyle=energy;g.lineWidth=1.5+1.8*pulse;
+    for(const sign of [-1,1]){
+     const px=sign*(29-23*pulse*.12),py=-51-23*pulse;
+     g.beginPath();g.arc(px,py,5+7*pulse,tm*3+sign,tm*3+sign+Math.PI*1.35);g.stroke();
+    }
+    g.restore();
+   }
+   for(const sign of [-1,1]){
+    const hx=sign*(29-handLift*.12),hy=-51-handLift;
+    g.strokeStyle=ember?'#763a37':'#526f92';g.lineWidth=12;g.lineCap='round';
+    g.beginPath();g.moveTo(sign*19,-88);g.quadraticCurveTo(sign*30,-79,hx,hy);g.stroke();
+    g.fillStyle='#e4b39b';g.beginPath();g.arc(hx,hy,5,0,Math.PI*2);g.fill();
+   }
   }
   g.restore();
  }
