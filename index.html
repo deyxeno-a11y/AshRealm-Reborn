@@ -2420,7 +2420,7 @@ try{
 if(arenaBack){
  g.save();g.globalAlpha=arenaRearBlend;
  const rearFire=!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview);
- drawArenaMageRearRig(g,arenaHeroAngle,tm,castActive?castProgress:0,arenaTurnVelocity,rearFire,!!mageFemale);
+ drawArenaMageRearRig(g,arenaHeroAngle,tm,castActive?castProgress:0,arenaTurnVelocity,rearFire,saved.gender==='female');
  g.restore();
 }
 g.restore();
