@@ -2627,6 +2627,23 @@ const clothAccel=(clothTarget-arenaClothOffset)*32-arenaClothVelocity*10;
 arenaClothVelocity+=clothAccel*clothDt;
 arenaClothOffset+=arenaClothVelocity*clothDt;
 arenaClothOffset=Math.max(-15,Math.min(15,arenaClothOffset));
+// A localized backdrop gives the stationary mage a readable silhouette
+// against dark arena tiles, without painting over mobs or the arena floor.
+if(heroClass==='mage'){
+ g.save();
+ const haloY=heroPY-57;
+ const haloRadius=Math.min(145,Math.max(85,rx*.43));
+ const halo=g.createRadialGradient(heroPX,haloY,12,heroPX,haloY,haloRadius);
+ const fireHalo=!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview);
+ halo.addColorStop(0,fireHalo?'rgba(202,92,47,.24)':'rgba(91,151,193,.25)');
+ halo.addColorStop(.48,fireHalo?'rgba(133,60,38,.13)':'rgba(47,97,145,.13)');
+ halo.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=halo;g.beginPath();g.arc(heroPX,haloY,haloRadius,0,Math.PI*2);g.fill();
+ // Contact shadow anchors the feet to the arena and separates the cape hem.
+ g.fillStyle='rgba(2,8,17,.40)';g.beginPath();
+ g.ellipse(heroPX,heroPY+26,35,10,0,0,Math.PI*2);g.fill();
+ g.restore();
+}
 g.save();g.translate(heroPX,heroPY+27);
 // Arena-only directional pose: a continuous torso yaw controls foreshortening.
 // Back-facing directions also get a cloak silhouette that covers the front
