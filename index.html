@@ -2679,11 +2679,13 @@ const rearT=Math.max(0,Math.min(1,(-arenaFront-.06)/.60));
 const arenaRearBlend=arenaBack?rearT*rearT*(3-2*rearT):0;
 // Use one dominant directional silhouette. Previously translucent overlapping
 // poses exposed the arena floor through the character during turns.
-const rearDominant=arenaRearBlend>.5;
+// Switch the opaque base only at exact profile, where the side pose
+// completely covers it; no abrupt front-to-back silhouette pop.
+const rearDominant=arenaBack;
 const arenaSide=Math.abs(Math.cos(arenaHeroAngle));
 // Profile art fades in near horizontal aiming angles, replacing the front/back
 // drawings instead of stacking three opaque silhouettes over one another.
-const sideT=Math.max(0,Math.min(1,(arenaSide-.52)/.43));
+const sideT=Math.max(0,Math.min(1,(arenaSide-.60)/.30));
 const arenaProfileBlend=heroClass==='mage'?sideT*sideT*(3-2*sideT):0;
 // A profile foreshortens; front and back keep their full shoulder width.
 const arenaYawWidth=1-.42*arenaSide;
@@ -2696,7 +2698,7 @@ g.rotate(arenaTurnLean);
 g.scale(1,1+arenaBreath-arenaCastRecoil);
 g.save();
 try{
- if(heroClass==='mage')g.globalAlpha=rearDominant?0:(1-arenaProfileBlend);
+ if(heroClass==='mage')g.globalAlpha=rearDominant?0:1;
  // Small weight shift communicates turning without bending or replacing
  // the original illustration. The hero never moves away from the center.
  g.scale(arenaFacing,1);
@@ -2712,7 +2714,7 @@ try{
  g.restore();
 }
 if(arenaBack){
- g.save();g.globalAlpha=rearDominant?(1-arenaProfileBlend):0;
+ g.save();g.globalAlpha=rearDominant?1:0;
  const rearFire=!!(fireMageVariant||fireAscensionPreview||window.__ashrealmFireMagePreview);
  drawArenaMageRearRig(g,arenaHeroAngle,tm,castActive?castProgress:0,arenaTurnVelocity,rearFire,saved.gender==='female',arenaClothOffset);
  g.restore();
